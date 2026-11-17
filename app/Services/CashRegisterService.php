@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CashMovement;
 use App\Models\CashRegisterSession;
 use App\Models\Payment;
+use App\Models\PaymentMethodConfiguration;
 use Illuminate\Support\Facades\DB;
 
 class CashRegisterService
@@ -92,14 +93,16 @@ class CashRegisterService
             ->where('payment_method', 'EFECTIVO')
             ->sum('amount');
 
-        // Sumar ingresos manuales
+        // Ingresos y egresos manuales que salen/entran de la caja física (solo efectivo).
+        // Los pagados por transferencia, QR, etc. no mueven el efectivo.
         $ingresos = CashMovement::where('cash_register_session_id', $session->id)
             ->where('type', 'INGRESO')
+            ->where('payment_method', PaymentMethodConfiguration::TYPE_EFECTIVO)
             ->sum('amount');
 
-        // Restar egresos manuales
         $egresos = CashMovement::where('cash_register_session_id', $session->id)
             ->where('type', 'EGRESO')
+            ->where('payment_method', PaymentMethodConfiguration::TYPE_EFECTIVO)
             ->sum('amount');
 
         return $session->initial_amount + $payments + $ingresos - $egresos;
@@ -124,6 +127,7 @@ class CashRegisterService
             'amount' => $data['amount'],
             'description' => $data['description'],
             'reference' => $data['reference'] ?? null,
+            'payment_method' => $data['payment_method'] ?? PaymentMethodConfiguration::TYPE_EFECTIVO,
         ]);
     }
 

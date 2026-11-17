@@ -7,10 +7,13 @@ use App\Models\CashMovement;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Order;
+use App\Models\PaymentMethodConfiguration;
 use App\Models\User;
 use App\Services\CashRegisterService;
+use App\Services\PaymentMethodConfigurationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class CashRegisterController extends Controller
 {
@@ -174,7 +177,7 @@ class CashRegisterController extends Controller
     /**
      * Vista de sesión de caja
      */
-    public function session(CashRegisterSession $session)
+    public function session(CashRegisterSession $session, PaymentMethodConfigurationService $paymentMethods)
     {
         $session->load([
             'cashRegister',
@@ -203,7 +206,10 @@ class CashRegisterController extends Controller
             ->orderBy('created_at')
             ->get();
 
-        return view('cash-register.session', compact('session', 'totalPayments', 'totalIngresos', 'totalEgresos', 'expectedAmount', 'paymentBreakdown', 'salesDetail'));
+        // Mismos medios que se ofrecen al cobrar (Configuración → Medios de cobro).
+        $movementMethods = $paymentMethods->active((int) $session->restaurant_id)->values();
+
+        return view('cash-register.session', compact('session', 'totalPayments', 'totalIngresos', 'totalEgresos', 'expectedAmount', 'paymentBreakdown', 'salesDetail', 'movementMethods'));
     }
 
     /**
@@ -274,6 +280,7 @@ class CashRegisterController extends Controller
             'amount' => 'required|numeric|min:0.01',
             'description' => 'required|string|max:500',
             'reference' => 'nullable|string|max:255',
+            'payment_method' => ['nullable', Rule::in(PaymentMethodConfiguration::types())],
         ]);
 
         try {
@@ -285,6 +292,7 @@ class CashRegisterController extends Controller
                 'amount' => $validated['amount'],
                 'description' => $validated['description'],
                 'reference' => $validated['reference'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? PaymentMethodConfiguration::TYPE_EFECTIVO,
             ]);
             $tipo = $validated['type'] === 'EGRESO' ? 'Salida' : 'Ingreso';
 

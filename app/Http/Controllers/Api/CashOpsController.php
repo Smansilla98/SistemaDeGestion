@@ -9,10 +9,12 @@ use App\Models\CashMovement;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Order;
+use App\Models\PaymentMethodConfiguration;
 use App\Models\User;
 use App\Services\CashRegisterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class CashOpsController extends ApiController
 {
@@ -370,6 +372,7 @@ final class CashOpsController extends ApiController
                 'amount' => (float) $m->amount,
                 'description' => $m->description,
                 'reference' => $m->reference,
+                'payment_method' => $m->payment_method,
                 'user_id' => $m->user_id,
                 'can_delete' => $this->canDeleteMovement($user, $m, $session),
                 'created_at' => optional($m->created_at)->toIso8601String(),
@@ -390,6 +393,7 @@ final class CashOpsController extends ApiController
             'amount' => 'required|numeric|min:0.01',
             'description' => 'required|string|max:255',
             'reference' => 'nullable|string|max:255',
+            'payment_method' => ['nullable', Rule::in(PaymentMethodConfiguration::types())],
             'session_id' => 'nullable|integer',
         ]);
 
@@ -407,6 +411,7 @@ final class CashOpsController extends ApiController
                 'amount' => $validated['amount'],
                 'description' => $validated['description'],
                 'reference' => $validated['reference'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? PaymentMethodConfiguration::TYPE_EFECTIVO,
             ]);
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'CASH_MOVEMENT_ERROR');

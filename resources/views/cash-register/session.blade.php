@@ -232,6 +232,7 @@
                             <tr>
                                 <th>Tipo</th>
                                 <th>Descripción</th>
+                                <th>Medio</th>
                                 <th>Monto</th>
                                 <th>Fecha</th>
                                 @if(auth()->user()->isAdminLevel() || $session->status === 'ABIERTA')
@@ -248,6 +249,7 @@
                                     </span>
                                 </td>
                                 <td>{{ $movement->description }}</td>
+                                <td>{{ $movementMethods->firstWhere('type', $movement->payment_method)->label ?? \App\Models\PaymentMethodConfiguration::defaultLabels()[$movement->payment_method] ?? $movement->payment_method }}</td>
                                 <td>${{ number_format($movement->amount, 2) }}</td>
                                 <td>{{ $movement->created_at->format('H:i') }}</td>
                                 @php
@@ -371,6 +373,15 @@
                             <option value="EGRESO" {{ old('type') === 'INGRESO' ? '' : 'selected' }}>Salida (egreso)</option>
                             <option value="INGRESO" {{ old('type') === 'INGRESO' ? 'selected' : '' }}>Ingreso</option>
                         </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="movement_payment_method" class="form-label">Medio <span class="text-danger">*</span></label>
+                        <select class="form-select" id="movement_payment_method" name="payment_method" required>
+                            @foreach($movementMethods as $method)
+                                <option value="{{ $method->type }}" {{ old('payment_method', 'EFECTIVO') === $method->type ? 'selected' : '' }}>{{ $method->label }}</option>
+                            @endforeach
+                        </select>
+                        <small class="text-muted">Solo los movimientos en efectivo afectan el efectivo esperado de la caja.</small>
                     </div>
                     <div class="mb-3">
                         <label for="movement_amount" class="form-label">Monto ($) <span class="text-danger">*</span></label>
