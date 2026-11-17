@@ -269,13 +269,13 @@ final class StockResetService
     }
 
     /**
-     * Todo lo que lleva stock: productos con control de stock y todos los insumos.
+     * Mismos productos que el listado de control de stock (StockController@index):
+     * todo lo que tiene control de stock, esté activo o no.
      */
     private function trackedProductsQuery(int $restaurantId)
     {
         return Product::withoutGlobalScopes()
             ->where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->where(fn ($q) => $q->where('has_stock', true)->orWhere('type', 'INSUMO'));
+            ->where('has_stock', true);
     }
 }
