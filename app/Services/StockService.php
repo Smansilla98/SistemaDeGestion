@@ -226,7 +226,7 @@ class StockService
      *
      * @param  list<int>  $modifierIds
      */
-    public function deductStockForSale(int $restaurantId, int $productId, int $quantity, ?int $orderId = null, array $modifierIds = []): void
+    public function deductStockForSale(int $restaurantId, int $productId, int $quantity, ?int $orderId = null, array $modifierIds = [], ?int $userId = null): void
     {
         $product = Product::with('ingredients')->findOrFail($productId);
 
@@ -234,7 +234,7 @@ class StockService
             $this->recordMovement([
                 'restaurant_id' => $restaurantId,
                 'product_id' => $line['product']->id,
-                'user_id' => auth()->id(),
+                'user_id' => $userId ?? auth()->id(),
                 'type' => 'SALIDA',
                 'quantity' => $line['quantity'],
                 'reason' => $line['from_recipe'] ? 'Venta (receta: '.$product->name.')' : 'Venta',
@@ -249,7 +249,7 @@ class StockService
      *
      * @param  list<int>  $modifierIds
      */
-    public function restoreStockForSale(int $restaurantId, int $productId, int $quantity, ?int $orderId = null, array $modifierIds = []): void
+    public function restoreStockForSale(int $restaurantId, int $productId, int $quantity, ?int $orderId = null, array $modifierIds = [], ?int $userId = null): void
     {
         $product = Product::with('ingredients')->findOrFail($productId);
 
@@ -257,7 +257,7 @@ class StockService
             $this->recordMovement([
                 'restaurant_id' => $restaurantId,
                 'product_id' => $line['product']->id,
-                'user_id' => auth()->id(),
+                'user_id' => $userId ?? auth()->id(),
                 'type' => 'ENTRADA',
                 'quantity' => $line['quantity'],
                 'reason' => 'Reversión venta (item eliminado/reemplazado)',

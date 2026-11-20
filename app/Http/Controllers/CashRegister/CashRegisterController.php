@@ -161,6 +161,7 @@ class CashRegisterController extends Controller
             'cash_register_id' => 'required|exists:cash_registers,id',
             'initial_amount' => 'required|numeric|min:0',
         ]);
+        $this->autorizarRestaurante(CashRegister::query()->whereKey($validated['cash_register_id'])->value('restaurant_id'));
 
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated['user_id'] = auth()->id();
@@ -176,6 +177,8 @@ class CashRegisterController extends Controller
      */
     public function session(CashRegisterSession $session)
     {
+        $this->autorizarRestaurante($session->restaurant_id);
+
         $session->load([
             'cashRegister',
             'user',
@@ -211,6 +214,8 @@ class CashRegisterController extends Controller
      */
     public function closeSession(Request $request, CashRegisterSession $session)
     {
+        $this->autorizarRestaurante($session->restaurant_id);
+
         $validated = $request->validate([
             'final_amount' => 'required|numeric|min:0',
             'notes' => 'nullable|string',
@@ -227,6 +232,8 @@ class CashRegisterController extends Controller
      */
     public function processPayment(Request $request, Order $order)
     {
+        $this->autorizarRestaurante($order->restaurant_id);
+
         $validated = $request->validate([
             'cash_register_session_id' => 'required|exists:cash_register_sessions,id',
             'payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA',
@@ -241,6 +248,7 @@ class CashRegisterController extends Controller
             return back()->with('error', 'El monto excede el total pendiente');
         }
 
+        $this->autorizarRestaurante(CashRegisterSession::query()->whereKey($validated['cash_register_session_id'])->value('restaurant_id'));
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated['order_id'] = $order->id;
         $validated['user_id'] = auth()->id();
@@ -254,6 +262,15 @@ class CashRegisterController extends Controller
         }
 
         return back()->with('success', 'Pago registrado exitosamente');
+    }
+
+    /**
+     * Corta con 403 si el recurso es de otro restaurante. El superadmin ve todo.
+     */
+    private function autorizarRestaurante(?int $restaurantId): void
+    {
+        $usuario = auth()->user();
+        abort_unless($usuario && ($usuario->isSuperAdmin() || (int) $restaurantId === (int) $usuario->restaurant_id), 403, 'No tienes acceso a esta caja');
     }
 
     /**
