@@ -28,10 +28,10 @@ class PrivacyPolicyController extends Controller
     private function payload(): array
     {
         return [
-            'appName' => 'Al Toque',
-            'packageName' => 'com.conurbania.app',
-            'developerName' => 'Santi Mansilla',
-            'contactEmail' => 'samansilla.998@gmail.com',
+            'appName' => (string) config('app.brand.name'),
+            'packageName' => (string) config('app.legal.package_name'),
+            'developerName' => (string) config('app.legal.developer'),
+            'contactEmail' => (string) config('app.legal.contact_email'),
             'effectiveDate' => '16 de septiembre de 2026',
             'lastUpdated' => '16 de septiembre de 2026',
             'webUrl' => rtrim((string) config('app.url'), '/').'/privacidad',

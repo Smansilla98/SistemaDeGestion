@@ -17,6 +17,12 @@ use Illuminate\View\View;
 
 class EntryController extends Controller
 {
+    public function __construct()
+    {
+        // Instalaciones de cliente apagan la entrada demo (DEMO_ENTRY_ENABLED=false).
+        abort_unless(config('app.demo_entry', true), 404);
+    }
+
     public function choose(): View
     {
         return view('entry.choose');

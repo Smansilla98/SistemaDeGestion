@@ -70,9 +70,11 @@ Route::get('/privacidad.pdf', [PrivacyPolicyController::class, 'pdf'])->name('pr
 
 // Portada pública: presenta el sistema a quien no inició sesión.
 Route::get('/', function () {
-    return auth()->check()
-        ? redirect()->route('dashboard')
-        : view('landing');
+    if (auth()->check()) {
+        return redirect()->route('dashboard');
+    }
+
+    return config('app.landing', true) ? view('landing') : redirect()->route('login');
 })->name('home');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');

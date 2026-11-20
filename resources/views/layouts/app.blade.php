@@ -34,7 +34,7 @@
     <meta name="restaurant-id" content="{{ auth()->check() ? auth()->user()->restaurant_id : '' }}">
     <meta name="route-name" content="{{ \Illuminate\Support\Facades\Route::currentRouteName() }}">
     <meta name="user-role" content="{{ auth()->check() ? auth()->user()->role : '' }}">
-    <title>@yield('title', 'Al Toque')</title>
+    <title>@yield('title', \App\Support\Branding::name())</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
@@ -444,7 +444,7 @@
             <button type="button" class="btn btn-g btn-sm d-md-none me-2" id="novaSidebarToggle" onclick="toggleSidebar()" aria-label="Abrir menú de navegación" aria-controls="novaSidebar" aria-expanded="false">
                 <i class="bi bi-list"></i>
             </button>
-            <span class="tb-title">@yield('title', 'Al Toque')</span>
+            <span class="tb-title">@yield('title', \App\Support\Branding::name())</span>
             <div class="tb-sp"></div>
             @auth
             @php

@@ -8,17 +8,17 @@ class Branding
 {
     public static function name(): string
     {
-        return (string) config('app.brand.name', config('app.name', 'Al Toque'));
+        return (string) config('app.brand.name', config('app.name'));
     }
 
     public static function tagline(): string
     {
-        return (string) config('app.brand.tagline', 'Gestión gastronómica simple.');
+        return (string) config('app.brand.tagline', '');
     }
 
     public static function modulesLine(): string
     {
-        return (string) config('app.brand.modules', 'Comandas · Mesas · Cocina · Caja · Stock');
+        return (string) config('app.brand.modules', '');
     }
 
     /**
@@ -40,10 +40,11 @@ class Branding
             '#24160f' => '#16343b',
         ];
         $stored = is_array($settings['colors'] ?? null) ? $settings['colors'] : [];
+        $default = (array) config('app.brand.palette', []);
         $colors = [
-            'primary' => (string) ($stored['primary'] ?? '#4e8d99'),
-            'secondary' => (string) ($stored['secondary'] ?? '#2a5c68'),
-            'accent' => (string) ($stored['accent'] ?? '#c94a2d'),
+            'primary' => (string) ($stored['primary'] ?? $default['primary'] ?? '#4e8d99'),
+            'secondary' => (string) ($stored['secondary'] ?? $default['secondary'] ?? '#2a5c68'),
+            'accent' => (string) ($stored['accent'] ?? $default['accent'] ?? '#c94a2d'),
         ];
         foreach (['primary', 'secondary'] as $key) {
             $needle = strtolower($colors[$key]);

@@ -1,5 +1,8 @@
 <?php
 
+// Perfil de la instalación (profiles/<INSTALL_PROFILE>.php). El .env puede sobrescribir cada valor.
+$install = require __DIR__.'/install.php';
+
 return [
 
     /*
@@ -13,13 +16,13 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Al Toque'),
+    'name' => env('APP_NAME', $install['brand']['name']),
 
     /*
     | Elección de entrada (demo completo o recorrido por módulos) para admin y superadmin.
     | Pensada para el demo público; una instalación de cliente la apaga.
     */
-    'demo_entry' => (bool) env('DEMO_ENTRY_ENABLED', true),
+    'demo_entry' => (bool) env('DEMO_ENTRY_ENABLED', $install['demo_entry']),
 
     /*
     |--------------------------------------------------------------------------
@@ -33,11 +36,28 @@ return [
     */
 
     'brand' => [
-        'name' => env('APP_BRAND_NAME', 'Al Toque'),
-        'tagline' => 'Gestión gastronómica simple.',
-        'modules' => 'Comandas · Mesas · Cocina · Caja · Stock',
-        'logo' => env('APP_LOGO', ''),
+        'name' => env('APP_BRAND_NAME', $install['brand']['name']),
+        'tagline' => env('APP_BRAND_TAGLINE', $install['brand']['tagline']),
+        'modules' => env('APP_BRAND_MODULES', $install['brand']['modules']),
+        'logo' => env('APP_LOGO', $install['brand']['logo']),
+        // Paleta por defecto de la instalación (los restaurantes pueden sobrescribirla en su configuración).
+        'palette' => [
+            'primary' => env('APP_BRAND_PRIMARY', $install['brand']['palette']['primary']),
+            'secondary' => env('APP_BRAND_SECONDARY', $install['brand']['palette']['secondary']),
+            'accent' => env('APP_BRAND_ACCENT', $install['brand']['palette']['accent']),
+        ],
     ],
+
+    /*
+    | Portada pública en "/" (presentación del sistema para quien no inició sesión).
+    | Una instalación de cliente la apaga: "/" va directo al login.
+    */
+    'landing' => (bool) env('APP_LANDING_ENABLED', $install['landing']),
+
+    /*
+    | Datos legales y de contacto (política de privacidad). Vienen del perfil.
+    */
+    'legal' => $install['legal'],
 
     /*
     |--------------------------------------------------------------------------
