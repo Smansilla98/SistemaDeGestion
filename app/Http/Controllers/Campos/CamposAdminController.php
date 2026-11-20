@@ -18,6 +18,8 @@ class CamposAdminController extends Controller
     public const ENTIDADES = [
         'producto' => 'Productos',
         'taller' => 'Talleres',
+        'cliente' => 'Clientes',
+        'proveedor' => 'Proveedores',
     ];
 
     public function __construct(private readonly CamposService $campos) {}

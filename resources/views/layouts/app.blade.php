@@ -414,6 +414,16 @@
                 <span>Instalación</span>
             </a>
             @endif
+            @if($navUser && $navUser->isAdminLevel())
+            <a href="{{ route('directorio.index', 'clientes') }}" class="sb-link {{ request()->routeIs('directorio.*') ? 'active' : '' }}">
+                <i class="bi bi-people sb-ico"></i>
+                <span>Clientes y proveedores</span>
+            </a>
+            <a href="{{ route('campos.index') }}" class="sb-link {{ request()->routeIs('campos.*') ? 'active' : '' }}">
+                <i class="bi bi-ui-checks sb-ico"></i>
+                <span>Campos personalizados</span>
+            </a>
+            @endif
             @endif
             @endif
         </nav>

@@ -444,6 +444,17 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::put('/', [\App\Http\Controllers\Instalacion\InstallationSettingsController::class, 'update'])->name('update');
     });
 
+    // Directorio de clientes y proveedores (con campos personalizados).
+    Route::prefix('directorio/{tipo}')->name('directorio.')->where(['tipo' => 'clientes|proveedores'])
+        ->middleware('role:ADMIN,GERENTE,ENCARGADO,CAJERO')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Directorio\DirectorioController::class, 'index'])->name('index');
+            Route::get('/crear', [\App\Http\Controllers\Directorio\DirectorioController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\Directorio\DirectorioController::class, 'store'])->name('store');
+            Route::get('/{id}/editar', [\App\Http\Controllers\Directorio\DirectorioController::class, 'edit'])->whereNumber('id')->name('edit');
+            Route::put('/{id}', [\App\Http\Controllers\Directorio\DirectorioController::class, 'update'])->whereNumber('id')->name('update');
+            Route::delete('/{id}', [\App\Http\Controllers\Directorio\DirectorioController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        });
+
     // Campos personalizados que el admin define para productos y talleres.
     Route::prefix('campos')->name('campos.')->middleware('role:ADMIN,SUPERADMIN')->group(function () {
         Route::get('/', [\App\Http\Controllers\Campos\CamposAdminController::class, 'index'])->name('index');
