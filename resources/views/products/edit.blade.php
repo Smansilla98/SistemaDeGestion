@@ -144,6 +144,8 @@
                         </label>
                     </div>
 
+                    @include('products._campos-personalizados', ['camposPersonalizados' => $camposPersonalizados, 'valoresCampos' => $valoresCampos])
+
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{{ route('products.index', ['type' => $product->type]) }}" class="btn btn-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-primary">

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Models\Sector;
+use App\Services\Campos\CamposService;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
 use App\Traits\Auditable;
@@ -138,7 +139,9 @@ class ProductController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('products.create', compact('categories', 'suppliers', 'type'));
+        $camposPersonalizados = app(CamposService::class)->visibles('producto', $restaurantId, 'formulario');
+
+        return view('products.create', compact('categories', 'suppliers', 'type', 'camposPersonalizados'));
     }
 
     /**
@@ -159,7 +162,13 @@ class ProductController extends Controller
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated = $this->applyPricingPermissions($validated);
 
+        // Campos personalizados: se validan antes de crear el producto.
+        $camposService = app(CamposService::class);
+        $datosCampos = (array) $request->input('campos', []);
+        $camposService->validar('producto', $validated['restaurant_id'], $datosCampos);
+
         $product = Product::create($validated);
+        $camposService->guardar('producto', $validated['restaurant_id'], $product->id, $datosCampos);
 
         // Auditoría
         $this->auditCreate($product, $validated);
@@ -210,7 +219,11 @@ class ProductController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('products.edit', compact('product', 'categories', 'suppliers', 'insumos'));
+        $camposService = app(CamposService::class);
+        $camposPersonalizados = $camposService->visibles('producto', $restaurantId, 'formulario');
+        $valoresCampos = $camposService->valores('producto', $restaurantId, $product->id);
+
+        return view('products.edit', compact('product', 'categories', 'suppliers', 'insumos', 'camposPersonalizados', 'valoresCampos'));
     }
 
     /**
@@ -491,8 +504,14 @@ class ProductController extends Controller
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated = $this->applyPricingPermissions($validated, $product);
 
+        // Campos personalizados: se validan antes de tocar el producto.
+        $camposService = app(CamposService::class);
+        $datosCampos = (array) $request->input('campos', []);
+        $camposService->validar('producto', $validated['restaurant_id'], $datosCampos);
+
         $oldAttributes = $product->getAttributes();
         $product->update($validated);
+        $camposService->guardar('producto', $validated['restaurant_id'], $product->id, $datosCampos);
 
         // Auditoría
         $this->auditUpdate($product, $oldAttributes, $validated);
