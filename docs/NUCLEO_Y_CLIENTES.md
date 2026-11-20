@@ -35,7 +35,7 @@ Dos cosas a revisar antes de cualquier merge: Patuka borra `DetectMobile`, `Mobi
 ## Pasos
 
 1. **Congelar main como núcleo.** Ya está: el perfil, el panel de instalación y el alta limpia viven en la rama `config-por-entorno`. Falta mergearla a main después de correr la suite con base de test.
-2. **Base de test separada.** Agregar en `phpunit.xml` un `DB_DATABASE` de test. Hoy los tests con `RefreshDatabase` apuntan a la base de trabajo. Sin esto no se puede verificar ningún cambio de núcleo.
+2. **Base de test separada.** Hecho: la base `nucleo` corre en su propio contenedor (ver sección abajo). Los 210 tests pasan.
 3. **Migrar las ramas de cliente a perfil.** Para Conurbania y Patuka: mover marca y paleta a `profiles/`, y los cambios de dominio que sirven a todos a main. Cada cambio que pasa a main se prueba en la base de test. Después la rama de cliente queda con solo perfil, assets y código propio.
 4. **Paquete del núcleo.** Recién cuando el paso 3 esté hecho: extraer el núcleo a un paquete Composer privado, con tags semver (`v1.0.0`), y que cada cliente lo requiera. Se decide el nombre del paquete y el vendor.
 5. **Repos de cliente.** Un repo por cliente con `composer.json` que requiere el núcleo, perfil, assets y código propio. Para la app móvil, un repo o perfil de EAS por cliente, porque cada uno tiene su bundle id y su ficha en tiendas.
@@ -47,3 +47,12 @@ Dos cosas a revisar antes de cualquier merge: Patuka borra `DetectMobile`, `Mobi
 - Nombre y vendor del paquete del núcleo.
 - Si las ramas `Conurbania` y `Patuka` se reconstruyen desde main, o se mantienen como están hasta migrarlas.
 - Si la app móvil va en un solo repo con perfiles de EAS o en un repo por cliente.
+
+## Base de test del núcleo
+
+Los tests corren contra un MySQL propio, separado del servidor de otros proyectos (el del puerto 3306 es de DCAC y no se toca).
+
+- Contenedor: `nucleo-mysql` (`mysql:8.0`), publicado en `127.0.0.1:3307`, base `nucleo`.
+- Credenciales: en `.env.testing` (ignorado por git). Laravel lo lee cuando `APP_ENV=testing`.
+- Para recrearlo: `docker run -d --name nucleo-mysql -p 127.0.0.1:3307:3306 -e MYSQL_ROOT_PASSWORD=... -e MYSQL_DATABASE=nucleo -e MYSQL_USER=nucleo -e MYSQL_PASSWORD=... mysql:8.0`, y copiar la clave de usuario a `.env.testing`.
+- Correr todo: `php artisan test`. Último resultado: 210 tests, 1559 aserciones, todos pasando.
