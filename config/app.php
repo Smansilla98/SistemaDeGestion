@@ -55,6 +55,11 @@ return [
     'landing' => (bool) env('APP_LANDING_ENABLED', $install['landing']),
 
     /*
+    | Token para el alta por pantalla (/alta). En producción es obligatorio: sin token el alta no está disponible.
+    */
+    'install_token' => (string) env('INSTALL_TOKEN', ''),
+
+    /*
     | Datos legales y de contacto (política de privacidad). Vienen del perfil.
     */
     'legal' => $install['legal'],

@@ -80,6 +80,9 @@ it('me requiere bearer JWT', function () {
 });
 
 it('login demo responde mensaje amable sin tokens', function () {
+    // El login demo viene apagado por defecto: en esta prueba se enciende a propósito.
+    config(['demo_login.enabled' => true]);
+
     $res = $this->postJson('/api/auth/login', [
         'username' => 'demo',
         'password' => 'demo1234',

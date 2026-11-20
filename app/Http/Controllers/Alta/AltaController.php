@@ -20,16 +20,28 @@ class AltaController extends Controller
 {
     public function index(): View
     {
-        abort_unless(InstalacionService::estaVacia(), 404);
+        abort_unless(self::disponible(), 404);
 
         return view('alta.index', ['plantillas' => PerfilInstalacion::listar()]);
     }
 
+    /** Disponible sólo con la base vacía. En producción además exige INSTALL_TOKEN configurado. */
+    public static function disponible(): bool
+    {
+        if (! InstalacionService::estaVacia()) {
+            return false;
+        }
+
+        return config('app.env') !== 'production' || (string) config('app.install_token') !== '';
+    }
+
     public function store(Request $request, InstalacionService $instalacion): RedirectResponse
     {
-        abort_unless(InstalacionService::estaVacia(), 404);
+        abort_unless(self::disponible(), 404);
 
+        $token = (string) config('app.install_token');
         $datos = $request->validate([
+            'token' => [$token !== '' ? 'required' : 'nullable', 'string', 'max:255'],
             'plantilla' => ['required', 'string', 'in:'.implode(',', array_keys(PerfilInstalacion::listar()))],
             'nombre' => ['required', 'string', 'max:255'],
             'usuario' => ['required', 'string', 'max:255', 'alpha_dash'],
@@ -40,6 +52,10 @@ class AltaController extends Controller
             'clave.confirmed' => 'Las dos claves no coinciden.',
             'clave.min' => 'La clave tiene que tener al menos 8 caracteres.',
         ]);
+
+        if ($token !== '' && ! hash_equals($token, (string) $datos['token'])) {
+            return back()->withInput()->withErrors(['token' => 'El token de instalación no es válido.']);
+        }
 
         try {
             $instalacion->crear(PerfilInstalacion::cargar($datos['plantilla']), [

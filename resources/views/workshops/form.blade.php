@@ -52,6 +52,7 @@
             <div class="form-text">Cambiar un horario no borra las clases ya creadas ni su asistencia.</div>
         </div>
     </div>
+    @include('partials.campos-personalizados', ['camposPersonalizados' => $camposPersonalizados, 'valoresCampos' => $valoresCampos])
     <button class="btn btn-primary">Guardar</button>
 </form>
 @endsection

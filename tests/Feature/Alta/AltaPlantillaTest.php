@@ -72,3 +72,31 @@ it('rechaza una plantilla inexistente y claves que no coinciden', function () {
 
     expect(Restaurant::query()->count())->toBe(0);
 });
+
+it('en producción sin INSTALL_TOKEN el alta no está disponible', function () {
+    config(['app.env' => 'production']);
+    config(['app.install_token' => '']);
+
+    expect(\App\Http\Controllers\Alta\AltaController::disponible())->toBeFalse();
+
+    $this->get(route('alta.index'))->assertNotFound();
+    $this->post(route('alta.store'), datosDeAlta())->assertNotFound();
+    expect(Restaurant::query()->count())->toBe(0);
+});
+
+it('en producción el alta exige el token configurado', function () {
+    config(['app.env' => 'production']);
+    config(['app.install_token' => 'token-de-prueba-largo']);
+
+    expect(\App\Http\Controllers\Alta\AltaController::disponible())->toBeTrue();
+
+    $this->get(route('alta.index'))->assertOk()->assertSee('Token de instalación');
+
+    $this->post(route('alta.store'), datosDeAlta(['token' => 'incorrecto']))
+        ->assertSessionHasErrors('token');
+    expect(Restaurant::query()->count())->toBe(0);
+
+    $this->post(route('alta.store'), datosDeAlta(['token' => 'token-de-prueba-largo']))
+        ->assertRedirect(route('login'));
+    expect(Restaurant::query()->count())->toBe(1);
+});

@@ -8,6 +8,14 @@
 <form method="POST" action="{{ route('alta.store') }}">
     @csrf
 
+    @if(config('app.install_token') !== '')
+        <div class="mb-3">
+            <label class="form-label" for="token">Token de instalación</label>
+            <input class="form-control" type="password" id="token" name="token" required>
+            @error('token')<div class="text-danger small">{{ $message }}</div>@enderror
+        </div>
+    @endif
+
     <h6 class="mb-2">¿Qué tipo de negocio es?</h6>
     <div class="row g-2 mb-3">
         @foreach($plantillas as $clave => $p)

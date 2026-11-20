@@ -20,6 +20,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Datos de demo con clave fija: nunca en producción salvo que se active a propósito.
+        if (app()->environment('production') && ! filter_var(env('ALLOW_DEMO_SEED', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->command?->warn('Seeder de demo omitido en producción. Para una instalación nueva usá: php artisan app:install');
+
+            return;
+        }
+
         // Crear restaurante de ejemplo
         $restaurant = Restaurant::create([
             'name' => 'Restaurante Ejemplo',

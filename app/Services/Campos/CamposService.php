@@ -9,6 +9,7 @@ use App\Models\CampoValor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -96,6 +97,12 @@ final class CamposService
                 'activo' => true,
             ],
         );
+    }
+
+    /** Desactiva un campo de la organización (deja de aparecer, pero sus valores guardados se conservan). */
+    public function desactivar(int $restaurantId, int $definicionId): void
+    {
+        CampoDefinicion::query()->where('restaurant_id', $restaurantId)->whereKey($definicionId)->update(['activo' => false]);
     }
 
     /**
@@ -220,7 +227,8 @@ final class CamposService
                 $reglas[] = 'boolean';
                 break;
             case 'lista':
-                $reglas[] = 'in:'.implode(',', array_map('strval', $campo->opciones ?? []));
+                // Rule::in con array: las opciones pueden llevar comas.
+                $reglas[] = Rule::in(array_map('strval', $campo->opciones ?? []));
                 break;
         }
 

@@ -444,6 +444,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::put('/', [\App\Http\Controllers\Instalacion\InstallationSettingsController::class, 'update'])->name('update');
     });
 
+    // Campos personalizados que el admin define para productos y talleres.
+    Route::prefix('campos')->name('campos.')->middleware('role:ADMIN,SUPERADMIN')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Campos\CamposAdminController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\Campos\CamposAdminController::class, 'store'])->name('store');
+        Route::post('/{definicion}/desactivar', [\App\Http\Controllers\Campos\CamposAdminController::class, 'desactivar'])->name('desactivar');
+    });
+
     Route::prefix('reports')->name('reports.')->middleware('role:ADMIN,GERENTE,CAJERO')->group(function () {
         Route::get('/', [\App\Http\Controllers\Report\ReportController::class, 'index'])->name('index');
         Route::get('/sales', [\App\Http\Controllers\Report\ReportController::class, 'sales'])->name('sales');

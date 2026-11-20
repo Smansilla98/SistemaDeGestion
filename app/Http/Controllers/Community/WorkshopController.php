@@ -57,7 +57,13 @@ class WorkshopController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('workshops.create');
-        $workshop = Workshop::query()->create($this->validated($request) + ['restaurant_id' => $this->org()]);
+        $datos = $this->validated($request);
+        $campos = app(\App\Services\Campos\CamposService::class);
+        $datosCampos = (array) $request->input('campos', []);
+        $campos->validar('taller', $this->org(), $datosCampos);
+
+        $workshop = Workshop::query()->create($datos + ['restaurant_id' => $this->org()]);
+        $campos->guardar('taller', $this->org(), $workshop->id, $datosCampos);
         $this->syncSchedules($workshop, $request);
         $n = $this->service->syncUpcomingSessions($workshop);
 
@@ -76,7 +82,12 @@ class WorkshopController extends Controller
     {
         $this->ensureOrg($workshop);
         $this->requirePermission('workshops.update');
+        $campos = app(\App\Services\Campos\CamposService::class);
+        $datosCampos = (array) $request->input('campos', []);
+        $campos->validar('taller', $this->org(), $datosCampos);
+
         $workshop->update($this->validated($request));
+        $campos->guardar('taller', $this->org(), $workshop->id, $datosCampos);
         $this->syncSchedules($workshop, $request);
         $n = $this->service->syncUpcomingSessions($workshop);
 
@@ -354,6 +365,8 @@ class WorkshopController extends Controller
             'rules' => DistributionRule::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'categories' => \App\Models\ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'schedules' => $workshop->exists ? $workshop->schedules()->get() : collect(),
+            'camposPersonalizados' => app(\App\Services\Campos\CamposService::class)->visibles('taller', $this->org(), 'formulario'),
+            'valoresCampos' => $workshop->exists ? app(\App\Services\Campos\CamposService::class)->valores('taller', $this->org(), $workshop->id) : [],
         ];
     }
 }
