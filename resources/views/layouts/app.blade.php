@@ -409,6 +409,10 @@
                 <i class="bi bi-speedometer2 sb-ico"></i>
                 <span>Monitor de módulos</span>
             </a>
+            <a href="{{ route('instalacion.index') }}" class="sb-link {{ request()->routeIs('instalacion.*') ? 'active' : '' }}">
+                <i class="bi bi-sliders sb-ico"></i>
+                <span>Instalación</span>
+            </a>
             @endif
             @endif
             @endif

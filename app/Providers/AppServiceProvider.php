@@ -44,6 +44,9 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale('es');
         date_default_timezone_set(config('app.timezone'));
 
+        // Ajustes de la instalación editados desde el panel (ver App\Support\InstallationSettings).
+        \App\Support\InstallationSettings::aplicar();
+
         // Tipos estables para ingresos/gastos y repartos por actividad (no se fuerza en el resto).
         \Illuminate\Database\Eloquent\Relations\Relation::morphMap([
             'workshop' => \App\Models\Workshop::class,

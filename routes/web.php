@@ -425,6 +425,16 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/', [\App\Http\Controllers\ModuleUsage\ModuleUsageController::class, 'updateLicenses'])->name('update');
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | Ajustes de la instalación: marca, paleta, portada, módulos por defecto y datos legales (solo SUPERADMIN)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('instalacion')->name('instalacion.')->middleware('role:SUPERADMIN')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Instalacion\InstallationSettingsController::class, 'index'])->name('index');
+        Route::put('/', [\App\Http\Controllers\Instalacion\InstallationSettingsController::class, 'update'])->name('update');
+    });
+
     Route::prefix('reports')->name('reports.')->middleware('role:ADMIN,GERENTE,CAJERO')->group(function () {
         Route::get('/', [\App\Http\Controllers\Report\ReportController::class, 'index'])->name('index');
         Route::get('/sales', [\App\Http\Controllers\Report\ReportController::class, 'sales'])->name('sales');
