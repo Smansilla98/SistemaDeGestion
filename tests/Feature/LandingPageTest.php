@@ -12,6 +12,9 @@ class LandingPageTest extends TestCase
 
     public function test_invitado_ve_la_portada_con_acceso_al_login(): void
     {
+        // Con datos la instalación ya existe: la raíz muestra la portada (sin datos va al alta).
+        \App\Models\Restaurant::factory()->create(['is_active' => true]);
+
         $this->get('/')
             ->assertOk()
             ->assertSee('Todo el servicio en un solo sistema')

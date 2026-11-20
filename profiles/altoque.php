@@ -5,6 +5,8 @@
  * Ver profiles/_plantilla.php para armar uno nuevo.
  */
 return [
+    'descripcion' => 'Restaurante o bar con salón, comandas, cocina, caja y stock.',
+
     // Tipo de organización (ver Restaurant::KINDS).
     'kind' => 'RESTAURANTE',
 
@@ -28,6 +30,14 @@ return [
     // Módulos habilitados al crear la organización con app:install. Las claves salen de config/sellable_modules.php.
     'modules' => [
         'enabled' => ['tables', 'orders', 'kitchen', 'cash', 'catalog', 'stock', 'reports'],
+    ],
+
+    // Campos personalizados que la plantilla agrega a cada entidad (ver CamposService).
+    'campos' => [
+        'producto' => [
+            ['clave' => 'alergenos', 'etiqueta' => 'Alérgenos', 'tipo' => 'texto', 'visible_en' => ['formulario', 'ticket']],
+            ['clave' => 'vegano', 'etiqueta' => 'Apto vegano', 'tipo' => 'booleano', 'visible_en' => ['formulario', 'listado']],
+        ],
     ],
 
     // Datos que aparecen en la política de privacidad.

@@ -30,3 +30,13 @@ Cada instalación se define con un perfil en `profiles/<nombre>.php`. El núcleo
 - Los nombres de los módulos y sus precios siguen en `config/sellable_modules.php`.
 - Los roles y permisos siguen en `config/permissions.php` y `config/rbac.php`.
 - Los comandos de mantenimiento propios de un cliente (por ejemplo `conurbania:repair`) viven en el código.
+
+## Alta por pantalla (sin consola)
+
+Con la base vacía, `/` lleva a `/alta`: se elige el tipo de negocio (cada plantilla de `profiles/` que no empieza con `_`), se completa el administrador y se crea la instalación. Cuando ya hay datos, `/alta` responde 404.
+
+## Campos personalizados de la plantilla
+
+Una plantilla puede declarar `campos` por entidad (`producto`, `cliente`, ...). Al crear la instalación quedan como campos de ámbito PLANTILLA, y el cliente puede agregar o ajustar los suyos (ámbito INSTALACION), que pisan a los de la plantilla si comparten clave. Tipos: `texto`, `numero`, `fecha`, `booleano`, `lista`. Ejemplo: `profiles/lenceria.php`.
+
+Motor: `App\Services\Campos\CamposService`. Tablas: `campo_definiciones` y `campo_valores`.

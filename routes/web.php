@@ -70,12 +70,21 @@ Route::get('/privacidad.pdf', [PrivacyPolicyController::class, 'pdf'])->name('pr
 
 // Portada pública: presenta el sistema a quien no inició sesión.
 Route::get('/', function () {
+    // Instalación sin datos: primero el alta (tipo de negocio y administrador).
+    if (\App\Services\Instalacion\InstalacionService::estaVacia()) {
+        return redirect()->route('alta.index');
+    }
+
     if (auth()->check()) {
         return redirect()->route('dashboard');
     }
 
     return config('app.landing', true) ? view('landing') : redirect()->route('login');
 })->name('home');
+
+// Alta de una instalación nueva (sólo disponible mientras la base esté vacía).
+Route::get('/alta', [\App\Http\Controllers\Alta\AltaController::class, 'index'])->name('alta.index');
+Route::post('/alta', [\App\Http\Controllers\Alta\AltaController::class, 'store'])->middleware('throttle:10,1')->name('alta.store');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);

@@ -4,49 +4,33 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Models\Restaurant;
-use App\Models\User;
-use App\Services\ModuleLicenseService;
+use App\Services\Instalacion\InstalacionService;
+use App\Support\PerfilInstalacion;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use RuntimeException;
 
 /**
- * Alta limpia de una instalación nueva: crea la organización y su administrador según el perfil
- * (profiles/<INSTALL_PROFILE>.php). No carga datos de demo ni de ejemplo.
+ * Alta limpia de una instalación nueva desde la línea de comandos: crea la organización, la marca, los módulos,
+ * los campos de la plantilla y el administrador. No carga datos de demo.
  */
 class AppInstall extends Command
 {
     protected $signature = 'app:install
+        {--perfil= : Plantilla a usar (profiles/<nombre>.php). Por defecto, la de INSTALL_PROFILE}
         {--admin-usuario= : Usuario del administrador}
         {--admin-email= : Correo del administrador}
         {--admin-nombre= : Nombre del administrador (por defecto, "Administrador")}
         {--admin-clave= : Clave del administrador (si no se pasa, se pide sin mostrarla)}';
 
-    protected $description = 'Crea la organización y el administrador de una instalación nueva, según el perfil. Sin datos de demo.';
+    protected $description = 'Crea la organización y el administrador de una instalación nueva, según la plantilla. Sin datos de demo.';
 
-    public function handle(ModuleLicenseService $licencias): int
+    public function handle(InstalacionService $instalacion): int
     {
-        $perfil = (array) config('install', []);
-
-        $kind = (string) ($perfil['kind'] ?? '');
-        if (! array_key_exists($kind, Restaurant::KINDS)) {
-            $this->error("El perfil tiene un tipo de organización inválido: [{$kind}].");
-
-            return self::FAILURE;
-        }
-
-        $habilitados = array_values(array_unique((array) data_get($perfil, 'modules.enabled', [])));
-        $desconocidos = array_diff($habilitados, array_keys($licencias->catalog()));
-        if ($desconocidos !== []) {
-            $this->error('El perfil habilita módulos que no existen en config/sellable_modules.php: '.implode(', ', $desconocidos));
-
-            return self::FAILURE;
-        }
-
-        if (Restaurant::query()->exists() || User::query()->exists()) {
-            $this->error('La base ya tiene datos. app:install sólo sirve para una instalación vacía.');
+        try {
+            $perfil = $this->option('perfil') ? PerfilInstalacion::cargar((string) $this->option('perfil')) : (array) config('install', []);
+        } catch (RuntimeException $e) {
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
@@ -72,29 +56,16 @@ class AppInstall extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($perfil, $kind, $habilitados, $datos, $licencias): void {
-            $restaurante = Restaurant::query()->create([
-                'name' => (string) data_get($perfil, 'brand.name', config('app.name')),
-                'kind' => $kind,
-                'is_active' => true,
-            ]);
+        try {
+            $restaurante = $instalacion->crear($perfil, $datos);
+        } catch (RuntimeException $e) {
+            $this->error($e->getMessage());
 
-            $licencias->save($restaurante, array_fill_keys($habilitados, true));
+            return self::FAILURE;
+        }
 
-            User::query()->create([
-                'restaurant_id' => $restaurante->id,
-                'name' => $datos['nombre'],
-                'username' => $datos['usuario'],
-                'email' => $datos['email'],
-                'password' => Hash::make($datos['clave']),
-                'role' => User::ROLE_ADMIN,
-                'is_active' => true,
-            ]);
-        });
-
-        $this->info('Instalación creada: '.config('app.brand.name').' ('.Restaurant::KINDS[$kind].').');
+        $this->info('Instalación creada: '.$restaurante->name.'.');
         $this->line('Administrador: '.$datos['usuario'].' (rol ADMIN).');
-        $this->line('Módulos habilitados: '.(implode(', ', $habilitados) ?: 'ninguno').'.');
 
         return self::SUCCESS;
     }
