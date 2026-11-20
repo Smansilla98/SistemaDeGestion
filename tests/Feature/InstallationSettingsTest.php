@@ -93,3 +93,13 @@ it('un admin de organización no entra al panel de instalación', function () {
 
     $this->actingAs($admin)->get(route('instalacion.index'))->assertForbidden();
 });
+
+it('el superadmin ve la pantalla de instalación con todos sus campos', function () {
+    $org = Restaurant::factory()->create();
+    $super = orgUser($org, 'SUPERADMIN');
+
+    $this->actingAs($super)->get(route('instalacion.index'))
+        ->assertOk()
+        ->assertSee('name="brand__name"', false)
+        ->assertSee('name="modules__enabled[]"', false);
+});

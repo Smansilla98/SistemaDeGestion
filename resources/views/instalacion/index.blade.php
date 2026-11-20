@@ -5,7 +5,11 @@
 @section('content')
 @php
     use App\Http\Controllers\Instalacion\InstallationSettingsController as Ajustes;
-    $grupos = collect($campos)->groupBy('grupo');
+    // Agrupar conservando la clave de cada campo (groupBy de Collection la pierde).
+    $grupos = [];
+    foreach ($campos as $clave => $definicion) {
+        $grupos[$definicion['grupo']][$clave] = $definicion;
+    }
 @endphp
 
 <div class="row mb-4">
