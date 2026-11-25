@@ -87,6 +87,20 @@ jobs:
           DB_PASSWORD: root
         run: php artisan test
 
+      - name: Migraciones sobre datos (fresh + seed, revertir y reaplicar las últimas)
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan migrate:rollback --step=3 --force
+          php artisan migrate --force
+          php artisan migrate:status | grep -c Pending | grep -qx 0
+
   e2e:
     # Navegador real contra la app: login, celular sin scroll lateral, menú, errores de JS.
     runs-on: ubuntu-latest
