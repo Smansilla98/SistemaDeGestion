@@ -1,8 +1,9 @@
+# Stack local. Secretos y puertos salen de .env (ver .env.example). Ningún secreto va en este archivo.
 services:
   nginx:
     image: nginx:1.25-alpine
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8093}:80"
     volumes:
       - ./:/var/www/html:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
@@ -17,14 +18,14 @@ services:
       - ./:/var/www/html
     working_dir: /var/www/html
     environment:
-      APP_ENV: local
-      APP_DEBUG: "true"
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_DATABASE: restaurante
-      DB_USERNAME: laravel
-      DB_PASSWORD: secret
+      DB_DATABASE: ${DB_DATABASE:-restaurante}
+      DB_USERNAME: ${DB_USERNAME:-laravel}
+      DB_PASSWORD: ${DB_PASSWORD:?Definí DB_PASSWORD en .env}
     depends_on:
       mysql:
         condition: service_healthy
@@ -36,16 +37,17 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_DATABASE: restaurante
-      MYSQL_USER: laravel
-      MYSQL_PASSWORD: secret
-      MYSQL_ROOT_PASSWORD: rootsecret
+      MYSQL_DATABASE: ${DB_DATABASE:-restaurante}
+      MYSQL_USER: ${DB_USERNAME:-laravel}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Definí DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Definí DB_ROOT_PASSWORD en .env}
     ports:
-      - "33060:3306"
+      - "${COMPOSE_DB_HOST_PORT:-33070}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-prootsecret"]
+      # La clave de root se lee del entorno del contenedor, no se escribe en el archivo.
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
       retries: 20

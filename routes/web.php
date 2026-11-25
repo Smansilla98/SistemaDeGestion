@@ -87,7 +87,7 @@ Route::get('/alta', [\App\Http\Controllers\Alta\AltaController::class, 'index'])
 Route::post('/alta', [\App\Http\Controllers\Alta\AltaController::class, 'store'])->middleware('throttle:10,1')->name('alta.store');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login-web');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

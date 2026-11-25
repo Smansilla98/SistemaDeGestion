@@ -66,7 +66,7 @@ class DirectorioController extends Controller
         $this->campos->validar($cfg['entidad'], $restauranteId, $datosCampos);
 
         $registro = $cfg['modelo']::query()->create($datos + ['restaurant_id' => $restauranteId]);
-        $this->campos->guardar($cfg['entidad'], $restauranteId, $registro->id, $datosCampos);
+        $this->campos->guardar($cfg['entidad'], $restauranteId, $registro->getKey(), $datosCampos);
 
         return redirect()->route('directorio.index', $tipo)->with('success', $cfg['titulo'].': registro creado.');
     }
@@ -88,7 +88,7 @@ class DirectorioController extends Controller
         $this->campos->validar($cfg['entidad'], $restauranteId, $datosCampos);
 
         $registro->update($datos);
-        $this->campos->guardar($cfg['entidad'], $restauranteId, $registro->id, $datosCampos);
+        $this->campos->guardar($cfg['entidad'], $restauranteId, $registro->getKey(), $datosCampos);
 
         return redirect()->route('directorio.index', $tipo)->with('success', $cfg['titulo'].': registro actualizado.');
     }
@@ -155,7 +155,7 @@ class DirectorioController extends Controller
             'titulo' => $cfg['titulo'],
             'registro' => $registro,
             'camposPersonalizados' => $this->campos->visibles($cfg['entidad'], $restauranteId, 'formulario'),
-            'valoresCampos' => $registro->exists ? $this->campos->valores($cfg['entidad'], $restauranteId, $registro->id) : [],
+            'valoresCampos' => $registro->exists ? $this->campos->valores($cfg['entidad'], $restauranteId, $registro->getKey()) : [],
         ];
     }
 }

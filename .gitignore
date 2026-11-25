@@ -50,3 +50,6 @@ storage/*.key
 /tests/e2e/node_modules
 /tests/e2e/test-results
 /tests/e2e/report
+
+# node_modules en cualquier subcarpeta (ej. resources/opendesign/node_modules)
+node_modules/

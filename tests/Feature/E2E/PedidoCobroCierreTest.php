@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Category;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
+use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;

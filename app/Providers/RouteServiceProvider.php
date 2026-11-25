@@ -34,6 +34,16 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(15)->by($request->ip());
         });
 
+        // Login web: por IP (barridos) y por usuario intentado (no se prueba una clave contra una cuenta desde varias IPs).
+        RateLimiter::for('login-web', function (Request $request) {
+            $usuario = mb_strtolower(trim((string) $request->input('username')));
+
+            return [
+                Limit::perMinute(10)->by('login-ip:'.$request->ip()),
+                Limit::perMinute(5)->by('login-usuario:'.$usuario),
+            ];
+        });
+
         RateLimiter::for('jwt-api', function (Request $request) {
             return Limit::perMinute(120)->by($request->user()?->id ?: $request->ip());
         });

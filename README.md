@@ -17,6 +17,8 @@ Aplicación web para la operación completa de un restaurante: salón, pedidos, 
 
 > Entorno de demostración con datos de prueba. Podés crear, editar y borrar libremente.
 
+> Para levantar una demo propia en producción, definí `ALLOW_DEMO_SEED=true` y corré `php artisan db:seed`. Sin esa variable, el seeder no corre en producción. Para una instalación de cliente usá `php artisan app:install` (ver `docs/INSTALACION_NUEVA.md`).
+
 ---
 
 ## 📸 Capturas
