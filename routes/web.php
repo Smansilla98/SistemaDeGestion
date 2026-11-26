@@ -59,6 +59,7 @@ use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Order\OrderCreationController;
 use App\Http\Controllers\Order\OrderItemController;
 use App\Http\Controllers\Order\QuickOrderController;
+use App\Http\Controllers\Order\QuickOrderPaymentController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\Table\TableController;
 
@@ -200,12 +201,12 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
             Route::post('/', [QuickOrderController::class, 'storeQuickOrder'])->name('store');
             Route::get('/{order}', [QuickOrderController::class, 'showQuickOrder'])->name('show');
             Route::get('/{order}/close', [QuickOrderController::class, 'closeQuickOrder'])->name('close');
-            Route::post('/{order}/process-payment', [QuickOrderController::class, 'processQuickPayment'])->name('process-payment');
+            Route::post('/{order}/process-payment', [QuickOrderPaymentController::class, 'processQuickPayment'])->name('process-payment');
         });
 
         // Mantener ruta antigua para compatibilidad
         Route::get('/quick-order', [QuickOrderController::class, 'quickOrder'])->name('quick-order');
-        Route::post('/quick-order', [QuickOrderController::class, 'processQuickOrder'])->name('process-quick-order');
+        Route::post('/quick-order', [QuickOrderPaymentController::class, 'processQuickOrder'])->name('process-quick-order');
 
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
         Route::post('/{order}/items', [OrderItemController::class, 'addItem'])->name('add-item');
