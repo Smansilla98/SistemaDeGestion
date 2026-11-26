@@ -19,6 +19,7 @@ use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
 use App\Services\Pedidos\AgrupadorItemsPedido;
+use App\Services\Pedidos\PedidoRapidoConsultaService;
 use App\Services\PrintService;
 use App\Services\StockService;
 use Illuminate\Http\Request;
@@ -34,7 +35,8 @@ class OrderController extends Controller
     public function __construct(
         private OrderService $orderService,
         private PrintService $printService,
-        private AgrupadorItemsPedido $agrupador
+        private AgrupadorItemsPedido $agrupador,
+        private PedidoRapidoConsultaService $consultaRapida
     ) {}
 
     /**
@@ -608,33 +610,11 @@ class OrderController extends Controller
 
         $restaurantId = auth()->user()->restaurant_id;
 
-        // Obtener sesión de caja activa
-        $activeSession = CashRegisterSession::where('restaurant_id', $restaurantId)
-            ->where('status', 'ABIERTA')
-            ->first();
-
-        // Obtener pedidos rápidos activos (sin mesa, no cerrados)
-        $activeQuickOrders = Order::where('restaurant_id', $restaurantId)
-            ->whereNull('table_id')
-            ->whereNull('subsector_item_id')
-            ->where('status', '!=', Order::STATUS_CERRADO)
-            ->where('status', '!=', Order::STATUS_CANCELADO)
-            ->with(['user', 'items'])
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        // Obtener productos vendibles (no insumos) agrupados por categoría
-        $products = Product::where('restaurant_id', $restaurantId)
-            ->where('type', 'PRODUCT')
-            ->where('is_active', true)
-            ->with('category')
-            ->orderBy('name')
-            ->get()
-            ->groupBy(function ($product) {
-                return $product->category ? $product->category->name : 'Sin Categoría';
-            });
-
-        return view('orders.quick-order', compact('activeSession', 'activeQuickOrders', 'products'));
+        return view('orders.quick-order', [
+            'activeSession' => $this->consultaRapida->sesionCajaAbierta($restaurantId),
+            'activeQuickOrders' => $this->consultaRapida->pedidosActivos($restaurantId),
+            'products' => $this->consultaRapida->productosAgrupadosPorCategoria($restaurantId),
+        ]);
     }
 
     /**
@@ -644,33 +624,9 @@ class OrderController extends Controller
     {
         Gate::authorize('create', Order::class);
 
-        $restaurantId = auth()->user()->restaurant_id;
-
-        // Obtener pedidos rápidos activos (sin mesa, no cerrados)
-        $activeQuickOrders = Order::where('restaurant_id', $restaurantId)
-            ->whereNull('table_id')
-            ->whereNull('subsector_item_id')
-            ->where('status', '!=', Order::STATUS_CERRADO)
-            ->where('status', '!=', Order::STATUS_CANCELADO)
-            ->with(['user', 'items'])
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($order) {
-                return [
-                    'id' => $order->id,
-                    'number' => $order->number,
-                    'customer_name' => $order->customer_name,
-                    'user_name' => $order->user->name,
-                    'items_count' => $order->items->count(),
-                    'total' => $order->total,
-                    'status' => $order->status,
-                    'created_at' => $order->created_at->format('d/m/Y H:i'),
-                ];
-            });
-
         return response()->json([
             'success' => true,
-            'orders' => $activeQuickOrders,
+            'orders' => $this->consultaRapida->listadoApi(auth()->user()->restaurant_id),
         ]);
     }
 
@@ -681,31 +637,9 @@ class OrderController extends Controller
     {
         Gate::authorize('create', Order::class);
 
-        $restaurantId = auth()->user()->restaurant_id;
-
-        $customers = Order::where('restaurant_id', $restaurantId)
-            ->whereNull('table_id')
-            ->whereNull('subsector_item_id')
-            ->where('status', '!=', Order::STATUS_CERRADO)
-            ->where('status', '!=', Order::STATUS_CANCELADO)
-            ->whereNotNull('customer_name')
-            ->select('customer_name', 'id', 'number', 'total', 'status')
-            ->distinct()
-            ->orderBy('customer_name')
-            ->get()
-            ->map(function ($order) {
-                return [
-                    'id' => $order->id,
-                    'number' => $order->number,
-                    'customer_name' => $order->customer_name,
-                    'total' => $order->total,
-                    'status' => $order->status,
-                ];
-            });
-
         return response()->json([
             'success' => true,
-            'customers' => $customers,
+            'customers' => $this->consultaRapida->clientesApi(auth()->user()->restaurant_id),
         ]);
     }
 
@@ -724,29 +658,9 @@ class OrderController extends Controller
             ], 404);
         }
 
-        $order->load(['items.product.category', 'items.modifiers', 'user']);
-
         return response()->json([
             'success' => true,
-            'order' => [
-                'id' => $order->id,
-                'number' => $order->number,
-                'customer_name' => $order->customer_name,
-                'observations' => $order->observations,
-                'total' => $order->total,
-                'status' => $order->status,
-                'items' => $order->items->map(function ($item) {
-                    return [
-                        'product_id' => $item->product_id,
-                        'product_name' => $item->product->name,
-                        'quantity' => $item->quantity,
-                        'unit_price' => $item->unit_price,
-                        'subtotal' => $item->subtotal,
-                        'observations' => $item->observations,
-                        'modifiers' => $item->modifiers->pluck('id')->toArray(),
-                    ];
-                }),
-            ],
+            'order' => $this->consultaRapida->detalleApi($order),
         ]);
     }
 
@@ -879,16 +793,7 @@ class OrderController extends Controller
         $individualItems = $order->items;
 
         // Obtener productos para el modal de agregar items
-        $restaurantId = auth()->user()->restaurant_id;
-        $products = Product::where('restaurant_id', $restaurantId)
-            ->where('type', 'PRODUCT')
-            ->where('is_active', true)
-            ->with('category')
-            ->orderBy('name')
-            ->get()
-            ->groupBy(function ($product) {
-                return $product->category ? $product->category->name : 'Sin Categoría';
-            });
+        $products = $this->consultaRapida->productosAgrupadosPorCategoria(auth()->user()->restaurant_id);
 
         return view('orders.quick-show', compact('order', 'products', 'groupedItems', 'individualItems'));
     }
@@ -912,9 +817,7 @@ class OrderController extends Controller
 
         // Verificar sesión de caja activa
         $restaurantId = auth()->user()->restaurant_id;
-        $activeSession = CashRegisterSession::where('restaurant_id', $restaurantId)
-            ->where('status', 'ABIERTA')
-            ->first();
+        $activeSession = $this->consultaRapida->sesionCajaAbierta($restaurantId);
 
         if (! $activeSession) {
             return redirect()->route('orders.quick')
@@ -926,10 +829,7 @@ class OrderController extends Controller
         // Agrupar items por producto
         $groupedItems = $this->agrupador->agrupar($order->items);
 
-        $discountTypes = DiscountType::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
+        $discountTypes = $this->consultaRapida->tiposDescuentoActivos($restaurantId);
 
         return view('orders.quick-close', compact('order', 'activeSession', 'groupedItems', 'discountTypes'));
     }
