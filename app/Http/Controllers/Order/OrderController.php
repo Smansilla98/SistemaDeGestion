@@ -18,6 +18,7 @@ use App\Models\Printer;
 use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
+use App\Services\Pedidos\AgrupadorItemsPedido;
 use App\Services\PrintService;
 use App\Services\StockService;
 use Illuminate\Http\Request;
@@ -32,51 +33,9 @@ class OrderController extends Controller
 {
     public function __construct(
         private OrderService $orderService,
-        private PrintService $printService
+        private PrintService $printService,
+        private AgrupadorItemsPedido $agrupador
     ) {}
-
-    /**
-     * Agrupar items de un pedido por producto (sumando cantidades y subtotales)
-     */
-    protected function groupOrderItems($items)
-    {
-        $groupedItems = collect();
-
-        foreach ($items as $item) {
-            // Buscar si ya existe un item con el mismo product_id
-            $existingItemIndex = $groupedItems->search(function ($i) use ($item) {
-                return $i['product_id'] === $item->product_id;
-            });
-
-            if ($existingItemIndex !== false) {
-                // Si existe, sumar cantidad y subtotal
-                $existingItem = $groupedItems[$existingItemIndex];
-                $existingItem['quantity'] += $item->quantity;
-                $existingItem['subtotal'] += $item->subtotal;
-                $existingItem['order_item_ids'][] = $item->id;
-                // Mantener el precio unitario del primer item (no promediar)
-                // Si hay observaciones diferentes, combinarlas
-                if ($item->observations && $existingItem['observations'] !== $item->observations) {
-                    $existingItem['observations'] = ($existingItem['observations'] ? $existingItem['observations'].'; ' : '').$item->observations;
-                }
-                $groupedItems[$existingItemIndex] = $existingItem;
-            } else {
-                // Si no existe, agregarlo
-                $groupedItems->push([
-                    'product_id' => $item->product_id,
-                    'product' => $item->product,
-                    'quantity' => $item->quantity,
-                    'unit_price' => $item->unit_price,
-                    'subtotal' => $item->subtotal,
-                    'modifiers' => $item->modifiers,
-                    'observations' => $item->observations,
-                    'order_item_ids' => [$item->id],
-                ]);
-            }
-        }
-
-        return $groupedItems;
-    }
 
     /**
      * Mostrar lista de pedidos
@@ -261,7 +220,7 @@ class OrderController extends Controller
         $order->load(['table', 'user', 'items.product.category', 'items.modifiers', 'payments']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = $this->agrupador->agrupar($order->items);
 
         $products = Product::where('restaurant_id', $order->restaurant_id)
             ->where('is_active', true)
@@ -480,7 +439,7 @@ class OrderController extends Controller
         ]);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = $this->agrupador->agrupar($order->items);
 
         return view('orders.summary', compact('order', 'groupedItems'));
     }
@@ -914,7 +873,7 @@ class OrderController extends Controller
         $order->load(['user', 'items.product.category', 'items.modifiers', 'payments']);
 
         // Agrupar items por producto para mostrar en tabla
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = $this->agrupador->agrupar($order->items);
 
         // Items individuales para gestión de estados (sin agrupar)
         $individualItems = $order->items;
@@ -965,7 +924,7 @@ class OrderController extends Controller
         $order->load(['items.product.category', 'items.modifiers', 'user']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = $this->agrupador->agrupar($order->items);
 
         $discountTypes = DiscountType::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
