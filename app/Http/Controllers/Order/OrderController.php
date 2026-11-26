@@ -7,21 +7,17 @@ use App\Enums\OrderStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Exceptions\StaleOrderException;
 use App\Http\Controllers\Controller;
-use App\Jobs\PrintKitchenTicket;
 use App\Models\AuditLog;
-use App\Models\CashRegisterSession;
 use App\Models\DiscountType;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
-use App\Models\Printer;
 use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
 use App\Services\Pedidos\AgrupadorItemsPedido;
 use App\Services\Pedidos\PedidoRapidoConsultaService;
+use App\Services\Pedidos\PedidoRapidoService;
 use App\Services\PrintService;
-use App\Services\StockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -36,7 +32,8 @@ class OrderController extends Controller
         private OrderService $orderService,
         private PrintService $printService,
         private AgrupadorItemsPedido $agrupador,
-        private PedidoRapidoConsultaService $consultaRapida
+        private PedidoRapidoConsultaService $consultaRapida,
+        private PedidoRapidoService $pedidosRapidos
     ) {}
 
     /**
@@ -673,12 +670,7 @@ class OrderController extends Controller
 
         $restaurantId = auth()->user()->restaurant_id;
 
-        // Verificar sesión de caja activa
-        $activeSession = CashRegisterSession::where('restaurant_id', $restaurantId)
-            ->where('status', 'ABIERTA')
-            ->first();
-
-        if (! $activeSession) {
+        if (! $this->consultaRapida->sesionCajaAbierta($restaurantId)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Debes tener una sesión de caja abierta para realizar pedidos rápidos',
@@ -697,66 +689,24 @@ class OrderController extends Controller
             'items.*.observations' => 'nullable|string|max:500',
         ]);
 
-        $customerName = ! empty(trim((string) ($validated['customer_name'] ?? '')))
-            ? trim($validated['customer_name'])
-            : 'Pedido en la barra';
-
         try {
-            $orderData = [
-                'restaurant_id' => $restaurantId,
-                'user_id' => auth()->id(),
-                'table_id' => null,
-                'subsector_item_id' => null,
-                'table_session_id' => null,
-                'customer_name' => $customerName,
-                'observations' => $validated['observations'] ?? null,
-                'items' => $validated['items'],
-                'idempotency_key' => $validated['idempotency_key'] ?? null,
-            ];
-
-            $order = $this->orderService->createOrder($orderData);
-
-            // Recargar el pedido con sus relaciones
-            $order->load(['items.product', 'items.modifiers']);
-
-            $printMessage = '';
-            $printOk = true;
-            if ($request->boolean('send_to_kitchen')) {
-                try {
-                    $this->orderService->sendToKitchen($order);
-                    $printMessage = ' Pedido enviado a cocina.';
-                } catch (\Exception $e) {
-                    Log::warning('Error al enviar pedido rápido a cocina: '.$e->getMessage());
-                    $printMessage = ' Pedido creado. Error al enviar a cocina.';
-                }
-            }
-
-            // Impresión automática sin pedir permiso: enviar a la impresora configurada
-            try {
-                $printer = $this->printService->getPrinterForKitchenTicket($restaurantId);
-                if ($printer) {
-                    $this->printService->printKitchenTicket($order, $printer);
-                    $order->forceFill(['kitchen_printed_at' => now()])->saveQuietly();
-                    $printMessage .= ' Ticket enviado a la impresora.';
-                }
-            } catch (\Exception $e) {
-                $printOk = false;
-                Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                $printMessage .= ' Impresora falló: reintentá desde el ticket.';
-                DB::afterCommit(
-                    fn () => PrintKitchenTicket::dispatch($order->id)->onQueue('printing')
-                );
-            }
+            $resultado = $this->pedidosRapidos->crearDesdeBarra(
+                $restaurantId,
+                auth()->id(),
+                $validated,
+                $request->boolean('send_to_kitchen'),
+            );
+            $order = $resultado['order'];
 
             // Para órdenes rápidas: imprimir automáticamente desde /orders/{id}/print/item/{itemId}/ticket/auto
             $itemTicketUrls = $order->items->map(fn ($item) => route('orders.print.item-ticket.auto', [$order, $item]))->values()->all();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Pedido rápido creado exitosamente.'.$printMessage,
+                'message' => 'Pedido rápido creado exitosamente.'.$resultado['printMessage'],
                 'order_id' => $order->id,
                 'order_number' => $order->number,
-                'print_ok' => $printOk,
+                'print_ok' => $resultado['printOk'],
                 'kitchen_ticket_url' => $itemTicketUrls ? $itemTicketUrls[0] : route('orders.print.kitchen.auto', $order),
                 'item_ticket_urls' => $itemTicketUrls,
             ]);
@@ -855,9 +805,7 @@ class OrderController extends Controller
 
         // Verificar sesión de caja activa
         $restaurantId = auth()->user()->restaurant_id;
-        $activeSession = CashRegisterSession::where('restaurant_id', $restaurantId)
-            ->where('status', 'ABIERTA')
-            ->first();
+        $activeSession = $this->consultaRapida->sesionCajaAbierta($restaurantId);
 
         if (! $activeSession) {
             return response()->json([
@@ -884,88 +832,27 @@ class OrderController extends Controller
         }
 
         try {
-            return DB::transaction(function () use ($order, $validated, $activeSession, $restaurantId, $request) {
-                // Aplicar descuento si se seleccionó un tipo
-                if (! empty($validated['discount_type_id'])) {
-                    $discountType = DiscountType::find($validated['discount_type_id']);
-                    if ($discountType && $discountType->restaurant_id === $restaurantId) {
-                        $order->discount = $discountType->calculateDiscount($order->subtotal);
-                        $order->total = $order->subtotal - $order->discount;
-                        $order->save();
-                    }
-                }
+            $resultado = $this->pedidosRapidos->cobrar($order, $validated, $activeSession, $restaurantId, auth()->id());
 
-                // Calcular total
-                $totalAmount = (float) $order->total;
-                $totalPaid = (float) collect($validated['payments'])->sum('amount');
+            if (! $resultado['ok']) {
+                return response()->json(['success' => false, 'message' => $resultado['message']], 422);
+            }
 
-                // Validar que el total pagado sea mayor o igual al total
-                if ($totalPaid < $totalAmount - 0.01) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'El total pagado ($'.number_format($totalPaid, 2).') es menor al total a pagar ($'.number_format($totalAmount, 2).'). Faltan $'.number_format($totalAmount - $totalPaid, 2),
-                    ], 422);
-                }
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $resultado['successMessage'],
+                    'order_id' => $order->id,
+                    'order_number' => $order->number,
+                    'total' => $resultado['total'],
+                    'total_paid' => $resultado['totalPaid'],
+                    'change' => $resultado['change'] > 0.01 ? $resultado['change'] : 0,
+                    'print_url' => $resultado['printUrl'],
+                ]);
+            }
 
-                // Calcular cambio si hay excedente
-                $change = $totalPaid - $totalAmount;
-
-                // Registrar pagos
-                foreach ($validated['payments'] as $paymentData) {
-                    Payment::create([
-                        'restaurant_id' => $restaurantId,
-                        'order_id' => $order->id,
-                        'cash_register_session_id' => $activeSession->id,
-                        'user_id' => auth()->id(),
-                        'payment_method' => $paymentData['payment_method'],
-                        'amount' => $paymentData['amount'],
-                        'operation_number' => $paymentData['operation_number'] ?? null,
-                        'notes' => $paymentData['notes'] ?? 'Pedido rápido - '.$order->customer_name,
-                    ]);
-                }
-
-                // Cerrar el pedido
-                $this->orderService->closeOrder($order, false);
-
-                // Mensaje de éxito
-                $successMessage = 'Pago procesado exitosamente. Pedido cerrado.';
-                if ($change > 0.01) {
-                    $successMessage .= ' Cambio: $'.number_format($change, 2).'.';
-                }
-
-                // Imprimir ticket si hay impresora
-                $printUrl = null;
-                try {
-                    $printer = $this->printService->getPrinterByType($restaurantId, 'bar');
-                    if (! $printer) {
-                        $printer = Printer::where('restaurant_id', $restaurantId)
-                            ->where('is_active', true)
-                            ->first();
-                    }
-                    if ($printer) {
-                        $this->printService->printTicket($order, $printer);
-                        $printUrl = route('orders.print.ticket', $order);
-                    }
-                } catch (\Exception $printError) {
-                    Log::warning('Error al imprimir ticket de pedido rápido: '.$printError->getMessage());
-                }
-
-                if ($request->expectsJson() || $request->wantsJson()) {
-                    return response()->json([
-                        'success' => true,
-                        'message' => $successMessage,
-                        'order_id' => $order->id,
-                        'order_number' => $order->number,
-                        'total' => $totalAmount,
-                        'total_paid' => $totalPaid,
-                        'change' => $change > 0.01 ? $change : 0,
-                        'print_url' => $printUrl,
-                    ]);
-                }
-
-                return redirect()->route('orders.quick.show', $order)
-                    ->with('success', $successMessage);
-            });
+            return redirect()->route('orders.quick.show', $order)
+                ->with('success', $resultado['successMessage']);
         } catch (\Exception $e) {
             Log::error('Error al procesar pago de pedido rápido: '.$e->getMessage());
 
@@ -1021,179 +908,30 @@ class OrderController extends Controller
                 'payments_count' => count($validated['payments']),
             ]);
 
-            return DB::transaction(function () use ($validated, $request) {
-                $restaurantId = auth()->user()->restaurant_id;
-                $cashRegisterSession = CashRegisterSession::findOrFail($validated['cash_register_session_id']);
+            $resultado = $this->pedidosRapidos->procesarConsumoInmediato($restaurantId, auth()->id(), $validated);
 
-                // Verificar que la sesión esté abierta
-                if ($cashRegisterSession->status !== 'ABIERTA') {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'La sesión de caja no está abierta',
-                    ], 422);
-                }
+            if (! $resultado['ok']) {
+                return response()->json(['success' => false, 'message' => $resultado['message']], 422);
+            }
 
-                // Verificar que pertenezca al restaurante
-                if ($cashRegisterSession->restaurant_id !== $restaurantId) {
-                    abort(403, 'No tienes acceso a esta sesión de caja');
-                }
+            $order = $resultado['order'];
 
-                // Validar productos antes de crear el pedido
-                foreach ($validated['items'] as $itemData) {
-                    $product = Product::findOrFail($itemData['product_id']);
-                    if ($product->restaurant_id !== $restaurantId) {
-                        throw new \Exception("El producto '{$product->name}' no pertenece a este restaurante");
-                    }
-                    if (! $product->is_active) {
-                        throw new \Exception("El producto '{$product->name}' no está activo");
-                    }
-                    // Validar stock (producto con has_stock o receta con insumos)
-                    app(StockService::class)->ensureStockForSale($restaurantId, $product->id, (int) $itemData['quantity']);
-                }
-
-                // Crear pedido rápido atómico (sin mesa)
-                $orderData = [
-                    'restaurant_id' => $restaurantId,
-                    'user_id' => auth()->id(),
-                    'table_id' => null,
-                    'subsector_item_id' => null,
-                    'table_session_id' => null,
-                    'customer_name' => $validated['customer_name'],
-                    'observations' => 'Pedido rápido - Consumo inmediato',
-                    'items' => $validated['items'],
-                    'idempotency_key' => $validated['idempotency_key'] ?? null,
-                ];
-
-                $order = $this->orderService->createOrder($orderData);
-                Log::info('Pedido creado', ['order_id' => $order->id, 'order_number' => $order->number]);
-
-                $order->refresh();
-                $order->calculateTotal();
-                $order->refresh();
-
-                // Validar que el pedido tenga items
-                $itemsCount = $order->items()->count();
-                if ($itemsCount === 0) {
-                    Log::error('Pedido sin items', ['order_id' => $order->id]);
-                    $order->update(['status' => Order::STATUS_CANCELADO]);
-                    throw new \Exception('El pedido no tiene items. No se puede procesar.');
-                }
-
-                // Validar que el total del pedido sea mayor a 0
-                if ($order->total <= 0) {
-                    Log::error('Pedido con total inválido', [
-                        'order_id' => $order->id,
-                        'total' => $order->total,
-                        'items_count' => $itemsCount,
-                    ]);
-                    $order->update(['status' => Order::STATUS_CANCELADO]);
-                    throw new \Exception('El total del pedido debe ser mayor a 0.');
-                }
-
-                Log::info('Pedido validado correctamente', [
+            if ($request->expectsJson() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $resultado['successMessage'],
                     'order_id' => $order->id,
-                    'items_count' => $itemsCount,
+                    'order_number' => $order->number,
                     'total' => $order->total,
+                    'total_paid' => $resultado['totalPaid'],
+                    'change' => $resultado['change'] > 0.01 ? $resultado['change'] : 0,
+                    'kitchen_ticket_url' => route('orders.print.kitchen.auto', $order),
+                    'print_url' => route('orders.print.kitchen.auto', $order),
                 ]);
+            }
 
-                // Calcular total pagado
-                $totalPaid = collect($validated['payments'])->sum(function ($payment) {
-                    return (float) $payment['amount'];
-                });
-
-                // Validar que el total pagado sea válido
-                if ($totalPaid <= 0) {
-                    $order->update(['status' => Order::STATUS_CANCELADO]);
-
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'El total pagado debe ser mayor a 0.',
-                    ], 422);
-                }
-
-                $change = $totalPaid - $order->total;
-
-                // Validar que el pago sea suficiente
-                if ($totalPaid < $order->total - 0.01) {
-                    // Revertir pedido si el pago es insuficiente
-                    $order->update(['status' => Order::STATUS_CANCELADO]);
-
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'El total pagado ($'.number_format($totalPaid, 2).') es menor al total a pagar ($'.number_format((float) $order->total, 2).'). Faltan $'.number_format((float) $order->total - $totalPaid, 2),
-                    ], 422);
-                }
-
-                // Registrar pagos
-                foreach ($validated['payments'] as $index => $paymentData) {
-                    try {
-                        Payment::create([
-                            'restaurant_id' => $restaurantId,
-                            'order_id' => $order->id,
-                            'cash_register_session_id' => $cashRegisterSession->id,
-                            'user_id' => auth()->id(),
-                            'payment_method' => $paymentData['payment_method'],
-                            'amount' => $paymentData['amount'],
-                            'operation_number' => $paymentData['operation_number'] ?? null,
-                            'notes' => $paymentData['notes'] ?? 'Pedido rápido - Consumo inmediato',
-                        ]);
-                        Log::debug('Pago registrado', [
-                            'order_id' => $order->id,
-                            'payment_index' => $index,
-                            'method' => $paymentData['payment_method'],
-                            'amount' => $paymentData['amount'],
-                        ]);
-                    } catch (\Exception $e) {
-                        Log::error('Error al registrar pago', [
-                            'order_id' => $order->id,
-                            'payment_index' => $index,
-                            'error' => $e->getMessage(),
-                        ]);
-                        throw new \Exception('Error al registrar pago: '.$e->getMessage());
-                    }
-                }
-
-                // Cerrar el pedido inmediatamente
-                $order->update([
-                    'status' => Order::STATUS_CERRADO,
-                    'closed_at' => now(),
-                ]);
-
-                // Impresión automática sin pedir permiso: enviar a la impresora configurada
-                $printMessage = '';
-                try {
-                    $printer = $this->printService->getPrinterForKitchenTicket($restaurantId);
-                    if ($printer) {
-                        $this->printService->printKitchenTicket($order, $printer);
-                        $printMessage = ' Ticket enviado a la impresora.';
-                    }
-                } catch (\Exception $e) {
-                    Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                }
-
-                $successMessage = 'Pedido rápido procesado exitosamente.';
-                if ($change > 0.01) {
-                    $successMessage .= ' Cambio: $'.number_format($change, 2).'.';
-                }
-                $successMessage .= $printMessage;
-
-                if ($request->expectsJson() || $request->wantsJson()) {
-                    return response()->json([
-                        'success' => true,
-                        'message' => $successMessage,
-                        'order_id' => $order->id,
-                        'order_number' => $order->number,
-                        'total' => $order->total,
-                        'total_paid' => $totalPaid,
-                        'change' => $change > 0.01 ? $change : 0,
-                        'kitchen_ticket_url' => route('orders.print.kitchen.auto', $order),
-                        'print_url' => route('orders.print.kitchen.auto', $order),
-                    ]);
-                }
-
-                return redirect()->route('cash-register.session', $cashRegisterSession)
-                    ->with('success', $successMessage);
-            });
+            return redirect()->route('cash-register.session', $resultado['sesion'])
+                ->with('success', $resultado['successMessage']);
         } catch (\Exception $e) {
             Log::error('Error al procesar pedido rápido', [
                 'user_id' => auth()->id(),
