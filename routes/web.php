@@ -61,6 +61,7 @@ use App\Http\Controllers\Order\OrderItemController;
 use App\Http\Controllers\Order\QuickOrderController;
 use App\Http\Controllers\Order\QuickOrderPaymentController;
 use App\Http\Controllers\PrivacyPolicyController;
+use App\Http\Controllers\Table\TableCheckoutController;
 use App\Http\Controllers\Table\TableController;
 use App\Http\Controllers\Table\TableOrderController;
 
@@ -167,13 +168,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/{table}/orders', [TableOrderController::class, 'tableOrders'])->name('orders');
         Route::post('/{table}/orders', [TableOrderController::class, 'storeOrder'])->name('orders.store');
         Route::post('/subsector-items/{item}/orders', [TableOrderController::class, 'storeOrderFromSubsectorItem'])->name('subsector-items.orders.store');
-        Route::get('/{table}/close-summary', [TableController::class, 'closeSummary'])->name('close-summary');
-        Route::get('/{table}/consolidated-receipt', [TableController::class, 'consolidatedReceipt'])->name('consolidated-receipt');
-        Route::get('/{table}/print-consolidated-receipt', [TableController::class, 'printConsolidatedReceipt'])->name('print-consolidated-receipt');
-        Route::get('/{table}/print-consolidated-receipt-auto', [TableController::class, 'printConsolidatedReceiptAuto'])->name('print-consolidated-receipt-auto');
-        Route::get('/{table}/close', [TableController::class, 'showCloseTable'])->name('show-close');
-        Route::post('/{table}/close', [TableController::class, 'closeTable'])->name('close');
-        Route::post('/{table}/process-payment', [TableController::class, 'processPayment'])->name('process-payment');
+        Route::get('/{table}/close-summary', [TableCheckoutController::class, 'closeSummary'])->name('close-summary');
+        Route::get('/{table}/consolidated-receipt', [TableCheckoutController::class, 'consolidatedReceipt'])->name('consolidated-receipt');
+        Route::get('/{table}/print-consolidated-receipt', [TableCheckoutController::class, 'printConsolidatedReceipt'])->name('print-consolidated-receipt');
+        Route::get('/{table}/print-consolidated-receipt-auto', [TableCheckoutController::class, 'printConsolidatedReceiptAuto'])->name('print-consolidated-receipt-auto');
+        Route::get('/{table}/close', [TableCheckoutController::class, 'showCloseTable'])->name('show-close');
+        Route::post('/{table}/close', [TableCheckoutController::class, 'closeTable'])->name('close');
+        Route::post('/{table}/process-payment', [TableCheckoutController::class, 'processPayment'])->name('process-payment');
         Route::post('/', [TableController::class, 'store'])->name('store');
         Route::post('/layout', [TableController::class, 'updateLayout'])->name('update-layout');
         Route::post('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'store'])->name('reserve.store');
