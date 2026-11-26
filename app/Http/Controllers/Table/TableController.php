@@ -8,9 +8,8 @@ use App\Models\Payment;
 use App\Models\Sector;
 use App\Models\Table;
 use App\Models\TableSession;
-use App\Services\OrderService;
-use App\Services\PrintService;
 use App\Services\TableService;
+use App\Support\MensajeErrorSeguro;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -19,8 +18,6 @@ use Illuminate\Support\Facades\Log;
 class TableController extends Controller
 {
     public function __construct(
-        private OrderService $orderService,
-        private PrintService $printService,
         private TableService $tableService,
         private \App\Services\PaymentMethodConfigurationService $paymentMethods,
         private \App\Services\Mesas\SalonMesasService $salon,
@@ -41,287 +38,11 @@ class TableController extends Controller
     }
 
     /**
-     * Crear un pedido desde el modal de mesas (AJAX)
-     * POST /tables/{table}/orders
-     */
-    public function storeOrder(Request $request, Table $table)
-    {
-        if (! in_array(auth()->user()->role, Table::ORDER_TAKER_ROLES, true)) {
-            abort(403, 'No tienes permisos para crear pedidos');
-        }
-
-        // Asegurar restaurante
-        if ($table->restaurant_id !== auth()->user()->restaurant_id) {
-            abort(403, 'No tienes acceso a esta mesa');
-        }
-
-        // Sentar + pedir: si la mesa está libre, se ocupa y abre sesión acá
-        try {
-            $this->orderService->ensureTableReadyForOrder($table, (int) auth()->id());
-            $table->refresh();
-        } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => $e->getMessage() ?: 'No se pudo preparar la mesa.',
-            ], 422);
-        }
-
-        $session = TableSession::find($table->current_session_id);
-        if (! $session || ! $session->isOpen()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No se pudo abrir la sesión de la mesa. Reintentá.',
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'observations' => 'nullable|string',
-            'send_to_kitchen' => 'nullable|boolean',
-            'idempotency_key' => 'nullable|string|max:26',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.variant_id' => 'nullable|integer',
-            'items.*.quantity' => 'required|integer|min:1',
-            'items.*.observations' => 'nullable|string',
-        ]);
-
-        // Normalizar boolean
-        $validated['send_to_kitchen'] = $request->boolean('send_to_kitchen');
-
-        try {
-            $order = null;
-            $addedToExisting = false;
-
-            // Si la mesa ya tiene un pedido abierto, agregar ítems a ese pedido e imprimir solo los nuevos
-            if ($table->current_order_id) {
-                $existingOrder = Order::find($table->current_order_id);
-                if ($existingOrder && $existingOrder->table_id == $table->id
-                    && ! in_array($existingOrder->status, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])) {
-                    $order = $existingOrder;
-                    $addedToExisting = true;
-                }
-            }
-
-            if ($addedToExisting && $order) {
-                $newItems = [];
-                foreach ($validated['items'] as $itemData) {
-                    $newItems[] = $this->orderService->addItem($order, $itemData);
-                }
-                $order->load(['table', 'items.product', 'items.modifiers']);
-
-                // Imprimir solo un ticket por cada ítem nuevo (no el pedido completo)
-                if ($validated['send_to_kitchen']) {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    foreach ($newItems as $orderItem) {
-                        try {
-                            $this->printService->printItemTicket($order, $orderItem, $printer);
-                        } catch (\Exception $e) {
-                            Log::warning('Error al imprimir ticket ítem: '.$e->getMessage(), ['item_id' => $orderItem->id]);
-                        }
-                    }
-                }
-
-                return response()->json([
-                    'success' => true,
-                    'message' => count($newItems) > 1
-                        ? count($newItems).' ítems agregados. Se imprimieron solo los nuevos ítems en cocina.'
-                        : 'Ítem agregado. Se imprimió el ticket del nuevo ítem en cocina.',
-                    'order_id' => $order->id,
-                    'order_number' => $order->number,
-                    'added_to_existing' => true,
-                    'kitchen_ticket_url' => null,
-                    'comanda_url' => route('orders.print.comanda', $order),
-                ]);
-            }
-
-            // Pedido nuevo atómico (items en la misma transacción)
-            $order = $this->orderService->createOrder([
-                'restaurant_id' => auth()->user()->restaurant_id,
-                'table_id' => $table->id,
-                'user_id' => auth()->id(),
-                'observations' => $validated['observations'] ?? null,
-                'items' => $validated['items'],
-                'idempotency_key' => $validated['idempotency_key'] ?? null,
-                'ensure_table_occupied' => true,
-            ]);
-
-            $order->load(['table', 'items.product', 'items.modifiers']);
-
-            $printOk = true;
-            if ($validated['send_to_kitchen']) {
-                try {
-                    $this->orderService->sendToKitchen($order);
-                } catch (\Throwable $e) {
-                    Log::warning('sendToKitchen: '.$e->getMessage(), ['order_id' => $order->id]);
-                }
-                try {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    if ($printer) {
-                        $this->printService->printKitchenTicket($order, $printer);
-                        $order->forceFill(['kitchen_printed_at' => now()])->saveQuietly();
-                    }
-                } catch (\Exception $e) {
-                    $printOk = false;
-                    Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                    DB::afterCommit(fn () => \App\Jobs\PrintKitchenTicket::dispatch($order->id)->onQueue('printing'));
-                }
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => $printOk
-                    ? 'Pedido creado. Ticket enviado a la impresora.'
-                    : 'Pedido creado. La impresora falló: se reintentará; podés reimprimir desde el pedido.',
-                'order_id' => $order->id,
-                'order_number' => $order->number,
-                'added_to_existing' => false,
-                'print_ok' => $printOk,
-                'kitchen_ticket_url' => route('orders.print.kitchen.auto', $order),
-                'comanda_url' => route('orders.print.comanda', $order),
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error al crear pedido desde mesa', ['error' => $e->getMessage(), 'exception' => $e::class]);
-
-            return response()->json([
-                'success' => false,
-                'message' => $this->safeErrorMessage($e, 'No pudimos abrir el pedido. Reintentá en unos segundos.'),
-            ], 422);
-        }
-    }
-
-    /**
      * Mostrar layout visual de mesas
      */
     public function layout(Request $request, ?int $sectorId = null)
     {
         return view('tables.layout', $this->salon->datosPlano(auth()->user()->restaurant_id, $sectorId));
-    }
-
-    /**
-     * Crear pedido desde un item de subsector
-     */
-    public function storeOrderFromSubsectorItem(Request $request, \App\Models\SubsectorItem $item)
-    {
-        if (! in_array(auth()->user()->role, Table::ORDER_TAKER_ROLES, true)) {
-            abort(403, 'No tienes permisos para crear pedidos');
-        }
-
-        // Asegurar restaurante
-        if ($item->subsector->restaurant_id !== auth()->user()->restaurant_id) {
-            abort(403, 'No tienes acceso a este elemento');
-        }
-
-        if ($item->status !== \App\Models\SubsectorItem::STATUS_OCUPADA && $item->status !== \App\Models\SubsectorItem::STATUS_LIBRE) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Solo se pueden tomar pedidos en elementos libres u ocupados.',
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'observations' => 'nullable|string',
-            'send_to_kitchen' => 'nullable|boolean',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.variant_id' => 'nullable|integer',
-            'items.*.quantity' => 'required|integer|min:1',
-            'items.*.observations' => 'nullable|string',
-        ]);
-
-        // Normalizar boolean
-        $validated['send_to_kitchen'] = $request->boolean('send_to_kitchen');
-
-        try {
-            $order = null;
-            $addedToExisting = false;
-
-            if ($item->current_order_id) {
-                $existingOrder = Order::find($item->current_order_id);
-                if ($existingOrder && $existingOrder->subsector_item_id == $item->id
-                    && ! in_array($existingOrder->status, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])) {
-                    $order = $existingOrder;
-                    $addedToExisting = true;
-                }
-            }
-
-            if ($addedToExisting && $order) {
-                $newItems = [];
-                foreach ($validated['items'] as $itemData) {
-                    $newItems[] = $this->orderService->addItem($order, $itemData);
-                }
-                $order->load(['subsectorItem.subsector', 'items.product', 'items.modifiers']);
-
-                if ($validated['send_to_kitchen']) {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    foreach ($newItems as $orderItem) {
-                        try {
-                            $this->printService->printItemTicket($order, $orderItem, $printer);
-                        } catch (\Exception $e) {
-                            Log::warning('Error al imprimir ticket ítem: '.$e->getMessage(), ['item_id' => $orderItem->id]);
-                        }
-                    }
-                }
-
-                return response()->json([
-                    'success' => true,
-                    'message' => count($newItems) > 1
-                        ? count($newItems).' ítems agregados. Se imprimieron solo los nuevos ítems en cocina.'
-                        : 'Ítem agregado. Se imprimió el ticket del nuevo ítem en cocina.',
-                    'order_id' => $order->id,
-                    'order_number' => $order->number,
-                    'added_to_existing' => true,
-                    'kitchen_ticket_url' => null,
-                    'comanda_url' => route('orders.print.comanda', $order),
-                ]);
-            }
-
-            $data = [
-                'restaurant_id' => auth()->user()->restaurant_id,
-                'subsector_item_id' => $item->id,
-                'user_id' => auth()->id(),
-                'observations' => $validated['observations'] ?? null,
-                'items' => $validated['items'],
-            ];
-            $order = $this->orderService->createOrder($data);
-
-            foreach ($data['items'] as $itemData) {
-                $this->orderService->addItem($order, $itemData);
-            }
-
-            $order->load(['subsectorItem.subsector', 'items.product', 'items.modifiers']);
-
-            if ($validated['send_to_kitchen']) {
-                try {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    if ($printer) {
-                        $this->printService->printKitchenTicket($order, $printer);
-                    }
-                } catch (\Exception $e) {
-                    Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                }
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Pedido creado. Ticket enviado a la impresora.',
-                'order_id' => $order->id,
-                'order_number' => $order->number,
-                'added_to_existing' => false,
-                'kitchen_ticket_url' => route('orders.print.kitchen.auto', $order),
-                'comanda_url' => route('orders.print.comanda', $order),
-            ]);
-        } catch (\Exception $e) {
-            Log::error('Error al crear pedido desde mesa', [
-                'error' => $e->getMessage(),
-                'exception' => $e::class,
-                'user_id' => auth()->id(),
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => $this->safeErrorMessage($e, 'No pudimos abrir el pedido. Reintentá en unos segundos.'),
-            ], 500);
-        }
     }
 
     /**
@@ -665,7 +386,7 @@ class TableController extends Controller
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Ocurrió un error al procesar el pago. '.$this->safeErrorMessage($e, 'Reintentá en un momento o avisá a soporte.'),
+                    'message' => 'Ocurrió un error al procesar el pago. '.MensajeErrorSeguro::de($e, 'Reintentá en un momento o avisá a soporte.'),
                 ], 500);
             }
 
@@ -927,50 +648,5 @@ class TableController extends Controller
         $data = $this->getConsolidatedReceiptData($table);
 
         return view('tables.print-consolidated-receipt-auto', $data);
-    }
-
-    /**
-     * Mostrar pedidos de la sesión actual de una mesa (no histórico)
-     */
-    public function tableOrders(Table $table)
-    {
-        Gate::authorize('view', $table);
-
-        $table->load('sector');
-
-        $sessionId = $table->current_session_id;
-        $orders = collect();
-
-        if ($sessionId) {
-            $orders = Order::where('table_id', $table->id)
-                ->where('table_session_id', $sessionId)
-                ->with(['items.product.category', 'items.modifiers', 'user', 'payments'])
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
-
-        return view('tables.orders', compact('table', 'orders'));
-    }
-
-    // (el método "Mostrar todos los pedidos de una mesa" fue reemplazado por
-    //  "Mostrar pedidos de la sesión actual de una mesa (no histórico)")
-
-    /**
-     * Mensaje seguro para mostrarle al usuario ante una excepción.
-     *
-     * QueryException hereda de RuntimeException, así que un chequeo
-     * `$e instanceof \RuntimeException` a secas (como se usaba en varios
-     * catch de este controlador) termina mostrando SQL crudo — nombre de
-     * tabla, constraint, hasta valores — cuando algo como un unique index
-     * falla. Solo las excepciones de negocio que este código tira a
-     * propósito (RuntimeException simple, con mensaje en español pensado
-     * para mostrarse) llegan tal cual; cualquier otra cosa se loguea
-     * completa y al usuario le llega un mensaje genérico.
-     */
-    private function safeErrorMessage(\Throwable $e, string $fallback): string
-    {
-        $isSafeToShow = ! ($e instanceof \Illuminate\Database\QueryException) && $e instanceof \RuntimeException;
-
-        return $isSafeToShow ? $e->getMessage() : $fallback;
     }
 }

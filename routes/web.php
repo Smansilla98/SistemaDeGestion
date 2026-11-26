@@ -62,6 +62,7 @@ use App\Http\Controllers\Order\QuickOrderController;
 use App\Http\Controllers\Order\QuickOrderPaymentController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\Table\TableController;
+use App\Http\Controllers\Table\TableOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -163,9 +164,9 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/layout/{sectorId?}', [TableController::class, 'layout'])->name('layout');
         Route::get('/{table}/edit', [TableController::class, 'edit'])->name('edit');
         Route::get('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'create'])->name('reserve');
-        Route::get('/{table}/orders', [TableController::class, 'tableOrders'])->name('orders');
-        Route::post('/{table}/orders', [TableController::class, 'storeOrder'])->name('orders.store');
-        Route::post('/subsector-items/{item}/orders', [TableController::class, 'storeOrderFromSubsectorItem'])->name('subsector-items.orders.store');
+        Route::get('/{table}/orders', [TableOrderController::class, 'tableOrders'])->name('orders');
+        Route::post('/{table}/orders', [TableOrderController::class, 'storeOrder'])->name('orders.store');
+        Route::post('/subsector-items/{item}/orders', [TableOrderController::class, 'storeOrderFromSubsectorItem'])->name('subsector-items.orders.store');
         Route::get('/{table}/close-summary', [TableController::class, 'closeSummary'])->name('close-summary');
         Route::get('/{table}/consolidated-receipt', [TableController::class, 'consolidatedReceipt'])->name('consolidated-receipt');
         Route::get('/{table}/print-consolidated-receipt', [TableController::class, 'printConsolidatedReceipt'])->name('print-consolidated-receipt');
