@@ -8,16 +8,12 @@ use App\Exceptions\StaleOrderException;
 use App\Http\Controllers\Controller;
 use App\Models\DiscountType;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\Table;
 use App\Services\OrderService;
 use App\Services\Pedidos\AgrupadorItemsPedido;
 use App\Services\Pedidos\CambioEstadoPedidoService;
-use App\Services\Pedidos\CreacionPedidoService;
 use App\Services\Pedidos\DescuentoPedidoService;
 use App\Services\Pedidos\EliminacionPedidoService;
-use App\Services\Pedidos\ItemsPedidoService;
 use App\Services\Pedidos\ListadoPedidosService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -28,12 +24,10 @@ class OrderController extends Controller
     public function __construct(
         private OrderService $orderService,
         private AgrupadorItemsPedido $agrupador,
-        private ItemsPedidoService $itemsPedido,
         private DescuentoPedidoService $descuentos,
         private CambioEstadoPedidoService $cambioEstado,
         private EliminacionPedidoService $eliminacion,
-        private ListadoPedidosService $listado,
-        private CreacionPedidoService $creacion
+        private ListadoPedidosService $listado
     ) {}
 
     /**
@@ -44,107 +38,6 @@ class OrderController extends Controller
         $orders = $this->listado->filtrar(auth()->user()->restaurant_id, $request);
 
         return view('orders.index', compact('orders'));
-    }
-
-    /**
-     * Mostrar formulario de creación de pedido
-     */
-    public function create(Request $request, ?int $tableId = null)
-    {
-        Gate::authorize('create', Order::class);
-
-        $restaurantId = auth()->user()->restaurant_id;
-
-        // Si se especifica una mesa, verificar que esté OCUPADA
-        if ($tableId) {
-            $selectedTable = Table::findOrFail($tableId);
-
-            // Verificar que la mesa pertenezca al restaurante del usuario
-            if ($selectedTable->restaurant_id !== $restaurantId) {
-                abort(403, 'No tienes acceso a esta mesa');
-            }
-
-            // Verificar que la mesa esté OCUPADA para poder tomar pedidos
-            if ($selectedTable->status !== 'OCUPADA') {
-                return redirect()->route('tables.index')
-                    ->with('error', 'Solo se pueden tomar pedidos en mesas ocupadas. Por favor, cambia el estado de la mesa a OCUPADA primero.');
-            }
-        }
-
-        // Solo mostrar mesas OCUPADAS para seleccionar
-        $tables = Table::where('restaurant_id', $restaurantId)
-            ->where('status', 'OCUPADA')
-            ->get();
-
-        $products = Product::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->with(['category', 'modifiers'])
-            ->get()
-            ->groupBy('category.name');
-
-        $selectedTable = $tableId ? Table::find($tableId) : null;
-
-        return view('orders.create', compact('tables', 'products', 'selectedTable'));
-    }
-
-    /**
-     * Crear nuevo pedido
-     */
-    public function store(Request $request)
-    {
-        Gate::authorize('create', Order::class);
-
-        $validated = $request->validate([
-            'table_id' => 'required|exists:tables,id',
-            'observations' => 'nullable|string',
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.variant_id' => 'nullable|integer',
-            'items.*.quantity' => 'required|integer|min:1',
-        ]);
-
-        $table = Table::findOrFail($validated['table_id']);
-        if ($table->status !== 'OCUPADA') {
-            $msg = 'Solo se pueden tomar pedidos en mesas ocupadas. Por favor, cambia el estado de la mesa a OCUPADA primero.';
-            if ($request->wantsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
-            }
-
-            return back()->with('error', $msg)->withInput();
-        }
-
-        if ($table->restaurant_id !== auth()->user()->restaurant_id) {
-            abort(403, 'No tienes acceso a esta mesa');
-        }
-
-        $validated['restaurant_id'] = auth()->user()->restaurant_id;
-        $validated['user_id'] = auth()->id();
-
-        $wantsJson = $request->wantsJson() || $request->ajax();
-
-        try {
-            $order = $this->creacion->crearEnMesa($validated);
-
-            if ($wantsJson) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Pedido creado exitosamente',
-                    'order_id' => $order->id,
-                    'redirect' => route('orders.show', $order),
-                    'kitchen_ticket_url' => route('orders.print.kitchen.auto', $order),
-                ]);
-            }
-
-            return redirect()->route('orders.show', $order)
-                ->with('success', 'Pedido creado exitosamente')
-                ->with('kitchen_ticket_url', route('orders.print.kitchen.auto', $order));
-        } catch (\Exception $e) {
-            if ($wantsJson) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
-            }
-
-            return back()->with('error', $e->getMessage())->withInput();
-        }
     }
 
     /**
@@ -176,117 +69,6 @@ class OrderController extends Controller
             ->get();
 
         return view('orders.show', compact('order', 'groupedItems', 'products', 'discountTypes'));
-    }
-
-    /**
-     * Elimina un grupo de items (subitems) agrupados por producto en la vista.
-     */
-    public function removeItemGroup(Request $request, Order $order)
-    {
-        Gate::authorize('update', $order);
-
-        $validated = $request->validate([
-            'old_item_ids' => 'required|string',
-        ]);
-
-        $error = $this->itemsPedido->quitarGrupo($order, (string) $validated['old_item_ids']);
-
-        if ($error !== null) {
-            return redirect()->route('orders.show', $order)->with('error', $error);
-        }
-
-        return redirect()->route('orders.show', $order)->with('success', 'Item(s) eliminado(s) correctamente.');
-    }
-
-    /**
-     * Reemplaza un grupo de items (misma cantidad) por otro producto.
-     */
-    public function replaceItemGroup(Request $request, Order $order)
-    {
-        Gate::authorize('update', $order);
-
-        $validated = $request->validate([
-            'old_item_ids' => 'required|string',
-            'new_product_id' => 'required|exists:products,id',
-            'new_variant_id' => 'nullable|integer',
-            'quantity' => 'required|integer|min:1',
-            'observations' => 'nullable|string|max:1000',
-        ]);
-
-        $error = $this->itemsPedido->reemplazarGrupo($order, $validated);
-
-        if ($error !== null) {
-            return redirect()->route('orders.show', $order)->with('error', $error);
-        }
-
-        return redirect()->route('orders.show', $order)->with('success', 'Item(s) reemplazado(s) correctamente.');
-    }
-
-    /**
-     * Agregar item al pedido
-     */
-    public function addItem(Request $request, Order $order)
-    {
-        Gate::authorize('update', $order);
-
-        // Verificar que el pedido no esté cerrado
-        if ($order->status === Order::STATUS_CERRADO || $order->status === Order::STATUS_CANCELADO) {
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No se pueden agregar items a un pedido cerrado o cancelado',
-                ], 422);
-            }
-
-            return back()->with('error', 'No se pueden agregar items a un pedido cerrado o cancelado');
-        }
-
-        $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'variant_id' => 'nullable|integer',
-            'quantity' => 'required|integer|min:1',
-            'observations' => 'nullable|string',
-            'modifiers' => 'nullable|array',
-            'modifiers.*' => 'exists:product_modifiers,id',
-        ]);
-
-        try {
-            $orderItem = $this->orderService->addItem($order, $validated);
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Item agregado al pedido exitosamente',
-                    'item_id' => $orderItem->id,
-                ]);
-            }
-
-            return back()->with('success', 'Item agregado al pedido');
-        } catch (\Exception $e) {
-            // Si es un error de stock, retornar con el mensaje
-            if (str_contains($e->getMessage(), 'Stock insuficiente')) {
-                if ($request->expectsJson() || $request->wantsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $e->getMessage(),
-                    ], 422);
-                }
-
-                return back()
-                    ->with('error', $e->getMessage())
-                    ->withInput();
-            }
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->getMessage(),
-                ], 422);
-            }
-
-            // Re-lanzar otras excepciones
-            throw $e;
-        }
     }
 
     /**
@@ -445,43 +227,6 @@ class OrderController extends Controller
                 ->with('success', 'Pedido eliminado exitosamente');
         } catch (\Exception $e) {
             return back()->with('error', 'No pudimos eliminar el pedido. Reintentá o avisá al encargado.');
-        }
-    }
-
-    /**
-     * Actualizar estado de un item del pedido
-     */
-    public function updateItemStatus(Request $request, OrderItem $item)
-    {
-        Gate::authorize('update', $item->order);
-
-        $validated = $request->validate([
-            'status' => 'required|in:EN_PREPARACION,LISTO,ENTREGADO',
-        ]);
-
-        try {
-            $order = $this->itemsPedido->actualizarEstadoItem($item, $validated['status']);
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Estado del item actualizado correctamente',
-                    'item' => $item->fresh(['product']),
-                    'order' => $order->fresh(),
-                    'stats' => $this->itemsPedido->estadisticas($order),
-                ]);
-            }
-
-            return back()->with('success', 'Estado del item actualizado correctamente');
-        } catch (\Exception $e) {
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error al actualizar el estado: '.$e->getMessage(),
-                ], 500);
-            }
-
-            return back()->with('error', 'Error al actualizar el estado: '.$e->getMessage());
         }
     }
 }

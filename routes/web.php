@@ -56,6 +56,8 @@ use App\Http\Controllers\CashRegister\CashRegisterController;
 use App\Http\Controllers\InteractiveTutorialController;
 use App\Http\Controllers\Kitchen\KitchenController;
 use App\Http\Controllers\Order\OrderController;
+use App\Http\Controllers\Order\OrderCreationController;
+use App\Http\Controllers\Order\OrderItemController;
 use App\Http\Controllers\Order\QuickOrderController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\Table\TableController;
@@ -185,8 +187,8 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     */
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
-        Route::get('/create/{tableId?}', [OrderController::class, 'create'])->name('create');
-        Route::post('/', [OrderController::class, 'store'])->name('store');
+        Route::get('/create/{tableId?}', [OrderCreationController::class, 'create'])->name('create');
+        Route::post('/', [OrderCreationController::class, 'store'])->name('store');
 
         // Pedido rápido (consumo inmediato sin mesa) - DEBE IR ANTES de /{order}
         // Pedidos rápidos
@@ -206,13 +208,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/quick-order', [QuickOrderController::class, 'processQuickOrder'])->name('process-quick-order');
 
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
-        Route::post('/{order}/items', [OrderController::class, 'addItem'])->name('add-item');
+        Route::post('/{order}/items', [OrderItemController::class, 'addItem'])->name('add-item');
         // Acciones sobre items agrupados (para "cambiar/eliminar subitems" en vista de show)
-        Route::post('/{order}/items/group/remove', [OrderController::class, 'removeItemGroup'])->name('items-group.remove');
-        Route::post('/{order}/items/group/replace', [OrderController::class, 'replaceItemGroup'])->name('items-group.replace');
+        Route::post('/{order}/items/group/remove', [OrderItemController::class, 'removeItemGroup'])->name('items-group.remove');
+        Route::post('/{order}/items/group/replace', [OrderItemController::class, 'replaceItemGroup'])->name('items-group.replace');
         Route::put('/{order}/status', [OrderController::class, 'updateStatus'])->name('update-status');
         Route::post('/{order}/discount', [OrderController::class, 'applyDiscount'])->name('discount.apply');
-        Route::put('/items/{item}/status', [OrderController::class, 'updateItemStatus'])->name('update-item-status');
+        Route::put('/items/{item}/status', [OrderItemController::class, 'updateItemStatus'])->name('update-item-status');
         Route::post('/{order}/send-to-kitchen', [OrderController::class, 'sendToKitchen'])->name('send-to-kitchen');
         Route::post('/{order}/close', [OrderController::class, 'close'])->name('close');
         Route::get('/{order}/summary', [OrderController::class, 'summary'])->name('summary');
