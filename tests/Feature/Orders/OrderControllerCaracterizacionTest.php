@@ -396,6 +396,19 @@ class OrderControllerCaracterizacionTest extends TestCase
             ->assertJsonPath('message', 'Debes tener una sesión de caja abierta para realizar pedidos rápidos');
     }
 
+    public function test_store_quick_order_con_envio_a_cocina_cambia_el_mensaje_y_el_estado(): void
+    {
+        $this->abrirCaja();
+
+        $this->actingAs($this->mozo)->postJson(route('orders.quick.store'), [
+            'send_to_kitchen' => true,
+            'items' => [['product_id' => $this->cerveza->id, 'quantity' => 1]],
+        ])->assertOk()
+            ->assertJsonPath('message', 'Pedido rápido creado exitosamente. Pedido enviado a cocina.');
+
+        $this->assertSame(Order::STATUS_ENVIADO, Order::query()->sole()->status);
+    }
+
     public function test_store_quick_order_crea_el_pedido_con_caja_abierta(): void
     {
         $this->abrirCaja();
@@ -461,6 +474,23 @@ class OrderControllerCaracterizacionTest extends TestCase
         $this->assertSame(Order::STATUS_CERRADO, $rapido->fresh()->status);
     }
 
+    public function test_process_quick_payment_insuficiente_rechaza_pero_conserva_el_descuento(): void
+    {
+        $rapido = $this->pedidoRapido();
+        $this->abrirCaja();
+        $tipo = DiscountType::create(['restaurant_id' => $this->restaurant->id, 'name' => 'Socio', 'percentage' => 10, 'is_active' => true]);
+
+        // El rechazo ocurre dentro de la transacción: el descuento ya aplicado queda guardado.
+        $this->actingAs($this->mozo)->postJson(route('orders.quick.process-payment', $rapido), [
+            'discount_type_id' => $tipo->id,
+            'payments' => [['payment_method' => 'EFECTIVO', 'amount' => 1]],
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false);
+
+        $this->assertEqualsWithDelta(round((float) $rapido->subtotal * 0.10, 2), (float) $rapido->fresh()->discount, 0.001);
+        $this->assertSame(Order::STATUS_ABIERTO, $rapido->fresh()->status);
+    }
+
     public function test_process_quick_payment_web_redirige_al_detalle_rapido(): void
     {
         $rapido = $this->pedidoRapido();
@@ -507,6 +537,42 @@ class OrderControllerCaracterizacionTest extends TestCase
         $pedido = Order::query()->sole();
         $this->assertSame(Order::STATUS_CERRADO, $pedido->status);
         $this->assertSame(1, Payment::where('order_id', $pedido->id)->count());
+    }
+
+    public function test_process_quick_order_con_pago_insuficiente_cancela_el_pedido(): void
+    {
+        $sesion = $this->abrirCaja();
+
+        $this->actingAs($this->mozo)->postJson(route('orders.process-quick-order'), [
+            'cash_register_session_id' => $sesion->id,
+            'customer_name' => 'Marta',
+            'items' => [['product_id' => $this->cerveza->id, 'quantity' => 2]],
+            'payments' => [['payment_method' => 'EFECTIVO', 'amount' => 1]],
+        ])->assertStatus(422)
+            ->assertJsonPath('success', false)
+            ->assertJsonFragment(['message' => 'El total pagado ($1.00) es menor al total a pagar ($200.00). Faltan $199.00']);
+
+        // El pedido creado en el intento queda CANCELADO y no genera pagos.
+        $pedido = Order::query()->sole();
+        $this->assertSame(Order::STATUS_CANCELADO, $pedido->status);
+        $this->assertSame(0, Payment::where('order_id', $pedido->id)->count());
+    }
+
+    public function test_process_quick_order_producto_de_otro_restaurante_responde_500(): void
+    {
+        // La regla de validación usa Product::find con scope de restaurante (no encuentra el producto),
+        // y después findOrFail en la transacción lanza y el controlador responde 500. Comportamiento histórico.
+        $sesion = $this->abrirCaja();
+        $ajeno = Product::factory()->create(['restaurant_id' => Restaurant::factory()->create()->id, 'type' => 'PRODUCT', 'is_active' => true]);
+
+        $this->actingAs($this->mozo)->postJson(route('orders.process-quick-order'), [
+            'cash_register_session_id' => $sesion->id,
+            'customer_name' => 'Marta',
+            'items' => [['product_id' => $ajeno->id, 'quantity' => 1]],
+            'payments' => [['payment_method' => 'EFECTIVO', 'amount' => 100]],
+        ])->assertStatus(500)
+            // ModelNotFoundException es RuntimeException: su mensaje llega tal cual al cliente (hallazgo).
+            ->assertJsonPath('message', 'No query results for model [App\\Models\\Product] '.$ajeno->id);
     }
 
     public function test_process_quick_order_web_redirige_a_la_sesion_de_caja(): void
