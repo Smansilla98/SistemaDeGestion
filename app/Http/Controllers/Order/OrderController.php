@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Order;
 
-use App\Domain\Money\Money;
 use App\Enums\OrderStatus;
 use App\Exceptions\InvalidOrderTransition;
 use App\Exceptions\StaleOrderException;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\DiscountType;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -15,13 +13,15 @@ use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
 use App\Services\Pedidos\AgrupadorItemsPedido;
+use App\Services\Pedidos\CambioEstadoPedidoService;
+use App\Services\Pedidos\DescuentoPedidoService;
+use App\Services\Pedidos\EliminacionPedidoService;
 use App\Services\Pedidos\ItemsPedidoService;
 use App\Services\PrintService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 
 class OrderController extends Controller
 {
@@ -29,7 +29,10 @@ class OrderController extends Controller
         private OrderService $orderService,
         private PrintService $printService,
         private AgrupadorItemsPedido $agrupador,
-        private ItemsPedidoService $itemsPedido
+        private ItemsPedidoService $itemsPedido,
+        private DescuentoPedidoService $descuentos,
+        private CambioEstadoPedidoService $cambioEstado,
+        private EliminacionPedidoService $eliminacion
     ) {}
 
     /**
@@ -409,20 +412,14 @@ class OrderController extends Controller
         ]);
 
         $target = OrderStatus::from($validated['status']);
-        $from = $order->statusEnum() ?? OrderStatus::ABIERTO;
 
         try {
-            if (! $from->canTransitionTo($target)) {
-                throw new InvalidOrderTransition($from, $target);
-            }
-
-            if (array_key_exists('lock_version', $validated) && $validated['lock_version'] !== null) {
-                $order->lock_version = (int) $validated['lock_version'];
-                $order->saveWithVersion(['status' => $target->value]);
-                $order->recordStatusChange($from, $target, auth()->user(), 'Cambio de estado (optimistic lock)');
-            } else {
-                $order->transitionTo($target, auth()->user(), 'Cambio de estado');
-            }
+            $this->cambioEstado->cambiar(
+                $order,
+                $target,
+                isset($validated['lock_version']) ? (int) $validated['lock_version'] : null,
+                auth()->user(),
+            );
         } catch (StaleOrderException $e) {
             return back()->with('error', $e->getMessage());
         } catch (InvalidOrderTransition $e) {
@@ -472,47 +469,13 @@ class OrderController extends Controller
             'lock_version' => 'nullable|integer|min:0',
         ]);
 
-        $oldDiscount = (float) $order->discount;
-        $newDiscount = 0.0;
+        $resultado = $this->descuentos->aplicar($order, $validated);
 
-        if (! empty($validated['discount_type_id'])) {
-            $discountType = DiscountType::find($validated['discount_type_id']);
-            if (! $discountType || $discountType->restaurant_id !== $order->restaurant_id) {
-                return back()->with('error', 'Tipo de descuento inválido.');
-            }
-            $newDiscount = (float) $discountType->calculateDiscount($order->subtotal);
+        if ($resultado['error'] !== null) {
+            return back()->with('error', $resultado['error']);
         }
 
-        try {
-            $payload = [
-                'discount' => $newDiscount,
-                'total' => (float) $order->subtotal - $newDiscount,
-            ];
-            if (Schema::hasColumn('orders', 'discount_cents')) {
-                $payload['discount_cents'] = Money::fromDecimal($newDiscount)->cents;
-                $payload['subtotal_cents'] = Money::fromDecimal($order->subtotal)->cents;
-                $payload['total_cents'] = max(0, $payload['subtotal_cents'] - $payload['discount_cents']);
-            }
-            if (isset($validated['lock_version'])) {
-                $order->lock_version = (int) $validated['lock_version'];
-                $order->saveWithVersion($payload);
-            } else {
-                $order->update($payload);
-            }
-        } catch (StaleOrderException $e) {
-            return back()->with('error', $e->getMessage());
-        }
-
-        AuditLog::record($order, 'discount.applied', [
-            'discount' => $oldDiscount,
-        ], [
-            'discount' => $newDiscount,
-            'discount_type_id' => $validated['discount_type_id'] ?? null,
-        ], $validated['reason'] ?? 'Descuento en cuenta abierta');
-
-        return back()->with('success', $newDiscount > 0
-            ? 'Descuento aplicado: $'.number_format((float) $newDiscount, 2)
-            : 'Descuento quitado.');
+        return back()->with('success', $resultado['success']);
     }
 
     /**
@@ -524,15 +487,10 @@ class OrderController extends Controller
     {
         Gate::authorize('delete', $order);
 
-        $isAdmin = auth()->user()->canManageOrdersLikeAdmin();
+        $motivo = $this->eliminacion->motivoNoEliminable($order, auth()->user()->canManageOrdersLikeAdmin());
 
-        if (! $isAdmin) {
-            if (! in_array($order->status, ['ABIERTO', 'EN_PREPARACION', 'CANCELADO'])) {
-                return back()->with('error', 'Solo se pueden eliminar pedidos en estado ABIERTO, EN PREPARACIÓN o CANCELADO');
-            }
-            if ($order->payments()->count() > 0) {
-                return back()->with('error', 'No se puede eliminar un pedido que tiene pagos asociados');
-            }
+        if ($motivo !== null) {
+            return back()->with('error', $motivo);
         }
 
         try {
