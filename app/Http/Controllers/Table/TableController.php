@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Table;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\Sector;
 use App\Models\Table;
 use App\Models\TableSession;
@@ -25,6 +24,7 @@ class TableController extends Controller
         private PrintService $printService,
         private TableService $tableService,
         private \App\Services\PaymentMethodConfigurationService $paymentMethods,
+        private \App\Services\Mesas\SalonMesasService $salon,
     ) {}
 
     /**
@@ -32,64 +32,12 @@ class TableController extends Controller
      */
     public function index(Request $request)
     {
-        $restaurantId = auth()->user()->restaurant_id;
-        $user = auth()->user();
+        $datos = $this->salon->listadoMesas(auth()->user(), request()->query('sort', session('tables_sort')));
 
-        // Si es MOZO, solo ver mesas asignadas a él o libres
-        $tablesQuery = Table::where('restaurant_id', $restaurantId);
+        // El orden elegido por el usuario se recuerda en la sesión
+        session(['tables_sort' => $datos['tableSort']]);
 
-        if (($user->role ?? null) === 'MOZO') {
-            $tablesQuery->where(function ($q) use ($user) {
-                $q->where('status', 'LIBRE')
-                    ->orWhereHas('currentSession', function ($sq) use ($user) {
-                        $sq->where('waiter_id', $user->id)
-                            ->where('status', TableSession::STATUS_ABIERTA);
-                    });
-            });
-        }
-
-        $sectors = Sector::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->with(['tables' => function ($query) {
-                $query->orderBy('number')
-                    ->with(['currentOrder', 'currentSession.waiter']); // Eager loading de pedido actual y sesión con mozo
-            }])
-            ->get();
-
-        // Filtrar mesas por sector según el query del mozo
-        if (($user->role ?? null) === 'MOZO') {
-            $allowedTableIds = $tablesQuery->pluck('id')->toArray();
-            foreach ($sectors as $sector) {
-                $sector->setRelation('tables', $sector->tables->filter(function ($table) use ($allowedTableIds) {
-                    return in_array($table->id, $allowedTableIds);
-                }));
-            }
-        }
-
-        // Orden elegido por el usuario (se recuerda en la sesión); por defecto, número natural.
-        $tableSort = Table::normalizeSort(request()->query('sort', session('tables_sort')));
-        session(['tables_sort' => $tableSort]);
-        foreach ($sectors as $sector) {
-            $sector->setRelation('tables', Table::sortCollection($sector->tables, $tableSort));
-        }
-
-        // Usuarios disponibles para asignación en mesa (sin SUPERADMIN)
-        $waiters = \App\Models\User::where('restaurant_id', $restaurantId)
-            ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
-            ->where('name', '!=', 'prueba')
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        // Productos activos para el modal de pedidos (mozos)
-        $products = Product::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->with(['category'])
-            ->orderBy('name')
-            ->get()
-            ->groupBy('category.name');
-
-        return view('tables.index', compact('sectors', 'products', 'waiters', 'tableSort'));
+        return view('tables.index', $datos);
     }
 
     /**
@@ -246,61 +194,7 @@ class TableController extends Controller
      */
     public function layout(Request $request, ?int $sectorId = null)
     {
-        $restaurantId = auth()->user()->restaurant_id;
-
-        // Solo mostrar sectores principales (no subsectores) en el selector
-        $sectors = Sector::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->where('type', Sector::TYPE_SECTOR)
-            ->whereNull('parent_id')
-            ->orderBy('name')
-            ->get();
-
-        $selectedSector = null;
-        $tables = collect();
-
-        // Sin sector elegido, se abre el primero en vez de una pantalla vacía.
-        $sectorId = $sectorId ?: $sectors->first()?->id;
-
-        if ($sectorId) {
-            // Cargar el sector principal con sus mesas y subsectores
-            $selectedSector = Sector::where('restaurant_id', $restaurantId)
-                ->where('id', $sectorId)
-                ->where('type', Sector::TYPE_SECTOR)
-                ->whereNull('parent_id')
-                ->firstOrFail();
-
-            // Cargar mesas del sector principal y ordenar por grupos numéricos (0-9, 10-19, etc.)
-            $tables = Table::sortByNumericGroup(
-                Table::where('sector_id', $sectorId)->with(['currentOrder', 'currentSession.waiter'])->get()
-            );
-
-            // Cargar subsectores con sus items ordenados
-            $selectedSector->load(['subsectors' => function ($query) {
-                $query->where('is_active', true)
-                    ->orderBy('name');
-            }, 'subsectors.items' => function ($query) {
-                $query->orderBy('position');
-            }]);
-        }
-
-        // Usuarios disponibles para asignación en mesa (sin SUPERADMIN)
-        $waiters = \App\Models\User::where('restaurant_id', $restaurantId)
-            ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
-            ->where('name', '!=', 'prueba')
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        // Obtener productos para el modal de pedidos
-        $products = \App\Models\Product::where('restaurant_id', $restaurantId)
-            ->where('is_active', true)
-            ->with(['category'])
-            ->orderBy('name')
-            ->get()
-            ->groupBy('category.name');
-
-        return view('tables.layout', compact('sectors', 'selectedSector', 'tables', 'waiters', 'products'));
+        return view('tables.layout', $this->salon->datosPlano(auth()->user()->restaurant_id, $sectorId));
     }
 
     /**
@@ -548,49 +442,7 @@ class TableController extends Controller
             'subsectors.*.position_y' => 'required_with:subsectors|integer|min:0',
         ]);
 
-        foreach ($validated['tables'] as $tableData) {
-            $table = Table::find($tableData['id']);
-            if ($table) {
-                Gate::authorize('update', $table);
-                $table->update([
-                    'position_x' => $tableData['position_x'],
-                    'position_y' => $tableData['position_y'],
-                ]);
-            }
-        }
-
-        // Guardar elementos fijos del sector (ej: escenario) en layout_config
-        $sector = Sector::find($validated['sector_id']);
-        if ($sector) {
-            $layoutConfig = is_array($sector->layout_config) ? $sector->layout_config : [];
-
-            if (! empty($validated['fixtures'])) {
-                $layoutConfig['fixtures'] = $layoutConfig['fixtures'] ?? [];
-
-                foreach ($validated['fixtures'] as $fixture) {
-                    $layoutConfig['fixtures'][$fixture['id']] = [
-                        'x' => (int) $fixture['position_x'],
-                        'y' => (int) $fixture['position_y'],
-                    ];
-                }
-            }
-
-            $sector->update(['layout_config' => $layoutConfig]);
-        }
-
-        // Guardar posiciones de subsectores
-        if (! empty($validated['subsectors'])) {
-            foreach ($validated['subsectors'] as $subsectorData) {
-                $subsector = Sector::find($subsectorData['id']);
-                if ($subsector && $subsector->parent_id == $validated['sector_id']) {
-                    $subsectorLayoutConfig = is_array($subsector->layout_config) ? $subsector->layout_config : [];
-                    $subsectorLayoutConfig['x'] = (int) $subsectorData['position_x'];
-                    $subsectorLayoutConfig['y'] = (int) $subsectorData['position_y'];
-
-                    $subsector->update(['layout_config' => $subsectorLayoutConfig]);
-                }
-            }
-        }
+        $this->salon->guardarPlano($validated);
 
         return response()->json(['success' => true, 'message' => 'Layout actualizado exitosamente']);
     }
