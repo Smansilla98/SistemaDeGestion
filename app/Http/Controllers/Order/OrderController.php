@@ -15,11 +15,11 @@ use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
 use App\Services\Pedidos\AgrupadorItemsPedido;
+use App\Services\Pedidos\ItemsPedidoService;
 use App\Services\Pedidos\PedidoRapidoConsultaService;
 use App\Services\Pedidos\PedidoRapidoService;
 use App\Services\PrintService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -33,7 +33,8 @@ class OrderController extends Controller
         private PrintService $printService,
         private AgrupadorItemsPedido $agrupador,
         private PedidoRapidoConsultaService $consultaRapida,
-        private PedidoRapidoService $pedidosRapidos
+        private PedidoRapidoService $pedidosRapidos,
+        private ItemsPedidoService $itemsPedido
     ) {}
 
     /**
@@ -251,22 +252,11 @@ class OrderController extends Controller
             'old_item_ids' => 'required|string',
         ]);
 
-        $ids = array_values(array_filter(array_map('intval', preg_split('/[,\s]+/', (string) $validated['old_item_ids']))));
+        $error = $this->itemsPedido->quitarGrupo($order, (string) $validated['old_item_ids']);
 
-        if (empty($ids)) {
-            return redirect()->route('orders.show', $order)->with('error', 'No se encontró ningún item válido para eliminar.');
+        if ($error !== null) {
+            return redirect()->route('orders.show', $order)->with('error', $error);
         }
-
-        $foundIds = OrderItem::where('order_id', $order->id)
-            ->whereIn('id', $ids)
-            ->pluck('id')
-            ->all();
-
-        if (empty($foundIds)) {
-            return redirect()->route('orders.show', $order)->with('error', 'Los items no pertenecen a este pedido.');
-        }
-
-        $this->orderService->removeOrderItems($order, $foundIds);
 
         return redirect()->route('orders.show', $order)->with('success', 'Item(s) eliminado(s) correctamente.');
     }
@@ -286,42 +276,10 @@ class OrderController extends Controller
             'observations' => 'nullable|string|max:1000',
         ]);
 
-        $ids = array_values(array_filter(array_map('intval', preg_split('/[,\s]+/', (string) $validated['old_item_ids']))));
-        if (empty($ids)) {
-            return redirect()->route('orders.show', $order)->with('error', 'No se encontró ningún item válido para reemplazar.');
-        }
+        $error = $this->itemsPedido->reemplazarGrupo($order, $validated);
 
-        $foundItems = OrderItem::where('order_id', $order->id)
-            ->whereIn('id', $ids)
-            ->get();
-
-        if ($foundItems->isEmpty()) {
-            return redirect()->route('orders.show', $order)->with('error', 'Los items no pertenecen a este pedido.');
-        }
-
-        // Validación adicional: el producto debe pertenecer al mismo restaurante
-        $product = Product::findOrFail($validated['new_product_id']);
-        if ($product->restaurant_id !== $order->restaurant_id) {
-            return redirect()->route('orders.show', $order)->with('error', 'El producto seleccionado no pertenece a este restaurante.');
-        }
-
-        try {
-            DB::transaction(function () use ($order, $foundItems, $product, $validated) {
-                // 1) Eliminar items antiguos (resta stock inversa)
-                $this->orderService->removeOrderItems($order, $foundItems->pluck('id')->all());
-
-                // 2) Agregar el producto nuevo con la cantidad elegida
-                $itemData = [
-                    'product_id' => $product->id,
-                    'quantity' => (int) $validated['quantity'],
-                    'observations' => $validated['observations'] ?? null,
-                    'variant_id' => $validated['new_variant_id'] ?? null,
-                ];
-
-                $this->orderService->addItem($order, $itemData);
-            });
-        } catch (\Exception $e) {
-            return redirect()->route('orders.show', $order)->with('error', $e->getMessage());
+        if ($error !== null) {
+            return redirect()->route('orders.show', $order)->with('error', $error);
         }
 
         return redirect()->route('orders.show', $order)->with('success', 'Item(s) reemplazado(s) correctamente.');
@@ -970,51 +928,15 @@ class OrderController extends Controller
         ]);
 
         try {
-            $this->orderService->updateItemStatus($item, $validated['status']);
-
-            // Actualizar estado del pedido si es necesario
-            $order = $item->order->fresh();
-            $allItemsDelivered = $order->items()
-                ->where('status', '!=', 'ENTREGADO')
-                ->count() === 0;
-
-            $hasItemsInPreparation = $order->items()
-                ->whereIn('status', ['EN_PREPARACION', 'LISTO'])
-                ->count() > 0;
-
-            // Si todos los items están entregados, marcar el pedido como ENTREGADO
-            if ($allItemsDelivered && $order->status !== 'CERRADO') {
-                $order->update(['status' => 'ENTREGADO']);
-            }
-            // Si hay items en preparación y el pedido está ABIERTO o ENVIADO, cambiar a EN_PREPARACION
-            elseif ($hasItemsInPreparation && in_array($order->status, ['ABIERTO', 'ENVIADO'])) {
-                $order->update(['status' => 'EN_PREPARACION']);
-            }
-            // Si el pedido está EN_PREPARACION y todos los items están LISTO o ENTREGADO, cambiar a LISTO
-            elseif ($order->status === 'EN_PREPARACION') {
-                $allItemsReadyOrDelivered = $order->items()
-                    ->whereNotIn('status', ['LISTO', 'ENTREGADO'])
-                    ->count() === 0;
-                if ($allItemsReadyOrDelivered && ! $allItemsDelivered) {
-                    $order->update(['status' => 'LISTO']);
-                }
-            }
+            $order = $this->itemsPedido->actualizarEstadoItem($item, $validated['status']);
 
             if ($request->expectsJson() || $request->wantsJson()) {
-                // Calcular estadísticas
-                $totalItems = $order->items->count();
-                $completedItems = $order->items()->where('status', 'ENTREGADO')->count();
-
                 return response()->json([
                     'success' => true,
                     'message' => 'Estado del item actualizado correctamente',
                     'item' => $item->fresh(['product']),
                     'order' => $order->fresh(),
-                    'stats' => [
-                        'total' => $totalItems,
-                        'completed' => $completedItems,
-                        'pending' => $totalItems - $completedItems,
-                    ],
+                    'stats' => $this->itemsPedido->estadisticas($order),
                 ]);
             }
 
