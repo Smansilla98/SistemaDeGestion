@@ -56,6 +56,7 @@ use App\Http\Controllers\CashRegister\CashRegisterController;
 use App\Http\Controllers\InteractiveTutorialController;
 use App\Http\Controllers\Kitchen\KitchenController;
 use App\Http\Controllers\Order\OrderController;
+use App\Http\Controllers\Order\QuickOrderController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\Table\TableController;
 
@@ -190,19 +191,19 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         // Pedido rápido (consumo inmediato sin mesa) - DEBE IR ANTES de /{order}
         // Pedidos rápidos
         Route::prefix('quick')->name('quick.')->group(function () {
-            Route::get('/', [OrderController::class, 'quickOrder'])->name('index');
-            Route::get('/api', [OrderController::class, 'quickOrdersApi'])->name('api');
-            Route::get('/api/customers', [OrderController::class, 'quickOrdersCustomersApi'])->name('api.customers');
-            Route::get('/api/{order}', [OrderController::class, 'quickOrderDetailsApi'])->name('api.details');
-            Route::post('/', [OrderController::class, 'storeQuickOrder'])->name('store');
-            Route::get('/{order}', [OrderController::class, 'showQuickOrder'])->name('show');
-            Route::get('/{order}/close', [OrderController::class, 'closeQuickOrder'])->name('close');
-            Route::post('/{order}/process-payment', [OrderController::class, 'processQuickPayment'])->name('process-payment');
+            Route::get('/', [QuickOrderController::class, 'quickOrder'])->name('index');
+            Route::get('/api', [QuickOrderController::class, 'quickOrdersApi'])->name('api');
+            Route::get('/api/customers', [QuickOrderController::class, 'quickOrdersCustomersApi'])->name('api.customers');
+            Route::get('/api/{order}', [QuickOrderController::class, 'quickOrderDetailsApi'])->name('api.details');
+            Route::post('/', [QuickOrderController::class, 'storeQuickOrder'])->name('store');
+            Route::get('/{order}', [QuickOrderController::class, 'showQuickOrder'])->name('show');
+            Route::get('/{order}/close', [QuickOrderController::class, 'closeQuickOrder'])->name('close');
+            Route::post('/{order}/process-payment', [QuickOrderController::class, 'processQuickPayment'])->name('process-payment');
         });
 
         // Mantener ruta antigua para compatibilidad
-        Route::get('/quick-order', [OrderController::class, 'quickOrder'])->name('quick-order');
-        Route::post('/quick-order', [OrderController::class, 'processQuickOrder'])->name('process-quick-order');
+        Route::get('/quick-order', [QuickOrderController::class, 'quickOrder'])->name('quick-order');
+        Route::post('/quick-order', [QuickOrderController::class, 'processQuickOrder'])->name('process-quick-order');
 
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
         Route::post('/{order}/items', [OrderController::class, 'addItem'])->name('add-item');
