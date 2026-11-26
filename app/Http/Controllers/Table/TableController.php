@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 
 class TableController extends Controller
 {
@@ -25,6 +24,7 @@ class TableController extends Controller
         private TableService $tableService,
         private \App\Services\PaymentMethodConfigurationService $paymentMethods,
         private \App\Services\Mesas\SalonMesasService $salon,
+        private \App\Services\Mesas\EstadoMesaService $estadoMesa,
     ) {}
 
     /**
@@ -460,99 +460,10 @@ class TableController extends Controller
             'waiter_id' => 'required_if:status,OCUPADA|nullable|exists:users,id', // OBLIGATORIO si pasa a OCUPADA
         ]);
 
-        // Si el estado cambia a LIBRE, finalizar sesión y limpiar pedido actual
-        if ($validated['status'] === 'LIBRE') {
-            if ($table->current_session_id) {
-                DB::table('table_sessions')
-                    ->where('id', $table->current_session_id)
-                    ->update([
-                        'ended_at' => now(),
-                        'status' => 'CERRADA', // Usar string directo
-                        'updated_at' => now(),
-                    ]);
-            }
-            $table->update([
-                'status' => 'LIBRE',
-                'current_order_id' => null,
-                'current_session_id' => null,
-            ]);
-        } else {
-            // Si pasa a OCUPADA y no hay sesión activa, crear una
-            if ($validated['status'] === 'OCUPADA' && ! $table->current_session_id) {
-                // Requerir waiter_id al abrir mesa
-                if (empty($validated['waiter_id'])) {
-                    return $this->backToTables($request)
-                        ->with('error', 'Debes asignar un mozo al abrir la mesa.');
-                }
+        $error = $this->estadoMesa->cambiarEstado($table, $validated, (int) auth()->id());
 
-                // Verificar que el waiter_id sea un usuario asignable (sin SUPERADMIN) del mismo restaurante
-                $waiter = \App\Models\User::where('id', $validated['waiter_id'])
-                    ->where('restaurant_id', $table->restaurant_id)
-                    ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
-                    ->where('is_active', true)
-                    ->first();
-
-                if (! $waiter) {
-                    return $this->backToTables($request)
-                        ->with('error', 'El mozo seleccionado no es válido o no pertenece a este restaurante.');
-                }
-
-                // Fallback defensivo: si en prod aún no corrieron migraciones, evitar fatal
-                if (! Schema::hasTable('table_sessions')) {
-                    return $this->backToTables($request)
-                        ->with('error', 'Faltan migraciones en la base de datos (table_sessions). Ejecutá migraciones para habilitar sesiones de mesa.');
-                }
-
-                try {
-                    // tables.current_session_id puede quedar desincronizado (ej: la
-                    // mesa se liberó sin cerrar bien la sesión) mientras
-                    // table_sessions, la fuente de verdad, todavía tiene una fila
-                    // ABIERTA huérfana para esta mesa. Reusar esa sesión en vez de
-                    // crear otra — si no, el índice único
-                    // table_sessions_one_open_per_table rechaza el insert.
-                    $session = DB::transaction(function () use ($table, $validated) {
-                        $existingOpenSession = TableSession::where('table_id', $table->id)
-                            ->where('status', TableSession::STATUS_ABIERTA)
-                            ->orderByDesc('started_at')
-                            ->lockForUpdate()
-                            ->first();
-
-                        if ($existingOpenSession) {
-                            Log::warning('Mesa desincronizada: reusando sesión ABIERTA huérfana en vez de crear otra', [
-                                'table_id' => $table->id,
-                                'session_id' => $existingOpenSession->id,
-                            ]);
-
-                            return $existingOpenSession;
-                        }
-
-                        return TableSession::create([
-                            'restaurant_id' => $table->restaurant_id,
-                            'table_id' => $table->id,
-                            'waiter_id' => $validated['waiter_id'],
-                            'opened_by_user_id' => auth()->id(),
-                            'started_at' => now(),
-                            'status' => TableSession::STATUS_ABIERTA,
-                        ]);
-                    });
-                    $table->current_session_id = $session->id;
-                } catch (\Exception $e) {
-                    // Nunca mostrarle al usuario el mensaje crudo de la excepción
-                    // (puede ser SQL con nombres de tabla/constraint) — se loguea
-                    // completo y se muestra un mensaje genérico.
-                    Log::error('Error al crear sesión de mesa: '.$e->getMessage(), [
-                        'exception' => $e::class,
-                        'table_id' => $table->id,
-                    ]);
-
-                    return $this->backToTables($request)
-                        ->with('error', 'No se pudo abrir la mesa. Reintentá en un momento o avisá a soporte.');
-                }
-            }
-            $table->update([
-                'status' => $validated['status'],
-                'current_session_id' => $table->current_session_id,
-            ]);
+        if ($error !== null) {
+            return $this->backToTables($request)->with('error', $error);
         }
 
         return $this->backToTables($request)
