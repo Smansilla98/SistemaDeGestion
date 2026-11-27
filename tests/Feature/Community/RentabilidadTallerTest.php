@@ -94,7 +94,7 @@ it('el consumo en un taller descuenta del stock del espacio y queda asociado al 
     $taller = Workshop::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Cerámica', 'status' => 'ABIERTO', 'fee_cents' => 0]);
 
     $this->actingAs($this->admin)->post(route('workshops.consumos.store', $taller), [
-        'market_product_id' => $producto->id, 'quantity' => 3, 'note' => 'Merienda',
+        'producto' => 'market:'.$producto->id, 'quantity' => 3, 'note' => 'Merienda',
     ])->assertSessionHasNoErrors();
 
     expect((float) $producto->fresh()->stock_quantity)->toBe(7.0);
@@ -109,7 +109,7 @@ it('no descuenta stock de un emprendedor desde un taller', function () {
     $taller = Workshop::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Cerámica', 'status' => 'ABIERTO', 'fee_cents' => 0]);
 
     $this->actingAs($this->admin)->post(route('workshops.consumos.store', $taller), [
-        'market_product_id' => $ajeno->id, 'quantity' => 1,
+        'producto' => 'market:'.$ajeno->id, 'quantity' => 1,
     ])->assertSessionHasErrors('market_product_id');
 
     expect((float) $ajeno->fresh()->stock_quantity)->toBe(5.0);
