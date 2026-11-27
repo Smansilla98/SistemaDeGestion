@@ -195,7 +195,7 @@ class QuickOrderController extends Controller
         $activeSession = $this->consultaRapida->sesionCajaAbierta($restaurantId);
 
         if (! $activeSession) {
-            return redirect()->route('orders.quick')
+            return redirect()->route('orders.quick.index')
                 ->with('error', 'Debes tener una sesión de caja abierta para cerrar pedidos');
         }
 

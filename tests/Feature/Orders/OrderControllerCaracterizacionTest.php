@@ -558,10 +558,10 @@ class OrderControllerCaracterizacionTest extends TestCase
         $this->assertSame(0, Payment::where('order_id', $pedido->id)->count());
     }
 
-    public function test_process_quick_order_producto_de_otro_restaurante_responde_500(): void
+    public function test_process_quick_order_producto_de_otro_restaurante_responde_422(): void
     {
-        // La regla de validación usa Product::find con scope de restaurante (no encuentra el producto),
-        // y después findOrFail en la transacción lanza y el controlador responde 500. Comportamiento histórico.
+        // Antes respondía 500 (la regla usaba Product::find con scope de restaurante y el servicio hacía findOrFail).
+        // Ahora la regla busca sin scope y rechaza con 422 y mensaje de validación.
         $sesion = $this->abrirCaja();
         $ajeno = Product::factory()->create(['restaurant_id' => Restaurant::factory()->create()->id, 'type' => 'PRODUCT', 'is_active' => true]);
 
@@ -570,9 +570,8 @@ class OrderControllerCaracterizacionTest extends TestCase
             'customer_name' => 'Marta',
             'items' => [['product_id' => $ajeno->id, 'quantity' => 1]],
             'payments' => [['payment_method' => 'EFECTIVO', 'amount' => 100]],
-        ])->assertStatus(500)
-            // ModelNotFoundException es RuntimeException: su mensaje llega tal cual al cliente (hallazgo).
-            ->assertJsonPath('message', 'No query results for model [App\\Models\\Product] '.$ajeno->id);
+        ])->assertStatus(422)
+            ->assertJsonFragment(['El producto seleccionado no pertenece a este restaurante.']);
     }
 
     public function test_process_quick_order_web_redirige_a_la_sesion_de_caja(): void

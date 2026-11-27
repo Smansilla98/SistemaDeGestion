@@ -119,7 +119,8 @@ class QuickOrderPaymentController extends Controller
                 'required',
                 'exists:products,id',
                 function ($attribute, $value, $fail) use ($restaurantId) {
-                    $product = Product::find($value);
+                    // Sin el scope del restaurante: si no, el producto ajeno "no existe" y se cuela hasta el servicio.
+                    $product = Product::withoutGlobalScope('restaurant')->find($value);
                     if ($product && $product->restaurant_id !== $restaurantId) {
                         $fail('El producto seleccionado no pertenece a este restaurante.');
                     }
@@ -185,7 +186,7 @@ class QuickOrderPaymentController extends Controller
                     'message' => $e instanceof \RuntimeException
                         ? $e->getMessage()
                         : 'No pudimos procesar el pedido. Reintentá en unos segundos.',
-                ], 500);
+                ], $e instanceof \RuntimeException ? 422 : 500);
             }
 
             return back()->with(

@@ -196,9 +196,13 @@ class PedidoRapidoService
 
             // Validar productos antes de crear el pedido
             foreach ($validated['items'] as $itemData) {
-                $product = Product::findOrFail($itemData['product_id']);
+                // find (no findOrFail): el scope del restaurante oculta los productos ajenos; eso es un error de negocio, no un 500.
+                $product = Product::find($itemData['product_id']);
+                if ($product === null) {
+                    throw new \RuntimeException('Un producto del pedido no existe o no pertenece a este restaurante.');
+                }
                 if ($product->restaurant_id !== $restaurantId) {
-                    throw new \Exception("El producto '{$product->name}' no pertenece a este restaurante");
+                    throw new \RuntimeException("El producto '{$product->name}' no pertenece a este restaurante");
                 }
                 if (! $product->is_active) {
                     throw new \Exception("El producto '{$product->name}' no está activo");
