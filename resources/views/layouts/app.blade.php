@@ -172,6 +172,12 @@
                 <span>Agenda</span>
             </a>
             @endif
+            @if(app(\App\Services\Tareas\TareasService::class)->visibleEnMenu(auth()->user()))
+            <a href="{{ route('tareas.index') }}" class="sb-link {{ request()->routeIs('tareas.*') ? 'active' : '' }}">
+                <i class="bi bi-check2-square sb-ico"></i>
+                <span>Tareas</span>
+            </a>
+            @endif
             @if($canWorkshops)
             <a href="{{ route('workshops.index') }}" class="sb-link {{ request()->routeIs('workshops.*') ? 'active' : '' }}">
                 <i class="bi bi-easel sb-ico"></i>

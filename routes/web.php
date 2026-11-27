@@ -574,6 +574,19 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/{message}', [\App\Http\Controllers\Community\MessageController::class, 'show'])->name('show');
     });
 
+    Route::prefix('tareas')->name('tareas.')->group(function () {
+        $t = \App\Http\Controllers\Tareas\TareasController::class;
+        Route::get('/', [$t, 'index'])->name('index');
+        Route::post('/', [$t, 'store'])->name('store');
+        Route::get('/configurar', [$t, 'configurar'])->name('configurar');
+        Route::post('/areas', [$t, 'storeArea'])->name('areas.store');
+        Route::put('/areas/{area}', [$t, 'updateArea'])->name('areas.update');
+        Route::put('/areas/{area}/responsables', [$t, 'syncResponsables'])->name('areas.responsables');
+        Route::post('/areas/{area}/plantillas', [$t, 'storePlantilla'])->name('plantillas.store');
+        Route::put('/plantillas/{plantilla}/activo', [$t, 'togglePlantilla'])->name('plantillas.toggle');
+        Route::put('/{tarea}', [$t, 'resolver'])->name('resolver');
+    });
+
     Route::prefix('talleres')->name('workshops.')->group(function () {
         $c = \App\Http\Controllers\Community\WorkshopController::class;
         Route::get('/', [$c, 'index'])->name('index')->middleware('perm:workshops.view');
