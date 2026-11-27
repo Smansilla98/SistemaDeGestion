@@ -385,6 +385,13 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::post('/movements', [\App\Http\Controllers\Stock\StockController::class, 'storeMovement'])->name('store-movement');
     });
 
+    // Listado unificado (Productos y stock): movimientos y mínimo del stock del bar desde el mismo lugar.
+    Route::prefix('stock/espacio')->name('stock.espacio.')->middleware('role:ADMIN,GERENTE,ENCARGADO,CAJERO,MOZO')->group(function () {
+        $e = \App\Http\Controllers\Stock\StockEspacioController::class;
+        Route::post('/movimiento', [$e, 'movement'])->name('movement');
+        Route::put('/productos/{product}/minimo', [$e, 'minimo'])->name('minimo')->middleware('role:ADMIN,GERENTE,ENCARGADO');
+    });
+
     // Puesta a punto: frena pedidos, baja lo activo y fija el stock real contado.
     Route::prefix('stock/puesta-a-punto')->name('stock.reset.')->middleware('role:ADMIN,GERENTE,ENCARGADO')->group(function () {
         Route::get('/', [\App\Http\Controllers\Stock\StockResetController::class, 'index'])->name('index');
@@ -652,7 +659,9 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/productos', [$p, 'index'])->name('products.index');
         Route::post('/productos', [$p, 'store'])->name('products.store');
         Route::get('/productos/{product}', [$p, 'show'])->name('products.show');
+        Route::get('/productos/{product}/editar', [$p, 'edit'])->name('products.edit');
         Route::put('/productos/{product}', [$p, 'update'])->name('products.update');
+        Route::put('/productos/{product}/minimo', [$p, 'minimo'])->name('products.minimo');
         Route::post('/productos/{product}/movimientos', [$p, 'move'])->name('products.move');
 
         $k = \App\Http\Controllers\Market\ConsignmentController::class;

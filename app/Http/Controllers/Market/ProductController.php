@@ -8,6 +8,7 @@ use App\Models\Entrepreneur;
 use App\Models\MarketProduct;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\MarketStockService;
+use App\Services\Stock\StockEspacioService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,31 +18,25 @@ class ProductController extends Controller
 {
     use OrganizationContext;
 
-    public function index(Request $request): View
+    public function index(Request $request, StockEspacioService $stock): View
     {
         $this->requirePermission('market.view');
-        $q = MarketProduct::query()->where('restaurant_id', $this->org())->with('entrepreneur')->orderBy('category')->orderBy('name');
+        $filtros = [
+            'q' => trim((string) $request->input('q', '')),
+            'origen' => $request->boolean('espacio') ? StockEspacioService::ORIGEN_ESPACIO : $request->input('origen'),
+            'entrepreneur_id' => $request->input('entrepreneur_id'),
+            'bajo' => $request->boolean('bajo'),
+        ];
         if (($own = $this->ownEntrepreneurId()) !== null) {
-            $q->where('entrepreneur_id', $own);
-        }
-        if ($request->filled('entrepreneur_id')) {
-            $q->where('entrepreneur_id', (int) $request->input('entrepreneur_id'));
-        }
-        if ($request->filled('q')) {
-            $q->where('name', 'like', '%'.$request->string('q')->trim().'%');
-        }
-        // Stock del espacio: lo que compra la organización (sin emprendedor). Es el que consumen los talleres.
-        if ($request->boolean('espacio')) {
-            $q->whereNull('entrepreneur_id');
-        }
-        if ($request->boolean('bajo')) {
-            $q->whereNotNull('min_stock')->whereColumn('stock_quantity', '<=', 'min_stock');
+            $filtros['entrepreneur_id'] = $own;
         }
 
         return view('market.products.index', [
-            'products' => $q->paginate(40)->withQueryString(),
+            'filas' => $stock->filas($this->org(), $filtros),
+            'filtros' => $filtros,
             'entrepreneurs' => Entrepreneur::query()->where('restaurant_id', $this->org())->orderBy('business_name')->get(['id', 'business_name']),
             'canCreate' => $this->can('market.create'),
+            'canUpdate' => $this->can('market.update'),
         ]);
     }
 
@@ -75,6 +70,26 @@ class ProductController extends Controller
             'movements' => $product->movements()->with('user')->paginate(30),
             'canMove' => $this->can('market.update'),
         ]);
+    }
+
+    /** Pantalla de edición del producto de Feria (datos, precios y mínimo). */
+    public function edit(MarketProduct $product): View
+    {
+        $this->ensureOrg($product);
+        $this->requirePermission('market.update');
+
+        return view('market.products.edit', ['product' => $product->load('entrepreneur')]);
+    }
+
+    /** Cambia sólo el mínimo de stock desde el listado unificado. */
+    public function minimo(Request $request, MarketProduct $product): RedirectResponse
+    {
+        $this->ensureOrg($product);
+        $this->requirePermission('market.update');
+        $data = $request->validate(['min_stock' => ['nullable', 'numeric', 'min:0', 'max:1000000']]);
+        $product->update(['min_stock' => $data['min_stock'] !== null && $data['min_stock'] !== '' ? $data['min_stock'] : null]);
+
+        return back()->with('success', 'Mínimo de '.$product->name.' actualizado.');
     }
 
     public function update(Request $request, MarketProduct $product): RedirectResponse

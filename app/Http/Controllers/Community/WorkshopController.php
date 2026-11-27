@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers\Community;
 
+use App\Exceptions\StockInsuficienteException;
 use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\DistributionRule;
 use App\Models\MarketProduct;
+use App\Models\Product;
+use App\Models\Stock;
+use App\Models\StockMovement;
 use App\Models\Workshop;
 use App\Models\WorkshopAttendance;
 use App\Models\WorkshopEnrollment;
@@ -17,10 +21,14 @@ use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Finance\RentabilidadTallerService;
 use App\Services\Market\MarketStockService;
+use App\Services\Stock\StockEspacioService;
+use App\Services\StockService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class WorkshopController extends Controller
@@ -104,9 +112,11 @@ class WorkshopController extends Controller
             'canManage' => $this->can('workshops.update'),
             'canAttend' => $this->can('workshops.attendance'),
             'canFinance' => $this->can('finance.view'),
-            'consumos' => $this->can('workshops.attendance') ? $workshop->consumos()->with('product', 'user')->latest('id')->limit(10)->get() : collect(),
+            'consumos' => $this->can('workshops.attendance') ? $this->consumosDelTaller($workshop) : collect(),
             'productosEspacio' => $this->can('workshops.attendance')
-                ? MarketProduct::query()->where('restaurant_id', $this->org())->whereNull('entrepreneur_id')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit', 'stock_quantity'])
+                ? app(StockEspacioService::class)->filas($this->org())
+                    ->filter(fn (array $f) => $f['activo'] && in_array($f['origen'], [StockEspacioService::ORIGEN_ESPACIO, StockEspacioService::ORIGEN_BAR], true))
+                    ->values()
                 : collect(),
         ]);
     }
@@ -122,22 +132,66 @@ class WorkshopController extends Controller
         ]);
     }
 
-    /** Consumo del espacio durante un taller: descuenta del stock del espacio. */
-    public function storeConsumo(Request $request, Workshop $workshop, MarketStockService $stock): RedirectResponse
+    /**
+     * Consumo del espacio durante un taller. El producto llega como «market:ID» (stock del espacio de Feria)
+     * o «bar:ID» (insumo o producto del bar). Ambos descuentan del stock real y quedan asociados al taller.
+     */
+    public function storeConsumo(Request $request, Workshop $workshop, MarketStockService $stock, StockService $stockBar): RedirectResponse
     {
         $this->ensureOrg($workshop);
         $this->requirePermission('workshops.attendance');
 
         $data = $request->validate([
-            'market_product_id' => ['required', 'integer', Rule::exists('market_products', 'id')->where('restaurant_id', $this->org())->whereNull('entrepreneur_id')],
+            'producto' => ['required', 'string', 'regex:/^(market|bar):[0-9]+$/'],
             'quantity' => ['required', 'numeric', 'gt:0', 'max:100000'],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
+        [$tipo, $id] = explode(':', $data['producto']);
 
-        $producto = MarketProduct::query()->findOrFail($data['market_product_id']);
-        $stock->consumoTaller($producto, (float) $data['quantity'], $this->user(), $workshop, $data['note'] ?? null);
+        try {
+            if ($tipo === 'market') {
+                $producto = MarketProduct::query()->where('restaurant_id', $this->org())->findOrFail((int) $id);
+                $stock->consumoTaller($producto, (float) $data['quantity'], $this->user(), $workshop, $data['note'] ?? null);
+                $nombre = $producto->name;
+                $quedan = MarketStockService::qty((float) $producto->fresh()->stock_quantity).' '.$producto->unit;
+            } else {
+                if ((float) $data['quantity'] !== (float) (int) $data['quantity']) {
+                    throw ValidationException::withMessages(['quantity' => 'Para productos del bar la cantidad tiene que ser un número entero.']);
+                }
+                $producto = Product::query()->where('restaurant_id', $this->org())->findOrFail((int) $id);
+                $stockBar->recordMovement([
+                    'restaurant_id' => $this->org(),
+                    'product_id' => $producto->id,
+                    'user_id' => $this->user()->id,
+                    'type' => 'SALIDA',
+                    'quantity' => (int) $data['quantity'],
+                    'reason' => $data['note'] ?: 'Consumo en taller: '.$workshop->name,
+                    'reference' => 'taller:'.$workshop->id,
+                ]);
+                $nombre = $producto->name;
+                $quedan = (int) Stock::query()->where('restaurant_id', $this->org())->where('product_id', $producto->id)->value('quantity').' '.($producto->unit ?: 'unidad');
+            }
+        } catch (StockInsuficienteException $e) {
+            return back()->withErrors(['quantity' => $e->getMessage()])->withInput();
+        }
 
-        return back()->with('success', 'Consumo registrado: '.$producto->name.'. Queda en stock '.MarketStockService::qty((float) $producto->fresh()->stock_quantity).' '.$producto->unit.'.');
+        return back()->with('success', 'Consumo registrado: '.$nombre.'. Quedan '.$quedan.'.');
+    }
+
+    /** Consumos de un taller: del espacio (Feria) y del bar, en una sola lista. */
+    private function consumosDelTaller(Workshop $workshop): Collection
+    {
+        $espacio = $workshop->consumos()->with('product')->latest('id')->limit(10)->get()->map(fn ($m) => [
+            'producto' => $m->product?->name, 'cantidad' => abs((float) $m->quantity), 'unidad' => $m->product?->unit,
+            'nota' => $m->note, 'fecha' => $m->created_at,
+        ]);
+        $bar = StockMovement::query()->where('restaurant_id', $this->org())->where('reference', 'taller:'.$workshop->id)
+            ->where('type', 'SALIDA')->with('product')->latest('id')->limit(10)->get()->map(fn ($m) => [
+                'producto' => $m->product?->name, 'cantidad' => abs((float) $m->quantity), 'unidad' => $m->product?->unit ?: 'unidad',
+                'nota' => $m->reason, 'fecha' => $m->created_at,
+            ]);
+
+        return $espacio->concat($bar)->sortByDesc('fecha')->take(10)->values();
     }
 
     // ── Inscripciones ─────────────────────────────────────────────────────────

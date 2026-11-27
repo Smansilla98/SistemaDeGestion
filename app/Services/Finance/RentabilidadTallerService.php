@@ -3,7 +3,6 @@
 namespace App\Services\Finance;
 
 use App\Models\FixedExpense;
-use App\Models\MarketProduct;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Services\Community\WorkshopService;
@@ -124,14 +123,10 @@ class RentabilidadTallerService
             ->sum(fn (FixedExpense $g) => $g->getMonthlyEquivalent()) * 100);
     }
 
+    /** Productos del espacio y del bar bajo su mínimo (lo que se ve en la alerta de rentabilidad). */
     public function stockEspacioBajoMinimo(int $restaurantId): int
     {
-        return MarketProduct::query()
-            ->where('restaurant_id', $restaurantId)
-            ->whereNull('entrepreneur_id')
-            ->whereNotNull('min_stock')
-            ->whereColumn('stock_quantity', '<=', 'min_stock')
-            ->count();
+        return app(\App\Services\Stock\StockEspacioService::class)->bajoMinimo($restaurantId);
     }
 
     /** @return array<string, mixed> */
