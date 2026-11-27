@@ -5,12 +5,14 @@
 @php $money = fn ($c) => \App\Services\Finance\ActivityFinanceService::money((int) $c); @endphp
 
 @section('content')
-@include('community._head', ['icon' => 'bi-basket', 'title' => 'Productos y stock', 'subtitle' => 'Mercadería de emprendedores y de la organización. El stock sólo cambia con movimientos registrados.'])
+@include('community._head', ['icon' => 'bi-basket', 'title' => 'Productos y stock', 'subtitle' => 'Mercadería de emprendedores y de la organización. El stock sólo cambia con movimientos registrados.',
+    'actions' => '<a href="'.route('market.products.index', ['espacio' => 1]).'" class="btn '.(request('espacio') ? 'btn-light' : 'btn-outline-light').'"><i class="bi bi-house-door"></i> Stock del espacio</a>'])
 
 <div class="card mb-3"><div class="card-body py-3">
     <form class="row g-2 align-items-end">
         <div class="col-md-4"><input name="q" class="form-control" placeholder="Buscar producto" value="{{ request('q') }}"></div>
         <div class="col-md-4"><select name="entrepreneur_id" class="form-select"><option value="">Todos los emprendedores</option>@foreach($entrepreneurs as $e)<option value="{{ $e->id }}" @selected((int) request('entrepreneur_id') === $e->id)>{{ $e->business_name }}</option>@endforeach</select></div>
+        <div class="col-md-2 form-check ms-2"><input type="checkbox" class="form-check-input" name="espacio" value="1" id="espacio" @checked(request('espacio'))><label for="espacio" class="form-check-label">Solo del espacio</label></div>
         <div class="col-md-2 form-check ms-2"><input type="checkbox" class="form-check-input" name="bajo" value="1" id="bajo" @checked(request('bajo'))><label for="bajo" class="form-check-label">Stock bajo</label></div>
         <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-funnel"></i></button></div>
     </form>

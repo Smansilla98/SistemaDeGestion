@@ -570,12 +570,14 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
     Route::prefix('talleres')->name('workshops.')->group(function () {
         $c = \App\Http\Controllers\Community\WorkshopController::class;
         Route::get('/', [$c, 'index'])->name('index')->middleware('perm:workshops.view');
+        Route::get('/rentabilidad', [$c, 'rentabilidad'])->name('rentabilidad')->middleware('perm:workshops.view');
         Route::get('/nuevo', [$c, 'create'])->name('create');
         Route::post('/', [$c, 'store'])->name('store');
         Route::get('/{workshop}', [$c, 'show'])->name('show');
         Route::get('/{workshop}/editar', [$c, 'edit'])->name('edit');
         Route::put('/{workshop}', [$c, 'update'])->name('update');
         Route::post('/{workshop}/inscripciones', [$c, 'enroll'])->name('enroll');
+        Route::post('/{workshop}/consumos', [$c, 'storeConsumo'])->name('consumos.store');
         Route::post('/{workshop}/inscripciones/{enrollment}/cancelar', [$c, 'cancelEnrollment'])->name('enrollments.cancel');
         Route::put('/{workshop}/inscripciones/{enrollment}', [$c, 'updateEnrollment'])->name('enrollments.update');
         Route::delete('/{workshop}/inscripciones/{enrollment}', [$c, 'destroyEnrollment'])->name('enrollments.destroy');

@@ -21,6 +21,7 @@
             <div class="form-text">Los profes son contactos. Si tiene cuenta, ve sus talleres y toma asistencia.</div></div>
         <div class="col-md-6"><label class="form-label">Lugar / sala</label><input name="room" class="form-control" value="{{ old('room', $workshop->room) }}"></div>
         <div class="col-md-3"><label class="form-label">Cupo</label><input type="number" min="1" name="capacity" class="form-control" value="{{ old('capacity', $workshop->capacity) }}" placeholder="Sin límite"></div>
+        <div class="col-md-3"><label class="form-label">Mínimo de alumnos</label><input type="number" min="1" name="min_students" class="form-control" value="{{ old('min_students', $workshop->min_students) }}" placeholder="Ej. 5"><div class="form-text">Por debajo de este número el docente no dicta.</div></div>
         <div class="col-md-3"><label class="form-label">Arancel ($)</label><input name="fee" class="form-control" value="{{ old('fee', $workshop->fee_cents ? number_format($workshop->fee_cents / 100, 2, ',', '.') : '') }}" placeholder="0"></div>
         <div class="col-md-3"><label class="form-label">Desde</label><input type="date" name="starts_on" class="form-control" value="{{ old('starts_on', $workshop->starts_on?->toDateString()) }}"></div>
         <div class="col-md-3"><label class="form-label">Hasta</label><input type="date" name="ends_on" class="form-control" value="{{ old('ends_on', $workshop->ends_on?->toDateString()) }}"></div>

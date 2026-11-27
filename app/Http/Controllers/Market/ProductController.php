@@ -30,6 +30,10 @@ class ProductController extends Controller
         if ($request->filled('q')) {
             $q->where('name', 'like', '%'.$request->string('q')->trim().'%');
         }
+        // Stock del espacio: lo que compra la organización (sin emprendedor). Es el que consumen los talleres.
+        if ($request->boolean('espacio')) {
+            $q->whereNull('entrepreneur_id');
+        }
         if ($request->boolean('bajo')) {
             $q->whereNotNull('min_stock')->whereColumn('stock_quantity', '<=', 'min_stock');
         }

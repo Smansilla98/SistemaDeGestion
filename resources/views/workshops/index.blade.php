@@ -4,7 +4,7 @@
 
 @section('content')
 @include('community._head', ['icon' => 'bi-easel', 'title' => 'Talleres', 'subtitle' => 'Inscripciones con cupo y lista de espera, clases, asistencia y evaluaciones.',
-    'actions' => $canCreate ? '<a href="'.route('workshops.create').'" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nuevo taller</a>' : null])
+    'actions' => '<a href="'.route('workshops.rentabilidad').'" class="btn btn-outline-light"><i class="bi bi-graph-up"></i> Rentabilidad</a>'.($canCreate ? ' <a href="'.route('workshops.create').'" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nuevo taller</a>' : '')])
 
 @if($categories->isNotEmpty())
 <div class="mb-3 d-flex gap-2 flex-wrap">

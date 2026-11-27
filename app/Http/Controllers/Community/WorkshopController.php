@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\DistributionRule;
+use App\Models\MarketProduct;
 use App\Models\Workshop;
 use App\Models\WorkshopAttendance;
 use App\Models\WorkshopEnrollment;
@@ -14,6 +15,8 @@ use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
 use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
+use App\Services\Finance\RentabilidadTallerService;
+use App\Services\Market\MarketStockService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,7 +104,40 @@ class WorkshopController extends Controller
             'canManage' => $this->can('workshops.update'),
             'canAttend' => $this->can('workshops.attendance'),
             'canFinance' => $this->can('finance.view'),
+            'consumos' => $this->can('workshops.attendance') ? $workshop->consumos()->with('product', 'user')->latest('id')->limit(10)->get() : collect(),
+            'productosEspacio' => $this->can('workshops.attendance')
+                ? MarketProduct::query()->where('restaurant_id', $this->org())->whereNull('entrepreneur_id')->where('is_active', true)->orderBy('name')->get(['id', 'name', 'unit', 'stock_quantity'])
+                : collect(),
         ]);
+    }
+
+    /** Rentabilidad por taller: cuánto le queda al espacio, con colores y franjas semanales. */
+    public function rentabilidad(RentabilidadTallerService $rentabilidad): View
+    {
+        $this->requirePermission('workshops.view');
+
+        return view('workshops.rentabilidad', [
+            'datos' => $rentabilidad->calcular($this->org()),
+            'dias' => [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'],
+        ]);
+    }
+
+    /** Consumo del espacio durante un taller: descuenta del stock del espacio. */
+    public function storeConsumo(Request $request, Workshop $workshop, MarketStockService $stock): RedirectResponse
+    {
+        $this->ensureOrg($workshop);
+        $this->requirePermission('workshops.attendance');
+
+        $data = $request->validate([
+            'market_product_id' => ['required', 'integer', Rule::exists('market_products', 'id')->where('restaurant_id', $this->org())->whereNull('entrepreneur_id')],
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:100000'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $producto = MarketProduct::query()->findOrFail($data['market_product_id']);
+        $stock->consumoTaller($producto, (float) $data['quantity'], $this->user(), $workshop, $data['note'] ?? null);
+
+        return back()->with('success', 'Consumo registrado: '.$producto->name.'. Queda en stock '.MarketStockService::qty((float) $producto->fresh()->stock_quantity).' '.$producto->unit.'.');
     }
 
     // ── Inscripciones ─────────────────────────────────────────────────────────
@@ -303,6 +339,7 @@ class WorkshopController extends Controller
             'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
             'teacher_contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $this->org())],
             'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'min_students' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
             'status' => ['required', Rule::in(array_keys(Workshop::STATUSES))],
             'distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $this->org())],

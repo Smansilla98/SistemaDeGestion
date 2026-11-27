@@ -17,10 +17,10 @@ class Workshop extends Model
 
     public const STATUSES = ['PROPUESTA' => 'Propuesta (a evaluar)', 'ABIERTO' => 'Inscripción abierta', 'EN_CURSO' => 'En curso', 'CERRADO' => 'Cerrado', 'FINALIZADO' => 'Finalizado'];
 
-    protected $fillable = ['restaurant_id', 'name', 'description', 'teacher_contact_id', 'room', 'capacity', 'fee_cents',
+    protected $fillable = ['restaurant_id', 'name', 'description', 'teacher_contact_id', 'room', 'capacity', 'min_students', 'fee_cents',
         'starts_on', 'ends_on', 'status', 'distribution_rule_id', 'activity_category_id'];
 
-    protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'capacity' => 'integer', 'fee_cents' => 'integer'];
+    protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'capacity' => 'integer', 'min_students' => 'integer', 'fee_cents' => 'integer'];
 
     /** @return BelongsTo<Contact, $this> */
     public function teacher(): BelongsTo
@@ -38,6 +38,12 @@ class Workshop extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(WorkshopSession::class)->orderBy('date')->orderBy('start_time');
+    }
+
+    /** Consumos del espacio durante el taller (movimientos de stock). */
+    public function consumos(): HasMany
+    {
+        return $this->hasMany(MarketStockMovement::class)->where('type', 'CONSUMO_TALLER');
     }
 
     /** @return HasMany<WorkshopEnrollment, $this> */

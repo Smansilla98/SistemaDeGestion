@@ -58,6 +58,21 @@ final class MarketStockService
     }
 
     /**
+     * Consumo del espacio durante un taller (bebida, chipá, etc.). Sólo stock propio del espacio.
+     */
+    public function consumoTaller(MarketProduct $product, float $quantity, ?User $by, \App\Models\Workshop $taller, ?string $note = null): MarketStockMovement
+    {
+        if ($product->entrepreneur_id !== null) {
+            throw ValidationException::withMessages(['market_product_id' => 'Solo se descuenta stock del espacio, no de emprendedores.']);
+        }
+
+        $movement = $this->move($product, 'CONSUMO_TALLER', -abs($quantity), $by, $note ?: 'Consumo en taller: '.$taller->name);
+        $movement->forceFill(['workshop_id' => $taller->id])->save();
+
+        return $movement;
+    }
+
+    /**
      * Registra una venta: primero descuenta de consignaciones abiertas (FIFO), después del stock propio.
      *
      * @return list<MarketStockMovement>

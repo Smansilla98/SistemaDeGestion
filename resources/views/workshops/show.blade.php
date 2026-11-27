@@ -198,4 +198,39 @@
         </div>
     </div>
 </div>
+
+@if($canAttend)
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Consumo del espacio</h5>
+        <a href="{{ route('market.products.index', ['espacio' => 1]) }}" class="small">Stock del espacio</a>
+    </div>
+    <div class="card-body border-bottom">
+        @if($productosEspacio->isEmpty())
+            <p class="text-muted mb-0">Todavía no hay productos del espacio. Cargalos en <a href="{{ route('market.products.index', ['espacio' => 1]) }}">Stock del espacio</a>.</p>
+        @else
+        <form method="POST" action="{{ route('workshops.consumos.store', $workshop) }}" class="row g-2">
+            @csrf
+            <div class="col-md-5"><select name="market_product_id" class="form-select" required aria-label="Producto">
+                <option value="">Qué se consumió…</option>
+                @foreach($productosEspacio as $p)<option value="{{ $p->id }}">{{ $p->name }} (hay {{ rtrim(rtrim(number_format((float) $p->stock_quantity, 3, ',', '.'), '0'), ',') }} {{ $p->unit }})</option>@endforeach
+            </select></div>
+            <div class="col-md-2"><input type="number" name="quantity" step="0.001" min="0.001" class="form-control" placeholder="Cantidad" required aria-label="Cantidad"></div>
+            <div class="col-md-3"><input name="note" class="form-control" placeholder="Nota (opcional)" aria-label="Nota"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Registrar</button></div>
+        </form>
+        @endif
+    </div>
+    <ul class="list-group list-group-flush">
+        @forelse($consumos as $c)
+            <li class="list-group-item d-flex justify-content-between small">
+                <span>{{ $c->product?->name }} · {{ rtrim(rtrim(number_format(abs((float) $c->quantity), 3, ',', '.'), '0'), ',') }} {{ $c->product?->unit }}{{ $c->note ? ' · '.$c->note : '' }}</span>
+                <span class="text-muted">{{ $c->created_at?->format('d/m H:i') }}</span>
+            </li>
+        @empty
+            <li class="list-group-item text-muted small">Sin consumos registrados en este taller.</li>
+        @endforelse
+    </ul>
+</div>
+@endif
 @endsection

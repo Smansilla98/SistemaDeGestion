@@ -11,9 +11,9 @@ class MarketStockMovement extends Model
     use BelongsToRestaurant;
 
     public const TYPES = ['INGRESO' => 'Ingreso', 'CONSIGNACION' => 'Entrada en consignación', 'VENTA' => 'Venta',
-        'DEVOLUCION' => 'Devolución al emprendedor', 'AJUSTE' => 'Ajuste de inventario'];
+        'DEVOLUCION' => 'Devolución al emprendedor', 'AJUSTE' => 'Ajuste de inventario', 'CONSUMO_TALLER' => 'Consumo en taller'];
 
-    protected $fillable = ['restaurant_id', 'market_product_id', 'type', 'quantity', 'balance_after', 'consignment_item_id', 'cycle_order_id', 'note', 'user_id'];
+    protected $fillable = ['restaurant_id', 'market_product_id', 'type', 'quantity', 'balance_after', 'consignment_item_id', 'cycle_order_id', 'workshop_id', 'note', 'user_id'];
 
     protected $casts = ['quantity' => 'float', 'balance_after' => 'float'];
 
