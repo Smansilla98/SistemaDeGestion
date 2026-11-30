@@ -574,6 +574,8 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/{message}', [\App\Http\Controllers\Community\MessageController::class, 'show'])->name('show');
     });
 
+    Route::view('/mapa', 'mapa.index')->name('mapa.index');
+
     Route::prefix('tareas')->name('tareas.')->group(function () {
         $t = \App\Http\Controllers\Tareas\TareasController::class;
         Route::get('/', [$t, 'index'])->name('index');

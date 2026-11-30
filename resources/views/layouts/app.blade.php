@@ -159,9 +159,13 @@
             @if($canDashboard)
             <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-house sb-ico"></i>
-                <span>Inicio</span>
+                <span class="sb-txt"><span class="sb-name">Inicio</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('dashboard') }}</small></span>
             </a>
             @endif
+            <a href="{{ route('mapa.index') }}" class="sb-link {{ request()->routeIs('mapa.*') ? 'active' : '' }}">
+                <i class="bi bi-signpost-2 sb-ico"></i>
+                <span class="sb-txt"><span class="sb-name">¿Dónde está todo?</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('mapa.index') }}</small></span>
+            </a>
 
             @if($canAgenda || $canWorkshops || $canEvents || $canRecurring)
             <div class="sb-div"></div>
@@ -169,31 +173,31 @@
             @if($canAgenda)
             <a href="{{ route('agenda.index') }}" class="sb-link {{ request()->routeIs('agenda.*') ? 'active' : '' }}">
                 <i class="bi bi-calendar-week sb-ico"></i>
-                <span>Agenda</span>
+                <span class="sb-txt"><span class="sb-name">Agenda</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('agenda.index') }}</small></span>
             </a>
             @endif
             @if(app(\App\Services\Tareas\TareasService::class)->visibleEnMenu(auth()->user()))
             <a href="{{ route('tareas.index') }}" class="sb-link {{ request()->routeIs('tareas.*') ? 'active' : '' }}">
                 <i class="bi bi-check2-square sb-ico"></i>
-                <span>Tareas</span>
+                <span class="sb-txt"><span class="sb-name">Tareas</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('tareas.index') }}</small></span>
             </a>
             @endif
             @if($canWorkshops)
             <a href="{{ route('workshops.index') }}" class="sb-link {{ request()->routeIs('workshops.*') ? 'active' : '' }}">
                 <i class="bi bi-easel sb-ico"></i>
-                <span>Talleres</span>
+                <span class="sb-txt"><span class="sb-name">Talleres</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('workshops.index') }}</small></span>
             </a>
             @endif
             @if($canEvents)
             <a href="{{ route('events.index') }}" class="sb-link {{ request()->routeIs('events.*') ? 'active' : '' }}">
                 <i class="bi bi-music-note-beamed sb-ico"></i>
-                <span>Eventos y shows</span>
+                <span class="sb-txt"><span class="sb-name">Eventos y shows</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('events.index') }}</small></span>
             </a>
             @endif
             @if($canRecurring)
             <a href="{{ route('recurring-activities.index') }}" class="sb-link {{ request()->routeIs('recurring-activities.*') ? 'active' : '' }}">
                 <i class="bi bi-calendar-repeat sb-ico"></i>
-                <span>Actividades recurrentes</span>
+                <span class="sb-txt"><span class="sb-name">Actividades recurrentes</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('recurring-activities.index') }}</small></span>
             </a>
             @endif
             @endif
@@ -204,35 +208,35 @@
             @if($canContacts)
             <a href="{{ route('contacts.index') }}" class="sb-link {{ request()->routeIs('contacts.*') ? 'active' : '' }}">
                 <i class="bi bi-person-lines-fill sb-ico"></i>
-                <span>Contactos</span>
+                <span class="sb-txt"><span class="sb-name">Contactos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('contacts.index') }}</small></span>
             </a>
             <a href="{{ route('forms.index') }}" class="sb-link {{ request()->routeIs('forms.*') ? 'active' : '' }}">
                 <i class="bi bi-ui-checks sb-ico"></i>
-                <span>Formularios</span>
+                <span class="sb-txt"><span class="sb-name">Formularios</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('forms.index') }}</small></span>
             </a>
             @endif
             @if($canCampaigns)
             <a href="{{ route('campaigns.index') }}" class="sb-link {{ request()->routeIs('campaigns.*') ? 'active' : '' }}">
                 <i class="bi bi-megaphone sb-ico"></i>
-                <span>Comunicaciones</span>
+                <span class="sb-txt"><span class="sb-name">Comunicaciones</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('campaigns.index') }}</small></span>
             </a>
             @endif
             @if($canGuide)
             <a href="{{ route('guide.index') }}" class="sb-link {{ request()->routeIs('guide.*') ? 'active' : '' }}">
                 <i class="bi bi-journal-richtext sb-ico"></i>
-                <span>Guía de comunicación</span>
+                <span class="sb-txt"><span class="sb-name">Guía de comunicación</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('guide.index') }}</small></span>
             </a>
             @endif
             @if($canDesign)
             <a href="{{ route('design.index') }}" class="sb-link">
                 <i class="bi bi-palette sb-ico"></i>
-                <span>Diseño</span>
+                <span class="sb-txt"><span class="sb-name">Diseño</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('design.index') }}</small></span>
             </a>
             @endif
             @if($navUser && $navUser->restaurant_id && ($navUnreadMessages > 0 || $canAgenda || $canContacts || $canMarket || $canDocuments))
             <a href="{{ route('messages.index') }}" class="sb-link {{ request()->routeIs('messages.*') ? 'active' : '' }}">
                 <i class="bi bi-chat-dots sb-ico"></i>
-                <span>Mensajes</span>
+                <span class="sb-txt"><span class="sb-name">Mensajes</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('messages.index') }}</small></span>
                 @if($navUnreadMessages > 0)<span class="sb-badge sb-ba">{{ $navUnreadMessages }}</span>@endif
             </a>
             @endif
@@ -243,19 +247,19 @@
             <div class="sb-label">Feria</div>
             <a href="{{ route('market.entrepreneurs.index') }}" class="sb-link {{ request()->routeIs('market.entrepreneurs.*') ? 'active' : '' }}">
                 <i class="bi bi-shop-window sb-ico"></i>
-                <span>Emprendedores</span>
+                <span class="sb-txt"><span class="sb-name">Emprendedores</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('market.entrepreneurs.index') }}</small></span>
             </a>
             <a href="{{ route('market.products.index') }}" class="sb-link {{ request()->routeIs('market.products.*') ? 'active' : '' }}">
                 <i class="bi bi-basket sb-ico"></i>
-                <span>Productos y stock</span>
+                <span class="sb-txt"><span class="sb-name">Productos y stock</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('market.products.index') }}</small></span>
             </a>
             <a href="{{ route('market.consignments.index') }}" class="sb-link {{ request()->routeIs('market.consignments.*') ? 'active' : '' }}">
                 <i class="bi bi-box-arrow-in-down sb-ico"></i>
-                <span>Consignaciones</span>
+                <span class="sb-txt"><span class="sb-name">Consignaciones</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('market.consignments.index') }}</small></span>
             </a>
             <a href="{{ route('market.cycles.index') }}" class="sb-link {{ request()->routeIs('market.cycles.*') ? 'active' : '' }}">
                 <i class="bi bi-arrow-repeat sb-ico"></i>
-                <span>Ciclos de pedidos</span>
+                <span class="sb-txt"><span class="sb-name">Ciclos de pedidos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('market.cycles.index') }}</small></span>
             </a>
             @endif
 
@@ -265,67 +269,67 @@
             @if($canTables)
             <a href="{{ route('tables.index') }}" class="sb-link {{ request()->routeIs('tables.*') ? 'active' : '' }}">
                 <i class="bi bi-table sb-ico"></i>
-                <span>Mesas</span>
+                <span class="sb-txt"><span class="sb-name">Mesas</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('tables.index') }}</small></span>
                 @if($navTablesCount > 0)<span class="sb-badge sb-bt">{{ $navTablesCount }}</span>@endif
             </a>
             @endif
             @if($canOrders)
             <a href="{{ route('orders.index') }}" class="sb-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
                 <i class="bi bi-receipt sb-ico"></i>
-                <span>Pedidos</span>
+                <span class="sb-txt"><span class="sb-name">Pedidos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('orders.index') }}</small></span>
                 @if($navPendingOrdersCount > 0)<span class="sb-badge sb-ba">{{ $navPendingOrdersCount }}</span>@endif
             </a>
             @endif
             @if($canCashRegister)
             <a href="{{ route('cash-register.index') }}" class="sb-link {{ request()->routeIs('cash-register.*') ? 'active' : '' }}">
                 <i class="bi bi-cash-coin sb-ico"></i>
-                <span>Caja</span>
+                <span class="sb-txt"><span class="sb-name">Caja</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('cash-register.index') }}</small></span>
             </a>
             @endif
             @if($canProducts)
             <a href="{{ route('products.index') }}" class="sb-link {{ request()->routeIs('products.*') ? 'active' : '' }}">
                 <i class="bi bi-cup-straw sb-ico"></i>
-                <span>Carta</span>
+                <span class="sb-txt"><span class="sb-name">Carta</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('products.index') }}</small></span>
             </a>
             <a href="{{ route('special-menus.index') }}" class="sb-link {{ request()->routeIs('special-menus.*') ? 'active' : '' }}">
                 <i class="bi bi-stars sb-ico"></i>
-                <span>Menús especiales</span>
+                <span class="sb-txt"><span class="sb-name">Menús especiales</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('special-menus.index') }}</small></span>
             </a>
             @endif
             @if($canCategories)
             <a href="{{ route('categories.index') }}" class="sb-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
                 <i class="bi bi-grid-3x3 sb-ico"></i>
-                <span>Categorías de la carta</span>
+                <span class="sb-txt"><span class="sb-name">Categorías de la carta</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('categories.index') }}</small></span>
             </a>
             @endif
             @if($canDiscountTypes)
             <a href="{{ route('discount-types.index') }}" class="sb-link {{ request()->routeIs('discount-types.*') ? 'active' : '' }}">
                 <i class="bi bi-percent sb-ico"></i>
-                <span>Descuentos</span>
+                <span class="sb-txt"><span class="sb-name">Descuentos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('discount-types.index') }}</small></span>
             </a>
             @endif
             @if($canStockMozoIns)
             <a href="{{ route('stock.mozo-insumos.create') }}" class="sb-link {{ request()->routeIs('stock.mozo-insumos.*') ? 'active' : '' }}">
                 <i class="bi bi-box-seam sb-ico"></i>
-                <span>Insumos</span>
+                <span class="sb-txt"><span class="sb-name">Insumos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('stock.mozo-insumos.create') }}</small></span>
             </a>
             @endif
             @if($canStock)
             <a href="{{ route('stock.index') }}" class="sb-link {{ request()->routeIs('stock.index') || request()->routeIs('stock.movements') || request()->routeIs('stock.create-movement') || request()->routeIs('stock.store-movement') ? 'active' : '' }}">
                 <i class="bi bi-bag sb-ico"></i>
-                <span>Stock</span>
+                <span class="sb-txt"><span class="sb-name">Stock</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('stock.index') }}</small></span>
             </a>
             @if(in_array($navUser->role ?? '', ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO'], true))
             <a href="{{ route('stock.reset.index') }}" class="sb-link {{ request()->routeIs('stock.reset.*') ? 'active' : '' }}">
                 <i class="bi bi-flag sb-ico"></i>
-                <span>Puesta a punto</span>
+                <span class="sb-txt"><span class="sb-name">Puesta a punto</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('stock.reset.index') }}</small></span>
             </a>
             @endif
             @endif
             @if($canSectors)
             <a href="{{ route('sectors.index') }}" class="sb-link {{ request()->routeIs('sectors.*') ? 'active' : '' }}">
                 <i class="bi bi-building sb-ico"></i>
-                <span>Sectores</span>
+                <span class="sb-txt"><span class="sb-name">Salones y zonas</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('sectors.index') }}</small></span>
             </a>
             @endif
             @endif
@@ -336,53 +340,53 @@
             @if($canActivityFinance)
             <a href="{{ route('finance.index') }}" class="sb-link {{ request()->routeIs('finance.*') ? 'active' : '' }}">
                 <i class="bi bi-pie-chart sb-ico"></i>
-                <span>Finanzas de actividades</span>
+                <span class="sb-txt"><span class="sb-name">Finanzas de actividades</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('finance.index') }}</small></span>
             </a>
             @endif
             @if($canFixedExpenses)
             <a href="{{ route('fixed-expenses.index') }}" class="sb-link {{ request()->routeIs('fixed-expenses.*') ? 'active' : '' }}">
                 <i class="bi bi-cash-stack sb-ico"></i>
-                <span>Gastos fijos</span>
+                <span class="sb-txt"><span class="sb-name">Gastos fijos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('fixed-expenses.index') }}</small></span>
             </a>
             @endif
             @if($canReports)
             <a href="{{ route('reports.index') }}" class="sb-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <i class="bi bi-graph-up sb-ico"></i>
-                <span>Reportes</span>
+                <span class="sb-txt"><span class="sb-name">Reportes</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('reports.index') }}</small></span>
             </a>
             @endif
             @if($canDocuments)
             <a href="{{ route('documents.index') }}" class="sb-link {{ request()->routeIs('documents.*') ? 'active' : '' }}">
                 <i class="bi bi-folder2-open sb-ico"></i>
-                <span>Documentos</span>
+                <span class="sb-txt"><span class="sb-name">Documentos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('documents.index') }}</small></span>
             </a>
             @endif
             @if($canUsers)
             <a href="{{ route('users.index') }}" class="sb-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                 <i class="bi bi-people sb-ico"></i>
-                <span>Usuarios y roles</span>
+                <span class="sb-txt"><span class="sb-name">Usuarios y roles</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('users.index') }}</small></span>
             </a>
             @endif
             @if($navUser && $navUser->isAdminLevel())
             <a href="{{ route('organization.show') }}" class="sb-link {{ request()->routeIs('organization.*') ? 'active' : '' }}">
                 <i class="bi bi-diagram-3 sb-ico"></i>
-                <span>Organización y miembros</span>
+                <span class="sb-txt"><span class="sb-name">Organización y miembros</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('organization.show') }}</small></span>
             </a>
             <a href="{{ route('branches.index') }}" class="sb-link {{ request()->routeIs('branches.*') ? 'active' : '' }}">
                 <i class="bi bi-geo-alt sb-ico"></i>
-                <span>Sedes</span>
+                <span class="sb-txt"><span class="sb-name">Sedes</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('branches.index') }}</small></span>
             </a>
             @endif
             @if($canConfiguration)
             <a href="{{ route('configuration.index') }}" class="sb-link {{ request()->routeIs('configuration.*') ? 'active' : '' }}">
                 <i class="bi bi-gear sb-ico"></i>
-                <span>Configuración y web</span>
+                <span class="sb-txt"><span class="sb-name">Configuración y web</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('configuration.index') }}</small></span>
             </a>
             @endif
             @if($navUser && $navUser->isSuperAdmin())
             <a href="{{ route('module-usage.index') }}" class="sb-link {{ request()->routeIs('module-usage.*') ? 'active' : '' }}">
                 <i class="bi bi-speedometer2 sb-ico"></i>
-                <span>Monitor de módulos</span>
+                <span class="sb-txt"><span class="sb-name">Monitor de módulos</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('module-usage.index') }}</small></span>
             </a>
             @endif
             @endif
@@ -390,7 +394,7 @@
             <div class="sb-div"></div>
             <a href="{{ route('manual') }}" class="sb-link {{ request()->routeIs('manual') ? 'active' : '' }}">
                 <i class="bi bi-question-circle sb-ico"></i>
-                <span>Manual de uso</span>
+                <span class="sb-txt"><span class="sb-name">Manual de uso</span><small class="sb-desc">{{ \App\Support\NavegacionPatuka::descripcion('manual') }}</small></span>
             </a>
             @endif
         </nav>
