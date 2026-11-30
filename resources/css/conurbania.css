@@ -425,8 +425,7 @@
   }
 }
 
-/* Menú lateral: cada item tiene una línea que explica para qué sirve. */
-.sb-link .sb-txt{display:flex;flex-direction:column;min-width:0;gap:1px}
-.sb-link .sb-name{line-height:1.25}
-.sb-link .sb-desc{font-size:11.5px;font-weight:400;line-height:1.3;color:rgba(235,235,235,.6);white-space:normal}
-.sb-link.active .sb-desc{color:rgba(235,235,235,.8)}
+/* Menú lateral: la explicación de cada item aparece como tooltip al pasar el mouse o enfocar. */
+.sb-link .sb-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-tip{position:fixed;z-index:3000;max-width:260px;padding:8px 11px;border-radius:var(--rmd,8px);background:#1d1d1d;color:#ececec;font-size:12px;line-height:1.4;font-weight:400;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(-50%);transition:opacity .12s;border:1px solid rgba(255,255,255,.08)}
+.sb-tip.visible{opacity:1}
