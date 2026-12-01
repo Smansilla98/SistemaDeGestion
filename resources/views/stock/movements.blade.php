@@ -69,7 +69,7 @@
                         <td><strong>{{ $movement->product->name }}</strong></td>
                         <td>
                             <span class="badge bg-{{ $movement->type === 'ENTRADA' ? 'success' : ($movement->type === 'SALIDA' ? 'danger' : 'warning') }}">
-                                {{ $movement->type }}
+                                {{ ['ENTRADA' => 'Suma', 'SALIDA' => 'Resta', 'AJUSTE' => 'Conteo'][$movement->type] ?? $movement->type }}
                             </span>
                         </td>
                         <td>{{ $movement->quantity }}</td>

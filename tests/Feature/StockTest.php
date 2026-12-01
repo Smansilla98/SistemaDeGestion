@@ -86,4 +86,56 @@ class StockTest extends TestCase
             'new_stock' => 7,
         ]);
     }
+
+    /**
+     * Test: «Corregir conteo» deja el stock en la cantidad contada (puede ser 0)
+     * y el movimiento queda registrado como lo que cambió.
+     */
+    public function test_correccion_de_conteo_deja_el_stock_en_lo_contado(): void
+    {
+        $category = Category::create([
+            'restaurant_id' => $this->restaurant->id,
+            'name' => 'Bebidas',
+            'is_active' => true,
+        ]);
+        $product = Product::create([
+            'restaurant_id' => $this->restaurant->id,
+            'category_id' => $category->id,
+            'name' => 'Aguas',
+            'price' => 5.00,
+            'type' => 'PRODUCT',
+            'is_active' => true,
+            'has_stock' => true,
+            'stock_minimum' => 8,
+        ]);
+        Stock::create([
+            'restaurant_id' => $this->restaurant->id,
+            'product_id' => $product->id,
+            'quantity' => 28,
+        ]);
+
+        $this->actingAs($this->user)->withSession(['entry_mode' => 'demo'])->post(route('stock.store-movement'), [
+            'product_id' => $product->id,
+            'type' => 'AJUSTE',
+            'quantity' => 8,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('stocks', ['product_id' => $product->id, 'quantity' => 8]);
+        $this->assertDatabaseHas('stock_movements', [
+            'product_id' => $product->id,
+            'type' => 'AJUSTE',
+            'previous_stock' => 28,
+            'new_stock' => 8,
+            'quantity' => 20,
+        ]);
+
+        // Contado en cero: se acepta.
+        $this->actingAs($this->user)->withSession(['entry_mode' => 'demo'])->post(route('stock.store-movement'), [
+            'product_id' => $product->id,
+            'type' => 'AJUSTE',
+            'quantity' => 0,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('stocks', ['product_id' => $product->id, 'quantity' => 0]);
+    }
 }

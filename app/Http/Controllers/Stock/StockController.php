@@ -208,7 +208,7 @@ class StockController extends Controller
             $validated = $request->validate([
                 'product_id' => 'required|exists:products,id',
                 'type' => 'required|in:ENTRADA,SALIDA,AJUSTE',
-                'quantity' => 'required|integer|min:1',
+                'quantity' => $request->input('type') === 'AJUSTE' ? 'required|integer|min:0' : 'required|integer|min:1',
                 'reason' => 'nullable|string|max:255',
                 'reference' => 'nullable|string|max:255',
             ]);

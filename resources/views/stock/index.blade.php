@@ -80,7 +80,7 @@
                             @endif
                         </td>
                         <td data-label="" class="rtbl-actions">
-                            <x-button size="sm" type="button" icon="bi-plus-circle" onclick="openMovementModal({{ $product->id }}, '{{ addslashes($product->name) }}')">
+                            <x-button size="sm" type="button" icon="bi-plus-circle" onclick="openMovementModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ (int) $product->current_stock }})">
                                 Movimiento
                             </x-button>
                         </td>
@@ -113,26 +113,30 @@
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="product_id" id="movementProductId">
-                    
+
+                    <p class="mb-3 small text-muted">Stock actual: <strong id="movementCurrent">0</strong> unidades</p>
+
                     <div class="mb-3">
-                        <label for="movementType" class="form-label">Tipo de Movimiento</label>
+                        <label for="movementType" class="form-label">¿Qué pasó?</label>
                         <select class="form-select" id="movementType" name="type" required>
-                            <option value="ENTRADA">Entrada</option>
-                            <option value="SALIDA">Salida</option>
+                            <option value="ENTRADA">Sumar: entró mercadería</option>
+                            <option value="SALIDA">Restar: salió, se rompió o se consumió</option>
                             @if(auth()->user()->role !== \App\Models\User::ROLE_MOZO)
-                            <option value="AJUSTE">Ajuste</option>
+                            <option value="AJUSTE">Corregir conteo: dejar el stock en lo que contaste</option>
                             @endif
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label for="movementQuantity" class="form-label">Cantidad</label>
+                        <label for="movementQuantity" class="form-label" id="movementQuantityLabel">Unidades que suman</label>
                         <input type="number" class="form-control" id="movementQuantity" name="quantity" required min="1" step="1">
                     </div>
 
+                    <div class="alert alert-light border mb-3 small" id="movementPreview" role="status"></div>
+
                     <div class="mb-3">
                         <label for="movementReason" class="form-label">Motivo</label>
-                        <input type="text" class="form-control" id="movementReason" name="reason" placeholder="Opcional">
+                        <input type="text" class="form-control" id="movementReason" name="reason" placeholder="Opcional (ej: conteo de fin de mes)">
                     </div>
 
                     <div class="mb-3">
@@ -142,7 +146,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary" id="movementSubmit">
                         <i class="bi bi-check-circle"></i> Registrar
                     </button>
                 </div>
@@ -153,10 +157,58 @@
 
 @push('scripts')
 <script>
-function openMovementModal(productId, productName) {
+let movementCurrentStock = 0;
+
+const MOVEMENT_LABELS = {
+    ENTRADA: 'Unidades que suman',
+    SALIDA: 'Unidades que restan',
+    AJUSTE: 'Cuántas unidades hay contadas (el stock queda en este número)',
+};
+
+// Muestra cómo queda el stock antes de confirmar.
+function updateMovementPreview() {
+    const type = document.getElementById('movementType').value;
+    const quantityInput = document.getElementById('movementQuantity');
+    const quantity = quantityInput.value === '' ? null : parseInt(quantityInput.value, 10);
+    const preview = document.getElementById('movementPreview');
+    const submit = document.getElementById('movementSubmit');
+
+    document.getElementById('movementQuantityLabel').textContent = MOVEMENT_LABELS[type];
+    quantityInput.min = type === 'AJUSTE' ? 0 : 1;
+
+    if (quantity === null || Number.isNaN(quantity)) {
+        preview.textContent = 'Escribí la cantidad para ver cómo queda el stock.';
+        preview.className = 'alert alert-light border mb-3 small';
+        submit.disabled = false;
+        return;
+    }
+
+    let resultado;
+    if (type === 'ENTRADA') resultado = movementCurrentStock + quantity;
+    else if (type === 'SALIDA') resultado = movementCurrentStock - quantity;
+    else resultado = quantity;
+
+    const diferencia = resultado - movementCurrentStock;
+    const cambio = diferencia === 0 ? 'sin cambios' : (diferencia > 0 ? '+' + diferencia : String(diferencia));
+
+    if (resultado < 0) {
+        preview.textContent = `No alcanza: hay ${movementCurrentStock} y querés restar ${quantity}.`;
+        preview.className = 'alert alert-danger mb-3 small';
+        submit.disabled = true;
+        return;
+    }
+
+    preview.innerHTML = `Stock actual <strong>${movementCurrentStock}</strong> → queda en <strong>${resultado}</strong> (${cambio}).`;
+    preview.className = 'alert alert-light border mb-3 small';
+    submit.disabled = false;
+}
+
+function openMovementModal(productId, productName, currentStock) {
+    movementCurrentStock = currentStock ?? 0;
+    document.getElementById('movementCurrent').textContent = movementCurrentStock;
     // Establecer valores del modal
     document.getElementById('movementProductId').value = productId;
-    document.getElementById('movementModalTitle').textContent = 'Registrar Movimiento - ' + productName;
+    document.getElementById('movementModalTitle').textContent = 'Movimiento - ' + productName;
     
     // Resetear el formulario
     document.getElementById('movementForm').reset();
@@ -167,11 +219,15 @@ function openMovementModal(productId, productName) {
     document.getElementById('movementQuantity').value = '';
     document.getElementById('movementReason').value = '';
     document.getElementById('movementReference').value = '';
+    updateMovementPreview();
     
     // Mostrar el modal
     const modal = new bootstrap.Modal(document.getElementById('movementModal'));
     modal.show();
 }
+
+document.getElementById('movementType').addEventListener('change', updateMovementPreview);
+document.getElementById('movementQuantity').addEventListener('input', updateMovementPreview);
 
 // Manejar el submit del formulario
 document.getElementById('movementForm').addEventListener('submit', function(e) {

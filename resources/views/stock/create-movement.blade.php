@@ -46,7 +46,7 @@
                             <option value="">Seleccionar tipo...</option>
                             <option value="ENTRADA" {{ old('type') == 'ENTRADA' ? 'selected' : '' }}>Entrada (Compra)</option>
                             <option value="SALIDA" {{ old('type') == 'SALIDA' ? 'selected' : '' }}>Salida</option>
-                            <option value="AJUSTE" {{ old('type') == 'AJUSTE' ? 'selected' : '' }}>Ajuste</option>
+                            <option value="AJUSTE" {{ old('type') == 'AJUSTE' ? 'selected' : '' }}>Corregir conteo (dejar el stock en lo contado)</option>
                         </select>
                         @error('type')
                         <div class="invalid-feedback">{{ $message }}</div>
