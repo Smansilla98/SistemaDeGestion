@@ -203,9 +203,14 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0"><i class="bi bi-database-check"></i> Copias de seguridad</h5>
-                <form method="POST" action="{{ route('configuration.backups.store') }}" class="m-0">@csrf
-                    <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Hacer un backup ahora</button>
-                </form>
+                <div class="d-flex gap-2 flex-wrap">
+                    @if(auth()->user()->role === \App\Models\User::ROLE_ADMIN)
+                    <a href="{{ route('configuration.respaldo-excel') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Descargar todo en Excel</a>
+                    @endif
+                    <form method="POST" action="{{ route('configuration.backups.store') }}" class="m-0">@csrf
+                        <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat"></i> Hacer un backup ahora</button>
+                    </form>
+                </div>
             </div>
             <div class="card-body">
                 @if($backupStale)
