@@ -50,3 +50,5 @@ storage/*.key
 /tests/e2e/node_modules
 /tests/e2e/test-results
 /tests/e2e/report
+
+resources/opendesign/node_modules/
