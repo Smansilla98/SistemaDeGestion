@@ -67,7 +67,7 @@
                             @endif
                         </td>
                         <td data-label="Stock Actual">
-                            <span class="badge bg-{{ $product->current_stock <= $product->stock_minimum ? 'danger' : 'success' }}">
+                            <span class="badge bg-{{ $product->current_stock < $product->stock_minimum ? 'danger' : 'success' }}">
                                 {{ $product->current_stock }}
                             </span>
                         </td>

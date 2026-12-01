@@ -64,7 +64,7 @@ class StockService
             ]);
 
             // Notificar stock bajo a ADMIN y CAJERO si quedó por debajo del mínimo
-            if ($product->stock_minimum !== null && $newStock <= $product->stock_minimum) {
+            if ($product->stock_minimum !== null && $newStock < $product->stock_minimum) {
                 $users = User::where('restaurant_id', $data['restaurant_id'])
                     ->where('is_active', true)
                     ->whereIn('role', ['ADMIN', 'CAJERO'])
@@ -122,14 +122,14 @@ class StockService
     }
 
     /**
-     * Indicar si un registro de stock esta por debajo (o en) su minimo.
+     * Indicar si un registro de stock esta por debajo de su minimo (estrictamente menor).
      * Usa el minimo del propio stock y cae al minimo definido en el producto.
      */
     public function isLowStock(Stock $stock): bool
     {
         $minimum = $stock->minimum_stock ?? $stock->product->stock_minimum ?? 0;
 
-        return $stock->quantity <= $minimum;
+        return $stock->quantity < $minimum;
     }
 
     /**
@@ -293,7 +293,7 @@ class StockService
 
         foreach ($products as $product) {
             $currentStock = $product->getCurrentStock($restaurantId);
-            if ($currentStock <= $product->stock_minimum) {
+            if ($currentStock < $product->stock_minimum) {
                 $alerts[] = [
                     'product_id' => $product->id,
                     'product_name' => $product->name,

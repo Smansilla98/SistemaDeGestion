@@ -66,7 +66,7 @@ class DashboardStatsService
             'low_stock_products' => (int) DB::table('stocks')
                 ->join('products', 'stocks.product_id', '=', 'products.id')
                 ->where('stocks.restaurant_id', $restaurantId)
-                ->whereColumn('stocks.quantity', '<=', 'products.stock_minimum')
+                ->whereColumn('stocks.quantity', '<', 'products.stock_minimum')
                 ->where('stocks.quantity', '>', 0)
                 ->count(),
         ];
@@ -230,7 +230,7 @@ class DashboardStatsService
             ->get();
 
         $lowStockList = $stockRows
-            ->filter(fn ($r) => (int) $r->current_stock > 0 && (int) $r->current_stock <= (int) $r->stock_minimum)
+            ->filter(fn ($r) => (int) $r->current_stock > 0 && (int) $r->current_stock < (int) $r->stock_minimum)
             ->sortBy('current_stock')
             ->take(8)
             ->map(fn ($r) => [

@@ -121,7 +121,7 @@ class StockController extends Controller
                 ->where('product_id', $product->id)
                 ->first();
             $product->current_stock = $stock ? $stock->quantity : 0;
-            $product->is_low_stock = $product->current_stock <= $product->stock_minimum;
+            $product->is_low_stock = $product->current_stock < $product->stock_minimum;
         }
 
         $lowStockAlerts = $this->stockService->checkLowStock(

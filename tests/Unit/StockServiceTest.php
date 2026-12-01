@@ -94,4 +94,14 @@ class StockServiceTest extends TestCase
 
         $this->assertFalse($this->stockService->isLowStock($stock));
     }
+
+    /**
+     * Test: Stock igual al minimo NO es alerta; solo lo que queda por debajo.
+     */
+    public function test_stock_equal_to_minimum_is_not_low()
+    {
+        $stock = $this->crearStock(quantity: 8, minimum: 8);
+
+        $this->assertFalse($this->stockService->isLowStock($stock));
+    }
 }

@@ -65,7 +65,7 @@ class DashboardController extends Controller
             ->filter(function ($product) use ($restaurantId) {
                 $currentStock = $product->getCurrentStock($restaurantId);
 
-                return $currentStock <= $product->stock_minimum && $currentStock > 0;
+                return $currentStock < $product->stock_minimum && $currentStock > 0;
             })
             ->sortBy(function ($product) use ($restaurantId) {
                 return $product->getCurrentStock($restaurantId);
