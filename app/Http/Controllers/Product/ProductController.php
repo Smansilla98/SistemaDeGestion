@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Product;
 
+use App\Exports\ProductosRevisionExport;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductModifier;
-use App\Exports\ProductosRevisionExport;
 use App\Models\Sector;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
