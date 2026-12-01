@@ -11,6 +11,9 @@
                 {{ $selectedType === 'INSUMO' ? 'Insumos' : 'Productos' }}
             </h1>
         </div>
+        <div class="btn-group flex-wrap">
+            <x-button href="{{ route('products.export-revision') }}" variant="outline" icon="bi-file-earmark-excel">Exportar listado (Excel)</x-button>
+        </div>
         @can('create', App\Models\Product::class)
         <div class="btn-group flex-wrap">
             @can('managePricing', App\Models\Product::class)

@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductModifier;
+use App\Exports\ProductosRevisionExport;
 use App\Models\Sector;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
 use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
@@ -381,6 +383,21 @@ class ProductController extends Controller
     /**
      * Matriz de edición masiva de precios (solo productos vendibles).
      */
+    /**
+     * Listado en Excel de todos los productos e insumos, para revisar qué hay que modificar.
+     */
+    public function exportRevision()
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        $restaurantId = auth()->user()->restaurant_id;
+
+        return Excel::download(
+            new ProductosRevisionExport($restaurantId),
+            'productos-revision-'.now()->format('Y-m-d').'.xlsx'
+        );
+    }
+
     public function bulkPricing(Request $request)
     {
         Gate::authorize('managePricing', Product::class);

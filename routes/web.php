@@ -335,6 +335,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/', [\App\Http\Controllers\Product\ProductController::class, 'store'])->name('store');
         // Matriz de precios (antes de /{product} para no colisionar)
         Route::get('/bulk-pricing', [\App\Http\Controllers\Product\ProductController::class, 'bulkPricing'])->name('bulk-pricing');
+        Route::get('/exportar-revision', [\App\Http\Controllers\Product\ProductController::class, 'exportRevision'])->name('export-revision');
         Route::put('/bulk-pricing', [\App\Http\Controllers\Product\ProductController::class, 'bulkPricingUpdate'])->name('bulk-pricing.update');
         Route::get('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'show'])->name('show');
         Route::get('/{product}/edit', [\App\Http\Controllers\Product\ProductController::class, 'edit'])->name('edit');
