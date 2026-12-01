@@ -1,6 +1,7 @@
 <?php
 
 use App\Exports\RespaldoRestauranteExport;
+use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Restaurant;
@@ -79,4 +80,17 @@ it('el administrador descarga el respaldo completo en Excel', function () {
         ->get(route('configuration.respaldo-excel'))
         ->assertOk()
         ->assertHeader('content-disposition');
+});
+
+it('el respaldo en Excel es solo para ADMIN y SUPERADMIN', function () {
+    $gerente = User::factory()->create(['role' => 'GERENTE', 'restaurant_id' => $this->restaurant->id]);
+    $superadmin = User::factory()->create(['role' => 'SUPERADMIN', 'restaurant_id' => $this->restaurant->id]);
+
+    $this->actingAs($gerente)->withSession(['entry_mode' => 'demo'])
+        ->get(route('configuration.respaldo-excel'))
+        ->assertForbidden();
+
+    $this->actingAs($superadmin)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
+        ->get(route('configuration.respaldo-excel'))
+        ->assertOk();
 });

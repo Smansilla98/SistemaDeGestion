@@ -204,7 +204,7 @@
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0"><i class="bi bi-database-check"></i> Copias de seguridad</h5>
                 <div class="d-flex gap-2 flex-wrap">
-                    @if(auth()->user()->role === \App\Models\User::ROLE_ADMIN)
+                    @if(in_array(auth()->user()->role, [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_SUPERADMIN], true))
                     <a href="{{ route('configuration.respaldo-excel') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-file-earmark-excel"></i> Descargar todo en Excel</a>
                     @endif
                     <form method="POST" action="{{ route('configuration.backups.store') }}" class="m-0">@csrf
