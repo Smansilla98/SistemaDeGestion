@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Services\ProductPricingService;
+use App\Support\NombreProducto;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -48,6 +50,16 @@ class Product extends Model
         'serving_size' => 'integer',
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Todo nombre se guarda con formato prolijo, venga de la web, la API o un import.
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value) => NombreProducto::normalizar($value),
+        );
+    }
 
     /**
      * Relación: Un producto pertenece a un restaurante

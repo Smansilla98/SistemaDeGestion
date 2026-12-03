@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Requests\Api\StoreProductRequest;
 use App\Requests\Api\UpdateProductRequest;
 use App\Services\ProductService;
+use App\Support\NombreProducto;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -71,6 +72,19 @@ final class ProductController extends ApiController
         $input = $request->validated();
         if (($input['type'] ?? '') === 'INSUMO') {
             $input['price'] = $input['price'] ?? 0;
+        }
+
+        // Nombre parecido a uno existente: no crea otro salvo que lo confirme con confirmar_similar.
+        if (! $request->boolean('confirmar_similar')) {
+            $similares = NombreProducto::similares($restaurantId, (string) ($input['type'] ?? 'PRODUCT'), (string) ($input['name'] ?? ''));
+            if ($similares->isNotEmpty()) {
+                return ApiResponse::error(
+                    'Ya hay productos con nombre parecido. Usá uno existente o enviá confirmar_similar=true.',
+                    409,
+                    'PRODUCT_SIMILAR',
+                    ['similares' => $similares->all()],
+                );
+            }
         }
 
         try {

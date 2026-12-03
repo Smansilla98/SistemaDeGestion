@@ -31,7 +31,7 @@ it('exporta todos los productos e insumos, activos e inactivos, con observacione
     Product::factory()->create([
         'restaurant_id' => $this->restaurant->id,
         'category_id' => null,
-        'name' => 'Sin precio',
+        'name' => 'Sin Precio',
         'type' => 'PRODUCT',
         'price' => 0,
         'cost_price' => 0,
@@ -55,9 +55,9 @@ it('exporta todos los productos e insumos, activos e inactivos, con observacione
     $porNombre = $filas->keyBy(fn ($fila) => $fila[1]);
     expect($porNombre['Completo'][7])->toBe(60.0)            // ganancia %
         ->and($porNombre['Completo'][13])->toBe('')           // sin observaciones
-        ->and($porNombre['Sin precio'][13])->toContain('Inactivo')
-        ->and($porNombre['Sin precio'][13])->toContain('Sin categoría')
-        ->and($porNombre['Sin precio'][13])->toContain('Sin precio de venta')
+        ->and($porNombre['Sin Precio'][13])->toContain('Inactivo')
+        ->and($porNombre['Sin Precio'][13])->toContain('Sin categoría')
+        ->and($porNombre['Sin Precio'][13])->toContain('Sin precio de venta')
         ->and($porNombre['Harina'][2])->toBe('Insumo')
         ->and($porNombre['Harina'][6])->toBe(50.0);
 });

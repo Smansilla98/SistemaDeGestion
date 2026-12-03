@@ -22,6 +22,7 @@
                 <form action="{{ route('products.store') }}" method="POST" id="productForm">
                     @csrf
                     <input type="hidden" name="type" value="{{ $type }}">
+                    @include('products._similares')
 
                     @if($type === 'PRODUCT')
                     <div class="mb-3">

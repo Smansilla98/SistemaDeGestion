@@ -10,6 +10,7 @@ use App\Models\ProductModifier;
 use App\Models\Sector;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
+use App\Support\NombreProducto;
 use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -160,6 +161,10 @@ class ProductController extends Controller
 
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated = $this->applyPricingPermissions($validated);
+
+        if ($redireccion = $this->avisarSimilares($request, $validated)) {
+            return $redireccion;
+        }
 
         $product = Product::create($validated);
 
@@ -508,6 +513,12 @@ class ProductController extends Controller
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated = $this->applyPricingPermissions($validated, $product);
 
+        // Solo avisa si el nombre cambió: un producto ya existente no se marca a sí mismo.
+        if (NombreProducto::normalizar($validated['name']) !== $product->name
+            && $redireccion = $this->avisarSimilares($request, $validated, $product)) {
+            return $redireccion;
+        }
+
         $oldAttributes = $product->getAttributes();
         $product->update($validated);
 
@@ -546,6 +557,30 @@ class ProductController extends Controller
     /**
      * Reglas de validación comunes para crear/actualizar productos.
      */
+    /**
+     * Si ya hay productos de nombre parecido, vuelve al formulario con la lista para confirmar.
+     * Con «Crear igual» (confirmar_similar) sigue sin preguntar.
+     */
+    private function avisarSimilares(Request $request, array $validated, ?Product $product = null): ?\Illuminate\Http\RedirectResponse
+    {
+        if ($request->boolean('confirmar_similar')) {
+            return null;
+        }
+
+        $similares = NombreProducto::similares(
+            (int) $validated['restaurant_id'],
+            (string) $validated['type'],
+            (string) $validated['name'],
+            $product?->id,
+        );
+
+        if ($similares->isEmpty()) {
+            return null;
+        }
+
+        return back()->withInput()->with('similares', $similares->all());
+    }
+
     private function productValidationRules(): array
     {
         $rules = [

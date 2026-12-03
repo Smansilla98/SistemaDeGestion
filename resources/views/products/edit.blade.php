@@ -21,6 +21,7 @@
             <div class="card-body">
                 <form action="{{ route('products.update', $product) }}" method="POST" id="productForm">
                     @csrf
+                    @include('products._similares')
                     @method('PUT')
                     <input type="hidden" name="type" value="{{ $product->type }}">
 
