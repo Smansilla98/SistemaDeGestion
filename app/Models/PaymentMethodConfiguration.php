@@ -28,6 +28,8 @@ class PaymentMethodConfiguration extends Model
 
     const TYPE_QR = 'QR';
 
+    const TYPE_MERCADOPAGO = 'MERCADOPAGO';
+
     protected $fillable = [
         'restaurant_id',
         'type',
@@ -60,6 +62,7 @@ class PaymentMethodConfiguration extends Model
             self::TYPE_CREDITO,
             self::TYPE_TRANSFERENCIA,
             self::TYPE_QR,
+            self::TYPE_MERCADOPAGO,
         ];
     }
 
@@ -71,6 +74,7 @@ class PaymentMethodConfiguration extends Model
             self::TYPE_CREDITO => 'Tarjeta de crédito',
             self::TYPE_TRANSFERENCIA => 'Transferencia',
             self::TYPE_QR => 'QR',
+            self::TYPE_MERCADOPAGO => 'Mercado Pago',
         ];
     }
 

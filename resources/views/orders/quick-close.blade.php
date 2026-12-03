@@ -260,6 +260,7 @@ const paymentMethodOptions = {
     'CREDITO': { icon: 'bi-credit-card-2-front', label: 'Tarjeta Crédito', color: '#6f42c1' },
     'TRANSFERENCIA': { icon: 'bi-bank', label: 'Transferencia', color: '#17a2b8' },
     'QR': { icon: 'bi-qr-code', label: 'QR', color: '#fd7e14' },
+    'MERCADOPAGO': { icon: 'bi-wallet2', label: 'Mercado Pago', color: '#009ee3' },
     'MIXTO': { icon: 'bi-wallet2', label: 'Mixto', color: '#6c757d' }
 };
 

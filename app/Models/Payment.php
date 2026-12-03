@@ -21,6 +21,8 @@ class Payment extends Model
 
     const METHOD_TRANSFERENCIA = 'TRANSFERENCIA';
 
+    const METHOD_MERCADOPAGO = 'MERCADOPAGO';
+
     protected $fillable = [
         'restaurant_id',
         'order_id',

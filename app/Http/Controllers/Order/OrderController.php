@@ -1010,7 +1010,7 @@ class OrderController extends Controller
         try {
             $validated = $request->validate([
                 'payments' => 'required|array|min:1',
-                'payments.*.payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,QR,MIXTO',
+                'payments.*.payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,QR,MIXTO,MERCADOPAGO',
                 'payments.*.amount' => 'required|numeric|min:0.01',
                 'payments.*.operation_number' => 'nullable|string|max:255',
                 'payments.*.notes' => 'nullable|string|max:500',
@@ -1147,7 +1147,7 @@ class OrderController extends Controller
             'items.*.quantity' => 'required|integer|min:1|max:999',
             'items.*.observations' => 'nullable|string|max:500',
             'payments' => 'required|array|min:1',
-            'payments.*.payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,QR,MIXTO',
+            'payments.*.payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,QR,MIXTO,MERCADOPAGO',
             'payments.*.amount' => 'required|numeric|min:0.01',
             'payments.*.operation_number' => 'nullable|string|max:255',
             'payments.*.notes' => 'nullable|string|max:500',

@@ -294,6 +294,7 @@ const methodIcons = {
     'CREDITO': 'bi-credit-card-2-front',
     'TRANSFERENCIA': 'bi-bank',
     'QR': 'bi-qr-code',
+    'MERCADOPAGO': 'bi-wallet2',
 };
 
 // Medios activos configurados por el restaurante (fallback a los 4 clásicos

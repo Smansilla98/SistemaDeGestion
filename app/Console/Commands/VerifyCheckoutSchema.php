@@ -24,7 +24,7 @@ class VerifyCheckoutSchema extends Command
 
     protected $description = 'Verifica el esquema crítico de cobro (payments.payment_method y audit_logs) y lo repara con --fix';
 
-    private const PAYMENT_METHODS = ['EFECTIVO', 'DEBITO', 'CREDITO', 'TRANSFERENCIA', 'QR', 'MIXTO'];
+    private const PAYMENT_METHODS = ['EFECTIVO', 'DEBITO', 'CREDITO', 'TRANSFERENCIA', 'QR', 'MIXTO', 'MERCADOPAGO'];
 
     public function handle(): int
     {

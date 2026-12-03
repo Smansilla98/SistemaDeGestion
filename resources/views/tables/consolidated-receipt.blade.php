@@ -240,6 +240,8 @@
                             <span class="badge bg-info"><i class="bi bi-credit-card-2-front"></i> Crédito</span>
                         @elseif($payment->payment_method === 'TRANSFERENCIA')
                             <span class="badge bg-secondary"><i class="bi bi-bank"></i> Transferencia</span>
+                        @elseif($payment->payment_method === 'MERCADOPAGO')
+                            <span class="badge bg-info"><i class="bi bi-wallet2"></i> Mercado Pago</span>
                         @endif
                     </td>
                     <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>

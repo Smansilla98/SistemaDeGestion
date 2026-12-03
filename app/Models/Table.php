@@ -148,6 +148,10 @@ class Table extends Model
 
     const SORT_CAPACITY = 'capacity';
 
+    const SORT_NAME = 'name';
+
+    const SORT_OLDEST = 'oldest';
+
     /**
      * Criterios de orden que puede elegir el usuario (web y app usan los mismos).
      *
@@ -157,8 +161,10 @@ class Table extends Model
     {
         return [
             self::SORT_NUMBER => 'Número de mesa',
+            self::SORT_NAME => 'Nombre (A-Z)',
             self::SORT_STATUS => 'Ocupadas primero',
-            self::SORT_CAPACITY => 'Capacidad',
+            self::SORT_OLDEST => 'Más tiempo ocupada',
+            self::SORT_CAPACITY => 'Capacidad (mayor primero)',
         ];
     }
 
@@ -182,6 +188,17 @@ class Table extends Model
             return match ($sort) {
                 self::SORT_STATUS => [$statusRank[$table->status] ?? 9, ...$natural],
                 self::SORT_CAPACITY => [-1 * (int) $table->capacity, ...$natural],
+                // Nombre en texto ("Barra" antes que "Mesa"), y dentro de cada texto, número natural.
+                self::SORT_NAME => [
+                    mb_strtolower(trim((string) preg_replace('/\d.*$/', '', $table->displayName()))),
+                    ...$natural,
+                ],
+                // Las ocupadas arrancan primero, la más antigua arriba; las libres van al final por número.
+                self::SORT_OLDEST => [
+                    $table->currentSession?->started_at ? 0 : 1,
+                    $table->currentSession?->started_at?->getTimestamp() ?? 0,
+                    ...$natural,
+                ],
                 default => $natural,
             };
         })->values();

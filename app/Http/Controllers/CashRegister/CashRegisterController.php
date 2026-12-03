@@ -242,7 +242,7 @@ class CashRegisterController extends Controller
     {
         $validated = $request->validate([
             'cash_register_session_id' => 'required|exists:cash_register_sessions,id',
-            'payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA',
+            'payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,MERCADOPAGO',
             'amount' => 'required|numeric|min:0',
             'reference' => 'nullable|string',
             'notes' => 'nullable|string',

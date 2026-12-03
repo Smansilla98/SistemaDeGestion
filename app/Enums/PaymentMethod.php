@@ -8,6 +8,7 @@ enum PaymentMethod: string
     case DEBITO = 'DEBITO';
     case CREDITO = 'CREDITO';
     case TRANSFERENCIA = 'TRANSFERENCIA';
+    case MERCADOPAGO = 'MERCADOPAGO';
 
     /**
      * Obtener todos los valores

@@ -173,6 +173,7 @@
                         @elseif($method->payment_method === 'CREDITO')<i class="bi bi-credit-card-2-front"></i>
                         @elseif($method->payment_method === 'TRANSFERENCIA')<i class="bi bi-bank"></i>
                         @elseif($method->payment_method === 'QR')<i class="bi bi-qr-code"></i>
+                        @elseif($method->payment_method === 'MERCADOPAGO')<i class="bi bi-wallet2"></i>
                         @else<i class="bi bi-wallet2"></i>
                         @endif
                         {{ $method->payment_method }}
