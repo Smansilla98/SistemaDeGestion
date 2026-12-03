@@ -56,7 +56,13 @@ final class NombreProducto
                 continue;
             }
 
-            $resultado[] = mb_convert_case($minuscula, MB_CASE_TITLE);
+            // Mayúscula también después de signos al inicio: "(copia)" → "(Copia)".
+            $titulo = mb_convert_case($minuscula, MB_CASE_TITLE);
+            $resultado[] = preg_replace_callback(
+                '/^([^\p{L}\d]+)(\p{L})/u',
+                fn (array $m) => $m[1].mb_strtoupper($m[2]),
+                $titulo,
+            ) ?? $titulo;
         }
 
         return implode(' ', $resultado);

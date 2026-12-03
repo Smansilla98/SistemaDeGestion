@@ -342,6 +342,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'show'])->name('show');
         Route::get('/{product}/edit', [\App\Http\Controllers\Product\ProductController::class, 'edit'])->name('edit');
         Route::put('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'update'])->name('update');
+        Route::post('/{product}/duplicar', [\App\Http\Controllers\Product\ProductController::class, 'duplicate'])->name('duplicate');
         Route::post('/{product}/ingredients', [\App\Http\Controllers\Product\ProductController::class, 'storeIngredient'])->name('ingredients.store');
         Route::delete('/{product}/ingredients/{ingredient}', [\App\Http\Controllers\Product\ProductController::class, 'destroyIngredient'])->name('ingredients.destroy');
         Route::put('/{product}/serving', [\App\Http\Controllers\Product\ProductController::class, 'updateServing'])->name('serving.update');

@@ -160,6 +160,14 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 @endcan
+                                @can('create', App\Models\Product::class)
+                                <form action="{{ route('products.duplicate', $product) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-secondary" title="Duplicar">
+                                        <i class="bi bi-copy"></i>
+                                    </button>
+                                </form>
+                                @endcan
                                 @can('delete', $product)
                                 <form action="{{ route('products.destroy', $product) }}" method="POST" class="d-inline" id="deleteProductForm{{ $product->id }}">
                                     @csrf

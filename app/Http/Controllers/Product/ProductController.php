@@ -147,6 +147,20 @@ class ProductController extends Controller
     /**
      * Crear nuevo producto
      */
+    /**
+     * Duplica un producto o insumo (receta, variantes y extras incluidos) y abre la copia para revisarla.
+     */
+    public function duplicate(Product $product, \App\Services\ProductoDuplicador $duplicador)
+    {
+        Gate::authorize('create', Product::class);
+        abort_unless((int) $product->restaurant_id === (int) auth()->user()->restaurant_id, 404);
+
+        $copia = $duplicador->duplicar($product);
+
+        return redirect()->route('products.edit', $copia)
+            ->with('success', "Copia creada: {$copia->name}. Revisá el nombre y el precio antes de usarla.");
+    }
+
     public function store(Request $request)
     {
         Gate::authorize('create', Product::class);
