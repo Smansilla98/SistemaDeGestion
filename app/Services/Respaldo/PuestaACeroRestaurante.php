@@ -7,14 +7,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Puesta a cero general de un restaurante: borra la operación (ventas, pagos,
- * caja, movimientos de stock, mesas y distribución) y deja el stock en cero.
- * Conserva el catálogo (productos, categorías, insumos, recetas), usuarios,
+ * Puesta a cero de un restaurante: borra la operación (ventas, pagos, caja, compras,
+ * movimientos de stock) y deja el stock en cero.
+ *
+ * Dos modos:
+ * - Completa: además borra mesas y sectores (distribución).
+ * - Intermedia (conservarAbm): conserva mesas, sectores y barras como ABM; solo
+ *   los lleva a estado libre. Es el punto de partida para volver a arrancar.
+ *
+ * Siempre conserva el catálogo (productos, categorías, insumos, recetas), usuarios,
  * configuración, contactos, talleres y eventos.
  */
 class PuestaACeroRestaurante
 {
-    /** Tablas de operación que se vacían por completo para el restaurante (en orden de hijas a padres). */
+    /** Tablas de operación que se vacían por completo (en orden de hijas a padres). */
     public const VACIAR = [
         'order_item_modifiers',   // hija de order_items (sin restaurant_id)
         'order_items',            // hija de orders (sin restaurant_id)
@@ -22,7 +28,9 @@ class PuestaACeroRestaurante
         'payments',
         'table_sessions',
         'cash_movements',
+        'cash_session_counts',    // arqueo por medio: hija de cash_register_sessions
         'cash_register_sessions',
+        'purchases',              // compra: hija de stock_movements (sin restaurant_id)
         'stock_movements',
         'market_stock_movements',
         'stock_reset_items',      // hija de stock_resets (sin restaurant_id)
@@ -40,8 +48,12 @@ class PuestaACeroRestaurante
         'audit_logs',
         'user_messages',
         'notification_dispatches',
-        'tables',                 // distribución: mesas
-        'sectors',                // distribución: sectores/zonas
+    ];
+
+    /** Solo en la puesta a cero completa: mesas y sectores (distribución). */
+    public const VACIAR_DISTRIBUCION = [
+        'tables',
+        'sectors',
     ];
 
     /** Columnas de stock que se llevan a cero (la fila se conserva). */
@@ -50,15 +62,23 @@ class PuestaACeroRestaurante
         'market_products' => 'stock_quantity',
     ];
 
+    /** Valores de estado de mesas y barras en la puesta a cero intermedia. */
+    public const ESTADO_LIBRE = [
+        'status' => 'LIBRE',
+        'current_order_id' => null,
+        'current_session_id' => null,
+    ];
+
     /**
-     * Conteo de filas que se borrarían o pondrían en cero.
+     * Conteo de filas que se borrarían, se pondrían en cero o se liberarían.
      *
-     * @return array{borrar: array<string, int>, cero: array<string, int>}
+     * @return array{borrar: array<string, int>, cero: array<string, int>, liberar: array<string, int>}
      */
-    public function plan(int $restaurantId): array
+    public function plan(int $restaurantId, bool $conservarAbm = false): array
     {
         $borrar = [];
-        foreach (self::VACIAR as $tabla) {
+        $tablas = $conservarAbm ? self::VACIAR : array_merge(self::VACIAR, self::VACIAR_DISTRIBUCION);
+        foreach ($tablas as $tabla) {
             if (Schema::hasTable($tabla)) {
                 $borrar[$tabla] = self::filas($tabla, $restaurantId)->count();
             }
@@ -71,15 +91,21 @@ class PuestaACeroRestaurante
             }
         }
 
-        return ['borrar' => $borrar, 'cero' => $cero];
+        $liberar = [];
+        if ($conservarAbm) {
+            $liberar['tables'] = $this->mesasOcupadas($restaurantId)->count();
+            $liberar['subsector_items'] = $this->banquetasOcupadas($restaurantId)->count();
+        }
+
+        return ['borrar' => $borrar, 'cero' => $cero, 'liberar' => $liberar];
     }
 
     /** Ejecuta la puesta a cero en una transacción. Devuelve el conteo de lo afectado. */
-    public function ejecutar(int $restaurantId): array
+    public function ejecutar(int $restaurantId, bool $conservarAbm = false): array
     {
-        $plan = $this->plan($restaurantId);
+        $plan = $this->plan($restaurantId, $conservarAbm);
 
-        DB::transaction(function () use ($restaurantId, $plan) {
+        DB::transaction(function () use ($restaurantId, $plan, $conservarAbm) {
             // Las claves foráneas se desactivan solo durante la operación; la transacción la deshace si falla.
             DB::statement('SET FOREIGN_KEY_CHECKS=0');
             try {
@@ -89,12 +115,40 @@ class PuestaACeroRestaurante
                 foreach (array_keys($plan['cero']) as $tabla) {
                     DB::table($tabla)->where('restaurant_id', $restaurantId)->update([self::CERO[$tabla] => 0]);
                 }
+                if ($conservarAbm) {
+                    $this->mesasOcupadas($restaurantId)->update(self::ESTADO_LIBRE);
+                    $this->banquetasOcupadas($restaurantId)->update(self::ESTADO_LIBRE);
+                }
             } finally {
                 DB::statement('SET FOREIGN_KEY_CHECKS=1');
             }
         });
 
         return $plan;
+    }
+
+    /** Mesas del restaurante que no están libres o tienen pedido/sesión enganchada. */
+    private function mesasOcupadas(int $restaurantId): Builder
+    {
+        return DB::table('tables')
+            ->where('restaurant_id', $restaurantId)
+            ->where(function ($q) {
+                $q->where('status', '!=', 'LIBRE')
+                    ->orWhereNotNull('current_order_id')
+                    ->orWhereNotNull('current_session_id');
+            });
+    }
+
+    /** Banquetas o lugares de barra ocupados (se resuelven por su sector). */
+    private function banquetasOcupadas(int $restaurantId): Builder
+    {
+        return DB::table('subsector_items')
+            ->whereIn('subsector_id', DB::table('sectors')->where('restaurant_id', $restaurantId)->select('id'))
+            ->where(function ($q) {
+                $q->where('status', '!=', 'LIBRE')
+                    ->orWhereNotNull('current_order_id')
+                    ->orWhereNotNull('current_session_id');
+            });
     }
 
     /**
@@ -105,6 +159,7 @@ class PuestaACeroRestaurante
         'order_items' => ['order_id', 'orders'],
         'order_item_modifiers' => ['order_item_id', 'order_items'],
         'order_status_changes' => ['order_id', 'orders'],
+        'purchases' => ['stock_movement_id', 'stock_movements'],
         'stock_reset_items' => ['stock_reset_id', 'stock_resets'],
         'consignment_items' => ['consignment_id', 'consignments'],
         'cycle_orders' => ['order_cycle_id', 'order_cycles'],
