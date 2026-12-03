@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
 use App\Models\Order;
+use App\Models\Sector;
 use App\Models\Table;
 use App\Models\TableSession;
 use App\Services\OrderService;
@@ -37,7 +38,8 @@ final class TableOpsController extends ApiController
         }
 
         // Mismo orden que la web: número natural por defecto, o el criterio que elija el usuario.
-        $tables = Table::sortCollection($query->get(), $request->query('sort'))->map(fn (Table $t) => [
+        $referencias = Table::referenciasPorSector(Sector::where('restaurant_id', $restaurantId)->get());
+        $tables = Table::sortCollection($query->get(), $request->query('sort'), $referencias)->map(fn (Table $t) => [
             'id' => $t->id,
             'number' => $t->number,
             'status' => $t->status,
@@ -83,7 +85,11 @@ final class TableOpsController extends ApiController
             ->when($sectorId, fn ($q) => $q->where('sector_id', $sectorId))
             ->with(['currentSession.waiter:id,name'])
             ->get()
-            ->pipe(fn ($rows) => Table::sortCollection($rows, $request->query('sort')))
+            ->pipe(fn ($rows) => Table::sortCollection(
+                $rows,
+                $request->query('sort'),
+                Table::referenciasPorSector(Sector::where('restaurant_id', $restaurantId)->get())
+            ))
             ->map(fn (Table $t) => [
                 'id' => $t->id,
                 'number' => $t->number,

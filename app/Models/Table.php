@@ -152,6 +152,15 @@ class Table extends Model
 
     const SORT_OLDEST = 'oldest';
 
+    const SORT_STAGE = 'stage';
+
+    const SORT_BAR = 'bar';
+
+    const SORT_ROW = 'row';
+
+    /** Alto de una franja del plano para agrupar mesas por fila (px). */
+    const ROW_BAND = 100;
+
     /**
      * Criterios de orden que puede elegir el usuario (web y app usan los mismos).
      *
@@ -165,6 +174,9 @@ class Table extends Model
             self::SORT_STATUS => 'Ocupadas primero',
             self::SORT_OLDEST => 'Más tiempo ocupada',
             self::SORT_CAPACITY => 'Capacidad (mayor primero)',
+            self::SORT_STAGE => 'Más cerca del escenario',
+            self::SORT_BAR => 'Más cerca de la barra',
+            self::SORT_ROW => 'Recorrido del plano (arriba → abajo)',
         ];
     }
 
@@ -174,16 +186,62 @@ class Table extends Model
     }
 
     /**
+     * Referencias espaciales del plano por sector: posición del escenario y de cada barra.
+     * Las mesas usan su sector para ubicarse respecto de ellas.
+     *
+     * @param  iterable<Sector>  $sectores  sectores del restaurante, incluidos los subsectores (barras)
+     * @return array<int, array{escenario: array{0: int, 1: int}|null, barras: list<array{0: int, 1: int}>}>
+     */
+    public static function referenciasPorSector(iterable $sectores): array
+    {
+        $referencias = [];
+        $todos = collect($sectores);
+
+        foreach ($todos as $sector) {
+            if ($sector->type === Sector::TYPE_SUBSECTOR) {
+                continue;
+            }
+
+            $stage = $sector->layout_config['fixtures']['stage'] ?? null;
+
+            $barras = $todos
+                ->where('parent_id', $sector->id)
+                ->where('type', Sector::TYPE_SUBSECTOR)
+                ->where('is_active', true)
+                ->map(fn (Sector $barra) => isset($barra->layout_config['x'], $barra->layout_config['y'])
+                    ? [(int) $barra->layout_config['x'], (int) $barra->layout_config['y']]
+                    : null)
+                ->filter()
+                ->values()
+                ->all();
+
+            $referencias[$sector->id] = [
+                'escenario' => $stage ? [(int) $stage['x'], (int) $stage['y']] : null,
+                'barras' => $barras,
+            ];
+        }
+
+        return $referencias;
+    }
+
+    /**
      * Ordena mesas según el criterio elegido. El desempate siempre es el número
      * en orden natural (1, 2, 10 — no 1, 10, 2), igual en web y en la app.
+     *
+     * $referencias viene de referenciasPorSector(). Sin posición (mesa o sector sin plano),
+     * la mesa va al final por número, así que los criterios de plano nunca rompen la lista.
+     *
+     * @param  array<int, array{escenario: array{0: int, 1: int}|null, barras: list<array{0: int, 1: int}>}>  $referencias
      */
-    public static function sortCollection($tables, ?string $sort = null)
+    public static function sortCollection($tables, ?string $sort = null, array $referencias = [])
     {
         $sort = self::normalizeSort($sort);
         $statusRank = [self::STATUS_OCUPADA => 0, self::STATUS_RESERVADA => 1, self::STATUS_LIBRE => 2, self::STATUS_CERRADA => 3];
 
-        return $tables->sortBy(function (Table $table) use ($sort, $statusRank) {
+        return $tables->sortBy(function (Table $table) use ($sort, $statusRank, $referencias) {
             $natural = [$table->getNumericSortKey(), $table->number];
+            $ref = $referencias[$table->sector_id] ?? ['escenario' => null, 'barras' => []];
+            $tienePosicion = $table->position_x !== null && $table->position_y !== null;
 
             return match ($sort) {
                 self::SORT_STATUS => [$statusRank[$table->status] ?? 9, ...$natural],
@@ -199,6 +257,18 @@ class Table extends Model
                     $table->currentSession?->started_at?->getTimestamp() ?? 0,
                     ...$natural,
                 ],
+                // Más cerca del escenario: la distancia al centro del escenario.
+                self::SORT_STAGE => $tienePosicion && $ref['escenario']
+                    ? [0, (int) round(hypot($table->position_x - $ref['escenario'][0], $table->position_y - $ref['escenario'][1])), ...$natural]
+                    : [1, 0, ...$natural],
+                // Más cerca de la barra: la distancia a la barra más próxima de su sector.
+                self::SORT_BAR => $tienePosicion && $ref['barras'] !== []
+                    ? [0, (int) round(min(array_map(fn (array $b) => hypot($table->position_x - $b[0], $table->position_y - $b[1]), $ref['barras']))), ...$natural]
+                    : [1, 0, ...$natural],
+                // Recorrido: franjas de arriba hacia abajo y, dentro de cada franja, de izquierda a derecha.
+                self::SORT_ROW => $tienePosicion
+                    ? [0, intdiv((int) $table->position_y, self::ROW_BAND), (int) $table->position_x, ...$natural]
+                    : [1, 0, 0, ...$natural],
                 default => $natural,
             };
         })->values();

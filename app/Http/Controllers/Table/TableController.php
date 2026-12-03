@@ -69,8 +69,10 @@ class TableController extends Controller
         // Orden elegido por el usuario (se recuerda en la sesión); por defecto, número natural.
         $tableSort = Table::normalizeSort(request()->query('sort', session('tables_sort')));
         session(['tables_sort' => $tableSort]);
+        // Escenario y barras de cada sector: los criterios de plano los usan para ordenar.
+        $referencias = Table::referenciasPorSector($sectors);
         foreach ($sectors as $sector) {
-            $sector->setRelation('tables', Table::sortCollection($sector->tables, $tableSort));
+            $sector->setRelation('tables', Table::sortCollection($sector->tables, $tableSort, $referencias));
         }
 
         // Usuarios disponibles para asignación en mesa (sin SUPERADMIN)
