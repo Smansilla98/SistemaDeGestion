@@ -38,7 +38,7 @@
                     <tr>
                         <td class="cant">{{ $item['quantity'] }}x</td>
                         <td class="prod">
-                            {{ $item['product']->name }}
+                            {{ $item['nombre'] ?? $item['product']->name }}
                             @if(isset($item['modifiers']) && $item['modifiers']->count() > 0)
                                 <br><span class="item-details">@foreach($item['modifiers'] as $modifier) + {{ $modifier->name }} @endforeach</span>
                             @endif

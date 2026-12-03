@@ -71,7 +71,7 @@ class KitchenController extends Controller
                     + $order->items->where('status', 'ENTREGADO')->count(),
                 'items' => $order->items->map(fn (OrderItem $item) => [
                     'id' => $item->id,
-                    'name' => $item->product->name ?? $item->product_name_snapshot,
+                    'name' => $item->nombreParaCocina(),
                     'quantity' => $item->quantity,
                     'status' => $item->status,
                     'observations' => $item->observations,

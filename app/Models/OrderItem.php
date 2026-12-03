@@ -63,6 +63,41 @@ class OrderItem extends Model
     }
 
     /**
+     * Nombre de la línea para cocina y tickets. Incluye la variante (sabor), por ejemplo
+     * "Pizza · Jamón y queso": el snapshot la guarda al vender. Sin snapshot (pedidos viejos),
+     * cae al nombre actual del producto.
+     */
+    public function nombreParaCocina(): string
+    {
+        return $this->product_name_snapshot ?: (string) ($this->product->name ?? '');
+    }
+
+    /*
+     * V3 — detalle por producto (COMENTADO, NO ACTIVO).
+     * Liberar cuando se avise. Avisa en cocina y en la toma de pedido si un sabor no
+     * alcanza para sus insumos, y muestra qué insumos descuenta cada sabor.
+     * Requiere hacer público StockService::consumptionPlan (hoy es private).
+     *
+     * public function alertaDeSabor(StockService $stock, int $restaurantId): ?string
+     * {
+     *     $variante = $this->modifiers->first(
+     *         fn (OrderItemModifier $m) => $m->productModifier?->kind === ProductModifier::KIND_VARIANT
+     *     );
+     *     $modifierIds = $variante ? [$variante->product_modifier_id] : [];
+     *
+     *     try {
+     *         $stock->ensureStockForSale($restaurantId, $this->product_id, $this->quantity, $modifierIds);
+     *
+     *         return null;
+     *     } catch (\Exception $e) {
+     *         return $variante
+     *             ? "Sin stock para {$variante->name}: ".$e->getMessage()
+     *             : $e->getMessage();
+     *     }
+     * }
+     */
+
+    /**
      * Relación: Un item tiene muchos modificadores
      *
      * @return HasMany<OrderItemModifier, $this>

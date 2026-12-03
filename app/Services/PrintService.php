@@ -36,7 +36,9 @@ class PrintService
     {
         $groupedItems = collect();
         foreach ($items as $item) {
-            $existingIndex = $groupedItems->search(fn ($i) => $i['product_id'] === $item->product_id);
+            // Dos sabores de la misma pizza son líneas distintas: se agrupa por producto y nombre con sabor.
+            $clave = $item->product_id.'|'.$item->nombreParaCocina();
+            $existingIndex = $groupedItems->search(fn ($i) => $i['clave'] === $clave);
             if ($existingIndex !== false) {
                 $existing = $groupedItems[$existingIndex];
                 $existing['quantity'] += $item->quantity;
@@ -47,8 +49,10 @@ class PrintService
                 $groupedItems[$existingIndex] = $existing;
             } else {
                 $groupedItems->push([
+                    'clave' => $clave,
                     'product_id' => $item->product_id,
                     'product' => $item->product,
+                    'nombre' => $item->nombreParaCocina(),
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,
                     'subtotal' => $item->subtotal,

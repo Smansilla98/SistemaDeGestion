@@ -47,7 +47,7 @@ final class KitchenOpsController extends ApiController
             'items_count' => $order->items->count(),
             'items' => $order->items->map(fn (OrderItem $i) => [
                 'id' => $i->id,
-                'name' => $i->product->name ?? $i->product_name_snapshot,
+                'name' => $i->nombreParaCocina(),
                 'quantity' => $i->quantity,
                 'status' => $i->status,
                 'observations' => $i->observations,

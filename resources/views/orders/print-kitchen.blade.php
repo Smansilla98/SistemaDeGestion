@@ -30,7 +30,7 @@
             <div class="item">
                 <div class="item-line">
                     <span class="item-quantity">{{ $item['quantity'] }}x</span>
-                    <span class="item-name">{{ $item['product']->name }}</span>
+                    <span class="item-name">{{ $item['nombre'] ?? $item['product']->name }}</span>
                 </div>
                 @if(isset($item['modifiers']) && $item['modifiers']->count() > 0)
                 <div class="item-details">
