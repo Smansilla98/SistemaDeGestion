@@ -130,6 +130,15 @@ class StockConteoInicial extends Command
                 $contados[$id] = (int) $cantidad;
             }
 
+            // Todo lo que no está en la planilla queda en 0 (solo genera movimiento si tenía stock).
+            $noContados = Product::query()->withoutGlobalScopes()
+                ->where('restaurant_id', $restaurante->id)
+                ->whereNotIn('id', array_keys($contados))
+                ->pluck('id');
+            foreach ($noContados as $id) {
+                $contados[$id] = 0;
+            }
+
             $conteo->aplicar($restaurante->id, $usuario, $contados, 'Conteo inicial');
 
             // Recetas: cada venta del producto descuenta el insumo (cantidad 1 por unidad vendida).

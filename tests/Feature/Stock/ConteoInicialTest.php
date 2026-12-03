@@ -38,6 +38,17 @@ afterEach(function () {
     @unlink($this->planilla);
 });
 
+it('lo que no está en la planilla queda en 0', function () {
+    $fuera = Product::factory()->create(['restaurant_id' => $this->restaurant->id, 'name' => 'Fernet', 'type' => 'PRODUCT', 'has_stock' => true, 'price' => 9000]);
+    Stock::create(['restaurant_id' => $this->restaurant->id, 'product_id' => $fuera->id, 'quantity' => 7]);
+
+    $this->artisan('stock:conteo-inicial', ['restaurant' => $this->restaurant->id, '--archivo' => $this->planilla, '--ejecutar' => true])
+        ->assertSuccessful();
+
+    expect(Stock::where('product_id', $fuera->id)->value('quantity'))->toBe(0)
+        ->and(Stock::where('product_id', $this->conControl->id)->value('quantity'))->toBe(37);
+});
+
 it('la simulación no cambia nada', function () {
     $this->artisan('stock:conteo-inicial', ['restaurant' => $this->restaurant->id, '--archivo' => $this->planilla])->assertSuccessful();
 
