@@ -7,7 +7,7 @@ export const colors = {
   teal800: '#0f3d32',
   teal700: '#155240',
   teal600: '#1d7a5c',
-  teal500: '#1d9e75',
+  teal500: '#1e8081',
   teal400: '#2ec28f',
   teal300: '#5dcaa5',
   teal200: '#9fe1cb',
@@ -36,8 +36,8 @@ export const colors = {
   blue: '#3b82f6',
   blueBg: '#dbeafe',
   /** Override web .btn-primary en conurbania.css */
-  btnPrimary: '#1f9fb5',
-  btnPrimaryHover: '#1a8ca0',
+  btnPrimary: '#1e8081',
+  btnPrimaryHover: '#22565e',
   /** Stops mosaic (legacy array) */
   mosaic: ['#24696b', '#5f7477', '#262c3b'] as const,
 };

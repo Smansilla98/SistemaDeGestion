@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useIdempotencyKey } from '../../src/api/idempotency';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   RefreshControl,
@@ -110,26 +112,35 @@ export default function CajaScreen() {
     if (params.tableId) setPayTableId(Number(params.tableId));
   }, [params.tableId]);
 
+  const [acting, setActing] = useState(false);
+  const payKey = useIdempotencyKey('pay');
+
   const openCash = async () => {
+    if (acting) return;
     if (!registerId) {
       setError('Elegí una caja');
       return;
     }
+    setActing(true);
     try {
       await api.openCash(registerId, Number(initial) || 0);
       setMsg('Caja abierta');
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo abrir');
+    } finally {
+      setActing(false);
     }
   };
 
   const close = async () => {
+    if (acting) return;
     const value = Number(finalAmount);
     if (Number.isNaN(value) || value < 0) {
       setError('Monto final inválido');
       return;
     }
+    setActing(true);
     try {
       await api.closeCash(value, closeNotes.trim() || undefined, activeSessionId ?? undefined);
       setMsg('Caja cerrada');
@@ -138,11 +149,13 @@ export default function CajaScreen() {
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'No se pudo cerrar');
+    } finally {
+      setActing(false);
     }
   };
 
   const pay = async () => {
-    if (!payTableId) return;
+    if (acting || !payTableId) return;
     const payments = payLines
       .map((l) => ({ payment_method: l.payment_method, amount: Number(l.amount) }))
       .filter((p) => p.amount > 0);
@@ -150,13 +163,19 @@ export default function CajaScreen() {
       setError('Ingresá al menos un monto');
       return;
     }
+    // Misma clave mientras el cobro sea el mismo: un reintento no cobra dos veces.
+    const key = payKey.keyFor(JSON.stringify({ t: payTableId, p: payments }));
+    setActing(true);
     try {
-      await api.payTable(payTableId, payments);
+      await api.payTable(payTableId, payments, undefined, key);
+      payKey.reset();
       setMsg('Mesa cobrada');
       setPayLines([{ payment_method: methods[0]?.type ?? 'EFECTIVO', amount: '' }]);
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Cobro falló');
+    } finally {
+      setActing(false);
     }
   };
 
@@ -276,7 +295,12 @@ export default function CajaScreen() {
                         <PrimaryButton
                           title="Cerrar caja"
                           variant="danger"
-                          onPress={() => void close()}
+                          onPress={() =>
+                            Alert.alert('Cerrar caja', 'Se cierra la sesión y ya no se podrán registrar cobros ni movimientos. ¿Continuar?', [
+                              { text: 'Cancelar', style: 'cancel' },
+                              { text: 'Cerrar caja', style: 'destructive', onPress: () => void close() },
+                            ])
+                          }
                         />
                       </View>
                     </View>
@@ -315,7 +339,7 @@ export default function CajaScreen() {
                       value={initial}
                       onChangeText={setInitial}
                     />
-                    <PrimaryButton title="Abrir caja" onPress={() => void openCash()} />
+                    <PrimaryButton title="Abrir caja" onPress={() => void openCash()} disabled={acting} loading={acting} />
                   </View>
                 ) : null}
               </Surface>
@@ -419,7 +443,12 @@ export default function CajaScreen() {
                     ])
                   }
                 />
-                <PrimaryButton title="Cobrar" onPress={() => void pay()} disabled={!payTableId} />
+                <PrimaryButton
+                  title="Cobrar"
+                  onPress={() => void pay()}
+                  disabled={!payTableId || acting}
+                  loading={acting}
+                />
               </Surface>
             ) : null}
 

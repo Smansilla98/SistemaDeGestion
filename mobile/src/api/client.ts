@@ -37,18 +37,28 @@ async function tryRefresh(): Promise<boolean> {
   const refresh = await getRefreshToken();
   if (!refresh) return false;
 
-  const res = await fetch(`${API_URL}/auth/refresh`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ refresh_token: refresh }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ refresh_token: refresh }),
+    });
+  } catch {
+    // Sin red: se conservan los tokens; el próximo intento puede funcionar.
+    throw new ApiError('Sin conexión. Reintentá en unos segundos.', 0, 'NETWORK');
+  }
 
-  if (!res.ok) {
+  // Solo un rechazo explícito del refresh cierra la sesión. Un 5xx no la invalida.
+  if (res.status === 401 || res.status === 403) {
     await clearTokens();
     return false;
   }
+  if (!res.ok) {
+    throw new ApiError(`Error ${res.status} al renovar la sesión`, res.status);
+  }
 
-  const json = (await res.json()) as ApiEnvelope<AuthPayload>;
+  const json = (await res.json().catch(() => ({}))) as ApiEnvelope<AuthPayload>;
   if (!json.success || !json.data?.access_token || !json.data?.refresh_token) {
     await clearTokens();
     return false;
@@ -268,9 +278,15 @@ export const api = {
       body: JSON.stringify({ role, permissions }),
     }),
 
-  payTable: (id: number, payments: { payment_method: string; amount: number }[], discount_type_id?: number) =>
+  payTable: (
+    id: number,
+    payments: { payment_method: string; amount: number }[],
+    discount_type_id?: number,
+    idempotencyKey?: string,
+  ) =>
     apiRequest(`/tables/${id}/pay`, {
       method: 'POST',
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
       body: JSON.stringify({
         payments,
         ...(discount_type_id != null ? { discount_type_id } : {}),

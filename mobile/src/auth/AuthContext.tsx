@@ -84,9 +84,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!cancelled) {
           void flushOfflineQueue();
         }
-      } catch {
-        await clearTokens();
-        if (!cancelled) setUser(null);
+      } catch (e) {
+        // Solo un 401/403 real cierra la sesión. Sin red o un error del servidor se
+        // conservan los tokens para poder seguir operando al reconectar.
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          await clearTokens();
+          if (!cancelled) setUser(null);
+        } else if (!cancelled) {
+          setOfflineHint(e instanceof Error ? e.message : 'Sin conexión. Reintentando…');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }

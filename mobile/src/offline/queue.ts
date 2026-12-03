@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Network from 'expo-network';
-import { apiRequest } from '../api/client';
+import { apiRequest, ApiError } from '../api/client';
 
 const QUEUE_KEY = 'conurbania.offline.queue.v1';
 
@@ -47,7 +47,36 @@ export async function peekQueue(): Promise<QueuedMutation[]> {
   return readQueue();
 }
 
-export async function flushOfflineQueue(): Promise<{ ok: number; fail: number }> {
+const FAILED_KEY = 'conurbania.offline.failed.v1';
+
+/** Mutaciones que el servidor rechazó (4xx de negocio). No se reintentan: quedan para revisar. */
+export async function peekFailed(): Promise<(QueuedMutation & { error: string })[]> {
+  const raw = await AsyncStorage.getItem(FAILED_KEY);
+  if (!raw) return [];
+  try {
+    return JSON.parse(raw) as (QueuedMutation & { error: string })[];
+  } catch {
+    return [];
+  }
+}
+
+async function addFailed(item: QueuedMutation, error: string): Promise<void> {
+  const failed = await peekFailed();
+  failed.push({ ...item, error });
+  await AsyncStorage.setItem(FAILED_KEY, JSON.stringify(failed));
+}
+
+/** Evita que dos disparos (boot, login, AppState, intervalo) reenvíen la misma mutación. */
+let flushing: Promise<{ ok: number; fail: number }> | null = null;
+
+export function flushOfflineQueue(): Promise<{ ok: number; fail: number }> {
+  flushing ??= doFlush().finally(() => {
+    flushing = null;
+  });
+  return flushing;
+}
+
+async function doFlush(): Promise<{ ok: number; fail: number }> {
   const state = await Network.getNetworkStateAsync();
   if (!state.isConnected || state.isInternetReachable === false) {
     return { ok: 0, fail: 0 };
@@ -65,19 +94,30 @@ export async function flushOfflineQueue(): Promise<{ ok: number; fail: number }>
       await apiRequest(item.path, {
         method: item.method,
         body: item.body,
+        headers: { 'Idempotency-Key': item.id },
       });
       ok += 1;
-    } catch {
-      remaining.push(item);
-      fail += 1;
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'NETWORK') {
+        remaining.push(item);
+        fail += 1;
+      } else {
+        await addFailed(item, e instanceof Error ? e.message : 'Error desconocido');
+      }
     }
   }
 
-  await writeQueue(remaining);
+  // Se reescribe solo lo que quedó pendiente por red; lo que llegó nuevo durante el envío se conserva.
+  const latest = await readQueue();
+  const sentIds = new Set(queue.map((q) => q.id));
+  await writeQueue([...remaining, ...latest.filter((q) => !sentIds.has(q.id))]);
   return { ok, fail };
 }
 
-/** Encola si no hay red; si hay red intenta inmediato y encola al fallar por red. */
+/**
+ * Envía ahora; si no hay red, encola. Solo se encola ante un fallo de red real (code NETWORK),
+ * nunca por coincidencia de texto ni ante un rechazo del servidor.
+ */
 export async function mutateOrQueue(
   path: string,
   method: string,
@@ -97,8 +137,7 @@ export async function mutateOrQueue(
     await apiRequest(path, { method, body: payload });
     return 'sent';
   } catch (e) {
-    const msg = e instanceof Error ? e.message : '';
-    if (msg.includes('conexión') || msg.includes('Sin conexión') || msg.includes('NETWORK')) {
+    if (e instanceof ApiError && e.code === 'NETWORK') {
       await enqueueMutation({ path, method, body: payload, label });
       return 'queued';
     }
