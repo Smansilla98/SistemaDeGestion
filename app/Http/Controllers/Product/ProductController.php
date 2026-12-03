@@ -417,6 +417,27 @@ class ProductController extends Controller
         );
     }
 
+    /**
+     * Listado completo de productos e insumos en JSON (stock actual, categoría y sabores).
+     */
+    public function exportJson(\App\Services\ProductosExportJson $exportador)
+    {
+        Gate::authorize('viewAny', Product::class);
+
+        $usuario = auth()->user();
+        $datos = $exportador->construir(
+            (int) $usuario->restaurant_id,
+            Gate::allows('managePricing', Product::class),
+        );
+
+        $contenido = json_encode($datos, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return response($contenido, 200, [
+            'Content-Type' => 'application/json; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="productos-'.now()->format('Y-m-d').'.json"',
+        ]);
+    }
+
     public function bulkPricing(Request $request)
     {
         Gate::authorize('managePricing', Product::class);

@@ -13,6 +13,7 @@
         </div>
         <div class="btn-group flex-wrap">
             <x-button href="{{ route('products.export-revision') }}" variant="outline" icon="bi-file-earmark-excel">Exportar listado (Excel)</x-button>
+            <x-button href="{{ route('products.export-json') }}" variant="outline" icon="bi-filetype-json">Exportar JSON</x-button>
         </div>
         @can('create', App\Models\Product::class)
         <div class="btn-group flex-wrap">
