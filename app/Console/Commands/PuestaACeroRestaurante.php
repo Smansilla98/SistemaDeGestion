@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Restaurant;
 use App\Services\Respaldo\PuestaACeroRestaurante as Servicio;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class PuestaACeroRestaurante extends Command
 {
@@ -13,7 +14,8 @@ class PuestaACeroRestaurante extends Command
         {--ejecutar : Borra y pone en cero. Sin este flag solo muestra el alcance}
         {--conservar-abm : Punto de partida intermedio: conserva mesas, sectores y barras (solo las libera)}
         {--sin-respaldo : No generar el respaldo Excel antes (no recomendado)}
-        {--force : No pedir confirmación interactiva}';
+        {--force : No pedir confirmación interactiva}
+        {--una-vez : No ejecutar si este restaurante ya tuvo una puesta a cero (para el arranque automático)}';
 
     protected $description = 'Puesta a cero de un restaurante (ventas, caja, compras y stock). Con --conservar-abm conserva mesas y sectores. Hace respaldo antes.';
 
@@ -24,6 +26,12 @@ class PuestaACeroRestaurante extends Command
             $this->error('No existe el restaurante '.$this->argument('restaurant'));
 
             return self::FAILURE;
+        }
+
+        if ($this->option('una-vez') && DB::table('puesta_a_cero_ejecuciones')->where('restaurant_id', $restaurant->id)->exists()) {
+            $this->warn("El restaurante {$restaurant->id} ya tuvo una puesta a cero. No se ejecuta de nuevo (--una-vez).");
+
+            return self::SUCCESS;
         }
 
         $conservarAbm = (bool) $this->option('conservar-abm');
@@ -57,6 +65,11 @@ class PuestaACeroRestaurante extends Command
         }
 
         $servicio->ejecutar($restaurant->id, $conservarAbm);
+        DB::table('puesta_a_cero_ejecuciones')->insert([
+            'restaurant_id' => $restaurant->id,
+            'plan' => json_encode($plan),
+            'ejecutada_at' => now(),
+        ]);
         $this->info('Puesta a cero terminada.');
 
         return self::SUCCESS;

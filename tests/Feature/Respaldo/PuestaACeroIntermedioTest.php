@@ -76,3 +76,25 @@ it('la puesta a cero completa sigue borrando mesas y sectores', function () {
         ->and($plan['borrar'])->toHaveKey('sectors')
         ->and($plan['liberar'])->toBe([]);
 });
+
+it('--una-vez: el arranque automático no vuelve a borrar un restaurante ya reseteado', function () {
+    $args = [
+        'restaurant' => $this->restaurant->id,
+        '--conservar-abm' => true,
+        '--ejecutar' => true,
+        '--force' => true,
+        '--sin-respaldo' => true,
+        '--una-vez' => true,
+    ];
+
+    $this->artisan('restaurante:puesta-a-cero', $args)->assertSuccessful();
+    expect(DB::table('puesta_a_cero_ejecuciones')->where('restaurant_id', $this->restaurant->id)->count())->toBe(1);
+
+    // Se opera de nuevo después del reset (un reinicio con la variable todavía puesta).
+    $nuevoPedido = Order::factory()->create(['restaurant_id' => $this->restaurant->id, 'table_id' => $this->mesa->id]);
+
+    $this->artisan('restaurante:puesta-a-cero', $args)->assertSuccessful();
+
+    expect(Order::find($nuevoPedido->id))->not->toBeNull()
+        ->and(DB::table('puesta_a_cero_ejecuciones')->where('restaurant_id', $this->restaurant->id)->count())->toBe(1);
+});
