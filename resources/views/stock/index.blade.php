@@ -38,6 +38,11 @@
             <i class="bi bi-flag"></i> Puesta a punto
         </a>
         @endif
+        @if(in_array(auth()->user()->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO'], true))
+        <a href="{{ route('stock.conteo.index') }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-clipboard-check"></i> Hacer conteo
+        </a>
+        @endif
         <a href="{{ route('stock.movements') }}" class="btn btn-sm btn-outline-primary">
             <i class="bi bi-list-ul"></i> Ver Movimientos
         </a>

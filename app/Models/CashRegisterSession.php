@@ -91,6 +91,12 @@ class CashRegisterSession extends Model
      *
      * @return HasMany<CashMovement, $this>
      */
+    /** @return HasMany<\App\Models\CashSessionCount, $this> */
+    public function conteos(): HasMany
+    {
+        return $this->hasMany(\App\Models\CashSessionCount::class, 'cash_register_session_id');
+    }
+
     public function cashMovements(): HasMany
     {
         return $this->hasMany(CashMovement::class);

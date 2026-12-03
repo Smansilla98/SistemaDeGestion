@@ -82,6 +82,8 @@
     .pl-table.libre { background: var(--pl-libre); }
     .pl-table.ocupada { background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary)); }
     .pl-table.reservada { background: var(--pl-reservada); }
+    .pl-table.cuenta { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .pl-table .cuenta-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #fff; color: #b45309; border-radius: 999px; font-size: .62rem; font-weight: 800; padding: .15rem .45rem; box-shadow: 0 3px 8px rgba(0,0,0,.2); white-space: nowrap; }
     .pl-table:hover, .pl-table:focus-visible { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 28px rgba(15,23,42,.24); outline: none; }
     .pl-table .n { font-size: 1.3rem; line-height: 1; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pl-table .s { font-size: .68rem; font-weight: 700; opacity: .92; letter-spacing: .02em; }
@@ -209,12 +211,14 @@
                     $label = is_numeric($table->number) ? 'Mesa '.$table->number : $table->number;
                     $canUpdateThis = $canOperate && $authUser->can('update', $table);
                 @endphp
-                <button type="button" class="pl-table pl-drag {{ strtolower($status) }} {{ $cap }} {{ $isAuto && $canEdit ? 'auto' : '' }}"
+                <button type="button" class="pl-table pl-drag {{ strtolower($status) }} {{ $status === 'OCUPADA' && $session?->bill_requested_at ? 'cuenta' : '' }} {{ $cap }} {{ $isAuto && $canEdit ? 'auto' : '' }}"
                         data-kind="table" data-id="{{ $table->id }}"
                         style="left: {{ $px }}px; top: {{ $py }}px;"
                         data-label="{{ $label }}"
                         data-status="{{ $status }}"
                         data-status-label="{{ $statusLabels[$status] ?? $status }}"
+                        data-pidio-cuenta="{{ $status === 'OCUPADA' && $session?->bill_requested_at ? '1' : '0' }}"
+                        @if($canOperate && $status === 'OCUPADA') data-bill-url="{{ route('tables.bill-request', $table) }}" @endif
                         data-capacity="{{ $table->capacity }}"
                         data-waiter="{{ $session?->waiter?->name }}"
                         data-since="{{ $status === 'OCUPADA' ? $session?->started_at?->toIso8601String() : '' }}"
@@ -230,7 +234,8 @@
                         aria-label="{{ $label }}, {{ $statusLabels[$status] ?? $status }}, {{ $table->capacity }} lugares">
                     @if($order && $order->status === \App\Models\Order::STATUS_LISTO)<span class="ready">Listo</span>@endif
                     <span class="n">{{ $table->number }}</span>
-                    <span class="s">{{ $statusLabels[$status] ?? $status }} · {{ $table->capacity }}p</span>
+                    <span class="s">{{ $status === 'OCUPADA' && $session?->bill_requested_at ? 'Cuenta' : ($statusLabels[$status] ?? $status) }} · {{ $table->capacity }}p</span>
+                    @if($status === 'OCUPADA' && $session?->bill_requested_at)<span class="cuenta-tag">Pidió la cuenta</span>@endif
                 </button>
                 @empty
                 <div class="pl-empty">
@@ -296,6 +301,7 @@
         if (d.orderUrl) items.push(`<button type="button" class="is-main" data-act="order"><i class="bi bi-plus-lg"></i>${d.status === 'OCUPADA' ? 'Agregar al pedido' : 'Tomar pedido'}</button>`);
         if (d.ordersUrl) items.push(`<a href="${esc(d.ordersUrl)}"><i class="bi bi-receipt"></i>Ver pedidos</a>`);
         if (d.closeUrl) items.push(`<a href="${esc(d.closeUrl)}"><i class="bi bi-cash-coin"></i>Cobrar y cerrar</a>`);
+        if (d.billUrl) items.push(`<button type="button" data-act="bill"><i class="bi bi-receipt-cutoff"></i>${d.pidioCuenta === '1' ? 'Quitar pedido de cuenta' : 'Pidió la cuenta'}</button>`);
         if (d.canStatus) items.push(`<button type="button" data-act="status"><i class="bi bi-arrow-left-right"></i>Cambiar estado</button>`);
         if (d.reserveUrl) items.push(`<a href="${esc(d.reserveUrl)}"><i class="bi bi-calendar-check"></i>Reservar</a>`);
         if (d.editUrl) items.push(`<a href="${esc(d.editUrl)}"><i class="bi bi-pencil"></i>Editar mesa</a>`);
@@ -305,6 +311,11 @@
             if (!act) return;
             actionsModal().hide();
             if (act === 'order' && window.TakeOrder) window.TakeOrder.open(d.orderUrl, d.label);
+            if (act === 'bill') {
+                fetch(d.billUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then((res) => { if (!res.ok) throw new Error(); window.location.reload(); })
+                    .catch(() => alert('No se pudo actualizar la cuenta de la mesa.'));
+            }
             if (act === 'status' && window.openChangeStatusModal) window.openChangeStatusModal(d.id, d.status, Number(d.capacity), d.status === 'LIBRE' ? 'OCUPADA' : 'LIBRE');
         };
         actionsModal().show();

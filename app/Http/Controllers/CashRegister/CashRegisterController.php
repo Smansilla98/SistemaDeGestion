@@ -198,6 +198,9 @@ class CashRegisterController extends Controller
         // físico; se muestran aparte en $paymentBreakdown.
         $expectedAmount = $this->cashRegisterService->calculateExpectedAmount($session);
         $paymentBreakdown = $this->cashRegisterService->paymentBreakdown($session);
+        // Arqueo por medio de pago: esperado por medio y, si la sesión ya cerró, lo contado.
+        $arqueo = $this->cashRegisterService->esperadosPorMedio($session);
+        $conteos = $session->conteos()->get()->keyBy('payment_method');
 
         // Detalle de ventas: pedidos pagados en esta sesión con ítems y productos (con o sin stock)
         $orderIds = $session->payments()->whereNotNull('order_id')->pluck('order_id')->unique()->values();
@@ -209,7 +212,7 @@ class CashRegisterController extends Controller
         // Mismos medios que se ofrecen al cobrar (Configuración → Medios de cobro).
         $movementMethods = $paymentMethods->active((int) $session->restaurant_id)->values();
 
-        return view('cash-register.session', compact('session', 'totalPayments', 'totalIngresos', 'totalEgresos', 'expectedAmount', 'paymentBreakdown', 'salesDetail', 'movementMethods'));
+        return view('cash-register.session', compact('session', 'totalPayments', 'totalIngresos', 'totalEgresos', 'expectedAmount', 'paymentBreakdown', 'salesDetail', 'movementMethods', 'arqueo', 'conteos'));
     }
 
     /**
@@ -218,7 +221,11 @@ class CashRegisterController extends Controller
     public function closeSession(Request $request, CashRegisterSession $session)
     {
         $validated = $request->validate([
-            'final_amount' => 'required|numeric|min:0',
+            'final_amount' => 'nullable|numeric|min:0',
+            'counts' => 'nullable|array',
+            'counts.*' => 'nullable|numeric|min:0|max:99999999',
+            'reasons' => 'nullable|array',
+            'reasons.*' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
         ]);
 

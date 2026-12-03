@@ -244,6 +244,42 @@ class TableController extends Controller
     /**
      * Mostrar layout visual de mesas
      */
+    /** Vista del mozo: todas las mesas, las urgentes primero, pensada para el celular. */
+    public function mozo(Request $request, \App\Services\Tables\MozoFloorService $floor)
+    {
+        $user = $request->user();
+        $mesas = $floor->mesas((int) $user->restaurant_id, (int) $user->id);
+        $resumen = $mesas->countBy('estado');
+
+        // Mismo catálogo que el plano: el modal de pedido lo necesita.
+        $products = \App\Models\Product::where('restaurant_id', $user->restaurant_id)
+            ->where('is_active', true)
+            ->with(['category'])
+            ->orderBy('name')
+            ->get()
+            ->groupBy('category.name');
+
+        return view('tables.mozo', compact('mesas', 'resumen', 'products'));
+    }
+
+    /** Marca (o desmarca) que el cliente pidió la cuenta. */
+    public function billRequest(Request $request, Table $table)
+    {
+        abort_unless($request->user()->can('update', $table), 403);
+
+        $sesion = $table->currentSession;
+        if ($table->status !== Table::STATUS_OCUPADA || ! $sesion) {
+            return response()->json(['message' => 'La mesa no tiene una consumición abierta.'], 422);
+        }
+
+        $sesion->update(['bill_requested_at' => $sesion->bill_requested_at ? null : now()]);
+
+        return response()->json([
+            'ok' => true,
+            'pidio_cuenta' => $sesion->bill_requested_at !== null,
+        ]);
+    }
+
     public function layout(Request $request, ?int $sectorId = null)
     {
         $restaurantId = auth()->user()->restaurant_id;

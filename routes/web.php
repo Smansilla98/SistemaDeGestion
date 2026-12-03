@@ -144,6 +144,8 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     Route::prefix('tables')->name('tables.')->group(function () {
         Route::get('/', [TableController::class, 'index'])->name('index');
         Route::get('/layout/{sectorId?}', [TableController::class, 'layout'])->name('layout');
+        Route::get('/mozo', [TableController::class, 'mozo'])->name('mozo');
+        Route::post('/{table}/bill-request', [TableController::class, 'billRequest'])->name('bill-request');
         Route::get('/{table}/edit', [TableController::class, 'edit'])->name('edit');
         Route::get('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'create'])->name('reserve');
         Route::get('/{table}/orders', [TableController::class, 'tableOrders'])->name('orders');
@@ -361,6 +363,12 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/movements', [\App\Http\Controllers\Stock\StockController::class, 'movements'])->name('movements');
         Route::get('/movements/create', [\App\Http\Controllers\Stock\StockController::class, 'createMovement'])->name('create-movement');
         Route::post('/movements', [\App\Http\Controllers\Stock\StockController::class, 'storeMovement'])->name('store-movement');
+    });
+
+    // Conteo de inventario: solo ajusta las diferencias contra el stock del sistema.
+    Route::prefix('stock/conteo')->name('stock.conteo.')->middleware('role:ADMIN,GERENTE,ENCARGADO')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Stock\ConteoStockController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\Stock\ConteoStockController::class, 'store'])->name('store');
     });
 
     // Puesta a punto: frena pedidos, baja lo activo y fija el stock real contado.

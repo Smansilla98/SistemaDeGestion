@@ -7,6 +7,7 @@ use App\Models\CashRegisterSession;
 use App\Models\Payment;
 use App\Models\PaymentMethodConfiguration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CashRegisterService
 {
@@ -35,7 +36,11 @@ class CashRegisterService
     }
 
     /**
-     * Cerrar sesión de caja
+     * Cerrar sesión de caja.
+     *
+     * Con `counts` (método => monto contado) hace el arqueo por medio de pago: si un medio
+     * no cuadra con lo esperado, exige un motivo en `reasons`. Sin `counts`, se cierra solo
+     * con el efectivo (`final_amount`), como antes.
      */
     public function closeSession(CashRegisterSession $session, array $data): CashRegisterSession
     {
@@ -44,16 +49,23 @@ class CashRegisterService
                 throw new \Exception('La sesión ya está cerrada');
             }
 
-            // Calcular monto esperado
-            $expectedAmount = $this->calculateExpectedAmount($session);
+            $counts = $data['counts'] ?? null;
+            $finalAmount = $data['final_amount'] ?? ($counts[PaymentMethodConfiguration::TYPE_EFECTIVO] ?? null);
+            if ($finalAmount === null) {
+                throw ValidationException::withMessages(['final_amount' => 'Indicá cuánto efectivo hay en caja.']);
+            }
 
-            // Calcular diferencia
-            $difference = $data['final_amount'] - $expectedAmount;
+            $esperados = $this->esperadosPorMedio($session);
+            $expectedAmount = (float) ($esperados[PaymentMethodConfiguration::TYPE_EFECTIVO] ?? 0);
+
+            if (is_array($counts)) {
+                $this->guardarArqueo($session, $esperados, $counts, $data['reasons'] ?? []);
+            }
 
             $session->update([
-                'final_amount' => $data['final_amount'],
+                'final_amount' => $finalAmount,
                 'expected_amount' => $expectedAmount,
-                'difference' => $difference,
+                'difference' => $finalAmount - $expectedAmount,
                 'status' => 'CERRADA',
                 'closed_at' => now(),
                 'notes' => $data['notes'] ?? null,
@@ -61,6 +73,85 @@ class CashRegisterService
 
             return $session->fresh();
         });
+    }
+
+    /**
+     * Esperado por medio de pago: lo cobrado en cada medio, más ingresos y menos egresos
+     * manuales de ese medio. El efectivo suma además el fondo inicial.
+     *
+     * @return array<string, float>
+     */
+    public function esperadosPorMedio(CashRegisterSession $session): array
+    {
+        $cobrado = Payment::where('cash_register_session_id', $session->id)
+            ->selectRaw('payment_method, SUM(amount) as total')
+            ->groupBy('payment_method')
+            ->pluck('total', 'payment_method');
+
+        $movimientos = CashMovement::where('cash_register_session_id', $session->id)
+            ->selectRaw('payment_method, type, SUM(amount) as total')
+            ->groupBy('payment_method', 'type')
+            ->get();
+
+        $esperados = [];
+        foreach ($cobrado as $medio => $total) {
+            $esperados[$medio] = (float) $total;
+        }
+        foreach ($movimientos as $movimiento) {
+            $signo = $movimiento->type === 'INGRESO' ? 1 : -1;
+            $medio = $movimiento->payment_method ?: PaymentMethodConfiguration::TYPE_EFECTIVO;
+            $esperados[$medio] = ($esperados[$medio] ?? 0) + $signo * (float) $movimiento->total;
+        }
+
+        $efectivo = PaymentMethodConfiguration::TYPE_EFECTIVO;
+        $esperados[$efectivo] = (float) $session->initial_amount + ($esperados[$efectivo] ?? 0);
+
+        return $esperados;
+    }
+
+    /**
+     * Guarda el arqueo de cada medio. Un medio con diferencia necesita un motivo.
+     *
+     * @param  array<string, float>  $esperados
+     * @param  array<string, mixed>  $counts
+     * @param  array<string, mixed>  $reasons
+     */
+    private function guardarArqueo(CashRegisterSession $session, array $esperados, array $counts, array $reasons): void
+    {
+        $medios = collect(array_keys($esperados))->merge(array_keys($counts))->unique()->values();
+
+        $errores = [];
+        $filas = [];
+        foreach ($medios as $medio) {
+            $esperado = round((float) ($esperados[$medio] ?? 0), 2);
+            $contado = round((float) ($counts[$medio] ?? 0), 2);
+            $diferencia = round($contado - $esperado, 2);
+            $motivo = trim((string) ($reasons[$medio] ?? '')) ?: null;
+
+            if (abs($diferencia) > 0.009 && $motivo === null) {
+                $errores["reasons.{$medio}"] = "Explicá la diferencia de {$medio} ({$diferencia}).";
+            }
+
+            $filas[] = [
+                'restaurant_id' => $session->restaurant_id,
+                'cash_register_session_id' => $session->id,
+                'payment_method' => $medio,
+                'expected_amount' => $esperado,
+                'counted_amount' => $contado,
+                'difference' => $diferencia,
+                'reason' => abs($diferencia) > 0.009 ? $motivo : null,
+            ];
+        }
+
+        if ($errores) {
+            throw ValidationException::withMessages($errores);
+        }
+
+        $session->conteos()->delete();
+        $session->conteos()->getRelated()->insert(array_map(
+            fn (array $fila) => $fila + ['created_at' => now(), 'updated_at' => now()],
+            $filas
+        ));
     }
 
     /**
@@ -82,30 +173,13 @@ class CashRegisterService
     }
 
     /**
-     * Calcular monto esperado según ventas — solo EFECTIVO (más movimientos
-     * manuales). Pública para que las pantallas de resumen de caja usen el
-     * mismo cálculo que el cierre real, en vez de reimplementarlo aparte.
+     * Calcular monto esperado según ventas — solo EFECTIVO (fondo inicial, pagos en efectivo
+     * y movimientos manuales en efectivo). Pública para que las pantallas de resumen de caja
+     * usen el mismo cálculo que el cierre real.
      */
     public function calculateExpectedAmount(CashRegisterSession $session): float
     {
-        // Sumar todos los pagos en efectivo de la sesión
-        $payments = Payment::where('cash_register_session_id', $session->id)
-            ->where('payment_method', 'EFECTIVO')
-            ->sum('amount');
-
-        // Ingresos y egresos manuales que salen/entran de la caja física (solo efectivo).
-        // Los pagados por transferencia, QR, etc. no mueven el efectivo.
-        $ingresos = CashMovement::where('cash_register_session_id', $session->id)
-            ->where('type', 'INGRESO')
-            ->where('payment_method', PaymentMethodConfiguration::TYPE_EFECTIVO)
-            ->sum('amount');
-
-        $egresos = CashMovement::where('cash_register_session_id', $session->id)
-            ->where('type', 'EGRESO')
-            ->where('payment_method', PaymentMethodConfiguration::TYPE_EFECTIVO)
-            ->sum('amount');
-
-        return $session->initial_amount + $payments + $ingresos - $egresos;
+        return (float) $this->esperadosPorMedio($session)[PaymentMethodConfiguration::TYPE_EFECTIVO];
     }
 
     /**

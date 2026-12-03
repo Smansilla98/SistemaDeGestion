@@ -86,21 +86,64 @@
 </div>
 @endif
 
+@php
+    $etiquetasMedios = \App\Models\PaymentMethodConfiguration::defaultLabels();
+    $mediosActivos = $movementMethods->mapWithKeys(fn ($m) => [$m->type => $m->label]);
+    $arqueoMedios = collect($mediosActivos->isNotEmpty() ? $mediosActivos : $etiquetasMedios);
+    foreach (array_keys($arqueo) as $medioConMovimiento) {
+        $arqueoMedios[$medioConMovimiento] ??= $etiquetasMedios[$medioConMovimiento] ?? $medioConMovimiento;
+    }
+    $arqueoMedios = $arqueoMedios->sortKeysUsing(fn ($a, $b) => $a === 'EFECTIVO' ? -1 : ($b === 'EFECTIVO' ? 1 : 0));
+@endphp
 @if($session->status === 'ABIERTA')
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Cerrar Sesión</h5>
+                <h5 class="mb-0">Arqueo y cierre de caja</h5>
+                <small class="text-muted">Contá cada medio de pago. Si un medio no cuadra, explicá la diferencia.</small>
             </div>
             <div class="card-body">
                 <form action="{{ route('cash-register.close-session', $session) }}" method="POST" id="closeSessionForm">
                     @csrf
-                    <div class="mb-3">
-                        <label for="final_amount" class="form-label">Monto Final en Caja</label>
-                        <input type="number" step="0.01" class="form-control" id="final_amount" name="final_amount" required min="0" value="{{ number_format($expectedAmount, 2, '.', '') }}">
-                        <small class="text-muted">Efectivo esperado (sin tarjeta/transferencia/QR): <strong>${{ number_format($expectedAmount, 2) }}</strong></small>
-                        <div id="differenceAlert" class="mt-2" style="display: none;"></div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-3" id="arqueoTabla">
+                            <thead>
+                                <tr>
+                                    <th>Medio de pago</th>
+                                    <th class="text-end">Esperado</th>
+                                    <th style="width: 170px;">Contado</th>
+                                    <th class="text-end">Diferencia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @foreach($arqueoMedios as $medio => $etiqueta)
+                                @php $esperadoMedio = (float) ($arqueo[$medio] ?? 0); @endphp
+                                <tr data-medio="{{ $medio }}">
+                                    <td>
+                                        <strong>{{ $etiqueta }}</strong>
+                                        @if($medio === 'EFECTIVO')<br><small class="text-muted">incluye fondo inicial y movimientos en efectivo</small>@endif
+                                    </td>
+                                    <td class="text-end">
+                                        ${{ number_format($esperadoMedio, 2) }}
+                                        <input type="hidden" class="arqueo-esperado" value="{{ number_format($esperadoMedio, 2, '.', '') }}">
+                                    </td>
+                                    <td>
+                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm arqueo-contado"
+                                               name="counts[{{ $medio }}]" value="{{ number_format($esperadoMedio, 2, '.', '') }}"
+                                               aria-label="Contado en {{ $etiqueta }}" required>
+                                    </td>
+                                    <td class="text-end arqueo-diferencia">—</td>
+                                </tr>
+                                <tr class="arqueo-motivo d-none" data-motivo-para="{{ $medio }}">
+                                    <td colspan="4">
+                                        <input type="text" class="form-control form-control-sm" name="reasons[{{ $medio }}]" maxlength="255"
+                                               placeholder="Motivo de la diferencia en {{ $etiqueta }} (obligatorio)" aria-label="Motivo de la diferencia en {{ $etiqueta }}">
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
                     </div>
                     <div class="mb-3">
                         <label for="notes" class="form-label">Notas (opcional)</label>
@@ -114,295 +157,31 @@
         </div>
     </div>
 </div>
-@endif
-
-<div class="row">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Pagos</h5>
-            </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Pedido</th>
-                                <th>Mesa</th>
-                                <th>Mozo</th>
-                                <th>Método</th>
-                                <th>Monto</th>
-                                <th>Fecha</th>
-                                <th>Notas</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($session->payments as $payment)
-                            <tr>
-                                <td>
-                                    @if($payment->order)
-                                        {{ $payment->order->number }}
-                                    @else
-                                        <span class="text-muted">N/A</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($payment->order && $payment->order->table)
-                                        Mesa {{ $payment->order->table->number }}
-                                    @elseif($payment->notes && str_contains($payment->notes, 'Mesa:'))
-                                        @php
-                                            preg_match('/Mesa:\s*(\d+)/', $payment->notes, $matches);
-                                            echo isset($matches[1]) ? 'Mesa ' . $matches[1] : 'N/A';
-                                        @endphp
-                                    @else
-                                        <span class="text-muted">N/A</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($payment->order && $payment->order->user)
-                                        {{ $payment->order->user->name }}
-                                    @elseif($payment->notes && str_contains($payment->notes, 'Mozo:'))
-                                        @php
-                                            preg_match('/Mozo:\s*([^|]+)/', $payment->notes, $matches);
-                                            echo isset($matches[1]) ? trim($matches[1]) : 'N/A';
-                                        @endphp
-                                    @else
-                                        <span class="text-muted">N/A</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span class="badge bg-{{ $payment->payment_method === 'EFECTIVO' ? 'success' : ($payment->payment_method === 'DEBITO' ? 'primary' : ($payment->payment_method === 'CREDITO' ? 'info' : 'secondary')) }}">
-                                        {{ $payment->payment_method }}
-                                    </span>
-                                </td>
-                                <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
-                                <td>{{ $payment->created_at->format('d/m H:i') }}</td>
-                                <td>
-                                    @if($payment->notes && !str_contains($payment->notes, 'Mesa:') && !str_contains($payment->notes, 'Mozo:'))
-                                        <small class="text-muted">{{ \Illuminate\Support\Str::limit($payment->notes, 30) }}</small>
-                                    @elseif($payment->operation_number)
-                                        <small class="text-muted">Op: {{ $payment->operation_number }}</small>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">
-                                    No hay pagos registrados en esta sesión
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                        @if($session->payments->count() > 0)
-                        <tfoot>
-                            <tr>
-                                <th colspan="4" class="text-end">Total:</th>
-                                <th>${{ number_format($session->payments->sum('amount'), 2) }}</th>
-                                <th colspan="2"></th>
-                            </tr>
-                        </tfoot>
-                        @endif
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <h5 class="mb-0">Movimientos</h5>
-                @if($session->status === 'ABIERTA')
-                <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#movementModal">
-                    <i class="bi bi-plus-lg"></i> Registrar salida / ingreso
-                </button>
-                @endif
-            </div>
-            <div class="card-body">
-                @if($session->cashMovements->count() > 0)
-                <p class="small text-muted mb-2">
-                    <strong>Ingresos:</strong> ${{ number_format($totalIngresos, 2) }} —
-                    <strong>Egresos:</strong> ${{ number_format($totalEgresos, 2) }}
-                </p>
-                @endif
-                <div class="table-responsive">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Tipo</th>
-                                <th>Descripción</th>
-                                <th>Medio</th>
-                                <th>Monto</th>
-                                <th>Fecha</th>
-                                @if(auth()->user()->isAdminLevel() || $session->status === 'ABIERTA')
-                                <th>Acciones</th>
-                                @endif
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($session->cashMovements as $movement)
-                            <tr>
-                                <td>
-                                    <span class="badge bg-{{ $movement->type === 'INGRESO' ? 'success' : 'danger' }}">
-                                        {{ $movement->type }}
-                                    </span>
-                                </td>
-                                <td>{{ $movement->description }}</td>
-                                <td>{{ $movementMethods->firstWhere('type', $movement->payment_method)->label ?? \App\Models\PaymentMethodConfiguration::defaultLabels()[$movement->payment_method] ?? $movement->payment_method }}</td>
-                                <td>${{ number_format($movement->amount, 2) }}</td>
-                                <td>{{ $movement->created_at->format('H:i') }}</td>
-                                @php
-                                    $canDeleteMovement = auth()->user()->isAdminLevel()
-                                        || ($session->status === 'ABIERTA' && (int) $movement->user_id === (int) auth()->id());
-                                @endphp
-                                @if($canDeleteMovement)
-                                <td>
-                                    <form action="{{ route('cash-register.destroy-movement', $movement) }}" 
-                                          method="POST" 
-                                          class="d-inline" 
-                                          id="deleteMovementForm{{ $movement->id }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="button" 
-                                                class="btn btn-sm btn-outline-danger" 
-                                                onclick="confirmDeleteMovement({{ $movement->id }}, '{{ addslashes($movement->description) }}')"
-                                                title="Eliminar">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                </td>
-                                @endif
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Detalle de ventas: qué se vendió por mesa/pedido (todos los productos, con o sin stock) -->
-<div class="row mt-4">
+@elseif($conteos->isNotEmpty())
+<div class="row mb-4">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-receipt-cutoff"></i> Detalle de ventas de la sesión</h5>
-            </div>
+            <div class="card-header"><h5 class="mb-0">Arqueo al cierre</h5></div>
             <div class="card-body">
-                @if(isset($salesDetail) && $salesDetail->count() > 0)
-                    @foreach($salesDetail as $order)
-                        <div class="border rounded mb-4 p-3">
-                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-                                <div>
-                                    <strong>Pedido {{ $order->number }}</strong>
-                                    —
-                                    @if($order->table)
-                                        <span class="badge bg-primary">Mesa {{ $order->table->number }}</span>
-                                    @else
-                                        <span class="badge bg-secondary">Pedido rápido</span>
-                                        @if($order->customer_name)
-                                            <span class="text-muted">{{ $order->customer_name }}</span>
-                                        @endif
-                                    @endif
-                                    @if($order->user)
-                                        <span class="text-muted small">· Mozo: {{ $order->user->name }}</span>
-                                    @endif
-                                </div>
-                                <div>
-                                    <strong>Total: ${{ number_format($order->total, 2) }}</strong>
-                                    <span class="text-muted small"> · {{ $order->created_at->format('d/m H:i') }}</span>
-                                </div>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-hover mb-0">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>Producto</th>
-                                            <th class="text-center">Cant.</th>
-                                            <th class="text-end">P. unit.</th>
-                                            <th class="text-end">Subtotal</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($order->items as $item)
-                                        <tr>
-                                            <td>
-                                                {{ $item->product->name ?? 'Producto #' . $item->product_id }}
-                                                @if($item->product && $item->product->has_stock)
-                                                    <span class="badge bg-light text-dark border ms-1" title="Con stock">S</span>
-                                                @elseif($item->product)
-                                                    <span class="badge bg-light text-muted border ms-1" title="Sin control de stock">—</span>
-                                                @endif
-                                            </td>
-                                            <td class="text-center">{{ $item->quantity }}</td>
-                                            <td class="text-end">${{ number_format($item->unit_price, 2) }}</td>
-                                            <td class="text-end">${{ number_format($item->subtotal ?? ($item->unit_price * $item->quantity), 2) }}</td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    @endforeach
-                @else
-                    <p class="text-muted mb-0"><i class="bi bi-inbox"></i> No hay ventas con detalle en esta sesión (pedidos pagados aparecerán aquí).</p>
-                @endif
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th>Medio de pago</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th><th>Motivo</th></tr></thead>
+                        <tbody>
+                        @foreach($conteos as $conteo)
+                            <tr>
+                                <td>{{ $arqueoMedios[$conteo->payment_method] ?? $conteo->payment_method }}</td>
+                                <td class="text-end">${{ number_format($conteo->expected_amount, 2) }}</td>
+                                <td class="text-end">${{ number_format($conteo->counted_amount, 2) }}</td>
+                                <td class="text-end fw-bold {{ abs($conteo->difference) < 0.01 ? 'text-success' : ($conteo->difference > 0 ? 'text-warning' : 'text-danger') }}">
+                                    {{ abs($conteo->difference) < 0.01 ? 'Cuadra' : (($conteo->difference > 0 ? '+' : '−').'$'.number_format(abs($conteo->difference), 2)) }}
+                                </td>
+                                <td>{{ $conteo->reason ?? '—' }}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
-
-@if($session->status === 'ABIERTA')
-<!-- Modal Registrar movimiento de caja (salida/ingreso) -->
-<div class="modal fade" id="movementModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <form action="{{ route('cash-register.session.store-movement', $session) }}" method="POST">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="bi bi-cash-stack"></i> Registrar movimiento de caja</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <p class="text-muted small">Usá <strong>Salida (egreso)</strong> para pagos a empleados, pago a proveedores (cerveza, servilletas, insumos), gastos o retiros. <strong>Ingreso</strong> para entradas de efectivo (ej. cambio, reintegro).</p>
-                    <div class="mb-3">
-                        <label for="movement_type" class="form-label">Tipo <span class="text-danger">*</span></label>
-                        <select class="form-select" id="movement_type" name="type" required>
-                            <option value="EGRESO" {{ old('type') === 'INGRESO' ? '' : 'selected' }}>Salida (egreso)</option>
-                            <option value="INGRESO" {{ old('type') === 'INGRESO' ? 'selected' : '' }}>Ingreso</option>
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="movement_payment_method" class="form-label">Medio <span class="text-danger">*</span></label>
-                        <select class="form-select" id="movement_payment_method" name="payment_method" required>
-                            @foreach($movementMethods as $method)
-                                <option value="{{ $method->type }}" {{ old('payment_method', 'EFECTIVO') === $method->type ? 'selected' : '' }}>{{ $method->label }}</option>
-                            @endforeach
-                        </select>
-                        <small class="text-muted">Solo los movimientos en efectivo afectan el efectivo esperado de la caja.</small>
-                    </div>
-                    <div class="mb-3">
-                        <label for="movement_amount" class="form-label">Monto ($) <span class="text-danger">*</span></label>
-                        <input type="number" step="0.01" min="0.01" class="form-control" id="movement_amount" name="amount" value="{{ old('amount') }}" placeholder="0.00" required>
-                        @error('amount')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                        <label for="movement_description" class="form-label">Descripción <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="movement_description" name="description" value="{{ old('description') }}" placeholder="Ej: Pago empleados / Pago proveedor cerveza / Servilletas" maxlength="500" required>
-                        @error('description')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                        <label for="movement_reference" class="form-label">Referencia (opcional)</label>
-                        <input type="text" class="form-control" id="movement_reference" name="reference" value="{{ old('reference') }}" placeholder="Ej: Recibo Nº 001" maxlength="255">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i> Registrar</button>
-                </div>
-            </form>
         </div>
     </div>
 </div>
@@ -410,51 +189,58 @@
 
 @push('scripts')
 <script>
-// Calcular diferencia al cambiar monto final
-document.getElementById('final_amount').addEventListener('input', function() {
-    const finalAmount = parseFloat(this.value) || 0;
-    const expectedAmount = {{ $expectedAmount }};
-    const difference = finalAmount - expectedAmount;
-    const alertDiv = document.getElementById('differenceAlert');
-    
-    if (Math.abs(difference) > 0.01) {
-        alertDiv.style.display = 'block';
-        if (difference > 0) {
-            alertDiv.className = 'alert alert-warning mt-2';
-            alertDiv.innerHTML = `<i class="bi bi-arrow-up-circle"></i> Sobrante: $${Math.abs(difference).toFixed(2)}`;
+// Arqueo: diferencia por medio de pago y motivo obligatorio cuando no cuadra.
+const TOLERANCIA = 0.009;
+function actualizarArqueo() {
+    document.querySelectorAll('#arqueoTabla tbody tr[data-medio]').forEach((fila) => {
+        const medio = fila.dataset.medio;
+        const esperado = parseFloat(fila.querySelector('.arqueo-esperado').value) || 0;
+        const contado = parseFloat(fila.querySelector('.arqueo-contado').value) || 0;
+        const diferencia = Math.round((contado - esperado) * 100) / 100;
+        const celda = fila.querySelector('.arqueo-diferencia');
+        const motivo = document.querySelector(`tr[data-motivo-para="${medio}"]`);
+
+        if (Math.abs(diferencia) > TOLERANCIA) {
+            celda.className = 'text-end arqueo-diferencia fw-bold ' + (diferencia > 0 ? 'text-warning' : 'text-danger');
+            celda.textContent = (diferencia > 0 ? '+' : '−') + '$' + Math.abs(diferencia).toFixed(2);
+            motivo.classList.remove('d-none');
         } else {
-            alertDiv.className = 'alert alert-danger mt-2';
-            alertDiv.innerHTML = `<i class="bi bi-arrow-down-circle"></i> Faltante: $${Math.abs(difference).toFixed(2)}`;
+            celda.className = 'text-end arqueo-diferencia text-success fw-bold';
+            celda.textContent = 'Cuadra';
+            motivo.classList.add('d-none');
+            motivo.querySelector('input').value = '';
         }
-    } else {
-        alertDiv.style.display = 'none';
-    }
-});
+    });
+}
+
+document.querySelectorAll('.arqueo-contado').forEach((input) => input.addEventListener('input', actualizarArqueo));
+actualizarArqueo();
 
 function confirmCloseSession() {
-    const finalAmount = parseFloat(document.getElementById('final_amount').value) || 0;
-    const expectedAmount = {{ $expectedAmount }};
-    const difference = finalAmount - expectedAmount;
-    const notes = document.getElementById('notes').value;
-    
-    let message = `<p>¿Estás seguro de cerrar esta sesión?</p>`;
-    message += `<p><strong>Monto esperado:</strong> $${expectedAmount.toFixed(2)}</p>`;
-    message += `<p><strong>Monto final:</strong> $${finalAmount.toFixed(2)}</p>`;
-    
-    if (Math.abs(difference) > 0.01) {
-        if (difference > 0) {
-            message += `<p class="text-warning"><strong>Sobrante:</strong> $${difference.toFixed(2)}</p>`;
-        } else {
-            message += `<p class="text-danger"><strong>Faltante:</strong> $${Math.abs(difference).toFixed(2)}</p>`;
-        }
-    } else {
-        message += `<p class="text-success"><strong>✓ Cuadra perfecto</strong></p>`;
+    const form = document.getElementById('closeSessionForm');
+    let faltaMotivo = false;
+    let filas = '';
+    document.querySelectorAll('#arqueoTabla tbody tr[data-medio]').forEach((fila) => {
+        const medio = fila.dataset.medio;
+        const nombre = fila.querySelector('td').innerText.trim().split('\n')[0];
+        const esperado = parseFloat(fila.querySelector('.arqueo-esperado').value) || 0;
+        const contado = parseFloat(fila.querySelector('.arqueo-contado').value) || 0;
+        const diferencia = Math.round((contado - esperado) * 100) / 100;
+        const motivo = form.querySelector(`input[name="reasons[${medio}]"]`);
+        if (Math.abs(diferencia) > TOLERANCIA && !motivo.value.trim()) faltaMotivo = true;
+        const textoDif = Math.abs(diferencia) > TOLERANCIA ? (diferencia > 0 ? '+' : '−') + '$' + Math.abs(diferencia).toFixed(2) : 'Cuadra';
+        filas += `<tr><td>${nombre}</td><td class="text-end">$${esperado.toFixed(2)}</td><td class="text-end">$${contado.toFixed(2)}</td><td class="text-end">${textoDif}</td></tr>`;
+    });
+
+    if (faltaMotivo) {
+        Swal.fire({ icon: 'warning', title: 'Falta el motivo', text: 'Explicá cada diferencia antes de cerrar la caja.' });
+        return;
     }
-    
+
     Swal.fire({
         icon: 'question',
         title: 'Cerrar Sesión',
-        html: message,
+        html: `<table class="table table-sm"><thead><tr><th>Medio</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th></tr></thead><tbody>${filas}</tbody></table>`,
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
@@ -463,7 +249,7 @@ function confirmCloseSession() {
         reverseButtons: true
     }).then((result) => {
         if (result.isConfirmed) {
-            document.getElementById('closeSessionForm').submit();
+            form.submit();
         }
     });
 }

@@ -28,6 +28,7 @@ class TableSession extends Model
         'opened_by_user_id',
         'started_at',
         'ended_at',
+        'bill_requested_at',
         'status',
         'total_amount',
         'paid_at',
@@ -36,6 +37,7 @@ class TableSession extends Model
     ];
 
     protected $casts = [
+        'bill_requested_at' => 'datetime',
         'started_at' => 'datetime',
         'ended_at' => 'datetime',
         'paid_at' => 'datetime',
