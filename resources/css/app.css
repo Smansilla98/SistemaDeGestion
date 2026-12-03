@@ -13,10 +13,11 @@
 @import 'components/responsive-table.css';
 @import 'components/order-ux.css';
 @import 'components/branding.css';
+@import 'components/conurbania-refresh.css';
 
 :root {
-    --primary-color: #1d9e75;
-    --secondary-color: #155240;
+    --primary-color: var(--conurbania-primary, #1e8081);
+    --secondary-color: var(--conurbania-secondary, #22565e);
 }
 
 body {

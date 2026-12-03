@@ -2,7 +2,7 @@
 *,*::before,*::after{box-sizing:border-box;}
 .conurbania-app{
   --t950:#031a16;--t900:#082822;--t800:#0f3d32;--t700:#155240;--t600:#1d7a5c;
-  --t500:#1d9e75;--t400:#2ec28f;--t300:#5dcaa5;--t200:#9fe1cb;--t100:#d4f2e8;--t50:#edf9f4;
+  --t500:var(--conurbania-primary,#1e8081);--t400:#2ec28f;--t300:#5dcaa5;--t200:#9fe1cb;--t100:#d4f2e8;--t50:#edf9f4;
   --g900:#131a18;--g800:#1e2a27;--g700:#2d3d39;--g600:#4a5e59;--g500:#6b7f7a;
   --g400:#8fa39e;--g300:#b3c4bf;--g200:#d1ddd9;--g100:#e8eeec;--g50:#f4f7f6;
   --green-500:#22c55e;--green-100:#dcfce7;--green-800:#166534;
@@ -37,7 +37,7 @@
 .sb-label:first-child{margin-top:0}
 .sb-link{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--rmd);color:rgba(200,232,223,.55);font-size:13px;font-weight:400;text-decoration:none;transition:background .12s,color .12s;position:relative;margin-bottom:1px;cursor:pointer}
 .sb-link:hover{background:rgba(29,158,117,.1);color:var(--t200)}
-.sb-link.active{background:#1d9e7529;color:#fff;font-weight:500}
+.sb-link.active{background:color-mix(in srgb,var(--t500) 16%,transparent);color:#fff;font-weight:500}
 .sb-link.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:var(--t400);border-radius:0 3px 3px 0}
 .sb-ico,.sb-icon{width:18px;height:18px;flex-shrink:0;opacity:.7}
 .sb-link.active .sb-ico,.sb-link.active .sb-icon,.sb-link:hover .sb-ico,.sb-link:hover .sb-icon{opacity:1}

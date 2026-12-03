@@ -1,0 +1,70 @@
+/* Conurbania — refresco visual (mesas y shell).
+ * Usa solo las variables de marca que ya inyecta layouts/app.blade.php (--conurbania-primary,
+ * -secondary, -accent, -primary-10/-30), así que respeta la paleta de cada restaurante.
+ * Activación: agregar en resources/css/app.css, después de `components/branding.css`:
+ *   @import 'components/conurbania-refresh.css';
+ */
+
+/* 1. Foco visible para teclado y lectores: el anillo usa la marca. */
+.conurbania-app :focus-visible {
+    outline: 3px solid var(--conurbania-primary, #1e8081);
+    outline-offset: 2px;
+}
+
+/* 2. Contraste AA: textos secundarios que estaban por debajo de 4.5:1 sobre blanco. */
+.conurbania-app .mz-chip small,
+.conurbania-app .mz-empty {
+    color: #5d676b;
+}
+
+/* 3. Estado de mesa legible sin depender solo del color: barra de acento a la izquierda. */
+.conurbania-app .mz-table.is-ocupada {
+    box-shadow: inset 4px 0 0 var(--conurbania-primary, #1e8081), 0 1px 2px rgba(16, 24, 40, .04);
+}
+.conurbania-app .mz-table.is-reservada {
+    box-shadow: inset 4px 0 0 #d99a1e, 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+/* 4. Feedback al tocar: el botón se hunde un poco; el "levantar" solo con puntero real. */
+.conurbania-app .mz-actions .mz-main:active,
+.conurbania-app .mz-chip:active,
+.conurbania-app .mz-stat:active {
+    transform: scale(.98);
+}
+@media (hover: none) {
+    .conurbania-app .mz-table:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+/* 5. Áreas táctiles mínimas de 44px en mobile (una mano, dedo). */
+@media (max-width: 767.98px) {
+    .conurbania-app .mz-chip,
+    .conurbania-app .mz-stat,
+    .conurbania-app .mz-icon,
+    .conurbania-app .mz-actions .mz-main,
+    .conurbania-app .mz-head-actions .btn {
+        min-height: 44px;
+    }
+    .conurbania-app .mz-icon {
+        flex-basis: 44px;
+        width: 44px;
+    }
+    .conurbania-app .mz-actions .mz-main i {
+        display: inline-block; /* el ícono ayuda a leer la acción con una mano */
+    }
+}
+
+/* 6. Movimiento reducido: sin pulso infinito del estado "listo". */
+@media (prefers-reduced-motion: reduce) {
+    .conurbania-app .mz-badge.listo {
+        animation: none;
+    }
+    .conurbania-app .mz-table,
+    .conurbania-app .mz-stat,
+    .conurbania-app .mz-chip,
+    .conurbania-app .mz-actions .mz-main {
+        transition: none;
+    }
+}
