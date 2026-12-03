@@ -40,6 +40,20 @@ if [ -f artisan ]; then
     echo "=== Ejecutando migraciones ==="
     php artisan migrate --force --no-interaction
 
+    # >>> CONTEO INICIAL TEMPORAL. Quitar este bloque después de la ejecución. >>>
+    # Se activa solo con CONTEO_INICIAL_RESTAURANTE=<id>. --una-vez evita que se repita en reinicios.
+    # Valida y simula primero (queda en los logs); luego aplica planilla + recetas de pedido.
+    if [ -n "${CONTEO_INICIAL_RESTAURANTE:-}" ]; then
+        echo "=== CONTEO INICIAL (restaurante ${CONTEO_INICIAL_RESTAURANTE}) ==="
+        php artisan stock:conteo-inicial "${CONTEO_INICIAL_RESTAURANTE}" --archivo=database/data/conteo-inicial-conurbania.json || {
+            echo "✗ La simulación del conteo inicial falló. No se aplicó nada."
+        }
+        php artisan stock:conteo-inicial "${CONTEO_INICIAL_RESTAURANTE}" --archivo=database/data/conteo-inicial-conurbania.json --ejecutar --una-vez || {
+            echo "✗ El conteo inicial falló (revisar los logs)."
+        }
+    fi
+    # <<< FIN CONTEO INICIAL TEMPORAL <<<
+
     php artisan config:cache || true
     php artisan route:cache || true
     php artisan view:cache || true

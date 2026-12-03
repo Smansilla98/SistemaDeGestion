@@ -1,36 +1,305 @@
 {
-    "activar_control": [190, 175, 174],
-    "crear": [
-        { "clave": "trapiche-tinto", "nombre": "Trapiche Tinto", "tipo": "PRODUCT", "categoria": "Bebidas Alcohólicas", "precio": 0, "activo": false, "controla_stock": true },
-        { "clave": "trapiche-blanco", "nombre": "Trapiche Blanco", "tipo": "PRODUCT", "categoria": "Bebidas Alcohólicas", "precio": 0, "activo": false, "controla_stock": true },
-        { "clave": "pizza-de-cebolla", "nombre": "Pizza de Cebolla", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "pizzetas", "nombre": "Pizzetas", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "empanadas-de-carne", "nombre": "Empanadas de Carne", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "empanadas-jamon-queso", "nombre": "Empanadas de Jamón y Queso", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "hamburguesas-veganas", "nombre": "Hamburguesas Veganas", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "pizzas-sin-tacc", "nombre": "Pizzas Sin TACC", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "milanesas", "nombre": "Milanesas", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "empanadas-cebolla-queso", "nombre": "Empanadas de Cebolla y Queso", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "empanadas-de-pollo", "nombre": "Empanadas de Pollo", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "empanadas-de-verdura", "nombre": "Empanadas de Verdura", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "hamburguesas", "nombre": "Hamburguesas", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "panes-sin-tacc", "nombre": "Panes Sin TACC", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "panes-para-tostados", "nombre": "Panes para Tostados", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true },
-        { "clave": "medialunas-pedido", "nombre": "Medialunas (pedido)", "tipo": "INSUMO", "unidad": "unidad", "precio": 0, "activo": true, "controla_stock": true }
+    "activar_control": [
+        190,
+        175,
+        174
     ],
+    "desactivar_control": [
+        162,
+        21,
+        110,
+        163,
+        180,
+        187,
+        33,
+        178,
+        179,
+        177,
+        32,
+        52,
+        31,
+        106,
+        28,
+        30,
+        172,
+        136,
+        104,
+        164,
+        61,
+        62,
+        77,
+        59,
+        122,
+        4,
+        133,
+        131,
+        12,
+        10,
+        13,
+        51,
+        50,
+        9,
+        11,
+        159,
+        157,
+        161,
+        158,
+        124
+    ],
+    "crear": [
+        {
+            "clave": "trapiche-tinto",
+            "nombre": "Trapiche Tinto",
+            "tipo": "PRODUCT",
+            "categoria": "Bebidas Alcohólicas",
+            "precio": 0,
+            "activo": false,
+            "controla_stock": true
+        },
+        {
+            "clave": "trapiche-blanco",
+            "nombre": "Trapiche Blanco",
+            "tipo": "PRODUCT",
+            "categoria": "Bebidas Alcohólicas",
+            "precio": 0,
+            "activo": false,
+            "controla_stock": true
+        },
+        {
+            "clave": "pizza-de-cebolla",
+            "nombre": "Pizza de Cebolla",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "pizzetas",
+            "nombre": "Pizzetas",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "empanadas-de-carne",
+            "nombre": "Empanadas de Carne",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "empanadas-jamon-queso",
+            "nombre": "Empanadas de Jamón y Queso",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "hamburguesas-veganas",
+            "nombre": "Hamburguesas Veganas",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "pizzas-sin-tacc",
+            "nombre": "Pizzas Sin TACC",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "milanesas",
+            "nombre": "Milanesas",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "empanadas-cebolla-queso",
+            "nombre": "Empanadas de Cebolla y Queso",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "empanadas-de-pollo",
+            "nombre": "Empanadas de Pollo",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "empanadas-de-verdura",
+            "nombre": "Empanadas de Verdura",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "hamburguesas",
+            "nombre": "Hamburguesas",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "panes-sin-tacc",
+            "nombre": "Panes Sin TACC",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "panes-para-tostados",
+            "nombre": "Panes para Tostados",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        },
+        {
+            "clave": "medialunas-pedido",
+            "nombre": "Medialunas (pedido)",
+            "tipo": "INSUMO",
+            "unidad": "unidad",
+            "precio": 0,
+            "activo": true,
+            "controla_stock": true
+        }
+    ],
+    "recetas": {
+        "10": [
+            "empanadas-de-carne"
+        ],
+        "9": [
+            "empanadas-jamon-queso"
+        ],
+        "13": [
+            "empanadas-cebolla-queso"
+        ],
+        "11": [
+            "empanadas-de-pollo"
+        ],
+        "50": [
+            "empanadas-de-verdura"
+        ],
+        "159": [
+            "milanesas"
+        ],
+        "157": [
+            "milanesas"
+        ],
+        "161": [
+            "milanesas"
+        ],
+        "158": [
+            "milanesas"
+        ],
+        "6": [
+            "88"
+        ],
+        "7": [
+            "88"
+        ],
+        "8": [
+            "88"
+        ],
+        "124": [
+            "88"
+        ],
+        "176": [
+            "pizzas-sin-tacc"
+        ],
+        "77": [
+            "medialunas-pedido"
+        ],
+        "14": [
+            "hamburguesas"
+        ],
+        "15": [
+            "hamburguesas"
+        ],
+        "16": [
+            "hamburguesas"
+        ]
+    },
     "conteo": {
-        "186": 9, "155": 2, "165": 5,
-        "23": 45, "25": 20, "188": 21, "48": 6, "160": 14, "189": 4, "24": 6,
-        "49": 10, "26": 13, "27": 5, "22": 13,
-        "109": 8, "107": 9, "108": 3,
-        "117": 2, "119": 1, "116": 1, "111": 1, "115": 1, "112": 37, "114": 8, "118": 1, "191": 1, "113": 3,
-        "54": 8, "137": 5, "132": 5, "82": 10, "190": 2, "175": 3, "174": 1,
+        "186": 9,
+        "155": 2,
+        "165": 5,
+        "23": 45,
+        "25": 20,
+        "188": 21,
+        "48": 6,
+        "160": 14,
+        "189": 4,
+        "24": 6,
+        "49": 10,
+        "26": 13,
+        "27": 5,
+        "22": 13,
+        "109": 8,
+        "107": 9,
+        "108": 3,
+        "117": 2,
+        "119": 1,
+        "116": 1,
+        "111": 1,
+        "115": 1,
+        "112": 37,
+        "114": 8,
+        "118": 1,
+        "191": 1,
+        "113": 3,
+        "54": 8,
+        "137": 5,
+        "132": 5,
+        "82": 10,
+        "190": 2,
+        "175": 3,
+        "174": 1,
         "60": 14,
         "88": 43,
-        "trapiche-tinto": 3, "trapiche-blanco": 3,
-        "pizza-de-cebolla": 5, "pizzetas": 120, "empanadas-de-carne": 57, "empanadas-jamon-queso": 40,
-        "hamburguesas-veganas": 7, "pizzas-sin-tacc": 13, "milanesas": 15, "empanadas-cebolla-queso": 6,
-        "empanadas-de-pollo": 13, "empanadas-de-verdura": 4, "hamburguesas": 1, "panes-sin-tacc": 2,
-        "panes-para-tostados": 24, "medialunas-pedido": 40
+        "trapiche-tinto": 3,
+        "trapiche-blanco": 3,
+        "pizza-de-cebolla": 5,
+        "pizzetas": 120,
+        "empanadas-de-carne": 57,
+        "empanadas-jamon-queso": 40,
+        "hamburguesas-veganas": 7,
+        "pizzas-sin-tacc": 13,
+        "milanesas": 15,
+        "empanadas-cebolla-queso": 6,
+        "empanadas-de-pollo": 13,
+        "empanadas-de-verdura": 4,
+        "hamburguesas": 1,
+        "panes-sin-tacc": 2,
+        "panes-para-tostados": 24,
+        "medialunas-pedido": 40
     }
 }

@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
 use App\Models\User;
+use App\Services\RecipeService;
 use App\Services\Stock\ConteoStockService;
+use App\Support\NombreProducto;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -21,13 +23,20 @@ class StockConteoInicial extends Command
     protected $signature = 'stock:conteo-inicial
         {restaurant : ID del restaurante}
         {--archivo= : Ruta de la planilla JSON (ej. database/data/conteo-inicial-conurbania.json)}
-        {--ejecutar : Aplica los cambios. Sin este flag solo muestra el plan}';
+        {--ejecutar : Aplica los cambios. Sin este flag solo muestra el plan}
+        {--una-vez : No aplicar si este restaurante ya tuvo el conteo inicial (para el arranque automático)}';
 
     protected $description = 'Carga un conteo inicial de stock desde una planilla JSON';
 
-    public function handle(ConteoStockService $conteo): int
+    public function handle(ConteoStockService $conteo, RecipeService $recetas): int
     {
         $archivo = (string) $this->option('archivo');
+        if ($this->option('una-vez') && DB::table('ejecuciones_unicas')->where(['clave' => 'conteo-inicial', 'restaurant_id' => (int) $this->argument('restaurant')])->exists()) {
+            $this->warn('El conteo inicial ya se aplicó a este restaurante (--una-vez). No se vuelve a aplicar.');
+
+            return self::SUCCESS;
+        }
+
         $ruta = str_starts_with($archivo, '/') ? $archivo : base_path($archivo);
         if (! is_file($ruta)) {
             $this->error("No existe la planilla: {$ruta}");
@@ -59,7 +68,9 @@ class StockConteoInicial extends Command
 
         $this->info("Restaurante {$restaurante->id}: {$restaurante->name}");
         $this->line('Activar control de stock: '.count($planilla['activar_control'] ?? []).' productos');
+        $this->line('Desactivar control de stock: '.count($planilla['desactivar_control'] ?? []).' productos');
         $this->line('Crear: '.count($planilla['crear'] ?? []).' productos');
+        $this->line('Recetas (producto → insumo): '.array_sum(array_map('count', $planilla['recetas'] ?? [])));
         $this->line('Conteos a registrar: '.count($planilla['conteo'] ?? []));
 
         if (! $this->option('ejecutar')) {
@@ -75,14 +86,31 @@ class StockConteoInicial extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($restaurante, $planilla, $conteo, $usuario) {
+        DB::transaction(function () use ($restaurante, $planilla, $conteo, $recetas, $usuario) {
             Product::query()->withoutGlobalScopes()
                 ->where('restaurant_id', $restaurante->id)
                 ->whereIn('id', $planilla['activar_control'] ?? [])
                 ->update(['has_stock' => true]);
 
+            Product::query()->withoutGlobalScopes()
+                ->where('restaurant_id', $restaurante->id)
+                ->whereIn('id', $planilla['desactivar_control'] ?? [])
+                ->update(['has_stock' => false]);
+
             $idsPorClave = [];
             foreach ($planilla['crear'] ?? [] as $fila) {
+                // Idempotente: si ya existe (por una corrida anterior), se reutiliza y no se duplica.
+                $existente = Product::query()->withoutGlobalScopes()
+                    ->where('restaurant_id', $restaurante->id)
+                    ->where('name', NombreProducto::normalizar($fila['nombre']))
+                    ->where('type', $fila['tipo'])
+                    ->first();
+                if ($existente) {
+                    $idsPorClave[$fila['clave']] = $existente->id;
+
+                    continue;
+                }
+
                 $producto = Product::create([
                     'restaurant_id' => $restaurante->id,
                     'category_id' => isset($fila['categoria']) ? $this->categoriaId($restaurante->id, $fila['categoria']) : null,
@@ -103,7 +131,27 @@ class StockConteoInicial extends Command
             }
 
             $conteo->aplicar($restaurante->id, $usuario, $contados, 'Conteo inicial');
+
+            // Recetas: cada venta del producto descuenta el insumo (cantidad 1 por unidad vendida).
+            foreach ($planilla['recetas'] ?? [] as $productoId => $insumos) {
+                $producto = Product::query()->withoutGlobalScopes()->findOrFail((int) $productoId);
+                foreach ($insumos as $clave) {
+                    $insumoId = ctype_digit((string) $clave) ? (int) $clave : ($idsPorClave[$clave] ?? null);
+                    $insumo = Product::query()->withoutGlobalScopes()->findOrFail($insumoId);
+                    try {
+                        $recetas->addIngredient($producto, $insumo, 1);
+                    } catch (InvalidArgumentException $e) {
+                        if (! str_contains($e->getMessage(), 'ya está en la receta')) {
+                            throw $e;
+                        }
+                    }
+                }
+            }
         });
+
+        if ($this->option('una-vez')) {
+            DB::table('ejecuciones_unicas')->insert(['clave' => 'conteo-inicial', 'restaurant_id' => $restaurante->id, 'ejecutada_at' => now()]);
+        }
 
         $this->info('Listo: conteo inicial registrado.');
 
@@ -115,6 +163,7 @@ class StockConteoInicial extends Command
     {
         $ids = array_merge(
             $planilla['activar_control'] ?? [],
+            $planilla['desactivar_control'] ?? [],
             array_filter(array_keys($planilla['conteo'] ?? []), fn ($k) => ctype_digit((string) $k)),
         );
         $ids = array_values(array_unique(array_map('intval', $ids)));
@@ -128,11 +177,24 @@ class StockConteoInicial extends Command
             }
         }
 
+        $idsReceta = array_map('intval', array_keys($planilla['recetas'] ?? []));
+        if ($idsReceta !== []) {
+            $ok = Product::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->whereIn('id', $idsReceta)->count();
+            if ($ok !== count($idsReceta)) {
+                throw new InvalidArgumentException('Hay productos de recetas que no pertenecen a este restaurante.');
+            }
+        }
+
         $claves = [];
         foreach ($planilla['crear'] ?? [] as $fila) {
             $claves[$fila['clave']] = true;
             if (isset($fila['categoria']) && $this->categoriaId($restaurantId, $fila['categoria']) === null) {
                 throw new InvalidArgumentException("No existe la categoría «{$fila['categoria']}».");
+            }
+        }
+        foreach (array_merge([], ...array_values($planilla['recetas'] ?? [])) as $clave) {
+            if (! ctype_digit((string) $clave) && ! isset($claves[$clave])) {
+                throw new InvalidArgumentException("La receta usa «{$clave}», que no es un ID ni un insumo a crear.");
             }
         }
         foreach (array_keys($planilla['conteo'] ?? []) as $clave) {

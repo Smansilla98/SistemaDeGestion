@@ -72,3 +72,41 @@ it('rechaza un ID que no pertenece al restaurante', function () {
 
     expect(Stock::where('product_id', $ajeno->id)->exists())->toBeFalse();
 });
+
+it('desactiva el control sin conteo, vincula recetas y es idempotente al repetirse', function () {
+    $empanada = Product::factory()->create(['restaurant_id' => $this->restaurant->id, 'name' => 'Empanadas Carne', 'type' => 'PRODUCT', 'has_stock' => true, 'price' => 3500]);
+    file_put_contents($this->planilla, json_encode([
+        'desactivar_control' => [$empanada->id],
+        'crear' => [
+            ['clave' => 'empanadas-de-carne', 'nombre' => 'Empanadas de Carne', 'tipo' => 'INSUMO', 'unidad' => 'unidad', 'precio' => 0, 'activo' => true, 'controla_stock' => true],
+        ],
+        'recetas' => [(string) $empanada->id => ['empanadas-de-carne']],
+        'conteo' => ['empanadas-de-carne' => 57],
+    ]));
+
+    $this->artisan('stock:conteo-inicial', ['restaurant' => $this->restaurant->id, '--archivo' => $this->planilla, '--ejecutar' => true])->assertSuccessful();
+    $this->artisan('stock:conteo-inicial', ['restaurant' => $this->restaurant->id, '--archivo' => $this->planilla, '--ejecutar' => true])->assertSuccessful();
+
+    $insumo = Product::where('name', 'Empanadas de Carne')->get();
+    expect($empanada->fresh()->has_stock)->toBeFalse()
+        ->and($insumo)->toHaveCount(1)
+        ->and(Stock::where('product_id', $insumo->first()->id)->value('quantity'))->toBe(57)
+        ->and($empanada->fresh()->ingredients()->count())->toBe(1);
+
+    // Vender una empanada descuenta el insumo, no el producto.
+    $this->actingAs($this->admin);
+    app(\App\Services\StockService::class)->deductStockForSale($this->restaurant->id, $empanada->id, 2);
+    expect(Stock::where('product_id', $insumo->first()->id)->value('quantity'))->toBe(55);
+});
+
+it('--una-vez: un reinicio no vuelve a pisar el stock ya vendido', function () {
+    $args = ['restaurant' => $this->restaurant->id, '--archivo' => $this->planilla, '--ejecutar' => true, '--una-vez' => true];
+
+    $this->artisan('stock:conteo-inicial', $args)->assertSuccessful();
+    // Se vende después del conteo: el stock baja.
+    Stock::where('product_id', $this->conControl->id)->update(['quantity' => 30]);
+
+    $this->artisan('stock:conteo-inicial', $args)->assertSuccessful();
+
+    expect(Stock::where('product_id', $this->conControl->id)->value('quantity'))->toBe(30);
+});
