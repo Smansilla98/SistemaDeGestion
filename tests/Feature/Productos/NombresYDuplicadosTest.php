@@ -145,3 +145,9 @@ it('API: alta parecida responde 409 y con confirmar_similar crea', function () {
 
     $this->withHeaders($headers)->postJson('/api/products', $payload + ['confirmar_similar' => true])->assertStatus(201);
 });
+
+it('quita tildes también sin la extensión intl (contenedor de producción)', function () {
+    expect(NombreProducto::quitarTildesManual('Pizzá Napolitána ñoquis'))->toBe('Pizza Napolitana noquis')
+        ->and(NombreProducto::clave('Pizzá  Napolitana!'))->toBe('pizza napolitana')
+        ->and(NombreProducto::parecido('Pizzá', 'Pizza'))->toBe(1.0);
+});

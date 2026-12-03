@@ -74,11 +74,44 @@ final class NombreProducto
      */
     public static function clave(string $nombre): string
     {
-        $sinTildes = Transliterator::create('Any-Latin; Latin-ASCII; Lower()')?->transliterate($nombre) ?? mb_strtolower($nombre);
+        $sinTildes = mb_strtolower(self::quitarTildes($nombre));
         $limpia = preg_replace('/[^a-z0-9]+/', ' ', $sinTildes) ?? '';
 
         return trim($limpia);
     }
+
+    /**
+     * Quita tildes y diéresis. Usa la extensión intl si está; si no (en el contenedor no está),
+     * reemplaza las letras del español y sus variantes con un mapa fijo.
+     */
+    public static function quitarTildes(string $texto): string
+    {
+        if (class_exists(Transliterator::class)) {
+            $resultado = Transliterator::create('Any-Latin; Latin-ASCII')?->transliterate($texto);
+
+            if ($resultado !== null) {
+                return $resultado;
+            }
+        }
+
+        return self::quitarTildesManual($texto);
+    }
+
+    /** Sin intl: mapa fijo de letras con tilde del español y variantes. */
+    public static function quitarTildesManual(string $texto): string
+    {
+        return strtr($texto, self::MAPA_TILDES);
+    }
+
+    /** @var array<string, string> */
+    private const MAPA_TILDES = [
+        'á' => 'a', 'à' => 'a', 'ä' => 'a', 'â' => 'a', 'Á' => 'A', 'À' => 'A', 'Ä' => 'A', 'Â' => 'A',
+        'é' => 'e', 'è' => 'e', 'ë' => 'e', 'ê' => 'e', 'É' => 'E', 'È' => 'E', 'Ë' => 'E', 'Ê' => 'E',
+        'í' => 'i', 'ì' => 'i', 'ï' => 'i', 'î' => 'i', 'Í' => 'I', 'Ì' => 'I', 'Ï' => 'I', 'Î' => 'I',
+        'ó' => 'o', 'ò' => 'o', 'ö' => 'o', 'ô' => 'o', 'Ó' => 'O', 'Ò' => 'O', 'Ö' => 'O', 'Ô' => 'O',
+        'ú' => 'u', 'ù' => 'u', 'ü' => 'u', 'û' => 'u', 'Ú' => 'U', 'Ù' => 'U', 'Ü' => 'U', 'Û' => 'U',
+        'ñ' => 'n', 'Ñ' => 'N', 'ç' => 'c', 'Ç' => 'C',
+    ];
 
     /**
      * Parecido entre dos nombres (1 = igual, 0 = nada en común), según la distancia de edición
