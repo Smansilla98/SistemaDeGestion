@@ -15,6 +15,7 @@ class ConsolidarProductos extends Command
         {restaurant : ID del restaurante}
         {--base= : Nombre del producto único (ej. "Pizza")}
         {--ids=* : IDs de los productos a unir}
+        {--sabor=* : Sabor de un producto, formato ID:Nombre (ej. 12:Muzzarella). Repetir para unir dos productos en un sabor}
         {--ejecutar : Aplica el cambio. Sin este flag solo muestra el plan}';
 
     protected $description = 'Une productos parecidos en un producto con variantes (sabores y precios)';
@@ -36,8 +37,19 @@ class ConsolidarProductos extends Command
             return self::FAILURE;
         }
 
+        $sabores = [];
+        foreach ((array) $this->option('sabor') as $par) {
+            [$id, $nombre] = array_pad(explode(':', (string) $par, 2), 2, '');
+            if (! ctype_digit((string) $id) || trim($nombre) === '') {
+                $this->error("Formato de --sabor inválido: {$par} (usá ID:Nombre)");
+
+                return self::FAILURE;
+            }
+            $sabores[(int) $id] = trim($nombre);
+        }
+
         try {
-            $plan = $consolidador->plan((int) $this->argument('restaurant'), $origenes, $base);
+            $plan = $consolidador->plan((int) $this->argument('restaurant'), $origenes, $base, $sabores);
         } catch (\InvalidArgumentException $e) {
             $this->error($e->getMessage());
 
@@ -47,7 +59,7 @@ class ConsolidarProductos extends Command
         $this->info("Producto único: {$plan['base']} (precio desde \${$plan['precio_base']})");
         $this->table(
             ['Sabor / variante', 'Precio', 'Producto original (ID)', 'Activa'],
-            array_map(fn (array $v) => [$v['nombre'], $v['precio'], $v['origen_id'], $v['activa'] ? 'sí' : 'no'], $plan['variantes']),
+            array_map(fn (array $v) => [$v['nombre'], $v['precio'], implode(', ', $v['origen_ids']), $v['activa'] ? 'sí' : 'no'], $plan['variantes']),
         );
 
         if (! $this->option('ejecutar')) {
@@ -56,7 +68,7 @@ class ConsolidarProductos extends Command
             return self::SUCCESS;
         }
 
-        $producto = $consolidador->aplicar((int) $this->argument('restaurant'), $origenes, $base);
+        $producto = $consolidador->aplicar((int) $this->argument('restaurant'), $origenes, $base, $sabores);
         $this->info("Listo: «{$producto->name}» con ".$producto->modifiers()->count().' variantes. Los originales quedaron inactivos.');
 
         return self::SUCCESS;

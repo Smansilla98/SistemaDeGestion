@@ -73,3 +73,35 @@ it('rechaza un nombre base que ya existe', function () {
     expect(fn () => app(ProductoConsolidador::class)->plan($this->restaurant->id, Product::whereIn('id', ids($this))->get(), 'Pizza'))
         ->toThrow(InvalidArgumentException::class, 'Ya existe');
 });
+
+it('dos productos nombrados como el mismo sabor se unen en una variante y ambos quedan inactivos', function () {
+    $muzza = pizza($this, 'Pizza muzza', 18000);
+    $muzarella = pizza($this, 'Pizza Muzarella', 18000);
+    $muzarella->update(['is_active' => false]);
+
+    $this->artisan('productos:consolidar', [
+        'restaurant' => $this->restaurant->id,
+        '--base' => 'Pizza',
+        '--ids' => [$muzza->id, $muzarella->id],
+        '--sabor' => [$muzza->id.':Muzzarella', $muzarella->id.':Muzzarella'],
+        '--ejecutar' => true,
+    ])->assertSuccessful();
+
+    $pizza = Product::where('name', 'Pizza')->firstOrFail();
+    $sabores = $pizza->modifiers()->where('kind', ProductModifier::KIND_VARIANT)->get();
+
+    expect($sabores->pluck('name')->all())->toBe(['Muzzarella'])
+        ->and((float) $sabores->first()->price)->toBe(18000.0)
+        ->and($sabores->first()->is_active)->toBeTrue()
+        ->and($muzza->fresh()->is_active)->toBeFalse()
+        ->and($muzarella->fresh()->is_active)->toBeFalse();
+});
+
+it('el comando rechaza un --sabor con formato inválido', function () {
+    $this->artisan('productos:consolidar', [
+        'restaurant' => $this->restaurant->id,
+        '--base' => 'Pizza',
+        '--ids' => ids($this),
+        '--sabor' => ['sin-id'],
+    ])->assertFailed();
+});

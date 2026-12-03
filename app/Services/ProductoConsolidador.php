@@ -13,16 +13,18 @@ use InvalidArgumentException;
  * Une varios productos parecidos (Pizza Capresse, Pizza Napolitana…) en uno solo con variantes
  * (sabores) y su precio. Los productos originales no se borran: quedan inactivos, así los
  * pedidos viejos conservan su historial.
+ *
+ * Dos originales pueden ser un mismo sabor (ej. "Pizza Muzarella" y "Pizza muzza"): para eso
+ * hay que nombrar el sabor de ambos en $sabores. Así la unión es explícita y no pasa por accidente.
  */
 final class ProductoConsolidador
 {
     /**
-     * Calcula (y opcionalmente aplica) la unión. Devuelve el plan con el nombre de cada variante.
-     *
      * @param  Collection<int, Product>  $origenes
-     * @return array{base: string, categoria: int|null, precio_base: float, variantes: list<array{nombre: string, precio: float, origen_id: int, activa: bool}>}
+     * @param  array<int, string>  $sabores  id de producto => nombre del sabor
+     * @return array{base: string, categoria: int|null, precio_base: float, variantes: list<array{nombre: string, precio: float, origen_ids: list<int>, activa: bool}>}
      */
-    public function plan(int $restaurantId, Collection $origenes, string $nombreBase): array
+    public function plan(int $restaurantId, Collection $origenes, string $nombreBase, array $sabores = []): array
     {
         if ($origenes->isEmpty()) {
             throw new InvalidArgumentException('No hay productos para unir.');
@@ -36,22 +38,27 @@ final class ProductoConsolidador
             throw new InvalidArgumentException("Ya existe un producto llamado «{$base}». Elegí otro nombre base o renombralo primero.");
         }
 
-        $variantes = $origenes->map(function (Product $p) use ($nombreBase) {
+        $filas = $origenes->map(function (Product $p) use ($nombreBase, $sabores) {
             $sinBase = trim((string) preg_replace('/^'.preg_quote($nombreBase, '/').'\s*/iu', '', (string) $p->name));
+            $nombre = $sabores[$p->id] ?? ($sinBase !== '' ? $sinBase : (string) $p->name);
 
-            return [
-                'nombre' => NombreProducto::normalizar($sinBase !== '' ? $sinBase : $p->name),
-                'precio' => (float) $p->price,
-                'origen_id' => $p->id,
-                'activa' => (bool) $p->is_active,
-            ];
+            return ['nombre' => NombreProducto::normalizar($nombre), 'precio' => (float) $p->price, 'id' => $p->id, 'activa' => (bool) $p->is_active, 'nombrado' => isset($sabores[$p->id])];
         })->values();
 
-        $repetidos = $variantes->groupBy(fn (array $v) => NombreProducto::clave($v['nombre']))->filter(fn ($g) => $g->count() > 1);
-        if ($repetidos->isNotEmpty()) {
-            $nombres = $repetidos->flatten(1)->pluck('nombre')->unique()->implode(', ');
-            throw new InvalidArgumentException("Hay sabores repetidos ({$nombres}). Unílos antes o sacá uno de la lista.");
-        }
+        // Varios productos con el mismo sabor: solo si cada uno fue nombrado a propósito en $sabores.
+        $variantes = $filas->groupBy(fn (array $f) => NombreProducto::clave($f['nombre']))->map(function (Collection $grupo) {
+            if ($grupo->count() > 1 && $grupo->contains(fn (array $f) => ! $f['nombrado'])) {
+                $nombres = $grupo->pluck('nombre')->unique()->implode(', ');
+                throw new InvalidArgumentException("Hay sabores repetidos ({$nombres}). Si son el mismo sabor, nombralos en --sabor; si no, sacá uno.");
+            }
+
+            return [
+                'nombre' => $grupo->first()['nombre'],
+                'precio' => $grupo->first()['precio'],
+                'origen_ids' => $grupo->pluck('id')->values()->all(),
+                'activa' => $grupo->contains(fn (array $f) => $f['activa']),
+            ];
+        })->values();
 
         return [
             'base' => $base,
@@ -62,9 +69,9 @@ final class ProductoConsolidador
     }
 
     /** Aplica el plan en una transacción. */
-    public function aplicar(int $restaurantId, Collection $origenes, string $nombreBase): Product
+    public function aplicar(int $restaurantId, Collection $origenes, string $nombreBase, array $sabores = []): Product
     {
-        $plan = $this->plan($restaurantId, $origenes, $nombreBase);
+        $plan = $this->plan($restaurantId, $origenes, $nombreBase, $sabores);
 
         return DB::transaction(function () use ($restaurantId, $origenes, $plan) {
             $base = Product::create([
@@ -78,8 +85,8 @@ final class ProductoConsolidador
             ]);
 
             foreach ($plan['variantes'] as $v) {
-                $origen = $origenes->firstWhere('id', $v['origen_id']);
-                $origen->loadMissing('ingredients');
+                $principal = $origenes->firstWhere('id', $v['origen_ids'][0]);
+                $principal->loadMissing('ingredients');
 
                 $variante = $base->modifiers()->create([
                     'name' => $v['nombre'],
@@ -89,13 +96,13 @@ final class ProductoConsolidador
                     'is_active' => $v['activa'],
                 ]);
 
-                // La receta del producto original pasa a la variante (cada sabor descuenta sus insumos).
-                foreach ($origen->ingredients as $insumo) {
+                // La receta del original principal pasa a la variante (cada sabor descuenta sus insumos).
+                foreach ($principal->ingredients as $insumo) {
                     $variante->ingredients()->attach($insumo->id, ['quantity' => (int) $insumo->pivot->quantity]);
                 }
 
-                // El original queda inactivo: sale de la carta, pero conserva su historial de pedidos.
-                $origen->update(['is_active' => false]);
+                // Los originales quedan inactivos: salen de la carta, pero conservan su historial de pedidos.
+                Product::query()->withoutGlobalScopes()->whereIn('id', $v['origen_ids'])->update(['is_active' => false]);
             }
 
             return $base->fresh('modifiers');
