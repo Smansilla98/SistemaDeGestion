@@ -40,6 +40,20 @@ if [ -f artisan ]; then
     echo "=== Ejecutando migraciones ==="
     php artisan migrate --force --no-interaction
 
+    # >>> PUESTA A CERO TEMPORAL (punto de partida intermedio). Quitar este bloque después de la ejecución. >>>
+    # Se activa solo con PUESTA_A_CERO_RESTAURANTE=<id>. --una-vez evita que se repita en reinicios.
+    # Simula primero (queda en los logs), respalda en Excel y recién después borra. Conserva mesas, sectores y barras.
+    if [ -n "${PUESTA_A_CERO_RESTAURANTE:-}" ]; then
+        echo "=== PUESTA A CERO (restaurante ${PUESTA_A_CERO_RESTAURANTE}) ==="
+        php artisan restaurante:puesta-a-cero "${PUESTA_A_CERO_RESTAURANTE}" --conservar-abm || {
+            echo "✗ La simulación de puesta a cero falló. No se borró nada."
+        }
+        php artisan restaurante:puesta-a-cero "${PUESTA_A_CERO_RESTAURANTE}" --conservar-abm --ejecutar --force --una-vez || {
+            echo "✗ La puesta a cero falló (revisar el respaldo y los logs)."
+        }
+    fi
+    # <<< FIN PUESTA A CERO TEMPORAL <<<
+
     php artisan config:cache || true
     php artisan route:cache || true
     php artisan view:cache || true

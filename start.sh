@@ -104,20 +104,6 @@ php artisan checkout:verify-schema --fix 2>/dev/null || {
     echo "⚠️  checkout:verify-schema no disponible o falló (se continúa)."
 }
 
-# >>> PUESTA A CERO TEMPORAL (punto de partida intermedio). Quitar este bloque después de la ejecución. >>>
-# Se activa solo con PUESTA_A_CERO_RESTAURANTE=<id>. --una-vez evita que se repita en reinicios.
-# Simula primero (queda en los logs), respalda en Excel y recién después borra. Conserva mesas, sectores y barras.
-if [ -n "${PUESTA_A_CERO_RESTAURANTE:-}" ]; then
-    echo "=== PUESTA A CERO (restaurante ${PUESTA_A_CERO_RESTAURANTE}) ==="
-    php artisan restaurante:puesta-a-cero "${PUESTA_A_CERO_RESTAURANTE}" --conservar-abm || {
-        echo "✗ La simulación de puesta a cero falló. No se borró nada."
-    }
-    php artisan restaurante:puesta-a-cero "${PUESTA_A_CERO_RESTAURANTE}" --conservar-abm --ejecutar --force --una-vez || {
-        echo "✗ La puesta a cero falló (revisar el respaldo y los logs)."
-    }
-fi
-# <<< FIN PUESTA A CERO TEMPORAL <<<
-
 # Reparaciones Conurbania (secuencias, sesiones duplicadas, snapshots)
 echo "=== Reparación de integridad Conurbania ==="
 php artisan conurbania:repair --force 2>/dev/null || {
