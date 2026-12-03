@@ -5,7 +5,7 @@ const APP_ENV = process.env.APP_ENV ?? 'development';
 /** Producción por defecto: API Railway. Override con EXPO_PUBLIC_API_URL. */
 const apiUrls: Record<string, string> = {
   development: process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:8000/api',
-  staging: process.env.EXPO_PUBLIC_API_URL ?? 'https://staging.example.com/api',
+  staging: process.env.EXPO_PUBLIC_API_URL ?? 'https://conurbaniabar.up.railway.app/api',
   production:
     process.env.EXPO_PUBLIC_API_URL ?? 'https://conurbaniabar.up.railway.app/api',
 };
@@ -41,7 +41,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     softwareKeyboardLayoutMode: 'resize',
     adaptiveIcon: {
       foregroundImage: './assets/android-icon-foreground.png',
-      backgroundColor: '#1d9e75',
+      backgroundColor: '#1e8081',
     },
   },
   plugins: [
@@ -58,7 +58,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-notifications',
       {
-        color: '#1d9e75',
+        color: '#1e8081',
       },
     ],
   ],

@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { API_URL } from '../config';
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from '../auth/storage';
 import type {
@@ -71,11 +72,14 @@ async function tryRefresh(): Promise<boolean> {
 export class ApiError extends Error {
   status: number;
   code?: string;
+  /** Detalles del servidor (p. ej. `similares` en un PRODUCT_SIMILAR). */
+  details?: Record<string, unknown>;
 
-  constructor(message: string, status: number, code?: string) {
+  constructor(message: string, status: number, code?: string, details?: Record<string, unknown>) {
     super(message);
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -128,7 +132,12 @@ export async function apiRequest<T>(
   const json = (await res.json().catch(() => ({}))) as ApiEnvelope<T> & { message?: string };
 
   if (!res.ok || json.success === false) {
-    throw new ApiError(json.message ?? `Error ${res.status}`, res.status, json.code);
+    throw new ApiError(
+      json.message ?? `Error ${res.status}`,
+      res.status,
+      json.code,
+      (json.errors as Record<string, unknown> | undefined) ?? undefined,
+    );
   }
 
   return json.data;
@@ -298,15 +307,7 @@ export const api = {
     const active = opts?.activeOnly === false ? '' : '&is_active=1';
     const q = `/products?per_page=${perPage}&type=PRODUCT${active}`;
     return apiRequest<ProductRow[] | { data: ProductRow[] }>(q)
-      .then((d) => asList<ProductRow>(d))
-      .catch(async () => {
-        const token = await getAccessToken();
-        const res = await fetch(`${API_URL}${q}`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-        });
-        const json = await res.json();
-        return asList<ProductRow>(json.data ?? json);
-      });
+      .then((d) => asList<ProductRow>(d));
   },
 
   product: (id: number) => apiRequest<ProductRow>(`/products/${id}`),
@@ -335,16 +336,7 @@ export const api = {
     apiRequest<OrderRow[] | { data: OrderRow[] }>(
       status ? `/orders?status=${encodeURIComponent(status)}&per_page=50` : '/orders?per_page=50',
     )
-      .then((d) => asList<OrderRow>(d))
-      .catch(async () => {
-        const token = await getAccessToken();
-        const res = await fetch(
-          `${API_URL}/orders?per_page=50${status ? `&status=${encodeURIComponent(status)}` : ''}`,
-          { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } },
-        );
-        const json = await res.json();
-        return asList<OrderRow>(json.data ?? json);
-      }),
+      .then((d) => asList<OrderRow>(d)),
 
   order: async (id: number) => {
     const data = await apiRequest<OrderRow | { order: OrderRow; items?: OrderRow['items'] }>(
@@ -420,6 +412,13 @@ export const api = {
       body: JSON.stringify({ reason }),
     }),
 
+  /** Cocina: marca un ítem como EN_PREPARACION, LISTO o ENTREGADO (mismo endpoint que la web). */
+  kitchenItemStatus: (itemId: number, status: 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO') =>
+    apiRequest(`/kitchen/items/${itemId}/status`, {
+      method: 'POST',
+      body: JSON.stringify({ status }),
+    }),
+
   kitchenBoard: () =>
     apiRequest<{
       counts: Record<string, number>;
@@ -492,15 +491,7 @@ export const api = {
 
   clients: () =>
     apiRequest<ClientRow[] | { data: ClientRow[] }>('/clients?per_page=100')
-      .then((d) => asList<ClientRow>(d))
-      .catch(async () => {
-        const token = await getAccessToken();
-        const res = await fetch(`${API_URL}/clients?per_page=100`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-        });
-        const json = await res.json();
-        return asList<ClientRow>(json.data ?? json);
-      }),
+      .then((d) => asList<ClientRow>(d)),
 
   createClient: (body: { name: string; phone?: string; email?: string; notes?: string }) =>
     apiRequest('/clients', { method: 'POST', body: JSON.stringify(body) }),
@@ -519,16 +510,7 @@ export const api = {
       is_active: boolean;
     };
     return apiRequest<UserListRow[] | { data: UserListRow[] }>('/users?per_page=100')
-      .then((d) => asList<UserListRow>(d))
-      .catch(async () => {
-        const token = await getAccessToken();
-        const res = await fetch(`${API_URL}/users?per_page=100`, {
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-        });
-        const json = await res.json();
-        const data = json.data;
-        return asList<UserListRow>(Array.isArray(data) ? data : data?.data ?? []);
-      });
+      .then((d) => asList<UserListRow>(d));
   },
 
   createUser: (body: {
@@ -776,6 +758,6 @@ export const api = {
   registerDevice: (token: string, platform: 'ios' | 'android' | 'web') =>
     apiRequest('/devices', {
       method: 'POST',
-      body: JSON.stringify({ token, platform, app_version: '1.0.0' }),
+      body: JSON.stringify({ token, platform, app_version: Constants.expoConfig?.version ?? '0.0.0' }),
     }),
 };

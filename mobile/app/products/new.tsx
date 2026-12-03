@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
 import { api, ApiError } from '../../src/api/client';
@@ -55,23 +55,56 @@ export default function NewProductScreen() {
     }
     setBusy(true);
     setError(null);
+    const body = {
+      type: 'PRODUCT',
+      name: name.trim(),
+      price: value,
+      description: description.trim() || null,
+      category_id: categoryId,
+      has_stock: hasStock,
+      stock_minimum: Number(stockMin) || 0,
+      is_active: true,
+    };
     try {
-      await api.createProduct({
-        type: 'PRODUCT',
-        name: name.trim(),
-        price: value,
-        description: description.trim() || null,
-        category_id: categoryId,
-        has_stock: hasStock,
-        stock_minimum: Number(stockMin) || 0,
-        is_active: true,
-      });
+      await api.createProduct(body);
       router.replace('/products' as Href);
     } catch (e) {
+      if (e instanceof ApiError && e.code === 'PRODUCT_SIMILAR') {
+        setBusy(false);
+        askCreateAnyway(body, e);
+        return;
+      }
       setError(e instanceof ApiError ? e.message : 'No se pudo crear');
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Ya hay un producto parecido (p. ej. "Pizza" vs "Piza"): se muestra cuál y se deja decidir. */
+  const askCreateAnyway = (body: Record<string, unknown>, e: ApiError) => {
+    const similares = (e.details?.similares as Array<{ name?: string }> | undefined) ?? [];
+    const nombres = similares.map((s) => s.name).filter(Boolean).slice(0, 3).join(', ');
+    Alert.alert(
+      'Producto parecido',
+      `Ya existe: ${nombres || 'un producto similar'}. ¿Lo creás igual?`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Crear igual',
+          onPress: async () => {
+            setBusy(true);
+            try {
+              await api.createProduct({ ...body, confirmar_similar: true });
+              router.replace('/products' as Href);
+            } catch (err) {
+              setError(err instanceof ApiError ? err.message : 'No se pudo crear');
+            } finally {
+              setBusy(false);
+            }
+          },
+        },
+      ],
+    );
   };
 
   return (

@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { api, ApiError } from '../../src/api/client';
@@ -65,8 +74,8 @@ function elapsed(sentAt: string | undefined, now: number): { minutes: number; la
 }
 
 /**
- * Cocina: pantalla de solo lectura. No hay acciones; se refresca sola
- * y mantiene el dispositivo encendido mientras está a la vista.
+ * Cocina: tablero en vivo. Tocar un ítem lo marca listo (y tocarlo de nuevo lo deshace).
+ * Se refresca sola y mantiene el dispositivo encendido mientras está a la vista.
  */
 export default function CocinaScreen() {
   useKeepAwake();
@@ -81,6 +90,20 @@ export default function CocinaScreen() {
   const lastOkAt = useRef<number | null>(null);
   // Diferencia entre el reloj del servidor y el del dispositivo, para que los tiempos no mientan.
   const clockOffset = useRef(0);
+
+  const [busyItem, setBusyItem] = useState<number | null>(null);
+
+  const toggleItem = async (it: BoardItem, done: boolean) => {
+    setBusyItem(it.id);
+    try {
+      await api.kitchenItemStatus(it.id, done ? 'EN_PREPARACION' : 'LISTO');
+      await load();
+    } catch (e) {
+      Alert.alert('No se pudo actualizar', e instanceof ApiError ? e.message : 'Revisá la conexión y reintentá.');
+    } finally {
+      setBusyItem(null);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -199,14 +222,29 @@ export default function CocinaScreen() {
                 const done = it.status === 'LISTO' || it.status === 'ENTREGADO';
                 const mods = (it.modifiers ?? []).map((m) => m.name).filter(Boolean).join(' · ');
                 return (
-                  <View key={it.id} style={[styles.item, index === 0 && styles.itemFirst]}>
+                  <Pressable
+                    key={it.id}
+                    onPress={() => void toggleItem(it, done)}
+                    disabled={busyItem === it.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ checked: done, busy: busyItem === it.id }}
+                    accessibilityLabel={`${it.quantity} ${it.name}, ${done ? 'listo' : 'pendiente'}. Tocar para cambiar.`}
+                    style={({ pressed }) => [
+                      styles.item,
+                      index === 0 && styles.itemFirst,
+                      styles.itemTouch,
+                      pressed && styles.itemPressed,
+                      busyItem === it.id && styles.itemBusy,
+                    ]}
+                  >
                     <Text style={[styles.qty, done && styles.done]}>{it.quantity}×</Text>
                     <View style={styles.itemBody}>
                       <Text style={[styles.name, done && styles.doneName]}>{it.name}</Text>
                       {mods ? <Text style={[styles.mods, done && styles.done]}>{mods}</Text> : null}
                       {it.observations ? <Text style={styles.obs}>{it.observations}</Text> : null}
                     </View>
-                  </View>
+                    <Text style={[styles.tick, done && styles.tickDone]}>{done ? '✓' : ''}</Text>
+                  </Pressable>
                 );
               })}
             </View>
@@ -320,6 +358,11 @@ const styles = StyleSheet.create({
   },
   itemBody: { flex: 1, gap: 2 },
   name: { color: kd.ink, fontSize: 22, fontWeight: '700' },
+  itemTouch: { minHeight: 48, alignItems: 'center' },
+  itemPressed: { opacity: 0.6 },
+  itemBusy: { opacity: 0.4 },
+  tick: { color: kd.ink, fontSize: 22, fontWeight: '800', marginLeft: 8, minWidth: 22, textAlign: 'center' },
+  tickDone: { color: kd.ready },
   mods: { color: kd.mods, fontSize: 17, fontWeight: '600' },
   obs: { color: kd.note, fontSize: 16, fontWeight: '600' },
   done: { color: kd.muted },
