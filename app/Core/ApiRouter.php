@@ -75,7 +75,7 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'tables/{id}/occupy', 'action' => [TableOpsController::class, 'occupy'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/free', 'action' => [TableOpsController::class, 'free'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/transfer', 'action' => [TableOpsController::class, 'transfer'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
-            ['methods' => ['POST'], 'uri' => 'tables/{id}/pay', 'action' => [TableOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:cash.write'])],
+            ['methods' => ['POST'], 'uri' => 'tables/{id}/pay', 'action' => [TableOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:cash.write', 'idempotent'])],
 
             ['methods' => ['GET'], 'uri' => 'permissions/modules', 'action' => [PermissionOpsController::class, 'modules'], 'middleware' => array_merge($jwt, ['permission:users.read'])],
             ['methods' => ['GET'], 'uri' => 'permissions/users/{id}/matrix', 'action' => [PermissionOpsController::class, 'userMatrix'], 'middleware' => array_merge($jwt, ['permission:users.read'])],

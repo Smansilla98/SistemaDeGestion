@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
 use App\Models\Order;
+use App\Models\PaymentMethodConfiguration;
 use App\Models\Sector;
 use App\Models\Table;
 use App\Models\TableSession;
@@ -14,6 +15,7 @@ use App\Services\TableService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -521,7 +523,7 @@ final class TableOpsController extends ApiController
 
         $validated = $request->validate([
             'payments' => ['required', 'array', 'min:1'],
-            'payments.*.payment_method' => ['required', 'string'],
+            'payments.*.payment_method' => ['required', 'string', Rule::in(PaymentMethodConfiguration::types())],
             'payments.*.amount' => ['required', 'numeric', 'min:0.01'],
             'discount_type_id' => ['nullable', 'integer'],
         ]);

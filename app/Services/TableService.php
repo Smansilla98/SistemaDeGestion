@@ -219,6 +219,9 @@ class TableService
     public function processTablePayment(Table $table, array $validated, int $userId): array
     {
         return DB::transaction(function () use ($table, $validated, $userId) {
+            // Serializa los cobros de la mesa: dos pedidos concurrentes no pueden cobrar el mismo saldo.
+            Table::query()->whereKey($table->id)->lockForUpdate()->first();
+
             return $this->executeProcessTablePayment($table, $validated, $userId);
         });
     }
@@ -231,6 +234,7 @@ class TableService
         $activeOrders = Order::where('table_id', $table->id)
             ->where('table_session_id', $table->current_session_id)
             ->whereNotIn('status', [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])
+            ->lockForUpdate()
             ->with(['items.product'])
             ->get();
 

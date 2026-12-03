@@ -74,5 +74,6 @@ class Kernel extends HttpKernel
         'module.license' => \App\Http\Middleware\EnsureLicensedModule::class,
         'entry.choice' => \App\Http\Middleware\EnsureDemoEntryChosen::class,
         'perm' => \App\Http\Middleware\RequirePermission::class,
+        'idempotent' => \App\Http\Middleware\IdempotentRequest::class,
     ];
 }
