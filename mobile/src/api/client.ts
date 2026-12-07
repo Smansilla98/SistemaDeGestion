@@ -19,6 +19,7 @@ import type {
   TableSort,
   SalesReport,
   StaffReport,
+  TableCuenta,
   TableDetail,
   TableLayoutPayload,
   TableRow,
@@ -419,6 +420,8 @@ export const api = {
 
   printItemTicket: (orderId: number, itemId: number) =>
     apiRequest(`/orders/${orderId}/items/${itemId}/print/ticket`, { method: 'POST' }),
+
+  tableCuenta: (tableId: number) => apiRequest<TableCuenta>(`/tables/${tableId}/cuenta`),
 
   printAccount: (tableId: number) =>
     apiRequest(`/tables/${tableId}/print/cuenta`, { method: 'POST' }),

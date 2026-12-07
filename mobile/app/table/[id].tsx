@@ -12,7 +12,7 @@ import type { Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, ApiError } from '../../src/api/client';
-import type { TableDetail, TableRow } from '../../src/api/types';
+import type { TableCuenta, TableDetail, TableRow } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthContext';
 import { hasPermission } from '../../src/auth/permissions';
 import { fx } from '../../src/theme';
@@ -35,6 +35,24 @@ export default function TableDetailScreen() {
   const canWrite = hasPermission(user, 'tables.write');
   const canPay = hasPermission(user, 'tables.pay');
   const [printing, setPrinting] = useState(false);
+  const [cuenta, setCuenta] = useState<TableCuenta | null>(null);
+  const [cuentaOpen, setCuentaOpen] = useState(false);
+  const [cuentaLoading, setCuentaLoading] = useState(false);
+
+  /** Muestra la cuenta consolidada (mismos ítems y totales que la web). */
+  const openCuenta = async () => {
+    if (!table) return;
+    setCuentaOpen(true);
+    setCuentaLoading(true);
+    try {
+      setCuenta(await api.tableCuenta(table.id));
+    } catch (e) {
+      setCuentaOpen(false);
+      Alert.alert('No se pudo cargar la cuenta', e instanceof ApiError ? e.message : 'Revisá la conexión y reintentá.');
+    } finally {
+      setCuentaLoading(false);
+    }
+  };
 
   /** Manda la cuenta consolidada a imprimir en el equipo de caja. */
   const printAccount = async () => {
@@ -265,6 +283,9 @@ export default function TableDetailScreen() {
                 />
               ) : null}
               {table?.status === 'OCUPADA' ? (
+                <PrimaryButton title="Ver cuenta" variant="ghost" icon="receipt" onPress={() => void openCuenta()} />
+              ) : null}
+              {table?.status === 'OCUPADA' ? (
                 <PrimaryButton title="Imprimir cuenta" icon="print" loading={printing} onPress={() => void printAccount()} />
               ) : null}
               {canPay && table?.status === 'OCUPADA' ? (
@@ -283,6 +304,47 @@ export default function TableDetailScreen() {
           </View>
         </FadeIn>
       </ScrollView>
+
+      <ModalSheet
+        visible={cuentaOpen}
+        title="Cuenta de la mesa"
+        onClose={() => setCuentaOpen(false)}
+      >
+        {cuentaLoading || !cuenta ? (
+          <AppText style={styles.meta}>Cargando cuenta…</AppText>
+        ) : (
+          <View style={{ gap: fx.space.sm }}>
+            {cuenta.items.length === 0 ? <AppText style={styles.meta}>Sin consumos todavía.</AppText> : null}
+            {cuenta.items.map((it, idx) => (
+              <View key={`${it.product_id ?? 'x'}-${idx}`} style={styles.cuentaRow}>
+                <AppText style={{ flex: 1, color: fx.ink }}>
+                  {it.quantity}× {it.product_name ?? 'Producto'}
+                </AppText>
+                <AppText weight="bold" style={{ color: fx.ink }}>${Number(it.subtotal).toFixed(2)}</AppText>
+              </View>
+            ))}
+            <View style={styles.cuentaRow}>
+              <AppText style={styles.meta}>Subtotal</AppText>
+              <AppText>${Number(cuenta.subtotal).toFixed(2)}</AppText>
+            </View>
+            {cuenta.discount > 0 ? (
+              <View style={styles.cuentaRow}>
+                <AppText style={styles.meta}>Descuento</AppText>
+                <AppText>−${Number(cuenta.discount).toFixed(2)}</AppText>
+              </View>
+            ) : null}
+            <View style={styles.cuentaRow}>
+              <AppText weight="bold" style={{ color: fx.ink }}>Total</AppText>
+              <AppText weight="bold" style={{ color: fx.ink, fontSize: 18 }}>${Number(cuenta.total).toFixed(2)}</AppText>
+            </View>
+            {cuenta.payments.length > 0 ? (
+              <AppText style={styles.meta}>
+                Pagado: ${cuenta.payments.reduce((a, p) => a + Number(p.amount), 0).toFixed(2)}
+              </AppText>
+            ) : null}
+          </View>
+        )}
+      </ModalSheet>
 
       <ModalSheet
         visible={transferOpen}
@@ -316,6 +378,7 @@ export default function TableDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  cuentaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   root: { flex: 1, backgroundColor: fx.canvas },
   body: { paddingHorizontal: fx.space.md, paddingBottom: 56 },
   content: { gap: 20 },

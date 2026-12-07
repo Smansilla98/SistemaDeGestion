@@ -507,6 +507,44 @@ final class TableOpsController extends ApiController
         return ApiResponse::success(null, 200, 'Layout actualizado');
     }
 
+    /**
+     * Cuenta consolidada de la mesa (ítems agrupados, totales y pagos) con la misma lógica que la web.
+     */
+    public function cuenta(Request $request, int $id, TableService $tables): JsonResponse
+    {
+        $restaurantId = $this->requireRestaurantId($request);
+        if ($restaurantId instanceof JsonResponse) {
+            return $restaurantId;
+        }
+
+        $table = Table::query()->where('restaurant_id', $restaurantId)->with('sector')->find($id);
+        if ($table === null) {
+            return ApiResponse::error('Mesa no encontrada', 404, 'NOT_FOUND');
+        }
+
+        Gate::authorize('view', $table);
+
+        $data = $tables->getConsolidatedReceiptData($table);
+
+        return ApiResponse::success([
+            'table' => ['id' => $table->id, 'number' => $table->number, 'sector' => $table->sector?->name],
+            'items' => collect($data['consolidatedItems'] ?? [])->map(fn ($i) => [
+                'product_id' => $i['product_id'] ?? null,
+                'product_name' => $i['product_name'] ?? null,
+                'quantity' => (int) ($i['quantity'] ?? 0),
+                'unit_price' => (float) ($i['unit_price'] ?? 0),
+                'subtotal' => (float) ($i['subtotal'] ?? 0),
+            ])->values()->all(),
+            'subtotal' => (float) ($data['totalSubtotal'] ?? 0),
+            'discount' => (float) ($data['totalDiscount'] ?? 0),
+            'total' => (float) ($data['totalAmount'] ?? 0),
+            'payments' => collect($data['payments'] ?? [])->map(fn ($p) => [
+                'payment_method' => data_get($p, 'payment_method'),
+                'amount' => (float) data_get($p, 'amount', 0),
+            ])->values()->all(),
+        ]);
+    }
+
     public function pay(Request $request, int $id, TableService $tables): JsonResponse
     {
         $restaurantId = $this->requireRestaurantId($request);

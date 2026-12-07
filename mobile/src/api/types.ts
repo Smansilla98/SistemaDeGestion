@@ -58,6 +58,15 @@ export type TableDetail = {
   } | null;
 };
 
+export type TableCuenta = {
+  table: { id: number; number: number; sector: string | null };
+  items: { product_id: number | null; product_name: string | null; quantity: number; unit_price: number; subtotal: number }[];
+  subtotal: number;
+  discount: number;
+  total: number;
+  payments: { payment_method: string | null; amount: number }[];
+};
+
 export type ProductRow = {
   id: number;
   name: string;
