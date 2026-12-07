@@ -79,7 +79,8 @@ final class ModuleLicenseService
             return DemoEntry::allows($key);
         }
 
-        if ($user->isSuperAdmin() && ! $this->isOptIn($key)) {
+        // El superadmin ve todas las rutas, también los módulos opt-in (default=false) que el local no tiene activados.
+        if ($user->isSuperAdmin()) {
             return true;
         }
 

@@ -95,4 +95,16 @@ class ModuleLicenseTest extends TestCase
         $this->assertNotContains('fixed-expenses', $keys);
         $this->assertSame(['tables', 'orders'], $quotes->sanitizeKeys(['tables', 'orders', 'events', 'no-existe']));
     }
+
+    public function test_el_superadmin_ve_tambien_los_modulos_opt_in_apagados(): void
+    {
+        $licenses = app(ModuleLicenseService::class);
+        $restaurant = \App\Models\Restaurant::factory()->create(['is_active' => true]);
+        $licenses->save($restaurant, array_fill_keys(array_keys($licenses->catalog()), false));
+        $superadmin = new User(['role' => User::ROLE_SUPERADMIN, 'restaurant_id' => $restaurant->id]);
+        $admin = new User(['role' => User::ROLE_ADMIN, 'restaurant_id' => $restaurant->id]);
+
+        $this->assertTrue($licenses->enabledForUser($superadmin, 'radio'));
+        $this->assertFalse($licenses->enabledForUser($admin, 'radio'));
+    }
 }
