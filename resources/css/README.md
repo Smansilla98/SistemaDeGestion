@@ -54,8 +54,6 @@ Layout `layouts/mobile.blade.php` se mantiene **separado** de `app.blade.php`: b
 | `conurbania.css` | Tokens + shell (`.sidebar`, `.sc`, `.btn-p`, …) |
 | `components/theme-fallbacks.css` | Defaults de `--conurbania-*` / `--mosaic-*` |
 | `components/layout-base.css` | Reset body / fuentes del layout web |
-| `components/sidebar.css` | Nav legacy `nova-sidebar*` |
-| `components/topbar.css` | Header / main `nova-header*`, `nova-main` |
 | `components/mosaic-ui.css` | Cards, botones, alerts, tablas, forms |
 | `components/overlay.css` | Overlay móvil, scrollbar, modales |
 | `components/layout-responsive.css` | Safe-area + breakpoints + touch |
