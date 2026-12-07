@@ -939,6 +939,12 @@
             });
         }
     </script>
+    @auth
+    <button type="button" id="print-bridge-toggle" class="btn btn-sm btn-outline-secondary shadow-sm"
+            style="position:fixed;right:12px;bottom:12px;z-index:1080;" title="Imprimir en este equipo los pedidos de la app">
+        <i class="bi bi-printer"></i> <span>Impresión</span>
+    </button>
+    @endauth
     @stack('scripts')
 </body>
 </html>

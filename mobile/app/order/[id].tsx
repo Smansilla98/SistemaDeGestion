@@ -283,6 +283,18 @@ export default function OrderDetailScreen() {
                       }
                     />
                   ) : null}
+                  {canWrite && order.status !== 'CERRADO' && order.status !== 'ABIERTO' ? (
+                    <PrimaryButton
+                      title="Imprimir comanda"
+                      icon="print"
+                      loading={busy}
+                      onPress={() =>
+                        void run(async () => {
+                          await api.printKitchen(order.id);
+                        })
+                      }
+                    />
+                  ) : null}
                   {order.status !== 'CERRADO' ? (
                     <PrimaryButton
                       title="Cerrar pedido"

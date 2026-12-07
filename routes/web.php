@@ -93,6 +93,13 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->group(function () {
 
+    // Puente de impresión: la app pide, la web del equipo con la impresora imprime.
+    Route::prefix('print-jobs')->name('print-jobs.')->group(function () {
+        Route::get('/pending', [\App\Http\Controllers\Print\PrintJobController::class, 'pendientes'])->name('pending');
+        Route::post('/{job}/claim', [\App\Http\Controllers\Print\PrintJobController::class, 'reclamar'])->name('claim');
+        Route::post('/{job}/printed', [\App\Http\Controllers\Print\PrintJobController::class, 'impresa'])->name('printed');
+    });
+
     Route::get('/entrada', [\App\Http\Controllers\Entry\EntryController::class, 'choose'])->name('entry.choose');
     Route::post('/entrada/demo', [\App\Http\Controllers\Entry\EntryController::class, 'demo'])->name('entry.demo');
     Route::post('/entrada/centro-cultural', [\App\Http\Controllers\Entry\EntryController::class, 'culture'])->name('entry.culture');

@@ -413,6 +413,16 @@ export const api = {
     }),
 
   /** Cocina: marca un ítem como EN_PREPARACION, LISTO o ENTREGADO (mismo endpoint que la web). */
+  /** Impresión: la web abierta en el equipo de la impresora imprime el pedido (puente app -> web). */
+  printKitchen: (orderId: number) =>
+    apiRequest(`/orders/${orderId}/print/kitchen`, { method: 'POST' }),
+
+  printItemTicket: (orderId: number, itemId: number) =>
+    apiRequest(`/orders/${orderId}/items/${itemId}/print/ticket`, { method: 'POST' }),
+
+  printAccount: (tableId: number) =>
+    apiRequest(`/tables/${tableId}/print/cuenta`, { method: 'POST' }),
+
   kitchenItemStatus: (itemId: number, status: 'EN_PREPARACION' | 'LISTO' | 'ENTREGADO') =>
     apiRequest(`/kitchen/items/${itemId}/status`, {
       method: 'POST',

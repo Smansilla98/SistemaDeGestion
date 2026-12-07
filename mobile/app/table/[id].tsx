@@ -33,7 +33,22 @@ export default function TableDetailScreen() {
   const { user } = useAuth();
   const insets = useSafeAreaInsets();
   const canWrite = hasPermission(user, 'tables.write');
-  const canPay = hasPermission(user, 'cash.write');
+  const canPay = hasPermission(user, 'tables.pay');
+  const [printing, setPrinting] = useState(false);
+
+  /** Manda la cuenta consolidada a imprimir en el equipo de caja. */
+  const printAccount = async () => {
+    if (!table) return;
+    setPrinting(true);
+    try {
+      await api.printAccount(table.id);
+      Alert.alert('Enviado', 'La cuenta se imprime en caja.');
+    } catch (e) {
+      Alert.alert('No se pudo imprimir', e instanceof ApiError ? e.message : 'Revisá la conexión y reintentá.');
+    } finally {
+      setPrinting(false);
+    }
+  };
   const canOrder = hasPermission(user, 'orders.write');
 
   const [detail, setDetail] = useState<TableDetail | null>(null);
@@ -248,6 +263,9 @@ export default function TableDetailScreen() {
                     })
                   }
                 />
+              ) : null}
+              {table?.status === 'OCUPADA' ? (
+                <PrimaryButton title="Imprimir cuenta" icon="print" loading={printing} onPress={() => void printAccount()} />
               ) : null}
               {canPay && table?.status === 'OCUPADA' ? (
                 <PrimaryButton

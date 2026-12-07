@@ -7,6 +7,7 @@ namespace App\Core;
 use App\Http\Controllers\Api\AdminExtrasOpsController;
 use App\Http\Controllers\Api\AuthJwtController;
 use App\Http\Controllers\Api\CashOpsController;
+use App\Http\Controllers\Api\PrintOpsController;
 use App\Http\Controllers\Api\CatalogOpsController;
 use App\Http\Controllers\Api\CategoryOpsController;
 use App\Http\Controllers\Api\ClientController;
@@ -50,6 +51,9 @@ final class ApiRouter
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'orders/{id}', 'action' => [OrderController::class, 'update'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['DELETE'], 'uri' => 'orders/{id}', 'action' => [OrderController::class, 'destroy'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/send-to-kitchen', 'action' => [OrderOpsController::class, 'sendToKitchen'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
+            ['methods' => ['POST'], 'uri' => 'orders/{id}/print/kitchen', 'action' => [PrintOpsController::class, 'kitchen'], 'middleware' => array_merge($jwt, ['permission:orders.read'])],
+            ['methods' => ['POST'], 'uri' => 'orders/{orderId}/items/{itemId}/print/ticket', 'action' => [PrintOpsController::class, 'ticketItem'], 'middleware' => array_merge($jwt, ['permission:orders.read'])],
+            ['methods' => ['POST'], 'uri' => 'tables/{id}/print/cuenta', 'action' => [PrintOpsController::class, 'cuenta'], 'middleware' => array_merge($jwt, ['permission:tables.read'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/transition', 'action' => [OrderOpsController::class, 'transition'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/items', 'action' => [OrderOpsController::class, 'addItem'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/items/remove', 'action' => [OrderOpsController::class, 'removeItems'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
@@ -75,7 +79,7 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'tables/{id}/occupy', 'action' => [TableOpsController::class, 'occupy'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/free', 'action' => [TableOpsController::class, 'free'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/transfer', 'action' => [TableOpsController::class, 'transfer'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
-            ['methods' => ['POST'], 'uri' => 'tables/{id}/pay', 'action' => [TableOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:cash.write', 'idempotent'])],
+            ['methods' => ['POST'], 'uri' => 'tables/{id}/pay', 'action' => [TableOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:tables.pay', 'idempotent'])],
 
             ['methods' => ['GET'], 'uri' => 'permissions/modules', 'action' => [PermissionOpsController::class, 'modules'], 'middleware' => array_merge($jwt, ['permission:users.read'])],
             ['methods' => ['GET'], 'uri' => 'permissions/users/{id}/matrix', 'action' => [PermissionOpsController::class, 'userMatrix'], 'middleware' => array_merge($jwt, ['permission:users.read'])],

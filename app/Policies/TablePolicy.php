@@ -8,7 +8,7 @@ use App\Models\User;
 class TablePolicy
 {
     /** Roles que pueden ver el mapa de mesas. */
-    private const VIEW_ROLES = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'CAJERO', 'SUPERVISOR'];
+    public const VIEW_ROLES = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'CAJERO', 'SUPERVISOR'];
 
     /**
      * Roles que pueden operar una mesa (abrir, cobrar y cerrar).

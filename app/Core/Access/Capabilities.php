@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\Access;
+
+use App\Models\User;
+use App\Policies\TablePolicy;
+use App\Services\PermissionService;
+
+/**
+ * Capacidades del usuario para la API y la app móvil. Es el espejo de lo que la web le permite
+ * a cada rol: las mismas listas de roles de las rutas (routes/web.php) y de las policies, y el
+ * sistema de permisos configurable (config/permissions.php) para comunidad, talleres y eventos.
+ *
+ * Si cambia un permiso en la web, cambia acá: el test CapabilitiesTest compara ambos.
+ */
+final class Capabilities
+{
+    public const PRODUCTOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'CAJERO', 'COCINA'];
+
+    public const PEDIDOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO'];
+
+    public const PEDIDOS_CREAR = ['SUPERADMIN', 'ADMIN', 'ENCARGADO', 'MOZO'];
+
+    public const COCINA = ['SUPERADMIN', 'ADMIN', 'COCINA'];
+
+    /** Caja: las rutas de cash-register admiten estos roles (la policy no se aplica en el controlador). */
+    public const CAJA = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'];
+
+    public const STOCK_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'];
+
+    public const STOCK_EDITAR = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO'];
+
+    /**
+     * Clave API => regla. Regla: ['roles' => [...]] o ['perm' => 'modulo.accion'] (PermissionService)
+     * o ['todos' => true] para cualquier usuario autenticado.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private const REGLAS = [
+        'auth.me' => ['todos' => true],
+        'dashboard.read' => ['todos' => true],
+
+        'products.read' => ['roles' => self::PRODUCTOS_VER],
+        'products.write' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
+
+        'orders.read' => ['roles' => self::PEDIDOS_VER],
+        'orders.write' => ['roles' => self::PEDIDOS_CREAR],
+
+        'tables.read' => ['roles' => TablePolicy::VIEW_ROLES],
+        'tables.write' => ['roles' => TablePolicy::UPDATE_ROLES],
+        // Cobro de mesa: la web lo autoriza con Gate::authorize('update', $table).
+        'tables.pay' => ['roles' => TablePolicy::UPDATE_ROLES],
+
+        'kitchen.read' => ['roles' => self::COCINA],
+        'kitchen.write' => ['roles' => self::COCINA],
+
+        'cash.read' => ['roles' => self::CAJA],
+        'cash.write' => ['roles' => self::CAJA],
+
+        // La web muestra los medios activos en la sesión de caja a quien opera caja.
+        'payment-methods.read' => ['roles' => self::CAJA],
+        'payment-methods.write' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
+
+        'stock.read' => ['roles' => self::STOCK_VER],
+        'stock.write' => ['roles' => self::STOCK_EDITAR],
+        'stock.reset' => ['roles' => self::STOCK_EDITAR],
+        'stock_mozo.create' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO']],
+
+        'catalog.read' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'catalog.write' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+
+        'users.read' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
+        'users.write' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
+
+        'reports.read' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE', 'CAJERO']],
+        // Registrar el propio dispositivo (push) es personal: lo hace cualquier usuario.
+        'devices.write' => ['todos' => true],
+
+        // Comunidad: configurable desde Admin > Permisos, igual que en la web.
+        'clients.read' => ['perm' => 'contacts.view'],
+        'clients.write' => ['perm' => 'contacts.create'],
+        'events.read' => ['perm' => 'events.view'],
+        'events.write' => ['perm' => 'events.create'],
+        'expenses.read' => ['perm' => 'fixed-expenses.view'],
+        'expenses.write' => ['perm' => 'fixed-expenses.create'],
+        'agenda.read' => ['perm' => 'agenda.view'],
+        'workshops.read' => ['perm' => 'workshops.view'],
+        'workshops.attendance' => ['perm' => 'workshops.attendance'],
+    ];
+
+    /** Claves que el usuario puede usar, para /auth/me. */
+    public static function keysFor(?User $user): array
+    {
+        if ($user === null) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_keys(self::REGLAS),
+            fn (string $key) => self::allows($user, $key),
+        ));
+    }
+
+    /** Verdadero si el usuario cumple la regla de la clave. Clave desconocida: no permitido. */
+    public static function allows(?User $user, string $key): bool
+    {
+        if ($user === null || ! isset(self::REGLAS[$key])) {
+            return false;
+        }
+
+        $regla = self::REGLAS[$key];
+
+        if (! empty($regla['todos'])) {
+            return true;
+        }
+
+        if (isset($regla['roles'])) {
+            return $user->role === 'SUPERADMIN' || in_array($user->role, $regla['roles'], true);
+        }
+
+        if (isset($regla['perm'])) {
+            return app(PermissionService::class)->allowed($user, $regla['perm']);
+        }
+
+        return false;
+    }
+
+    /** Claves conocidas (para tests y documentación). */
+    public static function claves(): array
+    {
+        return array_keys(self::REGLAS);
+    }
+}

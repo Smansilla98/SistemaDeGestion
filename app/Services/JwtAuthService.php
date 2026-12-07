@@ -226,7 +226,7 @@ final class JwtAuthService
             'branches' => BranchAccess::toPublicArray($branches),
             'requires_branch_selection' => $branches->count() > 1 && ! $branchSelected,
             'is_active' => (bool) $user->is_active,
-            'permissions' => \App\Core\Rbac\RbacChecker::permissionsForRole($user->role),
+            'permissions' => \App\Core\Access\Capabilities::keysFor($user),
             'modules' => app(\App\Services\ModuleLicenseService::class)->mapFor($user->restaurant_id),
         ];
     }

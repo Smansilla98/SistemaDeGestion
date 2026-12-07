@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
-use App\Core\Rbac\RbacChecker;
+use App\Core\Access\Capabilities;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockMovement;
@@ -34,7 +34,7 @@ final class StockOpsController extends ApiController
             ->where('is_active', true);
 
         $type = strtoupper((string) $request->input('type', ''));
-        $canMozoInsumo = RbacChecker::roleHasAny($user?->role, ['stock_mozo.create', 'stock.write']);
+        $canMozoInsumo = (Capabilities::allows($user, 'stock_mozo.create') || Capabilities::allows($user, 'stock.write'));
 
         if ($type === 'INSUMO') {
             if ($user?->role === User::ROLE_MOZO && ! $canMozoInsumo) {
@@ -101,7 +101,7 @@ final class StockOpsController extends ApiController
         }
 
         if ($request->user()?->role === User::ROLE_MOZO) {
-            $canMozoInsumo = RbacChecker::roleHasAny($request->user()->role, ['stock_mozo.create', 'stock.write']);
+            $canMozoInsumo = (Capabilities::allows($request->user(), 'stock_mozo.create') || Capabilities::allows($request->user(), 'stock.write'));
             if ($canMozoInsumo) {
                 $query->whereHas('product', fn ($q) => $q->whereIn('type', ['PRODUCT', 'INSUMO']));
             } else {
@@ -162,7 +162,7 @@ final class StockOpsController extends ApiController
         }
 
         $role = $request->user()?->role;
-        $canMozoInsumo = RbacChecker::roleHasAny($role, ['stock_mozo.create', 'stock.write']);
+        $canMozoInsumo = (Capabilities::allows($request->user(), 'stock_mozo.create') || Capabilities::allows($request->user(), 'stock.write'));
 
         if ($role === User::ROLE_MOZO) {
             if ($product->isInsumo()) {
