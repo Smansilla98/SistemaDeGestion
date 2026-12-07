@@ -145,9 +145,9 @@ class UserManual
             'OPERADOR_RADIO' => [
                 'label' => 'Operador/a de radio',
                 'icon' => 'bi-broadcast',
-                'summary' => 'Ves tus emisiones de Conur TV y los avisos que te llegan por la app y por WhatsApp.',
+                'summary' => 'Tu panel de Conur TV: tus emisiones, tu disponibilidad y los avisos que te llegan por la app y por WhatsApp.',
                 'day' => [
-                    'En el Inicio ves tus próximas emisiones: día, horario, programa y compañeros de turno.',
+                    'Al entrar ves tu panel de Conur TV: próximas emisiones con tus compañeros de turno, tu disponibilidad y los programas en los que participás.',
                     'Si te asignan, cambian o cancelan una emisión, te llega un aviso (push y bandeja).',
                     'Los avisos por WhatsApp te llegan como mensaje del operador general.',
                 ],

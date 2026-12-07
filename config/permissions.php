@@ -28,7 +28,7 @@ return [
         ['key' => 'tutorials', 'label' => 'Tutoriales', 'actions' => ['view', 'create', 'update', 'delete']],
         ['key' => 'workshops', 'label' => 'Talleres y clases', 'actions' => ['view', 'create', 'update', 'delete', 'attendance']],
         ['key' => 'agenda', 'label' => 'Agenda', 'actions' => ['view', 'create']],
-        ['key' => 'radio', 'label' => 'Conur TV (radio)', 'actions' => ['view', 'create', 'update', 'delete']],
+        ['key' => 'radio', 'label' => 'Conur TV (radio)', 'actions' => ['view', 'create', 'update', 'delete', 'panel']],
         ['key' => 'contacts', 'label' => 'Contactos y difusión', 'actions' => ['view', 'create', 'update', 'delete', 'export', 'campaign']],
         ['key' => 'market', 'label' => 'Emprendedores y mercado', 'actions' => ['view', 'create', 'update', 'delete', 'settle']],
         ['key' => 'documents', 'label' => 'Documentos', 'actions' => ['view', 'create', 'update', 'delete']],
@@ -46,6 +46,7 @@ return [
         'campaign' => 'Enviar comunicaciones',
         'settle' => 'Liquidar',
         'send' => 'Enviar',
+        'panel' => 'Panel propio (operador)',
     ],
 
     /*
@@ -154,8 +155,9 @@ return [
             'dashboard.view' => true, 'market.view' => true, 'agenda.view' => true,
             'documents.view' => true, 'messages.send' => true,
         ],
+        // Sólo su panel de Conur TV: nada más del sistema.
         'OPERADOR_RADIO' => [
-            'dashboard.view' => true, 'agenda.view' => true, 'radio.view' => true, 'messages.send' => false,
+            'radio.panel' => true,
         ],
         'ARTISTA' => [
             'dashboard.view' => true, 'agenda.view' => true, 'events.view' => true, 'documents.view' => true, 'messages.send' => true,

@@ -144,6 +144,7 @@
                 $canAgenda = $perm && $modOn('workshops') && $perm->allowed($navUser, 'agenda.view');
                 $canContacts = $perm && $modOn('contacts') && $perm->allowed($navUser, 'contacts.view');
                 $canRadio = $perm && $modOn('radio') && $perm->allowed($navUser, 'radio.view');
+                $canRadioPanel = $perm && $modOn('radio') && $perm->allowed($navUser, 'radio.panel');
                 $canCampaigns = $perm && $modOn('contacts') && $perm->allowed($navUser, 'contacts.campaign');
                 $canMarket = $perm && $modOn('market') && $perm->allowed($navUser, 'market.view');
                 $canDocuments = $perm && $modOn('documents') && $perm->allowed($navUser, 'documents.view');
@@ -276,7 +277,7 @@
             @endif
             @endif
 
-            @if($canAgenda || $canWorkshops || $canRadio || $canContacts || $canMarket || $canDocuments)
+            @if($canAgenda || $canWorkshops || $canRadio || $canRadioPanel || $canContacts || $canMarket || $canDocuments)
             <div class="sb-div"></div>
             <div class="sb-label">Comunidad</div>
             @if($canAgenda)
@@ -295,6 +296,12 @@
             <a href="{{ route('radio.index') }}" class="sb-link {{ request()->routeIs('radio.*') ? 'active' : '' }}">
                 <i class="bi bi-broadcast sb-ico"></i>
                 <span>Conur TV</span>
+            </a>
+            @endif
+            @if($canRadioPanel)
+            <a href="{{ route('radio.panel') }}" class="sb-link {{ request()->routeIs('radio.panel*') ? 'active' : '' }}">
+                <i class="bi bi-broadcast-pin sb-ico"></i>
+                <span>Mi panel Conur TV</span>
             </a>
             @endif
             @if($canContacts)

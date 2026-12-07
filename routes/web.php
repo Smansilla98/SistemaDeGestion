@@ -607,6 +607,8 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         $p = \App\Http\Controllers\Radio\RadioProgramController::class;
         $o = \App\Http\Controllers\Radio\RadioOperatorController::class;
         Route::get('/', [$r, 'index'])->name('index');
+        Route::get('/mi-panel', [\App\Http\Controllers\Radio\RadioOperatorPanelController::class, 'index'])->name('panel');
+        Route::post('/mi-panel/avisos/{aviso}/leer', [\App\Http\Controllers\Radio\RadioOperatorPanelController::class, 'leerAviso'])->name('panel.avisos.leer');
         Route::post('/emisiones', [$r, 'storeSlot'])->name('slots.store');
         Route::post('/emisiones/{slot}/cancelar', [$r, 'cancelSlot'])->name('slots.cancel');
         Route::get('/emisiones/{slot}/editar', [$r, 'editSlot'])->name('slots.edit');

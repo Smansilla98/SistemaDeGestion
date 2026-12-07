@@ -21,6 +21,11 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        // El operador de radio no tiene dashboard general: va a su panel de Conur TV.
+        if (auth()->user()->role === \App\Models\User::ROLE_OPERADOR_RADIO) {
+            return redirect()->route('radio.panel');
+        }
+
         $restaurantId = auth()->user()->restaurant_id;
         $today = Carbon::today();
 

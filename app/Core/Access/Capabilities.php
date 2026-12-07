@@ -91,6 +91,8 @@ final class Capabilities
         'expenses.write' => ['perm' => 'fixed-expenses.create'],
         'agenda.read' => ['perm' => 'agenda.view'],
         'radio.view' => ['perm' => 'radio.view'],
+        // Panel propio del operador de radio (su agenda, equipo, disponibilidad y avisos).
+        'radio.panel' => ['perm' => 'radio.panel'],
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
         'workshops.write' => ['perm' => 'workshops.create'],

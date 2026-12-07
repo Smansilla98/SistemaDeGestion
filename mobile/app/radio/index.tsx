@@ -22,11 +22,11 @@ function fmtDia(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-/** Conur TV para el operador: sus emisiones de los próximos 30 días y sus avisos. */
+/** Panel propio de Conur TV para el operador: emisiones de 30 días, equipo, disponibilidad, programas y avisos. */
 export default function RadioOperatorScreen() {
   const router = useRouter();
   const { user } = useAuth();
-  const allowed = hasPermission(user, 'radio.view');
+  const allowed = hasPermission(user, 'radio.panel');
   const [agenda, setAgenda] = useState<RadioAgendaPayload | null>(null);
   const [avisos, setAvisos] = useState<RadioAviso[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -120,9 +120,38 @@ export default function RadioOperatorScreen() {
                   {e.program}
                   {e.host ? ` · ${e.host}` : ''}
                 </AppText>
-                {e.operators.length > 0 ? <AppText style={styles.muted}>Con: {e.operators.join(', ')}</AppText> : null}
+                {e.companeros.length > 0 ? <AppText style={styles.muted}>Con: {e.companeros.join(', ')}</AppText> : <AppText style={styles.muted}>Solo/a en turno</AppText>}
                 {e.cancelled ? <AppText weight="medium" style={styles.err}>Cancelada</AppText> : null}
                 {e.notes ? <AppText style={styles.muted}>{e.notes}</AppText> : null}
+              </Surface>
+            ))
+          )}
+
+          <SectionLabel>Mi disponibilidad</SectionLabel>
+          <Surface>
+            {agenda.disponibilidad.length === 0 ? (
+              <AppText style={styles.muted}>Sin ventanas cargadas: estás disponible en cualquier horario.</AppText>
+            ) : (
+              agenda.disponibilidad.map((v) => (
+                <AppText key={`${v.weekday}-${v.desde}`} style={styles.title}>
+                  {v.dia}: {v.desde} a {v.hasta}
+                </AppText>
+              ))
+            )}
+          </Surface>
+
+          <SectionLabel>Programas en los que participo</SectionLabel>
+          {agenda.programas.length === 0 ? (
+            <Surface>
+              <AppText style={styles.muted}>No estás asignado a ningún programa.</AppText>
+            </Surface>
+          ) : (
+            agenda.programas.map((p) => (
+              <Surface key={p.id}>
+                <AppText weight="semibold" style={styles.title}>{p.name}</AppText>
+                <AppText style={styles.muted}>
+                  {p.host ? `Conduce: ${p.host} · ` : ''}{p.duration_minutes} min
+                </AppText>
               </Surface>
             ))
           )}

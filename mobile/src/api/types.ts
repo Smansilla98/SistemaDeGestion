@@ -634,12 +634,31 @@ export type RadioAgendaEmision = {
   status: string;
   cancelled: boolean;
   operators: string[];
+  /** Compañeros de turno (sin el propio operador). */
+  companeros: string[];
   notes: string | null;
+};
+
+/** Ventana semanal en la que el operador puede trabajar. */
+export type RadioAgendaDisponibilidad = {
+  weekday: number;
+  dia: string;
+  desde: string;
+  hasta: string;
+};
+
+export type RadioAgendaPrograma = {
+  id: number;
+  name: string;
+  host: string | null;
+  duration_minutes: number;
 };
 
 export type RadioAgendaPayload = {
   operador: { id: number; name: string } | null;
   emisiones: RadioAgendaEmision[];
+  disponibilidad: RadioAgendaDisponibilidad[];
+  programas: RadioAgendaPrograma[];
 };
 
 /** Aviso a un operador (push + bandeja). */
