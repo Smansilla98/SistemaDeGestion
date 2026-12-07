@@ -1,0 +1,85 @@
+@extends('layouts.app')
+
+@section('title', 'Conur TV · Horarios')
+
+@section('content')
+@php
+    $dia = fn ($d) => ucfirst($d->locale('es')->isoFormat('dddd D/MM'));
+@endphp
+@include('community._head', ['icon' => 'bi-broadcast', 'title' => 'Conur TV · Horarios',
+    'subtitle' => 'Emisiones de la semana. Un operador no puede estar en dos emisiones y el estudio no se superpone con actividades del espacio.',
+    'actions' => '<a class="btn btn-outline-light btn-sm" href="'.route('radio.programas.index').'"><i class="bi bi-list-ul"></i> Planilla de programas</a>'
+        .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.operadores.index').'"><i class="bi bi-people"></i> Operadores</a>'
+        .($canCreate ? '<a class="btn btn-primary btn-sm" href="'.route('radio.generar').'"><i class="bi bi-magic"></i> Generar horarios</a>' : '')])
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', ['desde' => $anterior]) }}"><i class="bi bi-chevron-left"></i> Semana anterior</a>
+    <strong class="text-white">{{ $desde->format('d/m') }} – {{ $hasta->format('d/m/Y') }}</strong>
+    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', ['desde' => $siguiente]) }}">Semana siguiente <i class="bi bi-chevron-right"></i></a>
+</div>
+
+@if($canCreate)
+<div class="card mb-4"><div class="card-body">
+    <h6 class="mb-3">Agendar una emisión</h6>
+    <form method="POST" action="{{ route('radio.slots.store') }}" class="row g-2 align-items-end">@csrf
+        <div class="col-md-3">
+            <label class="form-label small">Programa</label>
+            <select name="radio_program_id" class="form-select" required>
+                <option value="">Elegir…</option>
+                @foreach($programas as $p)<option value="{{ $p->id }}" @selected(old('radio_program_id') == $p->id)>{{ $p->name }} ({{ $p->duration_minutes }} min)</option>@endforeach
+            </select>
+        </div>
+        <div class="col-md-2"><label class="form-label small">Fecha</label><input type="date" name="date" class="form-control" value="{{ old('date', $desde->toDateString()) }}" required></div>
+        <div class="col-md-2"><label class="form-label small">Inicio</label><input type="time" name="time" class="form-control" value="{{ old('time', '18:00') }}" required></div>
+        <div class="col-md-3">
+            <label class="form-label small">Operadores</label>
+            <select name="operator_ids[]" class="form-select" multiple required size="3">
+                @foreach($operadores as $op)<option value="{{ $op->id }}" @selected(in_array($op->id, (array) old('operator_ids', [])))>{{ $op->name }}</option>@endforeach
+            </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Agendar</button></div>
+    </form>
+</div></div>
+@endif
+
+@foreach($dias as $fecha => $d)
+    @php $items = $d['slots']->map(fn ($s) => ['t' => $s->starts_at, 'slot' => $s])->concat($d['espacio']->map(fn ($b) => ['t' => $b['start'], 'bloque' => $b]))->sortBy('t'); @endphp
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <strong>{{ $dia($d['fecha']) }}</strong>
+            <span class="small text-muted">{{ $d['slots']->count() }} emisiones</span>
+        </div>
+        <ul class="list-group list-group-flush">
+            @if($items->isEmpty())
+                <li class="list-group-item text-muted small">Sin emisiones ni actividades cargadas.</li>
+            @endif
+            @foreach($items as $it)
+                @if(isset($it['slot']))
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                        <div>
+                            <span class="fw-semibold">{{ $it['slot']->starts_at->format('H:i') }}–{{ $it['slot']->ends_at->format('H:i') }}</span>
+                            <span class="ms-2">{{ $it['slot']->program->name }}</span>
+                            @if($it['slot']->program->host)<span class="text-muted small"> · {{ $it['slot']->program->host }}</span>@endif
+                            <div class="small text-muted">Operadores: {{ $it['slot']->operators->pluck('name')->implode(', ') ?: '—' }}
+                                @if($it['slot']->requires_studio)· estudio @endif
+                                @if($it['slot']->notes)· {{ $it['slot']->notes }}@endif
+                            </div>
+                        </div>
+                        @if($canUpdate)
+                        <form method="POST" action="{{ route('radio.slots.cancel', $it['slot']) }}" onsubmit="return confirm('¿Cancelar esta emisión? El horario queda libre.')">@csrf
+                            <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+                        </form>
+                        @endif
+                    </li>
+                @else
+                    <li class="list-group-item bg-light text-muted small">
+                        <i class="bi bi-building"></i>
+                        {{ $it['bloque']['start']->format('H:i') }}–{{ $it['bloque']['end']->format('H:i') }} · {{ $it['bloque']['label'] }}
+                        <span class="badge text-bg-secondary ms-1">espacio</span>
+                    </li>
+                @endif
+            @endforeach
+        </ul>
+    </div>
+@endforeach
+@endsection

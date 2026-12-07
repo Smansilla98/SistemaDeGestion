@@ -592,6 +592,33 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::delete('/avisos/{notice}', [\App\Http\Controllers\Community\AgendaController::class, 'destroyNotice'])->name('notices.destroy');
     });
 
+    Route::prefix('radio')->name('radio.')->group(function () {
+        $r = \App\Http\Controllers\Radio\RadioController::class;
+        $p = \App\Http\Controllers\Radio\RadioProgramController::class;
+        $o = \App\Http\Controllers\Radio\RadioOperatorController::class;
+        Route::get('/', [$r, 'index'])->name('index');
+        Route::post('/emisiones', [$r, 'storeSlot'])->name('slots.store');
+        Route::post('/emisiones/{slot}/cancelar', [$r, 'cancelSlot'])->name('slots.cancel');
+        Route::get('/generar', [$r, 'generarForm'])->name('generar');
+        Route::post('/generar/previsualizar', [$r, 'previsualizar'])->name('generar.previsualizar');
+        Route::post('/generar', [$r, 'aplicarGeneracion'])->name('generar.aplicar');
+
+        Route::get('/programas', [$p, 'index'])->name('programas.index');
+        Route::get('/programas/nuevo', [$p, 'create'])->name('programas.create');
+        Route::post('/programas', [$p, 'store'])->name('programas.store');
+        Route::get('/programas/{programa}/editar', [$p, 'edit'])->name('programas.edit');
+        Route::put('/programas/{programa}', [$p, 'update'])->name('programas.update');
+        Route::delete('/programas/{programa}', [$p, 'destroy'])->name('programas.destroy');
+
+        Route::get('/operadores', [$o, 'index'])->name('operadores.index');
+        Route::post('/operadores', [$o, 'store'])->name('operadores.store');
+        Route::get('/operadores/{operador}/editar', [$o, 'edit'])->name('operadores.edit');
+        Route::put('/operadores/{operador}', [$o, 'update'])->name('operadores.update');
+        Route::delete('/operadores/{operador}', [$o, 'destroy'])->name('operadores.destroy');
+        Route::post('/operadores/{operador}/disponibilidad', [$o, 'storeDisponibilidad'])->name('operadores.disponibilidad.store');
+        Route::delete('/operadores/{operador}/disponibilidad/{ventana}', [$o, 'destroyDisponibilidad'])->name('operadores.disponibilidad.destroy');
+    });
+
     Route::prefix('contactos')->name('contacts.')->group(function () {
         $c = \App\Http\Controllers\Community\ContactController::class;
         Route::get('/', [$c, 'index'])->name('index');

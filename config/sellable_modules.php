@@ -97,6 +97,15 @@ return [
         'web' => ['workshops.', 'agenda.'],
         'api' => ['agenda', 'workshops'],
     ],
+    'radio' => [
+        'community' => true,
+        'label' => 'Conur TV (radio)',
+        'description' => 'Planilla de programas, operadores con disponibilidad y horarios de emisión sin cruces con operadores ni con actividades del espacio.',
+        'offered' => false,
+        'default' => false,
+        'web' => ['radio.'],
+        'api' => [],
+    ],
     'contacts' => [
         'community' => true,
         'label' => 'Contactos y difusión',

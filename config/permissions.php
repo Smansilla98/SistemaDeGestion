@@ -28,6 +28,7 @@ return [
         ['key' => 'tutorials', 'label' => 'Tutoriales', 'actions' => ['view', 'create', 'update', 'delete']],
         ['key' => 'workshops', 'label' => 'Talleres y clases', 'actions' => ['view', 'create', 'update', 'delete', 'attendance']],
         ['key' => 'agenda', 'label' => 'Agenda', 'actions' => ['view', 'create']],
+        ['key' => 'radio', 'label' => 'Conur TV (radio)', 'actions' => ['view', 'create', 'update', 'delete']],
         ['key' => 'contacts', 'label' => 'Contactos y difusión', 'actions' => ['view', 'create', 'update', 'delete', 'export', 'campaign']],
         ['key' => 'market', 'label' => 'Emprendedores y mercado', 'actions' => ['view', 'create', 'update', 'delete', 'settle']],
         ['key' => 'documents', 'label' => 'Documentos', 'actions' => ['view', 'create', 'update', 'delete']],
