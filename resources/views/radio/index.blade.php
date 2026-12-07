@@ -5,11 +5,13 @@
 @section('content')
 @php
     $dia = fn ($d) => ucfirst($d->locale('es')->isoFormat('dddd D/MM'));
+    $notificador = app(\App\Services\Radio\RadioNotifier::class);
 @endphp
 @include('community._head', ['icon' => 'bi-broadcast', 'title' => 'Conur TV · Horarios',
     'subtitle' => 'Emisiones de la semana. Un operador no puede estar en dos emisiones y el estudio no se superpone con actividades del espacio.',
     'actions' => '<a class="btn btn-outline-light btn-sm" href="'.route('radio.programas.index').'"><i class="bi bi-list-ul"></i> Planilla de programas</a>'
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.operadores.index').'"><i class="bi bi-people"></i> Operadores</a>'
+        .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.configuracion').'"><i class="bi bi-bell"></i> Avisos</a>'
         .($canCreate ? '<a class="btn btn-primary btn-sm" href="'.route('radio.generar').'"><i class="bi bi-magic"></i> Generar horarios</a>' : '')])
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -17,6 +19,30 @@
     <strong class="text-white">{{ $desde->format('d/m') }} – {{ $hasta->format('d/m/Y') }}</strong>
     <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', ['desde' => $siguiente]) }}">Semana siguiente <i class="bi bi-chevron-right"></i></a>
 </div>
+
+@if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+
+@if($pendientesWhatsapp->isNotEmpty())
+<div class="card mb-4 border-warning"><div class="card-body">
+    <h6 class="mb-2"><i class="bi bi-whatsapp"></i> Avisos de WhatsApp pendientes <span class="badge text-bg-warning">{{ $pendientesWhatsapp->count() }}</span></h6>
+    <p class="small text-muted mb-2">Abrí el enlace: WhatsApp se abre con el mensaje listo. Tocá enviar y después marcá el aviso como enviado.</p>
+    <ul class="list-unstyled mb-0">
+    @foreach($pendientesWhatsapp as $aviso)
+        <li class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom">
+            <span class="small">{{ $aviso->operator?->name ?? 'Operador' }} · {{ $aviso->title }}</span>
+            <span class="d-flex gap-2">
+                <a class="btn btn-sm btn-success" href="{{ $aviso->whatsapp_url }}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+                @if($canUpdate)
+                <form method="POST" action="{{ route('radio.avisos.enviado', $aviso) }}">@csrf
+                    <button class="btn btn-sm btn-outline-light">Marcar enviado</button>
+                </form>
+                @endif
+            </span>
+        </li>
+    @endforeach
+    </ul>
+</div></div>
+@endif
 
 @if($canCreate)
 <div class="card mb-4"><div class="card-body">
@@ -38,6 +64,11 @@
             </select>
         </div>
         <div class="col-md-2"><button class="btn btn-primary w-100">Agendar</button></div>
+
+        <div class="col-12 mt-3">
+            <div class="small text-muted mb-1">Avisos de esta emisión (precargados desde <a href="{{ route('radio.configuracion') }}">Avisos</a>)</div>
+            @include('radio._disparadores', ['valores' => old('triggers', $disparadores)])
+        </div>
     </form>
 </div></div>
 @endif
@@ -60,15 +91,25 @@
                             <span class="fw-semibold">{{ $it['slot']->starts_at->format('H:i') }}–{{ $it['slot']->ends_at->format('H:i') }}</span>
                             <span class="ms-2">{{ $it['slot']->program->name }}</span>
                             @if($it['slot']->program->host)<span class="text-muted small"> · {{ $it['slot']->program->host }}</span>@endif
-                            <div class="small text-muted">Operadores: {{ $it['slot']->operators->pluck('name')->implode(', ') ?: '—' }}
+                            <div class="small text-muted">
+                                Operadores:
+                                @forelse($it['slot']->operators as $op)
+                                    @php $wa = $notificador->enlaceManual($it['slot'], $op); @endphp
+                                    {{ $op->name }}@if($wa) <a href="{{ $wa }}" target="_blank" rel="noopener" title="Escribirle por WhatsApp" class="text-success"><i class="bi bi-whatsapp"></i></a>@endif@if(! $loop->last), @endif
+                                @empty
+                                    —
+                                @endforelse
                                 @if($it['slot']->requires_studio)· estudio @endif
                                 @if($it['slot']->notes)· {{ $it['slot']->notes }}@endif
                             </div>
                         </div>
                         @if($canUpdate)
-                        <form method="POST" action="{{ route('radio.slots.cancel', $it['slot']) }}" onsubmit="return confirm('¿Cancelar esta emisión? El horario queda libre.')">@csrf
-                            <button class="btn btn-sm btn-outline-danger">Cancelar</button>
-                        </form>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-light" href="{{ route('radio.slots.edit', $it['slot']) }}"><i class="bi bi-pencil"></i> Editar</a>
+                            <form method="POST" action="{{ route('radio.slots.cancel', $it['slot']) }}" onsubmit="return confirm('¿Cancelar esta emisión? Se avisa a los operadores y el horario queda libre.')">@csrf
+                                <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </form>
+                        </div>
                         @endif
                     </li>
                 @else

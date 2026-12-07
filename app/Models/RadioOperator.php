@@ -3,14 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RadioOperator extends Model
 {
-    protected $fillable = ['restaurant_id', 'name', 'phone', 'notes', 'is_active'];
+    protected $fillable = ['restaurant_id', 'user_id', 'name', 'phone', 'notes', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];
+
+    /** Cuenta de la app de este operador (opcional: sin cuenta, sólo recibe WhatsApp). @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /** @return HasMany<RadioOperatorAvailability, $this> */
     public function availabilities(): HasMany

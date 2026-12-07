@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class RadioScheduleService
 {
-    public function __construct(private RadioSpaceOccupancy $espacio) {}
+    public function __construct(private RadioSpaceOccupancy $espacio, private RadioNotifier $avisos) {}
 
     /**
      * Motivos por los que el tramo no puede emitirse. Lista vacía = libre.
@@ -209,8 +209,10 @@ final class RadioScheduleService
                     'restaurant_id' => $restaurantId, 'radio_program_id' => $programa->id,
                     'starts_at' => $p['start'], 'ends_at' => $p['end'], 'requires_studio' => $programa->requires_studio,
                     'status' => RadioSlot::PROGRAMADO, 'created_by' => $userId,
+                    'triggers' => $this->avisos->normalizarDisparadores([], $restaurantId),
                 ]);
                 $slot->operators()->sync($p['operator_ids']);
+                $this->avisos->asignacion($slot);
                 $creadas++;
             }
         });

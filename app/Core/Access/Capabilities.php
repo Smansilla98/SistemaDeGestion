@@ -90,6 +90,7 @@ final class Capabilities
         'expenses.read' => ['perm' => 'fixed-expenses.view'],
         'expenses.write' => ['perm' => 'fixed-expenses.create'],
         'agenda.read' => ['perm' => 'agenda.view'],
+        'radio.view' => ['perm' => 'radio.view'],
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
         'workshops.write' => ['perm' => 'workshops.create'],

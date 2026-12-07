@@ -8,6 +8,7 @@ const REGLAS: { patron: RegExp; ruta: (m: RegExpMatchArray) => string }[] = [
   { patron: /^\/formularios\/(\d+)\/?$/, ruta: (m) => `/forms/${m[1]}` },
   { patron: /^\/products\/(\d+)\/?$/, ruta: (m) => `/products/${m[1]}` },
   { patron: /^\/contactos\/?$/, ruta: () => '/contacts' },
+  { patron: /^\/radio\/?$/, ruta: () => '/radio' },
 ];
 
 export function rutaDesdeNotificacion(data?: Record<string, unknown>): string | null {

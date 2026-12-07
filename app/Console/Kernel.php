@@ -22,6 +22,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('community:reminders')->dailyAt('09:00')->withoutOverlapping();
         // Respuestas nuevas de los formularios de Google conectados.
         $schedule->command('forms:sync')->everyThirtyMinutes()->withoutOverlapping();
+        // Recordatorios de Conur TV a operadores (24 h y 1 h antes). Idempotente.
+        $schedule->command('radio:recordatorios')->everyTenMinutes()->withoutOverlapping();
     }
 
     /**

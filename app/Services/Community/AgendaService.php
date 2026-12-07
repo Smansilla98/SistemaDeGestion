@@ -8,6 +8,7 @@ use App\Models\AgendaNotice;
 use App\Models\Event;
 use App\Models\EventStage;
 use App\Models\OrderCycle;
+use App\Models\RadioSlot;
 use App\Models\RecurringActivity;
 use App\Models\User;
 use App\Models\WorkshopEnrollment;
@@ -27,7 +28,7 @@ final class AgendaService
 
     /** Tipos de ítem de la agenda, para filtrar. */
     public const TYPES = ['Clase' => 'Clases', 'Evento' => 'Eventos', 'Etapa' => 'Etapas de eventos', 'Actividad' => 'Actividades recurrentes',
-        'Entrega' => 'Entregas', 'Aviso' => 'Avisos y fechas especiales'];
+        'Entrega' => 'Entregas', 'Aviso' => 'Avisos y fechas especiales', 'Emisión' => 'Emisiones de Conur TV'];
 
     /**
      * @param  array{types?: list<string>, category_id?: int|null}  $filters
@@ -52,6 +53,11 @@ final class AgendaService
      */
     private function collect(User $user, int $restaurantId, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
+        // Operador de radio: sólo sus emisiones y los avisos del local (no talleres ni eventos).
+        if ($user->role === User::ROLE_OPERADOR_RADIO) {
+            return $this->emisiones($restaurantId, $from, $to, $user)->merge($this->avisos($restaurantId, $from, $to));
+        }
+
         $items = collect();
         $cat = fn ($model) => ['category_id' => $model?->activity_category_id !== null ? (int) $model->activity_category_id : null,
             'category' => $model?->category?->name, 'color' => $model?->category?->color];
@@ -104,6 +110,46 @@ final class AgendaService
             $items->push(['date' => $c->delivery_on->toDateString(), 'time' => null, 'kind' => 'Entrega',
                 'title' => "Entrega de pedidos: {$c->name}", 'detail' => null, 'url' => $personal ? null : route('market.cycles.show', $c), 'cancelled' => false, 'type' => 'Entrega'] + $cat(null));
         }
+
+        $items = $items->merge($this->avisos($restaurantId, $from, $to));
+
+        // Emisiones de Conur TV: el operador general (y el resto del equipo) ve todas; alumnos y profesores no.
+        if (! $personal) {
+            $items = $items->merge($this->emisiones($restaurantId, $from, $to, null));
+        }
+
+        return $items;
+    }
+
+    /**
+     * Emisiones de Conur TV en el rango. Con $operador, sólo las que tiene asignadas.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function emisiones(int $restaurantId, CarbonImmutable $from, CarbonImmutable $to, ?User $operador): Collection
+    {
+        $consulta = RadioSlot::query()->with(['program', 'operators'])->where('restaurant_id', $restaurantId)
+            ->whereBetween('starts_at', [$from->startOfDay(), $to->endOfDay()]);
+        if ($operador !== null) {
+            $consulta->whereHas('operators', fn ($q) => $q->where('user_id', $operador->id));
+        }
+
+        return $consulta->get()->map(fn (RadioSlot $e) => [
+            'date' => $e->starts_at->toDateString(), 'time' => $e->starts_at->format('H:i'), 'kind' => 'Emisión',
+            'title' => 'Conur TV · '.$e->program->name,
+            'detail' => $e->operators->pluck('name')->implode(', ') ?: null,
+            'url' => route('radio.index', ['desde' => $e->starts_at->toDateString()]),
+            'cancelled' => $e->status === RadioSlot::CANCELADO, 'type' => 'Emisión',
+            'category_id' => null, 'category' => null, 'color' => null,
+        ]);
+    }
+
+    /** @return Collection<int, array<string, mixed>> */
+    private function avisos(int $restaurantId, CarbonImmutable $from, CarbonImmutable $to): Collection
+    {
+        $items = collect();
+        $cat = fn ($model) => ['category_id' => $model?->activity_category_id !== null ? (int) $model->activity_category_id : null,
+            'category' => $model?->category?->name, 'color' => $model?->category?->color];
 
         $notices = AgendaNotice::query()->with('category')->where('restaurant_id', $restaurantId)
             ->where('date', '<=', $to->toDateString())

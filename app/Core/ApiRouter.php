@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminExtrasOpsController;
 use App\Http\Controllers\Api\AuthJwtController;
 use App\Http\Controllers\Api\CashOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
+use App\Http\Controllers\Api\RadioOpsController;
 use App\Http\Controllers\Api\QuickSaleOpsController;
 use App\Http\Controllers\Api\CatalogOpsController;
 use App\Http\Controllers\Api\CategoryOpsController;
@@ -168,6 +169,9 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'reports/staff/export', 'action' => [AdminExtrasOpsController::class, 'exportStaffExcel'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             // Espacio cultural: agenda, talleres y asistencia (módulo «workshops»).
             ['methods' => ['GET'], 'uri' => 'agenda', 'action' => [CommunityOpsController::class, 'agenda'], 'middleware' => array_merge($jwt, ['permission:agenda.read'])],
+            ['methods' => ['GET'], 'uri' => 'radio/mi-agenda', 'action' => [RadioOpsController::class, 'agenda'], 'middleware' => array_merge($jwt, ['permission:radio.view'])],
+            ['methods' => ['GET'], 'uri' => 'radio/avisos', 'action' => [RadioOpsController::class, 'avisos'], 'middleware' => array_merge($jwt, ['permission:radio.view'])],
+            ['methods' => ['POST'], 'uri' => 'radio/avisos/{id}/leer', 'action' => [RadioOpsController::class, 'leerAviso'], 'middleware' => array_merge($jwt, ['permission:radio.view'])],
             ['methods' => ['GET'], 'uri' => 'workshops', 'action' => [CommunityOpsController::class, 'workshops'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['GET'], 'uri' => 'workshops/{id}', 'action' => [CommunityOpsController::class, 'workshop'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['GET'], 'uri' => 'workshops/{id}/sessions/{session}/attendance', 'action' => [CommunityOpsController::class, 'attendance'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],

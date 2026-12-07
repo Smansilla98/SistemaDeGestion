@@ -13,9 +13,9 @@ class RadioSlot extends Model
 
     public const CANCELADO = 'CANCELADO';
 
-    protected $fillable = ['restaurant_id', 'radio_program_id', 'starts_at', 'ends_at', 'requires_studio', 'status', 'notes', 'created_by'];
+    protected $fillable = ['restaurant_id', 'radio_program_id', 'starts_at', 'ends_at', 'requires_studio', 'status', 'notes', 'created_by', 'triggers'];
 
-    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'requires_studio' => 'boolean'];
+    protected $casts = ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'requires_studio' => 'boolean', 'triggers' => 'array'];
 
     /** @return BelongsTo<RadioProgram, $this> */
     public function program(): BelongsTo

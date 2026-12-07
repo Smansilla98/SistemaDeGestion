@@ -36,6 +36,7 @@ final class Notifier
         'pagos' => 'Recordatorios de pagos',
         'documentos' => 'Documentos nuevos',
         'difusion' => 'Comunicaciones y novedades',
+        'radio' => 'Conur TV: emisiones, cambios y recordatorios',
     ];
 
     /**

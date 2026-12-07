@@ -609,6 +609,11 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/', [$r, 'index'])->name('index');
         Route::post('/emisiones', [$r, 'storeSlot'])->name('slots.store');
         Route::post('/emisiones/{slot}/cancelar', [$r, 'cancelSlot'])->name('slots.cancel');
+        Route::get('/emisiones/{slot}/editar', [$r, 'editSlot'])->name('slots.edit');
+        Route::put('/emisiones/{slot}', [$r, 'updateSlot'])->name('slots.update');
+        Route::post('/avisos/{aviso}/enviado', [$r, 'marcarWhatsappEnviado'])->name('avisos.enviado');
+        Route::get('/configuracion', [\App\Http\Controllers\Radio\RadioConfigController::class, 'edit'])->name('configuracion');
+        Route::put('/configuracion', [\App\Http\Controllers\Radio\RadioConfigController::class, 'update'])->name('configuracion.update');
         Route::get('/generar', [$r, 'generarForm'])->name('generar');
         Route::post('/generar/previsualizar', [$r, 'previsualizar'])->name('generar.previsualizar');
         Route::post('/generar', [$r, 'aplicarGeneracion'])->name('generar.aplicar');

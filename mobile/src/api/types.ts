@@ -622,3 +622,33 @@ export type QuickSaleResult = {
   total_paid: number;
   change: number;
 };
+
+/** Emisión de Conur TV asignada al operador logueado (GET /radio/mi-agenda). */
+export type RadioAgendaEmision = {
+  id: number;
+  date: string;
+  start: string;
+  end: string;
+  program: string;
+  host: string | null;
+  status: string;
+  cancelled: boolean;
+  operators: string[];
+  notes: string | null;
+};
+
+export type RadioAgendaPayload = {
+  operador: { id: number; name: string } | null;
+  emisiones: RadioAgendaEmision[];
+};
+
+/** Aviso a un operador (push + bandeja). */
+export type RadioAviso = {
+  id: number;
+  title: string;
+  message: string;
+  url: string | null;
+  trigger: string;
+  read: boolean;
+  created_at: string | null;
+};

@@ -11,6 +11,16 @@
         <form method="POST" action="{{ route('radio.operadores.update', $operador) }}" class="d-grid gap-2">@csrf @method('PUT')
             <input name="name" class="form-control" value="{{ old('name', $operador->name) }}" required maxlength="150">
             <input name="phone" class="form-control" value="{{ old('phone', $operador->phone) }}" maxlength="40" placeholder="Teléfono">
+            <div>
+                <label class="form-label small">Cuenta de la app</label>
+                <select name="user_id" class="form-select">
+                    <option value="">Sin cuenta (sólo recibe WhatsApp)</option>
+                    @foreach($usuarios as $u)
+                        <option value="{{ $u->id }}" @selected(old('user_id', $operador->user_id) == $u->id)>{{ $u->name }} ({{ $u->username }})</option>
+                    @endforeach
+                </select>
+                <div class="form-text text-white-50">El teléfono se usa para los WhatsApp: con código de área, ej. 11 5555-4444.</div>
+            </div>
             <textarea name="notes" class="form-control" rows="2" placeholder="Notas">{{ old('notes', $operador->notes) }}</textarea>
             <div class="form-check"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" @checked($operador->is_active)>
                 <label class="form-check-label" for="act">Activo</label></div>

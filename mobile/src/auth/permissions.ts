@@ -101,6 +101,8 @@ const TAB_HREF: Record<TabKey, Href> = {
 /** Primera pantalla usable según rol y módulos licenciados. */
 export function homeHrefForRole(user: ApiUser | null | undefined): Href {
   const role = user?.role ?? '';
+  // El operador de Conur TV sólo necesita su agenda de emisiones y sus avisos.
+  if (role === 'OPERADOR_RADIO') return '/radio' as Href;
   const order: TabKey[] =
     role === 'COCINA'
       ? ['cocina', 'pedidos', 'dashboard']

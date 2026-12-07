@@ -50,6 +50,9 @@ class User extends Authenticatable
 
     const ROLE_INVENTARIO = 'INVENTARIO';
 
+    /** Operador de Conur TV: cuenta propia en la app para ver sus emisiones y avisos. */
+    const ROLE_OPERADOR_RADIO = 'OPERADOR_RADIO';
+
     /**
      * Sucursal activa en esta request (no se persiste). Ver useRestaurant().
      */
@@ -176,6 +179,7 @@ class User extends Authenticatable
             self::ROLE_COORDINADOR => 'Coordinador', self::ROLE_PROFESOR => 'Profesor', self::ROLE_ALUMNO => 'Alumno',
             self::ROLE_EMPRENDEDOR => 'Emprendedor', self::ROLE_ARTISTA => 'Artista',
             self::ROLE_MARKETING => 'Responsable de marketing', self::ROLE_INVENTARIO => 'Responsable de inventario',
+            self::ROLE_OPERADOR_RADIO => 'Operador de radio',
         ];
     }
 

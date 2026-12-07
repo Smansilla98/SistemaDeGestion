@@ -120,6 +120,7 @@ export default function RootLayout() {
                 <Stack.Screen name="forms/new" />
                 <Stack.Screen name="forms/[id]" />
                 <Stack.Screen name="quick-sale" />
+                <Stack.Screen name="radio/index" />
                 <Stack.Screen name="products/index" />
                 <Stack.Screen name="products/new" />
                 <Stack.Screen name="products/[id]" />

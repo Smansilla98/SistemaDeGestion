@@ -154,6 +154,9 @@ return [
             'dashboard.view' => true, 'market.view' => true, 'agenda.view' => true,
             'documents.view' => true, 'messages.send' => true,
         ],
+        'OPERADOR_RADIO' => [
+            'dashboard.view' => true, 'agenda.view' => true, 'radio.view' => true, 'messages.send' => false,
+        ],
         'ARTISTA' => [
             'dashboard.view' => true, 'agenda.view' => true, 'events.view' => true, 'documents.view' => true, 'messages.send' => true,
         ],

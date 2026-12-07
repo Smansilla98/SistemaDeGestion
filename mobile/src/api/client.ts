@@ -911,6 +911,13 @@ export const api = {
 
   deleteForm: (id: number) => apiRequest(`/forms/${id}`, { method: 'DELETE' }),
 
+  // Conur TV: agenda del operador y sus avisos
+  radioAgenda: () => apiRequest<import('./types').RadioAgendaPayload>('/radio/mi-agenda'),
+
+  radioAvisos: () => apiRequest<import('./types').RadioAviso[]>('/radio/avisos').then((d) => asList<import('./types').RadioAviso>(d)),
+
+  radioLeerAviso: (id: number) => apiRequest(`/radio/avisos/${id}/leer`, { method: 'POST' }),
+
   // Ventas rápidas (consumo inmediato, cobradas en el acto)
   quickOrders: () => apiRequest<import('./types').QuickOrdersPayload>('/quick-orders'),
 
