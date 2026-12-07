@@ -61,3 +61,21 @@ it('el layout incluye la marcación de aria-current y el cierre con Escape del m
         ->assertSee("querySelectorAll('.sb-link.active')", false)
         ->assertSee("event.key === 'Escape'", false);
 });
+
+it('el layout no usa clases nova-* eliminadas y cierra el menú móvil desde los enlaces reales', function () {
+    $this->actingAs($this->admin)->get(route('stock.index'))->assertOk()
+        ->assertDontSee('nova-sidebar', false)
+        ->assertDontSee('nova-header', false)
+        ->assertDontSee('nova-nav-item', false);
+
+    $layout = file_get_contents(resource_path('views/layouts/app.blade.php'));
+    expect($layout)->toContain("querySelectorAll('#novaSidebar .sb-link')")
+        ->and($layout)->not->toContain('nova-nav-item');
+});
+
+it('la impresión del recibo oculta el menú y la barra superior con las clases vigentes', function () {
+    $receipt = file_get_contents(resource_path('views/tables/consolidated-receipt.blade.php'));
+    expect($receipt)->toContain('.sidebar,')
+        ->and($receipt)->toContain('.topbar,')
+        ->and($receipt)->not->toContain('.nova-sidebar');
+});

@@ -727,50 +727,8 @@
             }
         }
 
-        function toggleUserMenu() {
-            const menu = document.getElementById('userDropdownMenu');
-            const icon = document.getElementById('userMenuIcon');
-            menu.classList.toggle('show');
-            icon.classList.toggle('bi-chevron-up');
-            icon.classList.toggle('bi-chevron-down');
-        }
-
-        function toggleHeaderMenu() {
-            const menu = document.getElementById('headerDropdownMenu');
-            menu.classList.toggle('show');
-        }
-
-        function toggleNavGroup(groupId) {
-            const items = document.getElementById(groupId + '-items');
-            const icon = document.getElementById(groupId + '-icon');
-            const header = icon.closest('.nova-nav-group-header');
-            
-            if (items && icon && header) {
-                items.classList.toggle('show');
-                header.classList.toggle('active');
-                icon.classList.toggle('bi-chevron-down');
-                icon.classList.toggle('bi-chevron-up');
-            }
-        }
-
-        // Cerrar menús al hacer clic fuera
-        document.addEventListener('click', function(event) {
-            const userMenu = document.getElementById('userDropdownMenu');
-            const headerMenu = document.getElementById('headerDropdownMenu');
-            const userMenuButton = event.target.closest('.nova-user-menu');
-            const headerMenuButton = event.target.closest('.nova-header-dropdown-toggle');
-
-            if (userMenu && !userMenuButton && !userMenu.contains(event.target)) {
-                userMenu.classList.remove('show');
-            }
-
-            if (headerMenu && !headerMenuButton && !headerMenu.contains(event.target)) {
-                headerMenu.classList.remove('show');
-            }
-        });
-
         // Cerrar sidebar en móvil al hacer clic en un enlace
-        document.querySelectorAll('.nova-sidebar .nova-nav-item, .nova-sidebar .nova-nav-subitem').forEach(item => {
+        document.querySelectorAll('#novaSidebar .sb-link').forEach(item => {
             item.addEventListener('click', function() {
                 if (window.matchMedia('(max-width: 768px)').matches && document.getElementById('novaSidebar').classList.contains('show')) {
                     setTimeout(toggleSidebar, 150);

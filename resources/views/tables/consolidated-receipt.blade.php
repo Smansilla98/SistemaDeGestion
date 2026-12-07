@@ -325,8 +325,9 @@
 @push('styles')
 <style>
 @media print {
-    .nova-sidebar,
-    .nova-header,
+    .sidebar,
+    .topbar,
+    .nova-overlay,
     .btn,
     nav {
         display: none !important;

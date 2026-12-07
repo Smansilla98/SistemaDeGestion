@@ -4,8 +4,6 @@
 @import 'conurbania.css';
 @import 'components/theme-fallbacks.css';
 @import 'components/layout-base.css';
-@import 'components/sidebar.css';
-@import 'components/topbar.css';
 @import 'components/mosaic-ui.css';
 @import 'components/overlay.css';
 @import 'components/layout-responsive.css';
