@@ -22,24 +22,6 @@
     to { opacity: 1; }
 }
 
-/* Scrollbar personalizado */
-.nova-sidebar::-webkit-scrollbar {
-    width: 8px;
-}
-
-.nova-sidebar::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.nova-sidebar::-webkit-scrollbar-thumb {
-    background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary));
-    border-radius: 4px;
-}
-
-.nova-sidebar::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(135deg, var(--conurbania-secondary), var(--conurbania-primary));
-}
-
 /* Modal Mosaic Style */
 .modal-content {
     border-radius: 20px;
