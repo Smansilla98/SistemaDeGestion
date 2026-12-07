@@ -1,8 +1,12 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Href } from 'expo-router';
 import { api, ApiError } from '../../src/api/client';
+import type { ProductVariant } from '../../src/api/types';
+import { useAuth } from '../../src/auth/AuthContext';
+import { hasPermission } from '../../src/auth/permissions';
 import { colors, space } from '../../src/theme';
 import {
   AppText,
@@ -26,6 +30,72 @@ export default function EditProductScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const canWrite = hasPermission(user, 'products.write');
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [varName, setVarName] = useState('');
+  const [varPrice, setVarPrice] = useState('');
+  const [varKind, setVarKind] = useState<'VARIANT' | 'EXTRA'>('VARIANT');
+  const [duplicating, setDuplicating] = useState(false);
+
+  const duplicate = () => {
+    if (!id) return;
+    Alert.alert('Duplicar producto', 'Se crea una copia para revisar nombre y precio. ¿Continuar?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Duplicar',
+        onPress: () =>
+          void (async () => {
+            setDuplicating(true);
+            try {
+              const copia = await api.duplicateProduct(Number(id));
+              router.replace(`/products/${copia.id}` as Href);
+            } catch (e) {
+              setError(e instanceof ApiError ? e.message : 'No se pudo duplicar');
+            } finally {
+              setDuplicating(false);
+            }
+          })(),
+      },
+    ]);
+  };
+
+  const addVariant = async () => {
+    if (!id || !varName.trim()) return;
+    const value = Number(varPrice);
+    if (Number.isNaN(value) || value < 0) {
+      setError('Precio de la variante no válido');
+      return;
+    }
+    try {
+      await api.addVariant(Number(id), { name: varName.trim(), kind: varKind, price: value });
+      setVarName('');
+      setVarPrice('');
+      const product = await api.product(Number(id));
+      setVariants(product.variants ?? []);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo agregar la variante');
+    }
+  };
+
+  const removeVariant = (v: ProductVariant) => {
+    Alert.alert('Quitar variante', `¿Quitar «${v.name}»? Si ya tuvo ventas se desactiva.`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Quitar',
+        style: 'destructive',
+        onPress: () =>
+          void (async () => {
+            try {
+              await api.removeVariant(Number(id), v.id);
+              setVariants((cur) => cur.filter((x) => x.id !== v.id));
+            } catch (e) {
+              setError(e instanceof ApiError ? e.message : 'No se pudo quitar la variante');
+            }
+          })(),
+      },
+    ]);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -42,6 +112,7 @@ export default function EditProductScreen() {
           setHasStock(product.has_stock !== false);
           setStockMin(String(product.stock_minimum ?? 0));
           setIsActive(product.is_active !== false);
+          setVariants(product.variants ?? []);
         } catch (e) {
           setError(e instanceof ApiError ? e.message : 'Error al cargar');
         } finally {
@@ -136,6 +207,25 @@ export default function EditProductScreen() {
           loading={busy}
           onPress={() => void submit()}
         />
+        {canWrite ? (
+          <PrimaryButton title="Duplicar producto" variant="outline" icon="copy-outline" loading={duplicating} onPress={duplicate} />
+        ) : null}
+        {canWrite ? (
+          <>
+            <SectionLabel>Variantes y extras</SectionLabel>
+            {variants.length === 0 ? (
+              <AppText style={{ color: colors.gray500 }}>Sin variantes. Las variantes definen el precio (ej. sabores).</AppText>
+            ) : null}
+            {variants.map((v) => (
+              <PrimaryButton key={v.id} title={`${v.name} · $${Number(v.price).toFixed(0)} · quitar`} variant="ghost" onPress={() => removeVariant(v)} />
+            ))}
+            <Field label="Nombre de la variante" value={varName} onChangeText={setVarName} />
+            <Field label="Precio" keyboardType="decimal-pad" value={varPrice} onChangeText={setVarPrice} />
+            <Chip label="Variante" selected={varKind === 'VARIANT'} onPress={() => setVarKind('VARIANT')} />
+            <Chip label="Extra" selected={varKind === 'EXTRA'} onPress={() => setVarKind('EXTRA')} />
+            <PrimaryButton title="Agregar variante" variant="outline" onPress={() => void addVariant()} />
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );

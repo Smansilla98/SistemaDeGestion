@@ -91,6 +91,15 @@ export type ProductRow = {
   variants?: ProductVariant[];
 };
 
+export type PricingRow = {
+  id: number;
+  name: string;
+  category: string | null;
+  cost_price: number | null;
+  price: number;
+  profit_margin: number | null;
+};
+
 export type ProductVariant = {
   id: number;
   name: string;

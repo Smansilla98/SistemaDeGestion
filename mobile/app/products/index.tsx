@@ -127,6 +127,14 @@ export default function ProductsScreen() {
         <PrimaryButton title="Volver" variant="ghost" onPress={() => router.back()} />
         {canWrite ? (
           <PrimaryButton
+            title="Precios"
+            variant="outline"
+            icon="pricetags-outline"
+            onPress={() => router.push('/products/pricing' as Href)}
+          />
+        ) : null}
+        {canWrite ? (
+          <PrimaryButton
             title="Nuevo"
             icon="add"
             onPress={() => router.push('/products/new' as Href)}

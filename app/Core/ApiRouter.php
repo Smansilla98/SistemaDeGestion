@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\StockOpsController;
 use App\Http\Controllers\Api\TableOpsController;
 use App\Http\Controllers\Api\ContactOpsController;
+use App\Http\Controllers\Api\ProductExtrasOpsController;
 use App\Http\Controllers\Api\UserController;
 
 /**
@@ -41,9 +42,16 @@ final class ApiRouter
 
         return [
             ['methods' => ['GET'], 'uri' => 'products', 'action' => [ProductController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:products.read'])],
+            ['methods' => ['GET'], 'uri' => 'products/bulk-pricing', 'action' => [ProductExtrasOpsController::class, 'bulkPricingIndex'], 'middleware' => array_merge($jwt, ['permission:products.read'])],
+            ['methods' => ['PUT'], 'uri' => 'products/bulk-pricing', 'action' => [ProductExtrasOpsController::class, 'bulkPricingUpdate'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
             ['methods' => ['GET'], 'uri' => 'products/{id}', 'action' => [ProductController::class, 'show'], 'middleware' => array_merge($jwt, ['permission:products.read'])],
             ['methods' => ['POST'], 'uri' => 'products', 'action' => [ProductController::class, 'store'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'products/{id}', 'action' => [ProductController::class, 'update'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
+            ['methods' => ['POST'], 'uri' => 'products/{id}/duplicate', 'action' => [ProductExtrasOpsController::class, 'duplicate'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
+            ['methods' => ['POST'], 'uri' => 'products/{id}/variants', 'action' => [ProductExtrasOpsController::class, 'storeVariant'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
+            ['methods' => ['DELETE'], 'uri' => 'products/{id}/variants/{modifier}', 'action' => [ProductExtrasOpsController::class, 'destroyVariant'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
+            ['methods' => ['POST'], 'uri' => 'products/{id}/ingredients', 'action' => [ProductExtrasOpsController::class, 'storeIngredient'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
+            ['methods' => ['DELETE'], 'uri' => 'products/{id}/ingredients/{ingredient}', 'action' => [ProductExtrasOpsController::class, 'destroyIngredient'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
             ['methods' => ['DELETE'], 'uri' => 'products/{id}', 'action' => [ProductController::class, 'destroy'], 'middleware' => array_merge($jwt, ['permission:products.write'])],
 
             ['methods' => ['GET'], 'uri' => 'orders', 'action' => [OrderController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:orders.read'])],

@@ -20,6 +20,7 @@ import type {
   SalesReport,
   StaffReport,
   ContactInput,
+  PricingRow,
   ContactRow,
   StockConteoRow,
   TableCierre,
@@ -330,6 +331,31 @@ export const api = {
     }),
 
   deleteProduct: (id: number) => apiRequest(`/products/${id}`, { method: 'DELETE' }),
+
+  /** Crea una copia del producto (la web la deja para revisar nombre y precio). */
+  duplicateProduct: (id: number) => apiRequest<ProductRow>(`/products/${id}/duplicate`, { method: 'POST' }),
+
+  /** Matriz de precios: productos vendibles con costo, precio y margen. */
+  bulkPricing: () =>
+    apiRequest<{ rows: PricingRow[] }>('/products/bulk-pricing'),
+
+  saveBulkPricing: (items: { id: number; price: number; cost_price?: number | null; pricing_source?: 'sale' | 'margin' }[]) =>
+    apiRequest<{ updated: number }>('/products/bulk-pricing', {
+      method: 'PUT',
+      body: JSON.stringify({ items }),
+    }),
+
+  addVariant: (productId: number, body: { name: string; kind: 'VARIANT' | 'EXTRA'; price: number }) =>
+    apiRequest(`/products/${productId}/variants`, { method: 'POST', body: JSON.stringify(body) }),
+
+  removeVariant: (productId: number, modifierId: number) =>
+    apiRequest(`/products/${productId}/variants/${modifierId}`, { method: 'DELETE' }),
+
+  addIngredient: (productId: number, body: { ingredient_id: number; quantity: number }) =>
+    apiRequest(`/products/${productId}/ingredients`, { method: 'POST', body: JSON.stringify({ ...body, mode: 'quantity' }) }),
+
+  removeIngredient: (productId: number, ingredientId: number) =>
+    apiRequest(`/products/${productId}/ingredients/${ingredientId}`, { method: 'DELETE' }),
 
   createOrder: (body: Record<string, unknown>) =>
     apiRequest<Record<string, unknown>>('/orders', {
