@@ -53,11 +53,6 @@ final class AgendaService
      */
     private function collect(User $user, int $restaurantId, CarbonImmutable $from, CarbonImmutable $to): Collection
     {
-        // Operador de radio: sólo sus emisiones y los avisos del local (no talleres ni eventos).
-        if ($user->role === User::ROLE_OPERADOR_RADIO) {
-            return $this->emisiones($restaurantId, $from, $to, $user)->merge($this->avisos($restaurantId, $from, $to));
-        }
-
         $items = collect();
         $cat = fn ($model) => ['category_id' => $model?->activity_category_id !== null ? (int) $model->activity_category_id : null,
             'category' => $model?->category?->name, 'color' => $model?->category?->color];

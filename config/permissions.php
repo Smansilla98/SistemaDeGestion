@@ -155,9 +155,11 @@ return [
             'dashboard.view' => true, 'market.view' => true, 'agenda.view' => true,
             'documents.view' => true, 'messages.send' => true,
         ],
-        // Sólo su panel de Conur TV: nada más del sistema.
+        // Admin de Conur TV: todo el módulo radio (programas, operadores, grilla, avisos) y ver el calendario.
+        // Ningún permiso de otros módulos: no puede accionar nada fuera de radio.
         'OPERADOR_RADIO' => [
-            'radio.panel' => true,
+            'radio.view' => true, 'radio.create' => true, 'radio.update' => true, 'radio.delete' => true,
+            'radio.panel' => true, 'agenda.view' => true,
         ],
         'ARTISTA' => [
             'dashboard.view' => true, 'agenda.view' => true, 'events.view' => true, 'documents.view' => true, 'messages.send' => true,

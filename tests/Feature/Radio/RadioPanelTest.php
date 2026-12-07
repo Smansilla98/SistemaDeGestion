@@ -53,20 +53,24 @@ function tokenPanelRadio(string $username): array
     return ['Authorization' => 'Bearer '.$token];
 }
 
-it('el operador tiene sólo radio.panel: nada más del sistema', function () {
+it('el operador de radio es admin de radio y ve el calendario, pero nada de otros módulos', function () {
     $svc = app(PermissionService::class);
 
     expect($svc->allowed($this->anaUser, 'radio.panel'))->toBeTrue()
-        ->and($svc->allowed($this->anaUser, 'radio.view'))->toBeFalse()
-        ->and($svc->allowed($this->anaUser, 'radio.update'))->toBeFalse()
-        ->and($svc->allowed($this->anaUser, 'dashboard.view'))->toBeFalse()
-        ->and($svc->allowed($this->anaUser, 'agenda.view'))->toBeFalse()
+        ->and($svc->allowed($this->anaUser, 'radio.view'))->toBeTrue()
+        ->and($svc->allowed($this->anaUser, 'radio.create'))->toBeTrue()
+        ->and($svc->allowed($this->anaUser, 'radio.update'))->toBeTrue()
+        ->and($svc->allowed($this->anaUser, 'radio.delete'))->toBeTrue()
+        ->and($svc->allowed($this->anaUser, 'agenda.view'))->toBeTrue()
+        ->and($svc->allowed($this->anaUser, 'agenda.create'))->toBeFalse()
+        ->and($svc->allowed($this->anaUser, 'workshops.view'))->toBeFalse()
+        ->and($svc->allowed($this->anaUser, 'contacts.view'))->toBeFalse()
         ->and($svc->allowed($this->anaUser, 'messages.send'))->toBeFalse()
         ->and($svc->allowed($this->anaUser, 'products.view'))->toBeFalse();
 
-    // La app recibe la misma lista: radio.panel sí, radio.view no.
     $claves = Capabilities::keysFor($this->anaUser);
-    expect($claves)->toContain('radio.panel')->not->toContain('radio.view')->not->toContain('contacts.read');
+    expect($claves)->toContain('radio.view', 'radio.panel', 'agenda.read')
+        ->not->toContain('contacts.read')->not->toContain('workshops.read')->not->toContain('products.read');
 });
 
 it('el panel muestra sus emisiones y el equipo, sin teléfonos de otros', function () {
@@ -84,12 +88,25 @@ it('el operador ve su panel en el inicio y en el menú', function () {
     $this->actingAs($this->anaUser)->get(route('radio.panel'))->assertOk()->assertSee('Mi panel Conur TV');
 });
 
-it('el operador no entra a la grilla, programas, operadores ni configuración', function () {
-    $this->actingAs($this->anaUser)->get(route('radio.index'))->assertForbidden();
-    $this->actingAs($this->anaUser)->get(route('radio.programas.index'))->assertForbidden();
-    $this->actingAs($this->anaUser)->get(route('radio.operadores.index'))->assertForbidden();
-    $this->actingAs($this->anaUser)->get(route('radio.configuracion'))->assertForbidden();
-    $this->actingAs($this->anaUser)->post(route('radio.slots.store'), [])->assertForbidden();
+it('el operador de radio opera todo el módulo, y otros módulos le dan 403', function () {
+    $this->actingAs($this->anaUser)->get(route('radio.index'))->assertOk();
+    $this->actingAs($this->anaUser)->get(route('radio.programas.index'))->assertOk();
+    $this->actingAs($this->anaUser)->get(route('radio.operadores.index'))->assertOk();
+    $this->actingAs($this->anaUser)->get(route('radio.configuracion'))->assertOk();
+    $this->actingAs($this->anaUser)->get(route('agenda.index'))->assertOk();
+
+    $this->actingAs($this->anaUser)->get(route('products.index'))->assertForbidden();
+    $this->actingAs($this->anaUser)->get(route('contacts.index'))->assertForbidden();
+    $this->actingAs($this->anaUser)->get(route('workshops.index'))->assertForbidden();
+});
+
+it('el operador de radio puede crear un programa', function () {
+    $this->actingAs($this->anaUser)->post(route('radio.programas.store'), [
+        'name' => 'Rock nacional', 'host' => 'Ana', 'duration_minutes' => 60, 'operators_needed' => 1,
+        'operator_ids' => [$this->ana->id], 'is_active' => 1,
+    ])->assertRedirect();
+
+    expect(RadioProgram::query()->where('restaurant_id', $this->org->id)->where('name', 'Rock nacional')->exists())->toBeTrue();
 });
 
 it('una cuenta sin operador vinculado ve el panel con aviso, sin datos', function () {

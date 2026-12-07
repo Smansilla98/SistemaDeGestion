@@ -74,15 +74,15 @@ it('la emisión entra al calendario mensual para el admin con el tipo Emisión',
         ->and($items[0]['time'])->toBe('18:00');
 });
 
-it('el alumno no ve las emisiones de radio; el operador ve sólo las suyas', function () {
+it('el alumno no ve las emisiones de radio; el operador de radio ve el calendario completo', function () {
     $alumno = orgUser($this->org, 'ALUMNO', ['username' => 'alumno_radio']);
     $desde = CarbonImmutable::now()->startOfMonth();
     $hasta = CarbonImmutable::now()->endOfMonth();
 
     expect(app(AgendaService::class)->between($alumno, $this->org->id, $desde, $hasta, ['types' => ['Emisión']])->flatten(1))->toBeEmpty();
 
-    // Luis no está en la emisión: no la ve. Ana sí.
-    expect(app(AgendaService::class)->between($this->luisUser, $this->org->id, $desde, $hasta, ['types' => ['Emisión']])->flatten(1))->toBeEmpty();
+    // El operador de radio es admin del módulo: ve todas las emisiones del calendario (sólo lectura).
+    expect(app(AgendaService::class)->between($this->luisUser, $this->org->id, $desde, $hasta, ['types' => ['Emisión']])->flatten(1))->toHaveCount(1);
     expect(app(AgendaService::class)->between($this->anaUser, $this->org->id, $desde, $hasta, ['types' => ['Emisión']])->flatten(1))->toHaveCount(1);
 });
 
