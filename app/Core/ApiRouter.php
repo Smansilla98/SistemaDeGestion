@@ -131,6 +131,8 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'stock', 'action' => [StockOpsController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:stock.read'])],
             ['methods' => ['GET'], 'uri' => 'stock/movements', 'action' => [StockOpsController::class, 'movements'], 'middleware' => array_merge($jwt, ['permission:stock.read'])],
             ['methods' => ['POST'], 'uri' => 'stock/movements', 'action' => [StockOpsController::class, 'storeMovement'], 'middleware' => array_merge($jwt, ['permission:stock.write'])],
+            ['methods' => ['GET'], 'uri' => 'stock/conteo', 'action' => [StockOpsController::class, 'conteoIndex'], 'middleware' => array_merge($jwt, ['permission:stock.write'])],
+            ['methods' => ['POST'], 'uri' => 'stock/conteo', 'action' => [StockOpsController::class, 'conteoStore'], 'middleware' => array_merge($jwt, ['permission:stock.write', 'idempotent'])],
             ['methods' => ['GET'], 'uri' => 'stock/reset', 'action' => [StockOpsController::class, 'resetPreview'], 'middleware' => array_merge($jwt, ['permission:stock.reset'])],
             ['methods' => ['POST'], 'uri' => 'stock/reset', 'action' => [StockOpsController::class, 'reset'], 'middleware' => array_merge($jwt, ['permission:stock.reset'])],
             ['methods' => ['GET'], 'uri' => 'stock/suppliers', 'action' => [StockOpsController::class, 'suppliers'], 'middleware' => array_merge($jwt, ['permission:stock.read'])],

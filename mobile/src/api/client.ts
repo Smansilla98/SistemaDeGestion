@@ -19,6 +19,7 @@ import type {
   TableSort,
   SalesReport,
   StaffReport,
+  StockConteoRow,
   TableCierre,
   TableCuenta,
   TableDetail,
@@ -451,6 +452,16 @@ export const api = {
     }>('/kitchen/board'),
 
   stockResetPreview: () => apiRequest<StockResetPreview>('/stock/reset'),
+
+  /** Conteo de inventario: productos con stock controlado y cantidad actual. */
+  stockConteo: () => apiRequest<{ rows: StockConteoRow[] }>('/stock/conteo'),
+
+  /** Aplica el conteo. Sólo ajusta los productos contados con diferencia. */
+  stockConteoSave: (contados: Record<number, number>, nota?: string) =>
+    apiRequest<{ ajustados: number }>('/stock/conteo', {
+      method: 'POST',
+      body: JSON.stringify({ contados, nota }),
+    }),
 
   stockReset: (body: {
     counts: Array<{ product_id: number; quantity: number }>;

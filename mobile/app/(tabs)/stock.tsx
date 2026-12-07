@@ -37,6 +37,7 @@ export default function StockScreen() {
   const router = useRouter();
   const canWrite = hasPermission(user, 'stock.write');
   const canReset = hasPermission(user, 'stock.reset');
+  const canCount = hasPermission(user, 'stock.write');
   const canMozoInsumo =
     hasPermission(user, 'stock_mozo.create') || hasPermission(user, 'stock.write');
   const isMozo = user?.role === 'MOZO';
@@ -182,6 +183,11 @@ export default function StockScreen() {
   return (
     <View style={styles.root}>
       <PageHeader title="Stock" subtitle="Consulta y movimientos" bi="box-seam" />
+      {canCount ? (
+        <View style={{ paddingHorizontal: space.md, paddingBottom: space.sm }}>
+          <PrimaryButton title="Conteo de inventario" variant="outline" icon="clipboard-outline" onPress={() => router.push('/stock/conteo' as Href)} />
+        </View>
+      ) : null}
       {canReset ? (
         <View style={{ paddingHorizontal: space.md, paddingBottom: space.sm }}>
           <PrimaryButton

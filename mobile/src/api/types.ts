@@ -151,6 +151,13 @@ export type OrderRow = {
   items?: OrderItem[];
 };
 
+export type StockConteoRow = {
+  id: number;
+  name: string;
+  category: string | null;
+  actual: number;
+};
+
 export type StockRow = {
   id: number;
   name: string;
