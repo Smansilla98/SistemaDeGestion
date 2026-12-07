@@ -142,6 +142,17 @@ class UserManual
                 ],
                 'sections' => ['ingreso', 'mi_agenda', 'documentos', 'mensajes', 'notificaciones'],
             ],
+            'OPERADOR_RADIO' => [
+                'label' => 'Operador/a de radio',
+                'icon' => 'bi-broadcast',
+                'summary' => 'Ves tus emisiones de Conur TV y los avisos que te llegan por la app y por WhatsApp.',
+                'day' => [
+                    'En el Inicio ves tus próximas emisiones: día, horario, programa y compañeros de turno.',
+                    'Si te asignan, cambian o cancelan una emisión, te llega un aviso (push y bandeja).',
+                    'Los avisos por WhatsApp te llegan como mensaje del operador general.',
+                ],
+                'sections' => ['ingreso', 'agenda', 'notificaciones'],
+            ],
             'EMPRENDEDOR' => [
                 'label' => 'Emprendedor/a',
                 'icon' => 'bi-shop',
