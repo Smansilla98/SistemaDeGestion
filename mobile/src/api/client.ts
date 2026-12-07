@@ -19,6 +19,8 @@ import type {
   TableSort,
   SalesReport,
   StaffReport,
+  ContactInput,
+  ContactRow,
   StockConteoRow,
   TableCierre,
   TableCuenta,
@@ -452,6 +454,28 @@ export const api = {
     }>('/kitchen/board'),
 
   stockResetPreview: () => apiRequest<StockResetPreview>('/stock/reset'),
+
+  /** Contactos de la organización (búsqueda por nombre, alias, email o teléfono). */
+  contacts: (opts?: { q?: string; kind?: string; page?: number }) => {
+    const p = new URLSearchParams();
+    if (opts?.q) p.set('q', opts.q);
+    if (opts?.kind) p.set('kind', opts.kind);
+    if (opts?.page) p.set('page', String(opts.page));
+    const qs = p.toString();
+    return apiRequest<{ data: ContactRow[]; meta: { current_page: number; last_page: number; total: number } }>(
+      `/contacts${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  contact: (id: number) => apiRequest<ContactRow>(`/contacts/${id}`),
+
+  saveContact: (id: number | null, body: Partial<ContactInput> & { name: string; kind: string }) =>
+    apiRequest<ContactRow>(id ? `/contacts/${id}` : '/contacts', {
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  deleteContact: (id: number) => apiRequest(`/contacts/${id}`, { method: 'DELETE' }),
 
   /** Conteo de inventario: productos con stock controlado y cantidad actual. */
   stockConteo: () => apiRequest<{ rows: StockConteoRow[] }>('/stock/conteo'),

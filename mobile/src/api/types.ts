@@ -151,6 +151,25 @@ export type OrderRow = {
   items?: OrderItem[];
 };
 
+export type ContactRow = {
+  id: number;
+  name: string;
+  alias: string | null;
+  kind: string;
+  kind_label: string;
+  email: string | null;
+  phone: string | null;
+  document: string | null;
+  birth_date: string | null;
+  notes: string | null;
+  accepts_marketing: boolean;
+  is_active: boolean;
+  tags: string[];
+  groups: { id: number; name: string }[];
+};
+
+export type ContactInput = Omit<ContactRow, 'id' | 'kind_label' | 'groups'> & { group_ids?: number[] };
+
 export type StockConteoRow = {
   id: number;
   name: string;

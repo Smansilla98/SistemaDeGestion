@@ -113,7 +113,7 @@ return [
         'offered' => false,
         'default' => false,
         'web' => ['contacts.', 'contact-groups.', 'campaigns.', 'forms.'],
-        'api' => [],
+        'api' => ['contacts'],
     ],
     'market' => [
         'community' => true,

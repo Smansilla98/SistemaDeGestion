@@ -56,6 +56,13 @@ export default function AdminHubScreen() {
       show: hasModule(user, 'catalog') && (hasPermission(user, 'catalog.read') || hasPermission(user, 'catalog.write')),
     },
     {
+      title: 'Contactos',
+      subtitle: 'Alumnos, artistas, proveedores y difusión',
+      href: '/contacts' as Href,
+      icon: 'people-outline',
+      show: hasModule(user, 'contacts') && hasPermission(user, 'contacts.read'),
+    },
+    {
       title: 'Clientes',
       subtitle: 'Agenda de clientes',
       href: '/admin/clients' as Href,

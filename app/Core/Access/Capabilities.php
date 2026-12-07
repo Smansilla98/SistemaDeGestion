@@ -79,6 +79,10 @@ final class Capabilities
         'devices.write' => ['todos' => true],
 
         // Comunidad: configurable desde Admin > Permisos, igual que en la web.
+        'contacts.read' => ['perm' => 'contacts.view'],
+        'contacts.write' => ['perm' => 'contacts.create'],
+        'contacts.update' => ['perm' => 'contacts.update'],
+        'contacts.delete' => ['perm' => 'contacts.delete'],
         'clients.read' => ['perm' => 'contacts.view'],
         'clients.write' => ['perm' => 'contacts.create'],
         'events.read' => ['perm' => 'events.view'],
