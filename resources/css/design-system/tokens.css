@@ -1,0 +1,69 @@
+/*
+ * Design tokens de Conurbania.
+ * La marca NO se define acá: el layout inyecta --conurbania-* por restaurante (Branding::palette),
+ * y los tokens --ds-* la referencian. Así cada local conserva sus colores sin tocar PHP.
+ *
+ * Breakpoints (no pueden usarse como variables en @media):
+ *   640px móvil grande · 768px tablet · 1024px notebook · 1280px escritorio
+ */
+:root {
+    /* Marca */
+    --ds-brand: var(--conurbania-primary, #4e8d99);
+    --ds-brand-strong: var(--conurbania-secondary, #2a5c68);
+    --ds-accent: var(--conurbania-accent, #c94a2d);
+
+    /* Neutros */
+    --ds-ink: #1a2326;
+    --ds-ink-muted: #5f6b70;
+    --ds-ink-faint: #8a9499;
+    --ds-canvas: #f4f6f7;
+    --ds-surface: #ffffff;
+    --ds-border: #dfe3e5;
+    --ds-border-strong: #c7cdd1;
+
+    /* Estados semánticos */
+    --ds-success: #1e7a52;
+    --ds-success-soft: #e5f3eb;
+    --ds-warning: #a86a12;
+    --ds-warning-soft: #fcf1de;
+    --ds-danger: #b53a2c;
+    --ds-danger-soft: #fae9e6;
+    --ds-info: #2b6395;
+    --ds-info-soft: #e6eff8;
+
+    /* Tipografía */
+    --ds-font: var(--font, 'Outfit', system-ui, sans-serif);
+    --ds-font-mono: 'DM Mono', ui-monospace, monospace;
+    --ds-text-xs: 0.75rem;
+    --ds-text-sm: 0.8125rem;
+    --ds-text-base: 0.9375rem;
+    --ds-text-md: 1rem;
+    --ds-text-lg: 1.125rem;
+    --ds-text-xl: 1.375rem;
+    --ds-text-2xl: 1.75rem;
+    --ds-leading: 1.5;
+
+    /* Espaciado: escala de 4px */
+    --ds-space-1: 0.25rem;
+    --ds-space-2: 0.5rem;
+    --ds-space-3: 0.75rem;
+    --ds-space-4: 1rem;
+    --ds-space-5: 1.25rem;
+    --ds-space-6: 1.5rem;
+    --ds-space-8: 2rem;
+    --ds-space-10: 2.5rem;
+    --ds-space-12: 3rem;
+
+    /* Radios, sombras, movimiento, foco */
+    --ds-radius-sm: 0.375rem;
+    --ds-radius: 0.625rem;
+    --ds-radius-lg: 0.875rem;
+    --ds-radius-pill: 999px;
+    --ds-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+    --ds-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+    --ds-motion: 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ds-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-brand) 35%, transparent);
+
+    /* Área táctil mínima para uso operativo (mesas, pedidos, cocina) */
+    --ds-touch-min: 44px;
+}

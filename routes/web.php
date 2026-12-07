@@ -91,6 +91,9 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
+// Sesión en JSON para las islas React: sólo `auth` (sin entry.choice, que redirige a HTML).
+Route::middleware('auth')->get('/json/sesion', \App\Http\Controllers\Web\SessionJsonController::class)->name('json.session');
+
 Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->group(function () {
 
     // Puente de impresión: la app pide, la web del equipo con la impresora imprime.

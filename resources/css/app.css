@@ -1,4 +1,6 @@
 /* Estilos personalizados - Bootstrap 5 como base + Conurbania tokens */
+@import 'design-system/tokens.css';
+@import 'design-system/components.css';
 @import 'conurbania.css';
 @import 'components/theme-fallbacks.css';
 @import 'components/layout-base.css';
