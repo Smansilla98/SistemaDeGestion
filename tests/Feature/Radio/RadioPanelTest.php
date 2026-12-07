@@ -166,5 +166,9 @@ it('sin licencia de Conur TV en el local, /dashboard no entra en bucle con el op
     $settings = (array) ($this->org->fresh()->settings ?? []);
     $this->org->update(['settings' => array_merge($settings, ['licensed_modules' => ['radio' => false]])]);
 
-    $this->actingAs($this->anaUser)->get(route('dashboard'))->assertOk();
+    $this->actingAs($this->anaUser)->get(route('dashboard'))->assertRedirect(route('manual'));
+});
+
+it('el operador de radio nunca ve el dashboard operativo', function () {
+    $this->actingAs($this->anaUser)->get(route('dashboard'))->assertRedirect(route('radio.panel'));
 });

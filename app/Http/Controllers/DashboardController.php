@@ -21,12 +21,13 @@ class DashboardController extends Controller
      */
     public function index()
     {
-        // El operador de radio no tiene dashboard general: va a su panel de Conur TV.
-        // Sólo si el módulo está habilitado para el local: si no, el panel lo rebota acá y se arma un bucle.
+        // El operador de radio nunca ve el dashboard operativo (mesas, pedidos, ventas: son de otros módulos).
+        // Con Conur TV habilitado va a su panel; si no, al manual (el panel lo rebotaría acá y se armaría un bucle).
         $user = auth()->user();
-        if ($user->role === \App\Models\User::ROLE_OPERADOR_RADIO
-            && app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'radio')) {
-            return redirect()->route('radio.panel');
+        if ($user->role === \App\Models\User::ROLE_OPERADOR_RADIO) {
+            return app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'radio')
+                ? redirect()->route('radio.panel')
+                : redirect()->route('manual');
         }
 
         $restaurantId = auth()->user()->restaurant_id;
