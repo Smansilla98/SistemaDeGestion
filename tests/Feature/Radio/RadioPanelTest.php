@@ -144,3 +144,10 @@ it('un MOZO sin radio.panel responde 403 en la API de Conur TV', function () {
 
     $this->withHeaders(['Authorization' => 'Bearer '.$token])->getJson('/api/radio/mi-agenda')->assertForbidden();
 });
+
+it('sin licencia de Conur TV en el local, /dashboard no entra en bucle con el operador', function () {
+    $settings = (array) ($this->org->fresh()->settings ?? []);
+    $this->org->update(['settings' => array_merge($settings, ['licensed_modules' => ['radio' => false]])]);
+
+    $this->actingAs($this->anaUser)->get(route('dashboard'))->assertOk();
+});
