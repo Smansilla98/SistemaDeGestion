@@ -7,8 +7,14 @@ import type { WorkshopDetail } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthContext';
 import { hasPermission } from '../../src/auth/permissions';
 import { fx } from '../../src/theme';
-import { AppText } from '../../src/ui/primitives';
+import { AppText, Field, PrimaryButton } from '../../src/ui/primitives';
 import { FxHeader, Surface } from '../../src/ui/fintech';
+
+function isoDaysFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
 
 const STATUS_LABEL: Record<string, string> = { PROGRAMADA: '', CANCELADA: 'Suspendida', REPROGRAMADA: 'Reprogramada' };
 
@@ -23,8 +29,23 @@ export default function WorkshopScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const canAttend = hasPermission(user, 'workshops.attendance');
+  const canRead = hasPermission(user, 'workshops.read');
+  const canManage = hasPermission(user, 'workshops.write');
   const [data, setData] = useState<WorkshopDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [genFrom, setGenFrom] = useState(() => isoDaysFromToday(0));
+  const [genTo, setGenTo] = useState(() => isoDaysFromToday(14));
+  const [generating, setGenerating] = useState(false);
+  const [genMsg, setGenMsg] = useState<string | null>(null);
+  const [genError, setGenError] = useState<string | null>(null);
+
+  const reload = useCallback(
+    () =>
+      api.workshop(Number(id))
+        .then((d) => setData(d))
+        .catch((e) => setError(e instanceof ApiError ? e.message : 'No se pudo cargar el taller')),
+    [id],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -37,6 +58,21 @@ export default function WorkshopScreen() {
       };
     }, [id]),
   );
+
+  const generate = async () => {
+    setGenerating(true);
+    setGenError(null);
+    setGenMsg(null);
+    try {
+      const res = await api.generateWorkshopSessions(Number(id), genFrom, genTo);
+      setGenMsg(res.created > 0 ? `Se crearon ${res.created} clases.` : 'No había clases nuevas para ese período.');
+      await reload();
+    } catch (e) {
+      setGenError(e instanceof ApiError ? e.message : 'No se pudieron generar las clases');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -54,6 +90,29 @@ export default function WorkshopScreen() {
             </AppText>
             {data.description ? <AppText style={styles.desc}>{data.description}</AppText> : null}
           </Surface>
+          {canRead ? (
+            <PrimaryButton
+              title="Inscriptos"
+              variant="outline"
+              onPress={() => router.push(`/workshop/enrollments?id=${data.id}` as Href)}
+            />
+          ) : null}
+          {canManage ? (
+            <Surface style={styles.gen}>
+              <AppText weight="bold" style={styles.section}>Generar clases</AppText>
+              <AppText style={styles.meta}>Crea las clases de los horarios del taller entre estas fechas. No duplica las existentes.</AppText>
+              <Field label="Desde (AAAA-MM-DD)" value={genFrom} onChangeText={setGenFrom} autoCapitalize="none" />
+              <Field label="Hasta (AAAA-MM-DD)" value={genTo} onChangeText={setGenTo} autoCapitalize="none" />
+              {genMsg ? <AppText weight="medium" style={styles.ok}>{genMsg}</AppText> : null}
+              {genError ? <AppText weight="medium" style={styles.err}>{genError}</AppText> : null}
+              <PrimaryButton
+                title={generating ? 'Generando…' : 'Generar clases'}
+                onPress={() => void generate()}
+                disabled={generating || !genFrom || !genTo}
+                loading={generating}
+              />
+            </Surface>
+          ) : null}
           <AppText weight="bold" style={styles.section}>Clases</AppText>
           {data.sessions.length === 0 ? (
             <AppText style={styles.meta}>No hay clases en estas semanas.</AppText>
@@ -97,6 +156,8 @@ const styles = StyleSheet.create({
   meta: { fontSize: 13, color: fx.inkMuted },
   desc: { fontSize: 14, color: fx.ink, marginTop: 8, lineHeight: 20 },
   section: { fontSize: 13, color: fx.inkMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 14 },
+  ok: { fontSize: 14, color: fx.success },
+  gen: { gap: 10 },
   session: {},
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 15, color: fx.ink },

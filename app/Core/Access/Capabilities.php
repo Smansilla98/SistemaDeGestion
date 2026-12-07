@@ -92,6 +92,7 @@ final class Capabilities
         'agenda.read' => ['perm' => 'agenda.view'],
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
+        'workshops.write' => ['perm' => 'workshops.create'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

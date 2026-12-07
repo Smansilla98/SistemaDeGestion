@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopAttendance;
 use App\Models\WorkshopEnrollment;
+use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
 use App\Services\Notifier;
@@ -164,6 +165,38 @@ final class WorkshopService
         return $promoted;
     }
 
+    /**
+     * Corrige una inscripción mal cargada: datos de la persona, estado, fecha y nota.
+     * Pasarla a cancelada libera el cupo para la lista de espera.
+     *
+     * @param  array<string, mixed>  $data  name, phone, email, status, enrolled_at, note (ya validados)
+     * @return string aviso extra para mostrar (vacío si no hay nada que avisar)
+     */
+    public function correctEnrollment(Workshop $workshop, WorkshopEnrollment $enrollment, array $data): string
+    {
+        $contact = Contact::query()->where('restaurant_id', $workshop->restaurant_id)->findOrFail($enrollment->contact_id);
+        $contact->update(['name' => $data['name'], 'phone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null]);
+
+        $extra = '';
+        if ($data['status'] === WorkshopEnrollment::CANCELADA && $enrollment->status !== WorkshopEnrollment::CANCELADA) {
+            $promoted = $this->cancel($enrollment);
+            $extra = $promoted ? " {$promoted->contact->name} pasó de la lista de espera a inscripto/a." : '';
+        } elseif ($data['status'] !== $enrollment->status) {
+            $waitlist = $data['status'] === WorkshopEnrollment::EN_ESPERA
+                ? (int) WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::EN_ESPERA)->max('waitlist_position') + 1
+                : null;
+            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist, 'cancelled_at' => null]);
+            $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
+            if ($data['status'] === WorkshopEnrollment::ACTIVA && $workshop->capacity !== null && $active > $workshop->capacity) {
+                $extra = " Ojo: el taller quedó con {$active} inscriptos para {$workshop->capacity} lugares.";
+            }
+        }
+        $enrollment->update(['note' => $data['note'] ?? null]
+            + (! empty($data['enrolled_at']) ? ['enrolled_at' => CarbonImmutable::parse($data['enrolled_at'])] : []));
+
+        return $extra;
+    }
+
     // ── Clases ────────────────────────────────────────────────────────────────
 
     /** Semanas hacia adelante que se mantienen con las clases creadas. */
@@ -260,6 +293,19 @@ final class WorkshopService
             'No hay clase el '.$session->date->format('d/m').'.'.($note ? " {$note}" : ''), "session-cancel:{$session->id}");
 
         return $session;
+    }
+
+    // ── Evaluaciones ──────────────────────────────────────────────────────────
+
+    /** @param  array<string, mixed>  $data  contact_id, title, grade, comment, evaluated_on (ya validados) */
+    public function addEvaluation(Workshop $workshop, array $data, User $by): WorkshopEvaluation
+    {
+        return WorkshopEvaluation::query()->create($data + ['workshop_id' => $workshop->id, 'recorded_by' => $by->id]);
+    }
+
+    public function removeEvaluation(WorkshopEvaluation $evaluation): void
+    {
+        $evaluation->delete();
     }
 
     // ── Asistencia ────────────────────────────────────────────────────────────

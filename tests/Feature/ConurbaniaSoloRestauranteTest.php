@@ -24,29 +24,33 @@ class ConurbaniaSoloRestauranteTest extends TestCase
         config(['app.demo_entry' => false]);
     }
 
-    public function test_el_superadmin_no_ve_modulos_de_centro_cultural_en_el_inicio_ni_en_el_menu(): void
+    public function test_el_superadmin_ve_en_el_menu_todos_los_modulos_incluidos_los_de_comunidad(): void
     {
+        // Pedido explícito: el superadmin tiene visibles todas las rutas, también las de comunidad.
         $superadmin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
         Workshop::query()->create(['restaurant_id' => $superadmin->restaurant_id, 'name' => 'Percusión inicial (ejemplo)', 'status' => 'ABIERTO']);
 
         $this->actingAs($superadmin)->get(route('dashboard'))->assertOk()
-            ->assertDontSee('Últimas inscripciones')
-            ->assertDontSee('>Comunidad<', false)
-            ->assertDontSee('>Agenda<', false)
-            ->assertDontSee('>Talleres<', false)
-            ->assertDontSee('Organización y miembros')
+            ->assertSee('>Agenda<', false)
+            ->assertSee('>Talleres<', false)
+            ->assertSee('>Contactos<', false)
             ->assertSee('Eventos')
             ->assertSee('Actividades Recurrentes');
     }
 
-    public function test_las_rutas_de_centro_cultural_quedan_cerradas_y_eventos_funciona_solo(): void
+    public function test_el_superadmin_entra_a_las_rutas_de_comunidad_y_eventos(): void
     {
         $superadmin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
+        // El superadmin ve varias sucursales: como en la web, elige una antes de entrar.
+        $ruta = fn (string $name) => $this->actingAs($superadmin)
+            ->withSession([\App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $superadmin->restaurant_id])
+            ->get(route($name));
 
-        $this->actingAs($superadmin)->get(route('workshops.index'))->assertRedirect(route('dashboard'));
-        $this->actingAs($superadmin)->get(route('agenda.index'))->assertRedirect(route('dashboard'));
-        $this->actingAs($superadmin)->get(route('contacts.index'))->assertRedirect(route('dashboard'));
-        $this->actingAs($superadmin)->get(route('events.index'))->assertOk()->assertSee('Calendario de Eventos');
+        $ruta('workshops.index')->assertOk();
+        $ruta('agenda.index')->assertOk();
+        $ruta('contacts.index')->assertOk();
+        // El calendario de eventos lo reemplaza la agenda (clic en un día crea un evento).
+        $ruta('events.index')->assertRedirectContains('/agenda');
     }
 
     public function test_el_superadmin_los_ve_en_el_monitor_y_los_prende_para_un_local(): void
@@ -56,8 +60,9 @@ class ConurbaniaSoloRestauranteTest extends TestCase
 
         $this->actingAs($superadmin)->get(route('module-usage.index', ['restaurant_id' => $superadmin->restaurant_id]))->assertOk()
             ->assertSee('Talleres y agenda')->assertSee('Contactos y difusión');
-        $this->assertFalse($licenses->enabledForUser($superadmin, 'workshops'));
+        // El mapa guardado del local sigue apagado; el superadmin igual ve el módulo (ver todas las rutas).
         $this->assertFalse($licenses->mapFor($superadmin->restaurant_id)['workshops']);
+        $this->assertTrue($licenses->enabledForUser($superadmin, 'workshops'));
 
         $licenses->save($superadmin->restaurant()->firstOrFail(), array_fill_keys(array_keys($licenses->catalog()), true));
 

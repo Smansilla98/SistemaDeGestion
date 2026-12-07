@@ -149,28 +149,9 @@ class WorkshopController extends Controller
             'enrolled_at' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $contact = Contact::query()->where('restaurant_id', $this->org())->findOrFail($enrollment->contact_id);
-        $contact->update(['name' => $data['name'], 'phone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null]);
+        $extra = $this->service->correctEnrollment($workshop, $enrollment, $data);
 
-        $extra = '';
-        if ($data['status'] === WorkshopEnrollment::CANCELADA && $enrollment->status !== WorkshopEnrollment::CANCELADA) {
-            $promoted = $this->service->cancel($enrollment);
-            $extra = $promoted ? " {$promoted->contact->name} pasó de la lista de espera a inscripto/a." : '';
-        } elseif ($data['status'] !== $enrollment->status) {
-            $waitlist = $data['status'] === WorkshopEnrollment::EN_ESPERA
-                ? (int) WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::EN_ESPERA)->max('waitlist_position') + 1
-                : null;
-            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist,
-                'cancelled_at' => null]);
-            $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
-            if ($data['status'] === WorkshopEnrollment::ACTIVA && $workshop->capacity !== null && $active > $workshop->capacity) {
-                $extra = " Ojo: el taller quedó con {$active} inscriptos para {$workshop->capacity} lugares.";
-            }
-        }
-        $enrollment->update(['note' => $data['note'] ?? null]
-            + (! empty($data['enrolled_at']) ? ['enrolled_at' => CarbonImmutable::parse($data['enrolled_at'])] : []));
-
-        return back()->with('success', "Inscripción de {$contact->name} corregida.".$extra);
+        return back()->with('success', "Inscripción de {$data['name']} corregida.".$extra);
     }
 
     /** Borra una inscripción cargada por error (sin pagos registrados). */
@@ -252,7 +233,7 @@ class WorkshopController extends Controller
             'title' => ['required', 'string', 'max:255'], 'grade' => ['nullable', 'string', 'max:30'],
             'comment' => ['nullable', 'string', 'max:2000'], 'evaluated_on' => ['required', 'date'],
         ]);
-        WorkshopEvaluation::query()->create($data + ['workshop_id' => $workshop->id, 'recorded_by' => $this->user()->id]);
+        $this->service->addEvaluation($workshop, $data, $this->user());
 
         return back()->with('success', 'Evaluación registrada.');
     }
@@ -274,7 +255,7 @@ class WorkshopController extends Controller
     {
         $this->authorizeAttendance($workshop, null);
         abort_unless($evaluation->workshop_id === $workshop->id, 404);
-        $evaluation->delete();
+        $this->service->removeEvaluation($evaluation);
 
         return back()->with('success', 'Evaluación borrada.');
     }

@@ -832,6 +832,35 @@ export const api = {
       body: JSON.stringify({ statuses }),
     }),
 
+  workshopContacts: (workshopId: number) =>
+    apiRequest<import('./types').WorkshopContactOption[]>(`/workshops/${workshopId}/contacts`).then((d) =>
+      asList<import('./types').WorkshopContactOption>(d),
+    ),
+
+  workshopEnrollments: (workshopId: number) =>
+    apiRequest<import('./types').WorkshopEnrollmentsPayload>(`/workshops/${workshopId}/enrollments`),
+
+  enrollInWorkshop: (
+    workshopId: number,
+    body: { contact_id?: number; new_name?: string; new_phone?: string; note?: string },
+  ) =>
+    apiRequest<import('./types').WorkshopEnrollResult>(`/workshops/${workshopId}/enrollments`, {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  cancelWorkshopEnrollment: (workshopId: number, enrollmentId: number) =>
+    apiRequest<import('./types').WorkshopCancelResult>(
+      `/workshops/${workshopId}/enrollments/${enrollmentId}/cancel`,
+      { method: 'POST' },
+    ),
+
+  generateWorkshopSessions: (workshopId: number, from: string, to: string) =>
+    apiRequest<import('./types').WorkshopGenerateResult>(`/workshops/${workshopId}/sessions/generate`, {
+      method: 'POST',
+      body: JSON.stringify({ from, to }),
+    }),
+
   notifications: () =>
     apiRequest<NotificationRow[]>('/notifications').then((d) => asList<NotificationRow>(d)),
 

@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\TableOpsController;
 use App\Http\Controllers\Api\ContactOpsController;
 use App\Http\Controllers\Api\ProductExtrasOpsController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\WorkshopOpsController;
 
 /**
  * Tabla central método + path + middleware RBAC para la API JWT.
@@ -166,6 +167,17 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'workshops/{id}', 'action' => [CommunityOpsController::class, 'workshop'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['GET'], 'uri' => 'workshops/{id}/sessions/{session}/attendance', 'action' => [CommunityOpsController::class, 'attendance'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/sessions/{session}/attendance', 'action' => [CommunityOpsController::class, 'storeAttendance'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
+            // Inscripciones, clases y evaluaciones (WorkshopService compartido con la web).
+            ['methods' => ['GET'], 'uri' => 'workshops/{id}/contacts', 'action' => [WorkshopOpsController::class, 'contacts'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['GET'], 'uri' => 'workshops/{id}/enrollments', 'action' => [WorkshopOpsController::class, 'enrollments'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
+            ['methods' => ['POST'], 'uri' => 'workshops/{id}/enrollments', 'action' => [WorkshopOpsController::class, 'enroll'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['PUT', 'PATCH'], 'uri' => 'workshops/{id}/enrollments/{enrollment}', 'action' => [WorkshopOpsController::class, 'updateEnrollment'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['POST'], 'uri' => 'workshops/{id}/enrollments/{enrollment}/cancel', 'action' => [WorkshopOpsController::class, 'cancelEnrollment'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['POST'], 'uri' => 'workshops/{id}/sessions/generate', 'action' => [WorkshopOpsController::class, 'generateSessions'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['PUT', 'PATCH'], 'uri' => 'workshops/{id}/sessions/{session}', 'action' => [WorkshopOpsController::class, 'updateSession'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['GET'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'evaluations'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
+            ['methods' => ['POST'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'storeEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
+            ['methods' => ['DELETE'], 'uri' => 'workshops/{id}/evaluations/{evaluation}', 'action' => [WorkshopOpsController::class, 'destroyEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
             ['methods' => ['GET'], 'uri' => 'events', 'action' => [AdminExtrasOpsController::class, 'events'], 'middleware' => array_merge($jwt, ['permission:events.read'])],
             ['methods' => ['POST'], 'uri' => 'events', 'action' => [AdminExtrasOpsController::class, 'storeEvent'], 'middleware' => array_merge($jwt, ['permission:events.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'events/{id}', 'action' => [AdminExtrasOpsController::class, 'updateEvent'], 'middleware' => array_merge($jwt, ['permission:events.write'])],

@@ -504,3 +504,37 @@ export type AttendanceSheet = {
   statuses: Record<string, string>;
   students: { contact_id: number; name: string; status: string | null }[];
 };
+
+/** Inscripciones (GET /workshops/{id}/enrollments). */
+export type WorkshopEnrollmentStatus = 'ACTIVA' | 'EN_ESPERA' | 'CANCELADA' | 'FINALIZADA';
+
+export type WorkshopEnrollmentRow = {
+  id: number;
+  contact_id: number;
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  status: WorkshopEnrollmentStatus;
+  status_label: string;
+  waitlist_position: number | null;
+  enrolled_at: string | null;
+  note: string | null;
+};
+
+export type WorkshopEnrollmentsPayload = {
+  capacity: number | null;
+  active_count: number;
+  enrollments: WorkshopEnrollmentRow[];
+};
+
+/** Contacto que se puede inscribir (GET /workshops/{id}/contacts). */
+export type WorkshopContactOption = { id: number; name: string; kind: string };
+
+/** Respuesta de POST /workshops/{id}/enrollments (201). */
+export type WorkshopEnrollResult = WorkshopEnrollmentRow & { message: string };
+
+/** Respuesta de POST /workshops/{id}/enrollments/{enrollment}/cancel. */
+export type WorkshopCancelResult = WorkshopEnrollmentRow & { promoted: string | null };
+
+/** Respuesta de POST /workshops/{id}/sessions/generate. */
+export type WorkshopGenerateResult = { created: number };
