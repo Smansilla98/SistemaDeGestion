@@ -715,3 +715,29 @@ paths:
         - { name: id, in: path, required: true, schema: { type: integer } }
       security:
         - bearerAuth: []
+
+  /radio/mi-agenda:
+    get:
+      tags: [Conur TV]
+      summary: Panel del operador de radio - sus emisiones de 30 días (con compañeros, sin teléfonos), disponibilidad y programas
+      description: Requiere radio.panel. Cada operador ve sólo lo suyo (vínculo operador-cuenta). Sin operador vinculado devuelve operador null y listas vacías.
+      security:
+        - bearerAuth: []
+
+  /radio/avisos:
+    get:
+      tags: [Conur TV]
+      summary: Avisos de la app del operador (los 50 más recientes)
+      description: Requiere radio.panel. Cada aviso trae trigger (ASIGNACION, CAMBIO_OPERADOR, CAMBIO_HORARIO, CANCELACION, RECORDATORIO_24H, RECORDATORIO_1H) y read.
+      security:
+        - bearerAuth: []
+
+  /radio/avisos/{id}/leer:
+    post:
+      tags: [Conur TV]
+      summary: Marcar un aviso propio como leído
+      description: Requiere radio.panel. Un aviso de otra cuenta responde 404.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      security:
+        - bearerAuth: []

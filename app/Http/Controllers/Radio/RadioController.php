@@ -29,10 +29,20 @@ class RadioController extends Controller
         $desde = CarbonImmutable::parse($request->input('desde', today()->toDateString()))->startOfWeek();
         $hasta = $desde->addDays(6);
 
-        $slots = RadioSlot::query()->with(['program', 'operators'])->where('restaurant_id', $org)
-            ->whereBetween('starts_at', [$desde->startOfDay(), $hasta->endOfDay()])
-            ->orderBy('starts_at')->get()->groupBy(fn ($s) => $s->starts_at->toDateString());
-        $bloques = $espacio->between($org, $desde, $hasta)->groupBy(fn ($b) => $b['start']->toDateString());
+        // Grilla por operador: sólo sus emisiones de la semana (y sin bloques del espacio, que no son de nadie).
+        $operadorFiltro = $request->filled('operador')
+            ? RadioOperator::query()->where('restaurant_id', $org)->find((int) $request->input('operador'))
+            : null;
+
+        $consulta = RadioSlot::query()->with(['program', 'operators'])->where('restaurant_id', $org)
+            ->whereBetween('starts_at', [$desde->startOfDay(), $hasta->endOfDay()]);
+        if ($operadorFiltro) {
+            $consulta->whereHas('operators', fn ($q) => $q->whereKey($operadorFiltro->id));
+        }
+        $slots = $consulta->orderBy('starts_at')->get()->groupBy(fn ($s) => $s->starts_at->toDateString());
+        $bloques = $operadorFiltro
+            ? collect()
+            : $espacio->between($org, $desde, $hasta)->groupBy(fn ($b) => $b['start']->toDateString());
 
         $dias = [];
         for ($d = $desde; $d->lte($hasta); $d = $d->addDay()) {
@@ -42,6 +52,7 @@ class RadioController extends Controller
 
         return view('radio.index', [
             'dias' => $dias, 'desde' => $desde, 'hasta' => $hasta,
+            'operadorFiltro' => $operadorFiltro,
             'anterior' => $desde->subWeek()->toDateString(), 'siguiente' => $desde->addWeek()->toDateString(),
             'programas' => RadioProgram::query()->where('restaurant_id', $org)->where('is_active', true)->orderBy('name')->get(),
             'operadores' => RadioOperator::query()->where('restaurant_id', $org)->where('is_active', true)->orderBy('name')->get(),

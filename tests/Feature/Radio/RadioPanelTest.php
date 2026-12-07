@@ -172,3 +172,28 @@ it('sin licencia de Conur TV en el local, /dashboard no entra en bucle con el op
 it('el operador de radio nunca ve el dashboard operativo', function () {
     $this->actingAs($this->anaUser)->get(route('dashboard'))->assertRedirect(route('radio.panel'));
 });
+
+it('la grilla por operador muestra sólo sus emisiones de la semana', function () {
+    $otroPrograma = RadioProgram::create(['restaurant_id' => $this->org->id, 'name' => 'Solo Luis', 'duration_minutes' => 60,
+        'operators_needed' => 1, 'requires_studio' => false, 'is_active' => true]);
+    $pasado = CarbonImmutable::now()->addDays(2)->setTime(20, 0);
+    $soloLuis = RadioSlot::create(['restaurant_id' => $this->org->id, 'radio_program_id' => $otroPrograma->id,
+        'starts_at' => $pasado, 'ends_at' => $pasado->addHour(), 'requires_studio' => false, 'status' => RadioSlot::PROGRAMADO]);
+    $soloLuis->operators()->sync([$this->luis->id]);
+
+    $desde = CarbonImmutable::now()->addDay()->toDateString();
+
+    // El enlace de edición sólo aparece en las filas de la grilla (el selector de programas repite los nombres).
+    $this->actingAs($this->admin)->get(route('radio.index', ['desde' => $desde, 'operador' => $this->ana->id]))->assertOk()
+        ->assertSee(route('radio.slots.edit', $this->slot))
+        ->assertDontSee(route('radio.slots.edit', $soloLuis))
+        ->assertSee('Disponibilidad: Lunes 09:00–12:00');
+
+    $this->actingAs($this->admin)->get(route('radio.index', ['desde' => $desde, 'operador' => $this->luis->id]))->assertOk()
+        ->assertSee(route('radio.slots.edit', $soloLuis))
+        ->assertSee(route('radio.slots.edit', $this->slot)); // Vinilos del sur también tiene a Luis
+
+    // Sin filtro: la grilla completa.
+    $this->actingAs($this->admin)->get(route('radio.index', ['desde' => $desde]))->assertOk()
+        ->assertSee(route('radio.slots.edit', $this->slot))->assertSee(route('radio.slots.edit', $soloLuis));
+});

@@ -14,11 +14,26 @@
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.configuracion').'"><i class="bi bi-bell"></i> Avisos</a>'
         .($canCreate ? '<a class="btn btn-primary btn-sm" href="'.route('radio.generar').'"><i class="bi bi-magic"></i> Generar horarios</a>' : '')])
 
+@php $semana = fn ($d) => array_filter(['desde' => $d, 'operador' => $operadorFiltro?->id]); @endphp
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', ['desde' => $anterior]) }}"><i class="bi bi-chevron-left"></i> Semana anterior</a>
+    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', $semana($anterior)) }}"><i class="bi bi-chevron-left"></i> Semana anterior</a>
     <strong class="text-white">{{ $desde->format('d/m') }} – {{ $hasta->format('d/m/Y') }}</strong>
-    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', ['desde' => $siguiente]) }}">Semana siguiente <i class="bi bi-chevron-right"></i></a>
+    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', $semana($siguiente)) }}">Semana siguiente <i class="bi bi-chevron-right"></i></a>
 </div>
+
+<form method="GET" action="{{ route('radio.index') }}" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <input type="hidden" name="desde" value="{{ $desde->toDateString() }}">
+    <label class="small text-white" for="filtro-operador">Grilla por operador:</label>
+    <select id="filtro-operador" name="operador" class="form-select form-select-sm" style="max-width: 260px;" onchange="this.form.submit()">
+        <option value="">Todos (grilla completa)</option>
+        @foreach($operadores as $op)
+            <option value="{{ $op->id }}" @selected((int) optional($operadorFiltro)->id === (int) $op->id)>{{ $op->name }}</option>
+        @endforeach
+    </select>
+    @if($operadorFiltro)
+        <span class="small text-white">Disponibilidad: {{ $operadorFiltro->availabilities->isEmpty() ? 'siempre' : $operadorFiltro->availabilities->map(fn ($a) => \App\Models\RadioProgram::DIAS[$a->weekday].' '.substr((string) $a->starts_at, 0, 5).'–'.substr((string) $a->ends_at, 0, 5))->implode(', ') }}</span>
+    @endif
+</form>
 
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 
