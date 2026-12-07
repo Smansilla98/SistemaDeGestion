@@ -873,6 +873,61 @@ export const api = {
   syncForm: (id: number) =>
     apiRequest<FormSyncResult>(`/forms/${id}/sync`, { method: 'POST' }),
 
+  // Talleres: clases, evaluaciones e inscripciones (misma regla que la web)
+  updateWorkshopSession: (
+    workshopId: number,
+    sessionId: number,
+    body: { action: 'cancel' } | { action: 'reschedule'; date: string; start_time: string; end_time: string; note?: string },
+  ) =>
+    apiRequest<import('./types').WorkshopSessionRow>(`/workshops/${workshopId}/sessions/${sessionId}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  workshopEvaluations: (workshopId: number) =>
+    apiRequest<import('./types').WorkshopEvaluationRow[]>(`/workshops/${workshopId}/evaluations`).then((d) =>
+      asList<import('./types').WorkshopEvaluationRow>(d),
+    ),
+
+  saveWorkshopEvaluation: (
+    workshopId: number,
+    evaluationId: number | null,
+    body: import('./types').WorkshopEvaluationInput,
+  ) =>
+    apiRequest<import('./types').WorkshopEvaluationRow>(
+      evaluationId ? `/workshops/${workshopId}/evaluations/${evaluationId}` : `/workshops/${workshopId}/evaluations`,
+      { method: evaluationId ? 'PUT' : 'POST', body: JSON.stringify(body) },
+    ),
+
+  deleteWorkshopEvaluation: (workshopId: number, evaluationId: number) =>
+    apiRequest(`/workshops/${workshopId}/evaluations/${evaluationId}`, { method: 'DELETE' }),
+
+  deleteWorkshopEnrollment: (workshopId: number, enrollmentId: number) =>
+    apiRequest(`/workshops/${workshopId}/enrollments/${enrollmentId}`, { method: 'DELETE' }),
+
+  // Formularios: alta y quita (lo importado se conserva)
+  createForm: (body: { name: string; target: string; sheet_url: string; contact_kind?: string; tags?: string; auto_sync?: boolean }) =>
+    apiRequest<import('./types').FormSourceRow>('/forms', { method: 'POST', body: JSON.stringify(body) }),
+
+  deleteForm: (id: number) => apiRequest(`/forms/${id}`, { method: 'DELETE' }),
+
+  // Ventas rápidas (consumo inmediato, cobradas en el acto)
+  quickOrders: () => apiRequest<import('./types').QuickOrdersPayload>('/quick-orders'),
+
+  createQuickSale: (
+    body: {
+      customer_name: string;
+      items: { product_id: number; quantity: number }[];
+      payments: { payment_method: string; amount: number }[];
+    },
+    idempotencyKey?: string,
+  ) =>
+    apiRequest<import('./types').QuickSaleResult>('/quick-orders', {
+      method: 'POST',
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      body: JSON.stringify(body),
+    }),
+
   notifications: () =>
     apiRequest<NotificationRow[]>('/notifications').then((d) => asList<NotificationRow>(d)),
 

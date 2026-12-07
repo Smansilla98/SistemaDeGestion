@@ -36,6 +36,7 @@ export default function CajaScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ tableId?: string }>();
   const canWrite = hasPermission(user, 'cash.write');
+  const canQuickSale = canWrite && hasPermission(user, 'orders.write');
 
   const [summary, setSummary] = useState<{
     session: Record<string, unknown> | null;
@@ -236,6 +237,9 @@ export default function CajaScreen() {
               <AppText weight="medium" style={styles.ok}>
                 {msg}
               </AppText>
+            ) : null}
+            {canQuickSale ? (
+              <PrimaryButton title="Venta rápida" icon="flash-outline" onPress={() => router.push('/quick-sale' as Href)} />
             ) : null}
 
             {summary?.session ? (

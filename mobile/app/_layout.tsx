@@ -115,8 +115,11 @@ export default function RootLayout() {
                 <Stack.Screen name="workshop/[id]" />
                 <Stack.Screen name="workshop/attendance" />
                 <Stack.Screen name="workshop/enrollments" />
+                <Stack.Screen name="workshop/evaluations" />
                 <Stack.Screen name="forms/index" />
+                <Stack.Screen name="forms/new" />
                 <Stack.Screen name="forms/[id]" />
+                <Stack.Screen name="quick-sale" />
                 <Stack.Screen name="products/index" />
                 <Stack.Screen name="products/new" />
                 <Stack.Screen name="products/[id]" />

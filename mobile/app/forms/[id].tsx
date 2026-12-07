@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { api, ApiError } from '../../src/api/client';
 import type { FormResponseRow, FormRowStatus, FormSourceDetail } from '../../src/api/types';
@@ -27,6 +27,7 @@ export default function FormDetailScreen() {
   const { user } = useAuth();
   const allowed = hasModule(user, 'contacts') && hasPermission(user, 'contacts.read');
   const canSync = hasPermission(user, 'contacts.write');
+  const canDelete = hasPermission(user, 'contacts.delete');
   const [data, setData] = useState<FormSourceDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -67,6 +68,24 @@ export default function FormDetailScreen() {
     }
   };
 
+  /** Quita la fuente. Lo ya importado (contactos, inscripciones, actividades) se conserva. */
+  const remove = () => {
+    Alert.alert('Quitar formulario', 'Se quita la conexión con la planilla. Lo que ya se importó se conserva. ¿Continuar?', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Quitar',
+        style: 'destructive',
+        onPress: () => {
+          setBusy(true);
+          api.deleteForm(Number(id))
+            .then(() => router.replace('/forms' as never))
+            .catch((e) => setError(e instanceof ApiError ? e.message : 'No se pudo quitar el formulario'))
+            .finally(() => setBusy(false));
+        },
+      },
+    ]);
+  };
+
   if (!allowed) {
     return (
       <View style={styles.root}>
@@ -97,6 +116,9 @@ export default function FormDetailScreen() {
         <ScrollView contentContainerStyle={styles.body}>
           {error ? <AppText weight="medium" style={styles.err}>{error}</AppText> : null}
           {notice ? <AppText weight="medium" style={styles.ok}>{notice}</AppText> : null}
+          {canDelete ? (
+            <PrimaryButton title="Quitar formulario" variant="ghost" icon="trash-outline" onPress={remove} disabled={busy} />
+          ) : null}
           <Surface>
             <AppText style={styles.muted}>Última sincronización: {fmtDate(source.last_synced_at)}</AppText>
             <AppText style={styles.muted}>

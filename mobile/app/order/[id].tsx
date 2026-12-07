@@ -440,7 +440,7 @@ export default function OrderDetailScreen() {
                     loading={busy}
                     onPress={() =>
                       void run(async () => {
-                        await api.updateOrder(order.id, { observations: notes });
+                        await api.updateOrder(order.id, { observations: notes, lock_version: order.lock_version });
                       })
                     }
                   />

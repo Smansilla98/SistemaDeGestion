@@ -151,6 +151,8 @@ export type OrderRow = {
   id: number;
   number: string;
   status: string;
+  /** Control de concurrencia: se reenvía en cada guardado; el servidor responde 409 si quedó vieja. */
+  lock_version?: number;
   total?: number | string;
   subtotal?: number | string;
   discount?: number | string;
@@ -575,4 +577,48 @@ export type FormSyncResult = {
   errors: number;
   skipped: number;
   source: FormSourceRow;
+};
+
+/** Evaluación de un taller (GET /workshops/{id}/evaluations). */
+export type WorkshopEvaluationRow = {
+  id: number;
+  contact_id: number;
+  contact_name: string | null;
+  title: string;
+  grade: string | null;
+  comment: string | null;
+  evaluated_on: string | null;
+};
+
+export type WorkshopEvaluationInput = {
+  contact_id?: number;
+  title: string;
+  grade?: string | null;
+  comment?: string | null;
+  evaluated_on: string;
+};
+
+/** Pedido rápido activo (sin mesa, todavía no cerrado). */
+export type QuickOrderRow = {
+  id: number;
+  number: string | null;
+  customer_name: string | null;
+  status: string;
+  total: number;
+  items_count: number;
+  created_at: string | null;
+};
+
+export type QuickOrdersPayload = {
+  caja_abierta: { id: number } | null;
+  pedidos: QuickOrderRow[];
+};
+
+/** Respuesta de POST /quick-orders (201). */
+export type QuickSaleResult = {
+  order_id: number;
+  number: string | null;
+  total: number;
+  total_paid: number;
+  change: number;
 };

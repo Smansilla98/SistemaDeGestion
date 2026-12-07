@@ -7,10 +7,11 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../../src/api/client';
 import type { NotificationRow } from '../../src/api/types';
+import { rutaDesdeNotificacion } from '../../src/notifications/rutas';
 import { fx } from '../../src/theme';
 import { formatDateDMY } from '../../src/ui/formatDate';
 import { AppText, PrimaryButton } from '../../src/ui/primitives';
@@ -144,7 +145,11 @@ export default function AdminNotificationsScreen() {
                 <Surface
                   padded={false}
                   style={[styles.card, index > 0 && styles.cardGap]}
-                  onPress={unreadItem ? () => void markOne(item.id) : undefined}
+                  onPress={() => {
+                    if (unreadItem) void markOne(item.id);
+                    const destino = rutaDesdeNotificacion(item.data);
+                    if (destino) router.push(destino as Href);
+                  }}
                 >
                   <View style={styles.row}>
                     <View style={[styles.dotWrap, unreadItem && styles.dotWrapLive]}>

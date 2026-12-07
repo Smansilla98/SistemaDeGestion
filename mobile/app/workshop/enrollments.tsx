@@ -99,6 +99,28 @@ export default function WorkshopEnrollmentsScreen() {
     ]);
   };
 
+  /** Borra una inscripción cargada por error. No avisa a la persona (no es una baja). */
+  const erase = (row: WorkshopEnrollmentRow) => {
+    Alert.alert('Borrar inscripción', `¿Borrás la inscripción de ${row.name ?? 'esta persona'}? Es para errores de carga; si se da de baja, usá Cancelar.`, [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Sí, borrar',
+        style: 'destructive',
+        onPress: () => {
+          setBusy(true);
+          setActionError(null);
+          api.deleteWorkshopEnrollment(workshopId, row.id)
+            .then(() => {
+              setNotice('Inscripción borrada.');
+              return load();
+            })
+            .catch((e) => setActionError(e instanceof ApiError ? e.message : 'No se pudo borrar'))
+            .finally(() => setBusy(false));
+        },
+      },
+    ]);
+  };
+
   const canSubmit = !busy && (pickedId !== null || newName.trim().length > 0);
   const cancellable = (s: string) => canManage && (s === 'ACTIVA' || s === 'EN_ESPERA');
 
@@ -140,6 +162,9 @@ export default function WorkshopEnrollmentsScreen() {
                 </View>
                 {cancellable(row.status) ? (
                   <PrimaryButton title="Cancelar" variant="ghost" onPress={() => cancel(row)} disabled={busy} />
+                ) : null}
+                {canManage ? (
+                  <PrimaryButton title="Borrar" variant="ghost" onPress={() => erase(row)} disabled={busy} />
                 ) : null}
               </Surface>
             ))

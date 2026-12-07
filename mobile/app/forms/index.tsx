@@ -7,7 +7,7 @@ import type { FormSourceRow } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthContext';
 import { hasModule, hasPermission } from '../../src/auth/permissions';
 import { fx } from '../../src/theme';
-import { AppText } from '../../src/ui/primitives';
+import { AppText, PrimaryButton } from '../../src/ui/primitives';
 import { FxHeader, Surface } from '../../src/ui/fintech';
 
 function fmtDate(iso: string | null): string {
@@ -20,6 +20,7 @@ export default function FormsScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const allowed = hasModule(user, 'contacts') && hasPermission(user, 'contacts.read');
+  const canCreate = hasPermission(user, 'contacts.write');
   const [rows, setRows] = useState<FormSourceRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,6 +62,11 @@ export default function FormsScreen() {
   return (
     <View style={styles.root}>
       <FxHeader title="Formularios" subtitle="Planillas de inscripción" onBack={() => router.back()} />
+      {canCreate ? (
+        <View style={styles.body}>
+          <PrimaryButton title="Nuevo formulario" icon="add-circle-outline" onPress={() => router.push('/forms/new' as Href)} />
+        </View>
+      ) : null}
       {loading ? <ActivityIndicator color={fx.brand} style={{ marginTop: 32 }} /> : null}
       {!loading && error ? (
         <View style={styles.body}>
@@ -73,7 +79,7 @@ export default function FormsScreen() {
         <View style={styles.body}>
           <Surface>
             <AppText style={styles.muted}>
-              No hay formularios cargados. Se crean desde la web, en Formularios, con el link de la planilla de Google.
+              No hay formularios cargados. Creá uno con el link de la planilla de Google.
             </AppText>
           </Surface>
         </View>

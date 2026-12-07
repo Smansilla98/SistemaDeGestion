@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { api, ApiError } from '../../src/api/client';
-import type { WorkshopDetail } from '../../src/api/types';
+import type { WorkshopDetail, WorkshopSessionRow } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthContext';
 import { hasPermission } from '../../src/auth/permissions';
 import { fx } from '../../src/theme';
@@ -38,6 +38,15 @@ export default function WorkshopScreen() {
   const [generating, setGenerating] = useState(false);
   const [genMsg, setGenMsg] = useState<string | null>(null);
   const [genError, setGenError] = useState<string | null>(null);
+  // Reprogramar una clase: panel inline sobre la clase elegida.
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [rDate, setRDate] = useState('');
+  const [rStart, setRStart] = useState('');
+  const [rEnd, setREnd] = useState('');
+  const [rNote, setRNote] = useState('');
+  const [sessBusy, setSessBusy] = useState(false);
+  const [sessMsg, setSessMsg] = useState<string | null>(null);
+  const [sessError, setSessError] = useState<string | null>(null);
 
   const reload = useCallback(
     () =>
@@ -76,6 +85,60 @@ export default function WorkshopScreen() {
 
   const today = new Date().toISOString().slice(0, 10);
 
+  const openReschedule = (s: WorkshopSessionRow) => {
+    setEditingId(s.id);
+    setRDate(s.date);
+    setRStart(s.start);
+    setREnd(s.end);
+    setRNote('');
+    setSessMsg(null);
+    setSessError(null);
+  };
+
+  const saveReschedule = async () => {
+    if (editingId === null) return;
+    setSessBusy(true);
+    setSessError(null);
+    try {
+      await api.updateWorkshopSession(Number(id), editingId, {
+        action: 'reschedule',
+        date: rDate,
+        start_time: rStart,
+        end_time: rEnd,
+        ...(rNote.trim() ? { note: rNote.trim() } : {}),
+      });
+      setEditingId(null);
+      setSessMsg('Clase reprogramada. Se avisó a las personas inscriptas.');
+      await reload();
+    } catch (e) {
+      setSessError(e instanceof ApiError ? e.message : 'No se pudo reprogramar la clase');
+    } finally {
+      setSessBusy(false);
+    }
+  };
+
+  const suspend = (s: WorkshopSessionRow) => {
+    Alert.alert('Suspender clase', `¿Suspendés la clase del ${fmt(s.date)} a las ${s.start}? Se avisa a las personas inscriptas.`, [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Sí, suspender',
+        style: 'destructive',
+        onPress: () => {
+          setSessBusy(true);
+          setSessError(null);
+          setSessMsg(null);
+          api.updateWorkshopSession(Number(id), s.id, { action: 'cancel' })
+            .then(() => {
+              setSessMsg('Clase suspendida. Se avisó a las personas inscriptas.');
+              return reload();
+            })
+            .catch((e) => setSessError(e instanceof ApiError ? e.message : 'No se pudo suspender la clase'))
+            .finally(() => setSessBusy(false));
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={styles.root}>
       <FxHeader title={data?.name ?? 'Taller'} subtitle={data?.schedules.join(' · ')} onBack={() => router.back()} />
@@ -97,6 +160,13 @@ export default function WorkshopScreen() {
               onPress={() => router.push(`/workshop/enrollments?id=${data.id}` as Href)}
             />
           ) : null}
+          {canRead ? (
+            <PrimaryButton
+              title="Evaluaciones"
+              variant="outline"
+              onPress={() => router.push(`/workshop/evaluations?id=${data.id}` as Href)}
+            />
+          ) : null}
           {canManage ? (
             <Surface style={styles.gen}>
               <AppText weight="bold" style={styles.section}>Generar clases</AppText>
@@ -114,6 +184,8 @@ export default function WorkshopScreen() {
             </Surface>
           ) : null}
           <AppText weight="bold" style={styles.section}>Clases</AppText>
+          {sessMsg ? <AppText weight="medium" style={styles.ok}>{sessMsg}</AppText> : null}
+          {sessError ? <AppText weight="medium" style={styles.err}>{sessError}</AppText> : null}
           {data.sessions.length === 0 ? (
             <AppText style={styles.meta}>No hay clases en estas semanas.</AppText>
           ) : (
@@ -138,6 +210,27 @@ export default function WorkshopScreen() {
                     {s.attendance_taken ? <Ionicons name="checkmark-circle" size={20} color={fx.success} /> : null}
                     {tappable ? <Ionicons name="chevron-forward" size={16} color={fx.inkFaint} /> : null}
                   </View>
+                  {canManage && !cancelled ? (
+                    <View style={styles.actions}>
+                      <PrimaryButton title="Reprogramar" variant="ghost" onPress={() => openReschedule(s)} disabled={sessBusy} />
+                      <PrimaryButton title="Suspender" variant="ghost" onPress={() => suspend(s)} disabled={sessBusy} />
+                    </View>
+                  ) : null}
+                  {canManage && editingId === s.id ? (
+                    <View style={styles.editor}>
+                      <Field label="Fecha (AAAA-MM-DD)" value={rDate} onChangeText={setRDate} autoCapitalize="none" />
+                      <Field label="Inicio (HH:MM)" value={rStart} onChangeText={setRStart} autoCapitalize="none" />
+                      <Field label="Fin (HH:MM)" value={rEnd} onChangeText={setREnd} autoCapitalize="none" />
+                      <Field label="Nota (opcional)" value={rNote} onChangeText={setRNote} />
+                      <PrimaryButton
+                        title={sessBusy ? 'Guardando…' : 'Guardar reprogramación'}
+                        onPress={() => void saveReschedule()}
+                        disabled={sessBusy || !rDate || !rStart || !rEnd}
+                        loading={sessBusy}
+                      />
+                      <PrimaryButton title="Cancelar" variant="ghost" onPress={() => setEditingId(null)} disabled={sessBusy} />
+                    </View>
+                  ) : null}
                 </Surface>
               );
             })
@@ -158,7 +251,9 @@ const styles = StyleSheet.create({
   section: { fontSize: 13, color: fx.inkMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 14 },
   ok: { fontSize: 14, color: fx.success },
   gen: { gap: 10 },
-  session: {},
+  session: { gap: 8 },
+  actions: { flexDirection: 'row', gap: 8 },
+  editor: { gap: 8, marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   title: { fontSize: 15, color: fx.ink },
   cancelled: { textDecorationLine: 'line-through', color: fx.inkFaint },

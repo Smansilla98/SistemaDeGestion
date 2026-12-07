@@ -191,6 +191,15 @@ export default function AdminReportsScreen() {
                 void exportFile(`/reports/sales/export-pdf?${qs(from, to)}`, 'ventas.pdf')
               }
             />
+            <PrimaryButton
+              title="Excel pedidos"
+              variant="outline"
+              icon="download-outline"
+              loading={exporting}
+              onPress={() =>
+                void exportFile(`/reports/orders/export?${qs(from, to)}`, 'pedidos.xlsx')
+              }
+            />
           </View>
         ) : null}
 
