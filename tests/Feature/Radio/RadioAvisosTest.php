@@ -250,3 +250,14 @@ it('un operador no puede vincular una cuenta de otro local', function () {
     ])->assertSessionHasErrors('user_id');
     expect($this->luis->fresh()->user_id)->toBeNull();
 });
+
+it('el administrador puede crear una cuenta con rol de operador de radio', function () {
+    expect(\App\Models\User::getAssignableRoles($this->admin))->toContain('OPERADOR_RADIO');
+
+    $this->actingAs($this->admin)->post(route('users.store'), [
+        'name' => 'Nueva operadora', 'username' => 'nueva_radio', 'email' => 'nueva@radio.test',
+        'role' => 'OPERADOR_RADIO', 'password' => 'password123', 'password_confirmation' => 'password123',
+    ])->assertRedirect();
+
+    expect(\App\Models\User::query()->where('username', 'nueva_radio')->value('role'))->toBe('OPERADOR_RADIO');
+});

@@ -287,7 +287,7 @@ class User extends Authenticatable
     {
         // También los roles del espacio cultural (coordinación, profe, alumno, etc.).
         $all = array_values(array_unique(array_merge(self::getRoles(), self::SELF_SIGNUP_COMMUNITY, self::SELF_SIGNUP_STAFF,
-            [self::ROLE_MARKETING, self::ROLE_INVENTARIO])));
+            [self::ROLE_MARKETING, self::ROLE_INVENTARIO, self::ROLE_OPERADOR_RADIO])));
         if ($actor !== null && $actor->isSuperAdmin()) {
             return $all;
         }
