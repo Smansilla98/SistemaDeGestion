@@ -99,6 +99,9 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
+// Sesión en JSON para las islas React: sólo `auth` (sin entry.choice, que redirige a HTML).
+Route::middleware('auth')->get('/json/sesion', \App\Http\Controllers\Web\SessionJsonController::class)->name('json.session');
+
 Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function () {
 
     Route::get('/entrada', [\App\Http\Controllers\Entry\EntryController::class, 'choose'])->name('entry.choose');

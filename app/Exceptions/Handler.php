@@ -143,6 +143,12 @@ class Handler extends ExceptionHandler
             return $this->handleHttpException($request, $exception);
         }
 
+        // Sin sesión en una petición JSON: 401 (no el 500 genérico de abajo).
+        if ($exception instanceof \Illuminate\Auth\AuthenticationException
+            && ($request->is('api/*') || $request->expectsJson() || $request->wantsJson() || $request->ajax())) {
+            return ApiResponse::error('No autenticado', 401, 'UNAUTHENTICATED');
+        }
+
         if ($request->is('api/*') || $request->expectsJson() || $request->wantsJson() || $request->ajax()) {
             $msg = $this->getUserFriendlyMessage($exception);
             $debug = config('app.debug') ? $this->truncate($exception->getMessage(), 500) : null;

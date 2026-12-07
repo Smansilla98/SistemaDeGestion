@@ -36,6 +36,8 @@
     <meta name="user-role" content="{{ auth()->check() ? auth()->user()->role : '' }}">
     <title>@yield('title', \App\Support\Branding::name())</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- React solo en las vistas que montan islas: ver @push('react-entry') --}}
+    @stack('react-entry')
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
