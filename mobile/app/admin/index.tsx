@@ -70,6 +70,13 @@ export default function AdminHubScreen() {
       show: hasModule(user, 'catalog') && (hasPermission(user, 'clients.read') || hasPermission(user, 'clients.write')),
     },
     {
+      title: 'Formularios',
+      subtitle: 'Planillas de inscripción',
+      href: '/forms' as Href,
+      icon: 'document-text-outline',
+      show: hasModule(user, 'contacts') && hasPermission(user, 'contacts.read'),
+    },
+    {
       title: 'Reportes',
       subtitle: 'Ventas del período',
       href: '/admin/reports' as Href,

@@ -538,3 +538,41 @@ export type WorkshopCancelResult = WorkshopEnrollmentRow & { promoted: string | 
 
 /** Respuesta de POST /workshops/{id}/sessions/generate. */
 export type WorkshopGenerateResult = { created: number };
+export type FormSourceRow = {
+  id: number;
+  name: string;
+  target: string;
+  target_label: string;
+  sheet_url: string | null;
+  is_active: boolean;
+  auto_sync: boolean;
+  last_synced_at: string | null;
+  last_error: string | null;
+  pending_count: number;
+  imported_count: number;
+  error_count: number;
+};
+
+export type FormRowStatus = 'IMPORTADA' | 'ERROR' | 'OMITIDA';
+
+export type FormResponseRow = {
+  id: number;
+  status: FormRowStatus;
+  message: string | null;
+  contact_id: number | null;
+  data: Record<string, string>;
+};
+
+export type FormSourceDetail = {
+  source: FormSourceRow;
+  counts: Partial<Record<FormRowStatus, number>>;
+  rows: FormResponseRow[];
+  rows_meta: { current_page: number; last_page: number; per_page: number; total: number };
+};
+
+export type FormSyncResult = {
+  imported: number;
+  errors: number;
+  skipped: number;
+  source: FormSourceRow;
+};

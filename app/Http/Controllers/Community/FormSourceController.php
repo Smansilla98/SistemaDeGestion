@@ -66,7 +66,7 @@ class FormSourceController extends Controller
         return view('forms.show', [
             'source' => $form->load(['workshop', 'category']),
             'preview' => array_slice($dataset['rows'] ?? [], -5),
-            'pendingCount' => $dataset ? max(0, count($dataset['rows']) - $form->rows()->whereIn('status', ['IMPORTADA', 'OMITIDA'])->count()) : 0,
+            'pendingCount' => $this->service->pendingCount($form),
             'rows' => $form->rows()->with('contact')->when($status, fn ($q) => $q->where('status', $status))->latest('id')->paginate(30)->withQueryString(),
             'counts' => $form->rows()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status'),
             'fields' => FormSource::FIELDS,

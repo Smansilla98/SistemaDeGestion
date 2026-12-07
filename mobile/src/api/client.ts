@@ -9,6 +9,9 @@ import type {
   CatalogSector,
   ClientRow,
   DiscountTypeRow,
+  FormSourceDetail,
+  FormSourceRow,
+  FormSyncResult,
   NotificationRow,
   OrderRow,
   PaymentMethodConfig,
@@ -860,6 +863,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ from, to }),
     }),
+  // Contactos y formularios (planillas de Google)
+  forms: () =>
+    apiRequest<FormSourceRow[]>('/forms').then((d) => asList<FormSourceRow>(d)),
+
+  form: (id: number, estado?: string) =>
+    apiRequest<FormSourceDetail>(`/forms/${id}${estado ? `?estado=${encodeURIComponent(estado)}` : ''}`),
+
+  syncForm: (id: number) =>
+    apiRequest<FormSyncResult>(`/forms/${id}/sync`, { method: 'POST' }),
 
   notifications: () =>
     apiRequest<NotificationRow[]>('/notifications').then((d) => asList<NotificationRow>(d)),

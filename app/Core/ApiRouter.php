@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\CommunityOpsController;
 use App\Http\Controllers\Api\DashboardOpsController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\FormsOpsController;
 use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
@@ -178,6 +179,12 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'evaluations'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'storeEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
             ['methods' => ['DELETE'], 'uri' => 'workshops/{id}/evaluations/{evaluation}', 'action' => [WorkshopOpsController::class, 'destroyEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
+            // Contactos y formularios (Google Forms vinculados a planilla). Módulo «contacts».
+            ['methods' => ['GET'], 'uri' => 'forms', 'action' => [FormsOpsController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:contacts.read'])],
+            ['methods' => ['GET'], 'uri' => 'forms/{id}', 'action' => [FormsOpsController::class, 'show'], 'middleware' => array_merge($jwt, ['permission:contacts.read'])],
+            ['methods' => ['POST'], 'uri' => 'forms', 'action' => [FormsOpsController::class, 'store'], 'middleware' => array_merge($jwt, ['permission:contacts.write'])],
+            ['methods' => ['POST'], 'uri' => 'forms/{id}/sync', 'action' => [FormsOpsController::class, 'sync'], 'middleware' => array_merge($jwt, ['permission:contacts.write', 'throttle:20,1'])],
+            ['methods' => ['DELETE'], 'uri' => 'forms/{id}', 'action' => [FormsOpsController::class, 'destroy'], 'middleware' => array_merge($jwt, ['permission:contacts.delete'])],
             ['methods' => ['GET'], 'uri' => 'events', 'action' => [AdminExtrasOpsController::class, 'events'], 'middleware' => array_merge($jwt, ['permission:events.read'])],
             ['methods' => ['POST'], 'uri' => 'events', 'action' => [AdminExtrasOpsController::class, 'storeEvent'], 'middleware' => array_merge($jwt, ['permission:events.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'events/{id}', 'action' => [AdminExtrasOpsController::class, 'updateEvent'], 'middleware' => array_merge($jwt, ['permission:events.write'])],

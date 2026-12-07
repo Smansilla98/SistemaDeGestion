@@ -673,3 +673,45 @@ paths:
       summary: Guardar asistencia (statuses = {contact_id → PRESENTE|TARDE|AUSENTE|JUSTIFICADA})
       security:
         - bearerAuth: []
+
+  /forms:
+    get:
+      tags: [Comunidad]
+      summary: Formularios (planillas de Google) de la organización, con filas nuevas por fuente
+      description: Requiere contacts.read y el módulo «contacts».
+      security:
+        - bearerAuth: []
+    post:
+      tags: [Comunidad]
+      summary: Crear formulario desde un link de Google Sheets (se valida igual que en la web)
+      description: Requiere contacts.write. Baja la planilla al crear; si no es accesible responde 422.
+      security:
+        - bearerAuth: []
+
+  /forms/{id}:
+    get:
+      tags: [Comunidad]
+      summary: Fuente con conteos por estado y filas paginadas (filtro estado=IMPORTADA|ERROR|OMITIDA)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: estado, in: query, schema: { type: string, enum: [IMPORTADA, ERROR, OMITIDA] } }
+      security:
+        - bearerAuth: []
+    delete:
+      tags: [Comunidad]
+      summary: Quitar el formulario (lo ya importado se conserva)
+      description: Requiere contacts.delete.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      security:
+        - bearerAuth: []
+
+  /forms/{id}/sync:
+    post:
+      tags: [Comunidad]
+      summary: Sincronizar la planilla e importar las respuestas nuevas
+      description: Requiere contacts.write. Limitado a 20 solicitudes por minuto.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      security:
+        - bearerAuth: []
