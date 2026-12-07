@@ -19,6 +19,7 @@ import type {
   TableSort,
   SalesReport,
   StaffReport,
+  TableCierre,
   TableCuenta,
   TableDetail,
   TableLayoutPayload,
@@ -365,6 +366,14 @@ export const api = {
   closeOrder: (id: number) =>
     apiRequest<OrderRow>(`/orders/${id}/close`, { method: 'POST' }),
 
+  /** Cobro de un pedido suelto (misma regla que la web). Idempotente con la key de la pantalla. */
+  payOrder: (id: number, payment: { payment_method: string; amount: number; reference?: string }, idempotencyKey?: string) =>
+    apiRequest(`/orders/${id}/payments`, {
+      method: 'POST',
+      headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      body: JSON.stringify(payment),
+    }),
+
   transitionOrder: (id: number, status: string, note?: string) =>
     apiRequest(`/orders/${id}/transition`, {
       method: 'POST',
@@ -422,6 +431,8 @@ export const api = {
     apiRequest(`/orders/${orderId}/items/${itemId}/print/ticket`, { method: 'POST' }),
 
   tableCuenta: (tableId: number) => apiRequest<TableCuenta>(`/tables/${tableId}/cuenta`),
+
+  tableCierre: (tableId: number) => apiRequest<TableCierre>(`/tables/${tableId}/cierre`),
 
   printAccount: (tableId: number) =>
     apiRequest(`/tables/${tableId}/print/cuenta`, { method: 'POST' }),
@@ -667,6 +678,7 @@ export const api = {
     amount: number;
     description: string;
     reference?: string;
+    payment_method?: string;
     session_id?: number;
   }) =>
     apiRequest('/cash/movements', {

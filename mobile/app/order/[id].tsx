@@ -7,8 +7,9 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useIdempotencyKey } from '../../src/api/idempotency';
 import { api, ApiError } from '../../src/api/client';
-import type { DiscountTypeRow, OrderRow, ProductRow } from '../../src/api/types';
+import type { DiscountTypeRow, OrderRow, PaymentMethodConfig, ProductRow } from '../../src/api/types';
 import { sellableOptions } from '../../src/api/variants';
 import { useAuth } from '../../src/auth/AuthContext';
 import { canSeeAdminHub, hasPermission, isAdminRole } from '../../src/auth/permissions';
@@ -63,6 +64,41 @@ export default function OrderDetailScreen() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const canPay = hasPermission(user, 'cash.write');
+  const [payOpen, setPayOpen] = useState(false);
+  const [payMethods, setPayMethods] = useState<PaymentMethodConfig[]>([]);
+  const [payMethod, setPayMethod] = useState('EFECTIVO');
+  const [payAmount, setPayAmount] = useState('');
+  const payKey = useIdempotencyKey('ordpay');
+
+  /** Abre el cobro con el total como monto sugerido. */
+  const openPay = async () => {
+    if (!order) return;
+    setPayAmount(String(Number(order.total ?? 0).toFixed(2)));
+    setPayOpen(true);
+    try {
+      const m = await api.paymentMethodsActive();
+      setPayMethods(m);
+      if (m[0]) setPayMethod(m[0].type);
+    } catch {
+      setPayMethods([]);
+    }
+  };
+
+  const confirmPay = async () => {
+    if (!order) return;
+    const amount = Number(payAmount);
+    if (!amount || amount <= 0) {
+      setError('Ingresá un monto válido.');
+      return;
+    }
+    const key = payKey.keyFor(JSON.stringify({ o: order.id, m: payMethod, a: amount }));
+    setPayOpen(false);
+    await run(async () => {
+      await api.payOrder(order.id, { payment_method: payMethod, amount }, key);
+      payKey.reset();
+    });
+  };
 
   const [addOpen, setAddOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
@@ -295,6 +331,9 @@ export default function OrderDetailScreen() {
                       }
                     />
                   ) : null}
+                  {canPay && order.status !== 'CERRADO' && order.status !== 'CANCELADO' ? (
+                    <PrimaryButton title="Cobrar pedido" icon="cash" loading={busy} onPress={() => void openPay()} />
+                  ) : null}
                   {order.status !== 'CERRADO' ? (
                     <PrimaryButton
                       title="Cerrar pedido"
@@ -411,6 +450,19 @@ export default function OrderDetailScreen() {
           </FadeIn>
         ) : null}
       </ScrollView>
+
+      <ModalSheet visible={payOpen} title="Cobrar pedido" onClose={() => setPayOpen(false)}>
+        <AppText style={{ color: fx.inkMuted, marginBottom: 8 }}>Medio de pago</AppText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          {(payMethods.length > 0 ? payMethods : [{ type: 'EFECTIVO', label: 'Efectivo', is_active: true } as PaymentMethodConfig])
+            .filter((m) => m.is_active)
+            .map((m) => (
+              <Chip key={m.type} label={m.label} selected={payMethod === m.type} onPress={() => setPayMethod(m.type)} />
+            ))}
+        </View>
+        <Field label="Monto" keyboardType="decimal-pad" value={payAmount} onChangeText={setPayAmount} />
+        <PrimaryButton title="Confirmar cobro" icon="cash" loading={busy} onPress={() => void confirmPay()} />
+      </ModalSheet>
 
       <ModalSheet visible={addOpen} title="Agregar producto" onClose={() => setAddOpen(false)}>
         <Field

@@ -41,3 +41,18 @@ it('no muestra la cuenta de una mesa de otro restaurante', function () {
         ->getJson("/api/tables/{$ajena->id}/cuenta")
         ->assertNotFound();
 });
+
+it('el cierre lista los pedidos cerrados de la mesa con su total', function () {
+    Order::factory()->create(['restaurant_id' => $this->restaurant->id, 'table_id' => $this->mesa->id,
+        'status' => 'CERRADO', 'closed_at' => now(), 'total' => 4200]);
+    Order::factory()->create(['restaurant_id' => $this->restaurant->id, 'table_id' => $this->mesa->id,
+        'status' => 'CERRADO', 'closed_at' => now()->subHour(), 'total' => 800]);
+    Order::factory()->create(['restaurant_id' => $this->restaurant->id, 'table_id' => $this->mesa->id,
+        'status' => 'ENTREGADO', 'total' => 999]);
+
+    $this->withHeaders(['Authorization' => 'Bearer '.$this->token])
+        ->getJson("/api/tables/{$this->mesa->id}/cierre")
+        ->assertOk()
+        ->assertJsonCount(2, 'data.orders')
+        ->assertJsonPath('data.total', 5000);
+});

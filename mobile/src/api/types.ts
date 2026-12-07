@@ -58,6 +58,12 @@ export type TableDetail = {
   } | null;
 };
 
+export type TableCierre = {
+  table: { id: number; number: number };
+  orders: { id: number; number: string; total: number; items_count: number; closed_at: string | null }[];
+  total: number;
+};
+
 export type TableCuenta = {
   table: { id: number; number: number; sector: string | null };
   items: { product_id: number | null; product_name: string | null; quantity: number; unit_price: number; subtotal: number }[];

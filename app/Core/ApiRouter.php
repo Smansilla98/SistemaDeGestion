@@ -60,6 +60,7 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'orders/{id}/items/replace', 'action' => [OrderOpsController::class, 'replaceItem'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/discount', 'action' => [OrderOpsController::class, 'applyDiscount'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/cancel', 'action' => [OrderOpsController::class, 'cancel'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
+            ['methods' => ['POST'], 'uri' => 'orders/{id}/payments', 'action' => [OrderOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:cash.write', 'idempotent'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/close', 'action' => [OrderOpsController::class, 'close'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
 
             ['methods' => ['GET'], 'uri' => 'clients', 'action' => [ClientController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:clients.read'])],
@@ -79,6 +80,7 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'tables/{id}/occupy', 'action' => [TableOpsController::class, 'occupy'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/free', 'action' => [TableOpsController::class, 'free'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/transfer', 'action' => [TableOpsController::class, 'transfer'], 'middleware' => array_merge($jwt, ['permission:tables.write'])],
+            ['methods' => ['GET'], 'uri' => 'tables/{id}/cierre', 'action' => [TableOpsController::class, 'cierre'], 'middleware' => array_merge($jwt, ['permission:tables.read'])],
             ['methods' => ['GET'], 'uri' => 'tables/{id}/cuenta', 'action' => [TableOpsController::class, 'cuenta'], 'middleware' => array_merge($jwt, ['permission:tables.read'])],
             ['methods' => ['POST'], 'uri' => 'tables/{id}/pay', 'action' => [TableOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:tables.pay', 'idempotent'])],
 

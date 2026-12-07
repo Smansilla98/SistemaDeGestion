@@ -508,6 +508,40 @@ final class TableOpsController extends ApiController
     }
 
     /**
+     * Cierre de mesa: últimos pedidos cerrados de la mesa y su total (misma consulta que la web).
+     */
+    public function cierre(Request $request, int $id): JsonResponse
+    {
+        $restaurantId = $this->requireRestaurantId($request);
+        if ($restaurantId instanceof JsonResponse) {
+            return $restaurantId;
+        }
+
+        $table = Table::query()->where('restaurant_id', $restaurantId)->find($id);
+        if ($table === null) {
+            return ApiResponse::error('Mesa no encontrada', 404, 'NOT_FOUND');
+        }
+
+        Gate::authorize('view', $table);
+
+        $cerrados = Order::query()->where('restaurant_id', $restaurantId)->where('table_id', $table->id)
+            ->where('status', Order::STATUS_CERRADO)->whereNotNull('closed_at')
+            ->withCount('items')->orderByDesc('closed_at')->limit(10)->get();
+
+        return ApiResponse::success([
+            'table' => ['id' => $table->id, 'number' => $table->number],
+            'orders' => $cerrados->map(fn ($o) => [
+                'id' => $o->id,
+                'number' => $o->number,
+                'total' => (float) $o->total,
+                'items_count' => (int) $o->items_count,
+                'closed_at' => optional($o->closed_at)->toIso8601String(),
+            ])->values()->all(),
+            'total' => (float) $cerrados->sum('total'),
+        ]);
+    }
+
+    /**
      * Cuenta consolidada de la mesa (ítems agrupados, totales y pagos) con la misma lógica que la web.
      */
     public function cuenta(Request $request, int $id, TableService $tables): JsonResponse

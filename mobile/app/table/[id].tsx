@@ -12,7 +12,7 @@ import type { Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, ApiError } from '../../src/api/client';
-import type { TableCuenta, TableDetail, TableRow } from '../../src/api/types';
+import type { TableCierre, TableCuenta, TableDetail, TableRow } from '../../src/api/types';
 import { useAuth } from '../../src/auth/AuthContext';
 import { hasPermission } from '../../src/auth/permissions';
 import { fx } from '../../src/theme';
@@ -38,6 +38,20 @@ export default function TableDetailScreen() {
   const [cuenta, setCuenta] = useState<TableCuenta | null>(null);
   const [cuentaOpen, setCuentaOpen] = useState(false);
   const [cuentaLoading, setCuentaLoading] = useState(false);
+  const [cierre, setCierre] = useState<TableCierre | null>(null);
+  const [cierreOpen, setCierreOpen] = useState(false);
+
+  /** Últimos pedidos cerrados de la mesa (cierre), como en la web. */
+  const openCierre = async () => {
+    if (!table) return;
+    setCierreOpen(true);
+    try {
+      setCierre(await api.tableCierre(table.id));
+    } catch (e) {
+      setCierreOpen(false);
+      Alert.alert('No se pudo cargar el cierre', e instanceof ApiError ? e.message : 'Revisá la conexión y reintentá.');
+    }
+  };
 
   /** Muestra la cuenta consolidada (mismos ítems y totales que la web). */
   const openCuenta = async () => {
@@ -282,6 +296,9 @@ export default function TableDetailScreen() {
                   }
                 />
               ) : null}
+              {table ? (
+                <PrimaryButton title="Cierre de mesa" variant="ghost" icon="document-text" onPress={() => void openCierre()} />
+              ) : null}
               {table?.status === 'OCUPADA' ? (
                 <PrimaryButton title="Ver cuenta" variant="ghost" icon="receipt" onPress={() => void openCuenta()} />
               ) : null}
@@ -304,6 +321,29 @@ export default function TableDetailScreen() {
           </View>
         </FadeIn>
       </ScrollView>
+
+      <ModalSheet visible={cierreOpen} title="Cierre de mesa" onClose={() => setCierreOpen(false)}>
+        {!cierre ? (
+          <AppText style={styles.meta}>Cargando cierre…</AppText>
+        ) : cierre.orders.length === 0 ? (
+          <AppText style={styles.meta}>Todavía no hay pedidos cerrados en esta mesa.</AppText>
+        ) : (
+          <View style={{ gap: fx.space.sm }}>
+            {cierre.orders.map((o) => (
+              <View key={o.id} style={styles.cuentaRow}>
+                <AppText style={{ flex: 1, color: fx.ink }}>
+                  {o.number} · {o.items_count} ítems
+                </AppText>
+                <AppText weight="bold" style={{ color: fx.ink }}>${Number(o.total).toFixed(2)}</AppText>
+              </View>
+            ))}
+            <View style={styles.cuentaRow}>
+              <AppText weight="bold" style={{ color: fx.ink }}>Total cerrado</AppText>
+              <AppText weight="bold" style={{ color: fx.ink }}>${Number(cierre.total).toFixed(2)}</AppText>
+            </View>
+          </View>
+        )}
+      </ModalSheet>
 
       <ModalSheet
         visible={cuentaOpen}

@@ -64,6 +64,7 @@ export default function CajaScreen() {
   const [movAmount, setMovAmount] = useState('');
   const [movDesc, setMovDesc] = useState('');
   const [movRef, setMovRef] = useState('');
+  const [movMethod, setMovMethod] = useState<string>('EFECTIVO');
 
   const load = useCallback(async () => {
     setError(null);
@@ -191,6 +192,7 @@ export default function CajaScreen() {
         amount,
         description: movDesc.trim(),
         reference: movRef.trim() || undefined,
+        payment_method: movMethod,
         session_id: activeSessionId ?? undefined,
       });
       setMsg(`${movType} registrado`);
@@ -510,6 +512,14 @@ export default function CajaScreen() {
           onChangeText={setMovDesc}
           placeholder="Ej. Retiro, propina, etc."
         />
+        <AppText style={{ color: fx.inkMuted, marginBottom: 6 }}>Medio de pago</AppText>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          {(methods.length > 0 ? methods : [{ type: 'EFECTIVO', label: 'Efectivo', is_active: true }])
+            .filter((m) => m.is_active)
+            .map((m) => (
+              <Chip key={m.type} label={m.label} selected={movMethod === m.type} onPress={() => setMovMethod(m.type)} />
+            ))}
+        </View>
         <Field
           label="Referencia (opcional)"
           value={movRef}
