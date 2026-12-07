@@ -142,3 +142,9 @@
     line-height: 18px;
     text-align: center;
 }
+
+/* Dashboard: tarjetas KPI con isla React (ver islands/DashboardKpis.tsx) */
+.ds-stat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ds-stat-toggle { position: relative; z-index: 1; }
+.ds-concealed { visibility: hidden; opacity: 0; }
+.ds-dot { font-size: 6px; }

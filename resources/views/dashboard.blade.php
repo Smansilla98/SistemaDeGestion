@@ -17,28 +17,41 @@
 @include('dashboard._enrollments')
 
 <div class="page">
-    <div class="sg">
-        <x-card href="{{ route('tables.index') }}" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
-            <x-badge tone="green" :dot="true">{{ $stats['mesas_ocupadas'] }} ocupadas</x-badge>
-        </x-card>
-
-        <x-card href="{{ route('orders.index') }}" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
-            <x-badge tone="teal">En proceso</x-badge>
-        </x-card>
-
-        <x-card href="{{ route('cash-register.index') }}" icon="bi-currency-dollar">
-            <div class="sl flex ia jb g2">
-                <span>Ventas de sesión</span>
-                <button type="button" class="btn btn-g btn-sm p-0 min-w-auto" style="font-size: 0.9rem;" onclick="event.preventDefault(); event.stopPropagation(); toggleVentasSesion();" aria-label="Mostrar u ocultar monto de ventas" title="Mostrar/ocultar monto">
-                    <i class="bi bi-eye" id="ventasSesionToggleIcon" aria-hidden="true"></i>
-                </button>
-            </div>
-            <div class="sv" id="ventasSesionValue">${{ number_format($stats['ventas_sesion'] ?? 0, 0) }}</div>
-            <x-badge tone="green" :dot="true">
-                {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Sesión abierta' : 'Sin sesión' }}
-            </x-badge>
-        </x-card>
+    @php
+        $kpisProps = [
+            'mesasLibres' => $stats['mesas_libres'],
+            'totalMesas' => $stats['total_tables'],
+            'mesasOcupadas' => $stats['mesas_ocupadas'],
+            'pedidosPendientes' => $stats['pedidos_pendientes'],
+            'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0),
+            'sesionAbierta' => (bool) ($stats['tiene_sesion_abierta'] ?? false),
+            'urls' => [
+                'mesas' => route('tables.index'),
+                'pedidos' => route('orders.index'),
+                'caja' => route('cash-register.index'),
+            ],
+        ];
+    @endphp
+    <div class="sg" data-react-island="dashboard-kpis" data-react-props="{{ json_encode($kpisProps) }}">
+        {{-- Sin JS la isla no se monta: se muestran las mismas tarjetas en HTML del servidor. --}}
+        <noscript>
+            <x-card href="{{ route('tables.index') }}" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
+                <x-badge tone="green" :dot="true">{{ $stats['mesas_ocupadas'] }} ocupadas</x-badge>
+            </x-card>
+            <x-card href="{{ route('orders.index') }}" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
+                <x-badge tone="teal">En proceso</x-badge>
+            </x-card>
+            <x-card href="{{ route('cash-register.index') }}" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0)">
+                <x-badge tone="green" :dot="true">
+                    {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Sesión abierta' : 'Sin sesión' }}
+                </x-badge>
+            </x-card>
+        </noscript>
     </div>
+    @push('react-entry')
+        @viteReactRefresh
+        @vite('resources/js/react/index.tsx')
+    @endpush
 
     @if(isset($stats['low_stock_products']) && $stats['low_stock_products'] > 0)
     <div class="sg mt4">
@@ -268,32 +281,4 @@
     @endif
 </div>
 
-@push('scripts')
-<script>
-(function() {
-    var STORAGE_KEY = 'dashboard_ventas_sesion_oculto';
-    var el = document.getElementById('ventasSesionValue');
-    var icon = document.getElementById('ventasSesionToggleIcon');
-    if (!el || !icon) return;
-
-    function aplicarEstado(oculto) {
-        el.style.visibility = oculto ? 'hidden' : 'visible';
-        el.style.opacity = oculto ? '0' : '1';
-        el.setAttribute('aria-hidden', oculto ? 'true' : 'false');
-        icon.classList.remove('bi-eye', 'bi-eye-slash');
-        icon.classList.add(oculto ? 'bi-eye-slash' : 'bi-eye');
-        icon.setAttribute('title', oculto ? 'Mostrar monto' : 'Ocultar monto');
-    }
-
-    window.toggleVentasSesion = function() {
-        var oculto = localStorage.getItem(STORAGE_KEY) === '1';
-        oculto = !oculto;
-        localStorage.setItem(STORAGE_KEY, oculto ? '1' : '0');
-        aplicarEstado(oculto);
-    };
-
-    aplicarEstado(localStorage.getItem(STORAGE_KEY) === '1');
-})();
-</script>
-@endpush
 @endsection
