@@ -438,12 +438,13 @@
                 $headerUnreadCount = auth()->user()->unreadNotifications()->count();
                 $headerNotifications = auth()->user()->unreadNotifications()->latest()->limit(5)->get();
             @endphp
-            @if($headerUnreadCount > 0)
-            <a href="{{ route('notifications.index') }}" class="btn btn-g btn-sm position-relative" title="Notificaciones">
-                <i class="bi bi-bell"></i>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 9px;">{{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}</span>
+            <a href="{{ route('notifications.index') }}" class="btn btn-g btn-sm ds-bell"
+               aria-label="{{ $headerUnreadCount > 0 ? 'Notificaciones, '.$headerUnreadCount.' sin leer' : 'Notificaciones' }}" title="Notificaciones">
+                <i class="bi bi-bell" aria-hidden="true"></i>
+                @if($headerUnreadCount > 0)
+                    <span class="ds-bell__count" aria-hidden="true">{{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}</span>
+                @endif
             </a>
-            @endif
             @isset($branchSwitcher)
             <a href="{{ route('branch.select') }}" class="btn btn-g btn-sm" title="Cambiar de sucursal">
                 <i class="bi bi-shop"></i>
@@ -478,6 +479,9 @@
         </header>
 
         <div class="page">
+            @hasSection('breadcrumbs')
+                <div class="ds-page-crumbs">@yield('breadcrumbs')</div>
+            @endif
             @yield('content')
         </div>
     </div>
@@ -665,6 +669,13 @@
     </script>
     
     <script>
+        // Accesibilidad del menú: el enlace de la sección actual lleva aria-current, y Escape cierra el menú móvil.
+        document.querySelectorAll('.sb-link.active').forEach(function (link) { link.setAttribute('aria-current', 'page'); });
+        document.addEventListener('keydown', function (event) {
+            const sidebar = document.getElementById('novaSidebar');
+            if (event.key === 'Escape' && sidebar && sidebar.classList.contains('show')) toggleSidebar();
+        });
+
         function toggleSidebar() {
             const sidebar = document.getElementById('novaSidebar');
             const overlay = document.getElementById('novaOverlay');
