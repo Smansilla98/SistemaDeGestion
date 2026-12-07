@@ -13,23 +13,25 @@
     --ds-accent: var(--conurbania-accent, #c94a2d);
 
     /* Neutros */
+    /* Valores iguales a la escala --g* de conurbania.css (.conurbania-app) */
     --ds-ink: #1a2326;
-    --ds-ink-muted: #5f6b70;
-    --ds-ink-faint: #8a9499;
-    --ds-canvas: #f4f6f7;
+    --ds-ink-muted: #5c6e73;
+    --ds-ink-faint: #7d9094;
+    --ds-canvas: #f6f8f8;
     --ds-surface: #ffffff;
-    --ds-border: #dfe3e5;
-    --ds-border-strong: #c7cdd1;
+    --ds-border: #dde5e6;
+    --ds-border-strong: #c5d1d3;
 
     /* Estados semánticos */
-    --ds-success: #1e7a52;
-    --ds-success-soft: #e5f3eb;
-    --ds-warning: #a86a12;
-    --ds-warning-soft: #fcf1de;
-    --ds-danger: #b53a2c;
-    --ds-danger-soft: #fae9e6;
-    --ds-info: #2b6395;
-    --ds-info-soft: #e6eff8;
+    /* Iguales a los pares -800 / -100 de conurbania.css (contraste de texto sobre fondo claro) */
+    --ds-success: #166534;
+    --ds-success-soft: #dcfce7;
+    --ds-warning: #92400e;
+    --ds-warning-soft: #fef3c7;
+    --ds-danger: #991b1b;
+    --ds-danger-soft: #fee2e2;
+    --ds-info: #1e40af;
+    --ds-info-soft: #dbeafe;
 
     /* Tipografía */
     --ds-font: var(--font, 'Outfit', system-ui, sans-serif);

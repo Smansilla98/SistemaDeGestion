@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
 @section('title', 'Productos')
+@section('breadcrumbs')
+    <x-ds.breadcrumbs :items="[['label' => 'Inicio', 'url' => route('dashboard')], ['label' => 'Productos']]" />
+@endsection
 
 @section('content')
 <div class="row mb-4">

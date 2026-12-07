@@ -114,3 +114,31 @@
 @media (prefers-reduced-motion: reduce) {
     .ds-btn, .ds-skeleton__line, .ds-spinner { animation: none; transition: none; }
 }
+
+/* Migas de pan (slot "breadcrumbs" del layout) */
+.ds-page-crumbs { margin-bottom: var(--ds-space-4); }
+.ds-breadcrumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-sm); }
+.ds-breadcrumbs__item { display: flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-ink-muted); }
+.ds-breadcrumbs__item + .ds-breadcrumbs__item::before { content: '/'; color: var(--ds-ink-faint); }
+.ds-breadcrumbs__link { color: var(--ds-brand-strong); text-decoration: none; border-radius: var(--ds-radius-sm); }
+.ds-breadcrumbs__link:hover { text-decoration: underline; }
+.ds-breadcrumbs__link:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
+.ds-breadcrumbs__current { color: var(--ds-ink); font-weight: 600; }
+
+/* Campana de notificaciones (topbar): siempre visible, contador solo si hay no leídas */
+.ds-bell { position: relative; }
+.ds-bell__count {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--ds-radius-pill);
+    background: var(--ds-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
