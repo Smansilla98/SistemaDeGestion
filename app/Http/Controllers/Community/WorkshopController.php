@@ -243,7 +243,7 @@ class WorkshopController extends Controller
     {
         $this->authorizeAttendance($workshop, null);
         abort_unless($evaluation->workshop_id === $workshop->id, 404);
-        $evaluation->update($request->validate([
+        $this->service->updateEvaluation($evaluation, $request->validate([
             'title' => ['required', 'string', 'max:255'], 'grade' => ['nullable', 'string', 'max:30'],
             'comment' => ['nullable', 'string', 'max:2000'], 'evaluated_on' => ['required', 'date'],
         ]));

@@ -26,7 +26,7 @@ trait OptimisticLocking
             throw new StaleOrderException('El pedido fue modificado por otro usuario. Recargá y reintentá.');
         }
 
-        $this->fill($payload);
+        $this->forceFill($payload);
         $this->syncOriginal();
 
         return true;

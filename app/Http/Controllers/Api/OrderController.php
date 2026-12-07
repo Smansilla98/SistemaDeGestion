@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
+use App\Exceptions\StaleOrderException;
 use App\DTO\Pagination\PaginationQueryDto;
 use App\Models\Order;
 use App\Requests\Api\StoreOrderRequest;
@@ -96,6 +97,8 @@ final class OrderController extends ApiController
             $fresh = $orders->update($id, $restaurantId, $request->validated());
         } catch (InvalidArgumentException $e) {
             return ApiResponse::error($e->getMessage(), 404, 'NOT_FOUND');
+        } catch (StaleOrderException $e) {
+            return ApiResponse::error($e->getMessage(), 409, 'STALE_ORDER');
         }
 
         return ApiResponse::success($fresh->toArray());

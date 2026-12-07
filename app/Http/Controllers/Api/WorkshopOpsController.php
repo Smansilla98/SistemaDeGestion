@@ -216,6 +216,40 @@ final class WorkshopOpsController extends ApiController
     }
 
     /** @return array{0: Workshop|null, 1: WorkshopEnrollment|null} */
+    /** Borra una inscripción cargada por error (no es una baja: no avisa a la persona). Con pagos registrados, no. */
+    public function destroyEnrollment(Request $request, int $id, int $enrollment): JsonResponse
+    {
+        [$workshop, $model] = $this->enrollmentFor($request, $id, $enrollment);
+        if ($model === null) {
+            return $this->notFound('Inscripción no encontrada');
+        }
+        if ($workshop->entries()->whereNull('voided_at')->where('workshop_enrollment_id', $model->id)->exists()) {
+            return ApiResponse::error('Esta inscripción tiene pagos registrados: anulalos primero o cancelala.', 422, 'HAS_PAYMENTS');
+        }
+        $name = $model->contact?->name;
+        $model->delete();
+
+        return ApiResponse::success(null, 200, "Se borró la inscripción de {$name}.");
+    }
+
+    public function updateEvaluation(Request $request, WorkshopService $workshops, int $id, int $evaluation): JsonResponse
+    {
+        $workshop = $this->workshopFor($request, $id);
+        $model = $workshop?->evaluations()->whereKey($evaluation)->first();
+        if ($model === null) {
+            return $this->notFound('Evaluación no encontrada');
+        }
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'grade' => ['nullable', 'string', 'max:30'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'evaluated_on' => ['required', 'date'],
+        ]);
+        $workshops->updateEvaluation($model, $data);
+
+        return ApiResponse::success($this->evaluationRow($model->fresh('contact')), 200, 'Evaluación corregida.');
+    }
+
     private function enrollmentFor(Request $request, int $id, int $enrollment): array
     {
         $workshop = $this->workshopFor($request, $id);

@@ -439,6 +439,16 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/', [\App\Http\Controllers\ModuleUsage\ModuleUsageController::class, 'updateLicenses'])->name('update');
     });
 
+    /*
+    |--------------------------------------------------------------------------
+    | Recuperación de pedidos a un momento exacto (solo SUPERADMIN)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('recuperacion')->name('recuperacion.')->middleware('role:SUPERADMIN')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Recuperacion\RecuperacionPedidosController::class, 'index'])->name('index');
+        Route::post('/restaurar', [\App\Http\Controllers\Recuperacion\RecuperacionPedidosController::class, 'restore'])->name('restore');
+    });
+
     Route::prefix('reports')->name('reports.')->middleware('role:ADMIN,GERENTE,CAJERO')->group(function () {
         Route::get('/', [\App\Http\Controllers\Report\ReportController::class, 'index'])->name('index');
         Route::get('/sales', [\App\Http\Controllers\Report\ReportController::class, 'sales'])->name('sales');

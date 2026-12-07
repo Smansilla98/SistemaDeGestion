@@ -416,6 +416,10 @@
                 <i class="bi bi-speedometer2 sb-ico"></i>
                 <span>Monitor de módulos</span>
             </a>
+            <a href="{{ route('recuperacion.index') }}" class="sb-link {{ request()->routeIs('recuperacion.*') ? 'active' : '' }}">
+                <i class="bi bi-clock-history sb-ico"></i>
+                <span>Recuperar pedidos</span>
+            </a>
             @endif
             @endif
             @endif

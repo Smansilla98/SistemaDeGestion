@@ -162,6 +162,20 @@ final class AdminExtrasOpsController extends ApiController
         );
     }
 
+    public function exportOrdersExcel(Request $request): mixed
+    {
+        $rid = $this->rid($request);
+        if ($rid instanceof JsonResponse) {
+            return $rid;
+        }
+        [$from, $to] = $this->dateRange($request);
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\OrdersExport($rid, $from->toDateString(), $to->toDateString(), $request->input('status')),
+            'pedidos-'.$from->toDateString().'-'.$to->toDateString().'.xlsx'
+        );
+    }
+
     public function exportSalesPdf(Request $request): mixed
     {
         $rid = $this->rid($request);

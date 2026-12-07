@@ -31,6 +31,8 @@ class UpdateOrderRequest extends FormRequest
             'subtotal' => 'sometimes|numeric|min:0',
             'discount' => 'sometimes|numeric|min:0',
             'total' => 'sometimes|numeric|min:0',
+            // Control de concurrencia: si viene, la escritura falla (409) cuando otro lo cambió antes.
+            'lock_version' => 'nullable|integer|min:0',
         ];
     }
 }

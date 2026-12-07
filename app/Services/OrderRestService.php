@@ -123,7 +123,11 @@ final class OrderRestService
             $allowed['customer_name'] = strip_tags((string) $allowed['customer_name']);
         }
 
-        if ($allowed !== []) {
+        // Con lock_version la escritura sólo aplica si nadie cambió el pedido desde que lo leyó.
+        if (array_key_exists('lock_version', $input) && $input['lock_version'] !== null) {
+            $order->lock_version = (int) $input['lock_version'];
+            $order->saveWithVersion($allowed);
+        } elseif ($allowed !== []) {
             $order->update($allowed);
         }
 

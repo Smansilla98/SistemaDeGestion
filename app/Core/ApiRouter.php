@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AdminExtrasOpsController;
 use App\Http\Controllers\Api\AuthJwtController;
 use App\Http\Controllers\Api\CashOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
+use App\Http\Controllers\Api\QuickSaleOpsController;
 use App\Http\Controllers\Api\CatalogOpsController;
 use App\Http\Controllers\Api\CategoryOpsController;
 use App\Http\Controllers\Api\ClientController;
@@ -71,6 +72,8 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'orders/{id}/items/replace', 'action' => [OrderOpsController::class, 'replaceItem'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/discount', 'action' => [OrderOpsController::class, 'applyDiscount'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/cancel', 'action' => [OrderOpsController::class, 'cancel'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
+            ['methods' => ['GET'], 'uri' => 'quick-orders', 'action' => [QuickSaleOpsController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:orders.read'])],
+            ['methods' => ['POST'], 'uri' => 'quick-orders', 'action' => [QuickSaleOpsController::class, 'store'], 'middleware' => array_merge($jwt, ['permission:orders.write', 'permission:cash.write', 'idempotent'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/payments', 'action' => [OrderOpsController::class, 'pay'], 'middleware' => array_merge($jwt, ['permission:cash.write', 'idempotent'])],
             ['methods' => ['POST'], 'uri' => 'orders/{id}/close', 'action' => [OrderOpsController::class, 'close'], 'middleware' => array_merge($jwt, ['permission:orders.write'])],
 
@@ -159,6 +162,7 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'reports/products', 'action' => [AdminExtrasOpsController::class, 'reportsProducts'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             ['methods' => ['GET'], 'uri' => 'reports/staff', 'action' => [AdminExtrasOpsController::class, 'reportsStaff'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             ['methods' => ['GET'], 'uri' => 'reports/sales/export', 'action' => [AdminExtrasOpsController::class, 'exportSalesExcel'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
+            ['methods' => ['GET'], 'uri' => 'reports/orders/export', 'action' => [AdminExtrasOpsController::class, 'exportOrdersExcel'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             ['methods' => ['GET'], 'uri' => 'reports/sales/export-pdf', 'action' => [AdminExtrasOpsController::class, 'exportSalesPdf'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             ['methods' => ['GET'], 'uri' => 'reports/products/export', 'action' => [AdminExtrasOpsController::class, 'exportProductsExcel'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
             ['methods' => ['GET'], 'uri' => 'reports/staff/export', 'action' => [AdminExtrasOpsController::class, 'exportStaffExcel'], 'middleware' => array_merge($jwt, ['permission:reports.read'])],
@@ -173,11 +177,13 @@ final class ApiRouter
             ['methods' => ['GET'], 'uri' => 'workshops/{id}/enrollments', 'action' => [WorkshopOpsController::class, 'enrollments'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/enrollments', 'action' => [WorkshopOpsController::class, 'enroll'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'workshops/{id}/enrollments/{enrollment}', 'action' => [WorkshopOpsController::class, 'updateEnrollment'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
+            ['methods' => ['DELETE'], 'uri' => 'workshops/{id}/enrollments/{enrollment}', 'action' => [WorkshopOpsController::class, 'destroyEnrollment'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/enrollments/{enrollment}/cancel', 'action' => [WorkshopOpsController::class, 'cancelEnrollment'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/sessions/generate', 'action' => [WorkshopOpsController::class, 'generateSessions'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'workshops/{id}/sessions/{session}', 'action' => [WorkshopOpsController::class, 'updateSession'], 'middleware' => array_merge($jwt, ['permission:workshops.write'])],
             ['methods' => ['GET'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'evaluations'], 'middleware' => array_merge($jwt, ['permission:workshops.read'])],
             ['methods' => ['POST'], 'uri' => 'workshops/{id}/evaluations', 'action' => [WorkshopOpsController::class, 'storeEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
+            ['methods' => ['PUT', 'PATCH'], 'uri' => 'workshops/{id}/evaluations/{evaluation}', 'action' => [WorkshopOpsController::class, 'updateEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
             ['methods' => ['DELETE'], 'uri' => 'workshops/{id}/evaluations/{evaluation}', 'action' => [WorkshopOpsController::class, 'destroyEvaluation'], 'middleware' => array_merge($jwt, ['permission:workshops.attendance'])],
             // Contactos y formularios (Google Forms vinculados a planilla). Módulo «contacts».
             ['methods' => ['GET'], 'uri' => 'forms', 'action' => [FormsOpsController::class, 'index'], 'middleware' => array_merge($jwt, ['permission:contacts.read'])],

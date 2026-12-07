@@ -303,6 +303,14 @@ final class WorkshopService
         return WorkshopEvaluation::query()->create($data + ['workshop_id' => $workshop->id, 'recorded_by' => $by->id]);
     }
 
+    /** @param  array<string, mixed>  $data  title, grade, comment, evaluated_on (ya validados) */
+    public function updateEvaluation(WorkshopEvaluation $evaluation, array $data): WorkshopEvaluation
+    {
+        $evaluation->update($data);
+
+        return $evaluation;
+    }
+
     public function removeEvaluation(WorkshopEvaluation $evaluation): void
     {
         $evaluation->delete();
