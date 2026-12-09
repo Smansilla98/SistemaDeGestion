@@ -10,4 +10,10 @@ import type { ComponentType } from 'react';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- cada isla define sus props
 export type IslandComponent = ComponentType<any>;
 
-export const islands: Record<string, IslandComponent> = {};
+import { DashboardKpis } from './DashboardKpis';
+import { DashboardPaneles } from './DashboardPaneles';
+
+export const islands: Record<string, IslandComponent> = {
+    'dashboard-kpis': DashboardKpis,
+    'dashboard-paneles': DashboardPaneles,
+};

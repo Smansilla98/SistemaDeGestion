@@ -142,3 +142,32 @@
     line-height: 18px;
     text-align: center;
 }
+
+/* Dashboard: tarjetas KPI con isla React (ver islands/DashboardKpis.tsx) */
+.ds-stat-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ds-stat-toggle { position: relative; z-index: 1; }
+.ds-concealed { visibility: hidden; opacity: 0; }
+.ds-dot { font-size: 6px; }
+
+/* Dashboard: paneles con isla React (ver islands/DashboardPaneles.tsx) */
+.ds-link { color: var(--ds-brand); text-decoration: none; }
+.ds-dash-cuerpo-compacto { padding: 12px 16px; }
+.ds-dash-sin-padding { padding: 0; }
+.ds-dash-vacio { padding: 20px; }
+.ds-dash-fila { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--ds-border); }
+.ds-dash-fila__texto { flex: 1; }
+.ds-dash-fila__nombre { font-size: var(--ds-text-sm); font-weight: 500; color: var(--ds-ink); }
+.ds-dash-fila__sub { font-size: var(--ds-text-xs); color: var(--ds-ink-faint); }
+.ds-dash-rank { width: 24px; height: 24px; border-radius: 50%; background: var(--ds-brand); color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.ds-dash-metodo { display: flex; align-items: center; gap: 6px; flex: 1; font-size: var(--ds-text-sm); font-weight: 500; color: var(--ds-ink-muted); }
+.ds-dash-mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.ds-dash-mesa { padding: 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); }
+.ds-dash-mesa__titulo { font-weight: 600; color: var(--ds-ink); }
+.ds-dash-grid-alertas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ds-dash-alerta { border-left: 4px solid var(--ds-border); }
+.ds-dash-alerta--danger { border-left-color: var(--ds-danger); }
+.ds-dash-alerta--warning { border-left-color: var(--ds-warning); }
+.ds-dash-icono--danger { color: var(--ds-danger); }
+.ds-dash-icono--warning { color: var(--ds-warning); }
+.ds-dash-stock { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ds-border); }
+@media (max-width: 768px) { .ds-dash-grid-alertas { grid-template-columns: 1fr; } }
