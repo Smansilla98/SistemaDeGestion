@@ -194,8 +194,8 @@
 }
 /* Botón secundario sobre tarjetas blancas: borde visible */
 .card .btn-o { border-color: var(--ds-border-strong); color: var(--ds-ink); }
-/* Selects de filtro: que no se corte el texto de la opción elegida */
-.card .form-select { min-width: 12rem; }
+/* Selects de filtro: que no se corte el texto de la opción elegida (barras de filtro y tarjetas) */
+select.form-select { min-width: 12rem; }
 
 /* Badge teal: .badge fija texto blanco y pisaba el de .bg-teal (texto ilegible sobre fondo claro) */
 .badge.bg-teal { color: var(--ds-brand-strong); }
