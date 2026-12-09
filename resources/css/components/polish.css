@@ -1,0 +1,30 @@
+/* Pulido visual transversal: patrones repetidos en muchas vistas. */
+
+/* 1. Filtros dentro de .card-header (que es flex): el formulario en grilla ocupa todo el ancho
+      para que las columnas col-md-* no se achiquen y corten el texto de los selects. */
+.card-header > form.row,
+.card-header > .row{flex:1 1 100%;min-width:0}
+.card-header .form-select{text-overflow:ellipsis}
+
+/* 2. Grupos de botones con acciones envueltas en <form> (duplicar, eliminar):
+      mismo tamaño y bordes que los <a> del grupo. */
+.btn-group > form{display:inline-flex}
+.btn-group-sm > form > .btn{padding:.25rem .5rem;font-size:.875rem;border-radius:var(--bs-border-radius-sm,.25rem)}
+.btn-group > form:not(:first-child) > .btn{margin-left:calc(-1 * var(--bs-border-width,1px));border-top-left-radius:0;border-bottom-left-radius:0}
+.btn-group > form:not(:last-child) > .btn{border-top-right-radius:0;border-bottom-right-radius:0}
+.btn-group > .btn:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
+
+/* 3. Encabezado estándar de página (título + grupos de botones): baja de línea en vez de
+      aplastar el título cuando no entra. */
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center,
+.conurbania-app .row.mb-4 > .col-12.tables-header.d-flex.justify-content-between.align-items-center{
+  flex-wrap:wrap;gap:12px;
+}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > *{min-width:0;max-width:100%}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:767.98px){
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > :first-child,
+  .conurbania-app .row.mb-4 > .col-12.tables-header.d-flex.justify-content-between.align-items-center > :first-child{flex:1 1 100%}
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{flex-wrap:wrap}
+}

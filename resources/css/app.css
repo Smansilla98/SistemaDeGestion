@@ -15,6 +15,7 @@
 @import 'components/order-ux.css';
 @import 'components/branding.css';
 @import 'components/conurbania-refresh.css';
+@import 'components/polish.css';
 
 :root {
     --primary-color: var(--conurbania-primary, #1e8081);
