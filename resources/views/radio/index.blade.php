@@ -8,17 +8,27 @@
     $notificador = app(\App\Services\Radio\RadioNotifier::class);
 @endphp
 @include('community._head', ['icon' => 'bi-broadcast', 'title' => 'Conur TV · Horarios',
-    'subtitle' => 'Emisiones de la semana. Un operador no puede estar en dos emisiones y el estudio no se superpone con actividades del espacio.',
+    'subtitle' => $vista === 'mes'
+        ? 'Calendario del mes: emisiones de Conur TV junto con la agenda del espacio (talleres, eventos, actividades y avisos).'
+        : 'Emisiones de la semana. Un operador no puede estar en dos emisiones y el estudio no se superpone con actividades del espacio.',
     'actions' => '<a class="btn btn-outline-light btn-sm" href="'.route('radio.programas.index').'"><i class="bi bi-list-ul"></i> Planilla de programas</a>'
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.operadores.index').'"><i class="bi bi-people"></i> Operadores</a>'
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.configuracion').'"><i class="bi bi-bell"></i> Avisos</a>'
         .($canCreate ? '<a class="btn btn-primary btn-sm" href="'.route('radio.generar').'"><i class="bi bi-magic"></i> Generar horarios</a>' : '')])
 
-@php $semana = fn ($d) => array_filter(['desde' => $d, 'operador' => $operadorFiltro?->id]); @endphp
+@php
+    $navegar = fn ($dia) => route('radio.index', array_filter(['vista' => $vista === 'mes' ? 'mes' : null, 'desde' => $dia, 'operador' => $operadorFiltro?->id]));
+    $vistaUrl = fn ($v) => route('radio.index', array_filter(['vista' => $v === 'mes' ? 'mes' : null, 'desde' => $desde->toDateString(), 'operador' => $operadorFiltro?->id]));
+    $rotulo = $vista === 'mes' ? ucfirst($desde->locale('es')->isoFormat('MMMM YYYY')) : $desde->format('d/m').' – '.$hasta->format('d/m/Y');
+@endphp
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', $semana($anterior)) }}"><i class="bi bi-chevron-left"></i> Semana anterior</a>
-    <strong class="text-white">{{ $desde->format('d/m') }} – {{ $hasta->format('d/m/Y') }}</strong>
-    <a class="btn btn-sm btn-secondary" href="{{ route('radio.index', $semana($siguiente)) }}">Semana siguiente <i class="bi bi-chevron-right"></i></a>
+    <a class="btn btn-sm btn-secondary" href="{{ $navegar($anterior) }}"><i class="bi bi-chevron-left"></i> {{ $vista === 'mes' ? 'Mes anterior' : 'Semana anterior' }}</a>
+    <strong class="text-white">{{ $rotulo }}</strong>
+    <a class="btn btn-sm btn-secondary" href="{{ $navegar($siguiente) }}">{{ $vista === 'mes' ? 'Mes siguiente' : 'Semana siguiente' }} <i class="bi bi-chevron-right"></i></a>
+    <div class="btn-group btn-group-sm" role="group" aria-label="Forma de ver los horarios">
+        <a class="btn btn-{{ $vista === 'semana' ? 'primary' : 'outline-light' }}" href="{{ $vistaUrl('semana') }}" @if($vista === 'semana') aria-current="page" @endif><i class="bi bi-list-ul"></i> Grilla</a>
+        <a class="btn btn-{{ $vista === 'mes' ? 'primary' : 'outline-light' }}" href="{{ $vistaUrl('mes') }}" @if($vista === 'mes') aria-current="page" @endif><i class="bi bi-calendar3"></i> Calendario</a>
+    </div>
 </div>
 
 <form method="GET" action="{{ route('radio.index') }}" class="d-flex align-items-center gap-2 mb-3 flex-wrap">
@@ -59,7 +69,7 @@
 </div></div>
 @endif
 
-@if($canCreate)
+@if($canCreate && $vista === 'semana')
 <div class="card mb-4"><div class="card-body">
     <h6 class="mb-3">Agendar una emisión</h6>
     <form method="POST" action="{{ route('radio.slots.store') }}" class="row g-2 align-items-end">@csrf
@@ -88,6 +98,7 @@
 </div></div>
 @endif
 
+@if($vista === 'semana')
 @foreach($dias as $fecha => $d)
     @php $items = $d['slots']->map(fn ($s) => ['t' => $s->starts_at, 'slot' => $s])->concat($d['espacio']->map(fn ($b) => ['t' => $b['start'], 'bloque' => $b]))->sortBy('t'); @endphp
     <div class="card mb-3">
@@ -138,4 +149,7 @@
         </ul>
     </div>
 @endforeach
+@else
+@include('radio._mes')
+@endif
 @endsection
