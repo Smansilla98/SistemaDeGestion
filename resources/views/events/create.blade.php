@@ -92,6 +92,8 @@
                     </div></div>
                     @endif
 
+                    @include('events._planilla-campos')
+
                     <div class="mb-3">
                         <label for="description" class="form-label">Descripción</label>
                         <textarea class="form-control @error('description') is-invalid @enderror" 

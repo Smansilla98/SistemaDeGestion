@@ -259,6 +259,14 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     Route::prefix('events')->name('events.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Event\EventController::class, 'index'])->name('index');
         Route::get('/create', [\App\Http\Controllers\Event\EventController::class, 'create'])->name('create');
+        $pl = \App\Http\Controllers\Event\EventPlanillaController::class;
+        Route::get('/planilla', [$pl, 'semana'])->name('planilla');
+        Route::post('/planilla', [$pl, 'guardarSemana'])->name('planilla.guardar');
+        Route::get('/planilla/importar', [$pl, 'importarForm'])->name('planilla.importar');
+        Route::post('/planilla/importar', [$pl, 'previsualizar'])->name('planilla.previsualizar');
+        Route::post('/planilla/importar/aplicar', [$pl, 'aplicarImportacion'])->name('planilla.aplicar');
+        Route::post('/planilla/importar/descartar', [$pl, 'descartarImportacion'])->name('planilla.descartar');
+        Route::get('/planilla/exportar', [$pl, 'exportar'])->name('planilla.exportar');
         Route::post('/', [\App\Http\Controllers\Event\EventController::class, 'store'])->name('store');
         Route::get('/{event}', [\App\Http\Controllers\Event\EventController::class, 'show'])->name('show');
         Route::get('/{event}/edit', [\App\Http\Controllers\Event\EventController::class, 'edit'])->name('edit');

@@ -49,6 +49,23 @@
                 </div>
                 @endif
 
+                @php
+                    $planilla = array_filter([
+                        'Horario' => $event->time_slot, 'Tipo' => $event->category?->name, 'Responsable' => $event->responsible,
+                        'Sonidista' => $event->sound_tech, 'Salón / escenario' => $event->room_setup, 'Entrada' => $event->entry,
+                        'Flyer' => $event->flyer, 'Redes / contacto' => $event->contact_info,
+                    ]);
+                @endphp
+                @if($event->to_confirm)<div class="mb-3"><span class="badge text-bg-warning">Fecha a confirmar</span></div>@endif
+                @if($planilla)
+                <dl class="row mb-3 small">
+                    @foreach($planilla as $etiqueta => $dato)
+                        <dt class="col-sm-4">{{ $etiqueta }}</dt>
+                        <dd class="col-sm-8">@if($etiqueta === 'Flyer' && str_starts_with($dato, 'http'))<a href="{{ $dato }}" target="_blank" rel="noopener">Ver flyer</a>@else{{ $dato }}@endif</dd>
+                    @endforeach
+                </dl>
+                @endif
+
                 <div class="mb-3">
                     <strong>Creado por:</strong> {{ $event->creator->name }}
                 </div>

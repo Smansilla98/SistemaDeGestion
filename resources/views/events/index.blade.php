@@ -12,11 +12,22 @@
                     <i class="bi bi-calendar-event"></i> Calendario de Eventos
                 </h1>
             </div>
-            @can('create', App\Models\Event::class)
-            <a href="{{ route('events.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> <span class="d-none d-sm-inline">Nuevo </span>Evento
-            </a>
-            @endcan
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ route('events.planilla.exportar', ['year' => $startDate->year, 'month' => $startDate->month]) }}" class="btn btn-outline-light" title="Descargar el mes en el formato de la planilla de agenda">
+                    <i class="bi bi-file-earmark-excel"></i> Exportar Excel
+                </a>
+                @can('create', App\Models\Event::class)
+                <a href="{{ route('events.planilla.importar') }}" class="btn btn-outline-light">
+                    <i class="bi bi-upload"></i> Importar Excel
+                </a>
+                <a href="{{ route('events.planilla', ['desde' => $startDate->month === now()->month && $startDate->year === now()->year ? now()->toDateString() : $startDate->toDateString()]) }}" class="btn btn-outline-light">
+                    <i class="bi bi-table"></i> Planilla semanal
+                </a>
+                <a href="{{ route('events.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> <span class="d-none d-sm-inline">Nuevo </span>Evento
+                </a>
+                @endcan
+            </div>
         </div>
     </div>
 </div>

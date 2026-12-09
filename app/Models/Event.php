@@ -25,11 +25,21 @@ class Event extends Model
         'status',
         'distribution_rule_id',
         'activity_category_id',
+        // Campos de la planilla de agenda del espacio.
+        'to_confirm',
+        'time_slot',
+        'responsible',
+        'sound_tech',
+        'room_setup',
+        'entry',
+        'flyer',
+        'contact_info',
     ];
 
     protected $casts = [
         'date' => 'date',
         'expected_attendance' => 'integer',
+        'to_confirm' => 'boolean',
     ];
 
     // Estados del evento
