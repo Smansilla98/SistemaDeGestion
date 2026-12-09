@@ -601,6 +601,7 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/{workshop}', [$c, 'show'])->name('show');
         Route::get('/{workshop}/editar', [$c, 'edit'])->name('edit');
         Route::put('/{workshop}', [$c, 'update'])->name('update');
+        Route::delete('/{workshop}', [$c, 'destroy'])->name('destroy');
         Route::post('/{workshop}/inscripciones', [$c, 'enroll'])->name('enroll');
         Route::post('/{workshop}/consumos', [$c, 'storeConsumo'])->name('consumos.store');
         Route::post('/{workshop}/inscripciones/{enrollment}/cancelar', [$c, 'cancelEnrollment'])->name('enrollments.cancel');

@@ -112,6 +112,7 @@ class WorkshopController extends Controller
             'canManage' => $this->can('workshops.update'),
             'canAttend' => $this->can('workshops.attendance'),
             'canFinance' => $this->can('finance.view'),
+            'canDelete' => $this->can('workshops.delete'),
             'consumos' => $this->can('workshops.attendance') ? $this->consumosDelTaller($workshop) : collect(),
             'productosEspacio' => $this->can('workshops.attendance')
                 ? app(StockEspacioService::class)->filas($this->org())
@@ -192,6 +193,32 @@ class WorkshopController extends Controller
             ]);
 
         return $espacio->concat($bar)->sortByDesc('fecha')->take(10)->values();
+    }
+
+    /**
+     * Borra el taller con sus horarios, clases, evaluaciones y asistencias (cascada de la base).
+     * No se borra si tiene historial: inscripciones, movimientos de finanzas, repartos o consumos de
+     * stock. Esos registros no tienen cascada (o perderían el historial de cobros y de stock), así que
+     * el taller se cierra en lugar de eliminarse.
+     */
+    public function destroy(Workshop $workshop): RedirectResponse
+    {
+        $this->ensureOrg($workshop);
+        $this->requirePermission('workshops.delete');
+
+        $tieneHistorial = $workshop->enrollments()->exists()
+            || $workshop->entries()->exists()
+            || $workshop->payouts()->exists()
+            || $workshop->consumos()->exists()
+            || StockMovement::query()->where('restaurant_id', $this->org())->where('reference', 'taller:'.$workshop->id)->exists();
+        if ($tieneHistorial) {
+            return back()->with('error', 'No se puede eliminar: tiene inscripciones, movimientos de finanzas o consumos de stock. Cambiá el estado a Cerrado en su lugar.');
+        }
+
+        $nombre = $workshop->name;
+        $workshop->delete();
+
+        return redirect()->route('workshops.index')->with('success', "Taller «{$nombre}» eliminado.");
     }
 
     // ── Inscripciones ─────────────────────────────────────────────────────────
