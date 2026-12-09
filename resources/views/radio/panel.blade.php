@@ -26,8 +26,8 @@
                 @forelse($avisos as $aviso)
                     <div class="d-flex justify-content-between align-items-start gap-2 p-3 border-bottom border-secondary {{ $aviso['read'] ? 'opacity-75' : '' }}">
                         <div>
-                            <div class="fw-semibold text-white">{{ $aviso['title'] }}</div>
-                            <div class="small text-white">{{ $aviso['message'] }}</div>
+                            <div class="fw-semibold">{{ $aviso['title'] }}</div>
+                            <div class="small">{{ $aviso['message'] }}</div>
                             <div class="small text-muted">{{ \Illuminate\Support\Carbon::parse($aviso['created_at'])->format('d/m H:i') }}</div>
                         </div>
                         @unless($aviso['read'])
@@ -46,9 +46,9 @@
             <div class="card-header"><i class="bi bi-calendar-week"></i> Mi disponibilidad</div>
             <div class="card-body">
                 @if(count($disponibilidad) === 0)
-                    <div class="small text-white">Sin ventanas cargadas: estás disponible en cualquier horario.</div>
+                    <div class="small">Sin ventanas cargadas: estás disponible en cualquier horario.</div>
                 @else
-                    <ul class="list-unstyled mb-0 small text-white">
+                    <ul class="list-unstyled mb-0 small">
                         @foreach($disponibilidad as $v)
                             <li>{{ $v['dia'] }}: {{ $v['desde'] }} a {{ $v['hasta'] }}</li>
                         @endforeach
@@ -62,8 +62,8 @@
             <div class="card-body">
                 @forelse($programas as $p)
                     <div class="mb-2">
-                        <div class="fw-semibold text-white">{{ $p['name'] }}</div>
-                        <div class="small text-white">{{ $p['host'] ? 'Conduce: '.$p['host'].' · ' : '' }}{{ $p['duration_minutes'] }} min</div>
+                        <div class="fw-semibold">{{ $p['name'] }}</div>
+                        <div class="small">{{ $p['host'] ? 'Conduce: '.$p['host'].' · ' : '' }}{{ $p['duration_minutes'] }} min</div>
                     </div>
                 @empty
                     <div class="small text-muted">No estás asignado a ningún programa.</div>
@@ -80,7 +80,7 @@
                 @if(count($emisiones) === 0)
                     <div class="p-3 small text-muted">No tenés emisiones asignadas en los próximos 30 días.</div>
                 @else
-                    <table class="table table-sm mb-0 align-middle text-white" style="--bs-table-bg: transparent; color: #e9ecef;">
+                    <table class="table table-sm mb-0 align-middle">
                         <thead><tr><th>Día</th><th>Horario</th><th>Programa</th><th>Con</th></tr></thead>
                         <tbody>
                         @foreach($emisiones as $e)
