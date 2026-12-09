@@ -198,4 +198,18 @@
         </div>
     </div>
 </div>
+@if($canDelete)
+<div class="card border-danger mt-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <strong class="text-danger">Eliminar taller</strong>
+            <div class="small text-muted">Borra el taller con sus clases y horarios. Sólo si no tiene inscripciones ni movimientos de finanzas; si ya funcionó, cambiá el estado a Cerrado.</div>
+        </div>
+        <form method="POST" action="{{ route('workshops.destroy', $workshop) }}" onsubmit="return confirm('¿Eliminar «{{ $workshop->name }}»? No se puede deshacer.')">
+            @csrf @method('DELETE')
+            <button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Eliminar taller</button>
+        </form>
+    </div>
+</div>
+@endif
 @endsection
