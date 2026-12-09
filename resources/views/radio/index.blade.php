@@ -109,7 +109,11 @@
     <div class="card mb-3">
         <div class="card-header d-flex justify-content-between">
             <strong>{{ $dia($d['fecha']) }}</strong>
-            <span class="small text-muted">{{ $d['slots']->count() }} emisiones</span>
+            @php
+                $activas = $d['slots']->where('status', '!=', \App\Models\RadioSlot::CANCELADO)->count();
+                $canceladas = $d['slots']->count() - $activas;
+            @endphp
+            <span class="small text-muted">{{ $activas }} {{ $activas === 1 ? 'emisión' : 'emisiones' }}@if($canceladas) · {{ $canceladas }} {{ $canceladas === 1 ? 'cancelada' : 'canceladas' }}@endif</span>
         </div>
         <ul class="list-group list-group-flush">
             @if($items->isEmpty())
@@ -117,12 +121,14 @@
             @endif
             @foreach($items as $it)
                 @if(isset($it['slot']))
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    @php $cancelada = $it['slot']->status === \App\Models\RadioSlot::CANCELADO; @endphp
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap {{ $cancelada ? 'radio-slot--cancelada' : '' }}">
                         <div>
-                            <span class="fw-semibold">{{ $it['slot']->starts_at->format('H:i') }}–{{ $it['slot']->ends_at->format('H:i') }}</span>
-                            <span class="ms-2">{{ $it['slot']->program->name }}</span>
+                            @if($cancelada)<span class="badge text-bg-secondary me-1">Cancelada</span>@endif
+                            <span class="fw-semibold radio-slot__texto">{{ $it['slot']->starts_at->format('H:i') }}–{{ $it['slot']->ends_at->format('H:i') }}</span>
+                            <span class="ms-2 radio-slot__texto">{{ $it['slot']->program->name }}</span>
                             @if($it['slot']->program->host)<span class="text-muted small"> · {{ $it['slot']->program->host }}</span>@endif
-                            <div class="small text-muted">
+                            <div class="small text-muted radio-slot__texto">
                                 Operadores:
                                 @forelse($it['slot']->operators as $op)
                                     @php $wa = $notificador->enlaceManual($it['slot'], $op); @endphp
@@ -134,9 +140,9 @@
                                 @if($it['slot']->notes)· {{ $it['slot']->notes }}@endif
                             </div>
                         </div>
-                        @if($canUpdate)
+                        @if($canUpdate && ! $cancelada)
                         <div class="d-flex gap-2">
-                            <a class="btn btn-sm btn-outline-light" href="{{ route('radio.slots.edit', $it['slot']) }}"><i class="bi bi-pencil"></i> Editar</a>
+                            <a class="btn btn-sm btn-outline-primary" href="{{ route('radio.slots.edit', $it['slot']) }}"><i class="bi bi-pencil"></i> Editar</a>
                             <form method="POST" action="{{ route('radio.slots.cancel', $it['slot']) }}" onsubmit="return confirm('¿Cancelar esta emisión? Se avisa a los operadores y el horario queda libre.')">@csrf
                                 <button class="btn btn-sm btn-outline-danger">Cancelar</button>
                             </form>
@@ -157,4 +163,11 @@
 @else
 @include('radio._mes')
 @endif
+
+@push('styles')
+<style>
+    .radio-slot--cancelada { background: #f4f5f7; }
+    .radio-slot--cancelada .radio-slot__texto { text-decoration: line-through; opacity: .6; }
+</style>
+@endpush
 @endsection

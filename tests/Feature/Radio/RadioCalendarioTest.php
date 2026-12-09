@@ -59,3 +59,17 @@ it('el selector de vista lleva a la grilla y al calendario conservando el día',
         ->assertSee('vista=mes', false)
         ->assertSee('Mes siguiente');
 });
+
+it('una emisión cancelada queda tachada en la grilla, sin editar ni cancelar y sin contarse', function () {
+    $this->slot->update(['status' => RadioSlot::CANCELADO]);
+
+    $this->actingAs($this->admin)->get(route('radio.index', ['desde' => $this->dia->toDateString()]))->assertOk()
+        ->assertSee('radio-slot--cancelada', false)
+        ->assertSee('Cancelada')
+        ->assertSee('0 emisiones · 1 cancelada')
+        ->assertDontSee(route('radio.slots.edit', $this->slot))
+        ->assertDontSee(route('radio.slots.cancel', $this->slot));
+
+    $this->actingAs($this->admin)->get(route('radio.index', ['vista' => 'mes', 'desde' => $this->dia->toDateString()]))->assertOk()
+        ->assertSee('is-cancelled', false);
+});

@@ -163,7 +163,7 @@
                                 ($event->status === 'CANCELADO' ? 'secondary' : 
                                 ($event->status === 'EN_CURSO' ? 'warning' : 'primary')) 
                             }} event-status-badge">{{ $event->status }}</span>
-                            <h6 class="mb-0 event-title">{{ $event->name }}</h6>
+                            <h6 class="mb-0 event-title {{ $event->status === 'CANCELADO' ? 'text-decoration-line-through text-muted' : '' }}">{{ $event->name }}</h6>
                         </div>
                         <div class="event-meta mb-1">
                             <small class="text-muted d-flex flex-wrap align-items-center gap-2">
@@ -387,6 +387,8 @@
 .event-cancelado {
     background-color: #6c757d;
     color: white;
+    text-decoration: line-through;
+    opacity: .7;
 }
 
 .event-class {
