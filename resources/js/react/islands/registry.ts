@@ -11,7 +11,9 @@ import type { ComponentType } from 'react';
 export type IslandComponent = ComponentType<any>;
 
 import { DashboardKpis } from './DashboardKpis';
+import { DashboardPaneles } from './DashboardPaneles';
 
 export const islands: Record<string, IslandComponent> = {
     'dashboard-kpis': DashboardKpis,
+    'dashboard-paneles': DashboardPaneles,
 };
