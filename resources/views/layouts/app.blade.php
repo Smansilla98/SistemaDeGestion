@@ -467,6 +467,7 @@
             <span class="tb-title">@yield('title', 'Conurbania')</span>
             <div class="tb-sp"></div>
             @auth
+            @include('layouts.partials.command-search')
             @php
                 $headerUnreadCount = auth()->user()->unreadNotifications()->count();
                 $headerNotifications = auth()->user()->unreadNotifications()->latest()->limit(5)->get();

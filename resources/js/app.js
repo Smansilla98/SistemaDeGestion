@@ -4,6 +4,7 @@ import './drag-drop.js';
 import './notifications.js';
 import './product-pricing.js';
 import './print-bridge.js';
+import './command-search.js';
 
 // Impresora térmica USB (comandas): disponible como window.ThermalPrinter
 window.ThermalPrinter = ThermalPrinter;

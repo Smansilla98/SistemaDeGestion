@@ -79,3 +79,17 @@ it('la impresión del recibo oculta el menú y la barra superior con las clases 
         ->and($receipt)->toContain('.topbar,')
         ->and($receipt)->not->toContain('.nova-sidebar');
 });
+
+it('el buscador Ctrl+K aparece en la barra y sus accesos directos respetan los permisos', function () {
+    $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()
+        ->assertSee('data-cmd-search', false)
+        ->assertSee('Ctrl K')
+        ->assertSee('Planilla semanal de eventos')
+        ->assertSee('Banco de horas (Conur TV)');
+
+    $operador = orgUser($this->org, 'OPERADOR_RADIO', ['username' => 'op_buscador']);
+    $this->actingAs($operador)->get(route('radio.panel'))->assertOk()
+        ->assertSee('data-cmd-search', false)
+        ->assertDontSee('Planilla semanal de eventos')
+        ->assertDontSee('Banco de horas (Conur TV)');
+});
