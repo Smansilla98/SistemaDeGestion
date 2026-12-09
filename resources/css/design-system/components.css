@@ -118,12 +118,13 @@
 /* Migas de pan (slot "breadcrumbs" del layout) */
 .ds-page-crumbs { margin-bottom: var(--ds-space-4); }
 .ds-breadcrumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-sm); }
-.ds-breadcrumbs__item { display: flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-ink-muted); }
-.ds-breadcrumbs__item + .ds-breadcrumbs__item::before { content: '/'; color: var(--ds-ink-faint); }
-.ds-breadcrumbs__link { color: var(--ds-brand-strong); text-decoration: none; border-radius: var(--ds-radius-sm); }
+/* Las migas van sobre la cabecera oscura de ambas marcas (degradado teal / negro): texto claro fijo. */
+.ds-breadcrumbs__item { display: flex; align-items: center; gap: var(--ds-space-2); color: rgba(255, 255, 255, .72); }
+.ds-breadcrumbs__item + .ds-breadcrumbs__item::before { content: '/'; color: rgba(255, 255, 255, .45); }
+.ds-breadcrumbs__link { color: #fff; font-weight: 500; text-decoration: none; border-radius: var(--ds-radius-sm); }
 .ds-breadcrumbs__link:hover { text-decoration: underline; }
 .ds-breadcrumbs__link:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
-.ds-breadcrumbs__current { color: var(--ds-ink); font-weight: 600; }
+.ds-breadcrumbs__current { color: #fff; font-weight: 600; }
 
 /* Campana de notificaciones (topbar): siempre visible, contador solo si hay no leídas */
 .ds-bell { position: relative; }
@@ -171,3 +172,30 @@
 .ds-dash-icono--warning { color: var(--ds-warning); }
 .ds-dash-stock { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ds-border); }
 @media (max-width: 768px) { .ds-dash-grid-alertas { grid-template-columns: 1fr; } }
+
+/* Listados dentro de tarjetas (escritorio): cabecera plana y filas alineadas con el borde de la tarjeta.
+   Más específico que mosaic-ui.css para ganar sin tocar la vista móvil (responsive-table.css). */
+@media (min-width: 769px) {
+    .card .table { border-radius: 0; overflow: visible; }
+    .card .table thead th {
+        background: var(--ds-canvas);
+        color: var(--ds-ink-muted);
+        font-size: var(--ds-text-xs);
+        letter-spacing: .06em;
+        padding: var(--ds-space-3) var(--ds-space-4);
+        border-bottom: 1px solid var(--ds-border);
+    }
+    .card .table tbody td {
+        padding: var(--ds-space-3) var(--ds-space-4);
+        border-bottom: 1px solid var(--ds-border);
+        vertical-align: middle;
+    }
+    .card .table tbody tr:hover { background: var(--ds-canvas); transform: none; }
+}
+/* Botón secundario sobre tarjetas blancas: borde visible */
+.card .btn-o { border-color: var(--ds-border-strong); color: var(--ds-ink); }
+/* Selects de filtro: que no se corte el texto de la opción elegida */
+.card .form-select { min-width: 12rem; }
+
+/* Badge teal: .badge fija texto blanco y pisaba el de .bg-teal (texto ilegible sobre fondo claro) */
+.badge.bg-teal { color: var(--ds-brand-strong); }
