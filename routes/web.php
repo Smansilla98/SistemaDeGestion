@@ -582,6 +582,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/{workshop}', [$c, 'show'])->name('show');
         Route::get('/{workshop}/editar', [$c, 'edit'])->name('edit');
         Route::put('/{workshop}', [$c, 'update'])->name('update');
+        Route::delete('/{workshop}', [$c, 'destroy'])->name('destroy');
         Route::post('/{workshop}/inscripciones', [$c, 'enroll'])->name('enroll');
         Route::post('/{workshop}/inscripciones/{enrollment}/cancelar', [$c, 'cancelEnrollment'])->name('enrollments.cancel');
         Route::put('/{workshop}/inscripciones/{enrollment}', [$c, 'updateEnrollment'])->name('enrollments.update');

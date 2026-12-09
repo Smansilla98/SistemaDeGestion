@@ -101,7 +101,28 @@ class WorkshopController extends Controller
             'canManage' => $this->can('workshops.update'),
             'canAttend' => $this->can('workshops.attendance'),
             'canFinance' => $this->can('finance.view'),
+            'canDelete' => $this->can('workshops.delete'),
         ]);
+    }
+
+    /**
+     * Borra el taller con sus horarios, clases, evaluaciones y asistencias (cascada de la base).
+     * No se borra si tiene inscripciones o movimientos de finanzas: ahí se pierde historial de cobros
+     * (los movimientos financieros no tienen cascada), así que se cierra en lugar de eliminarse.
+     */
+    public function destroy(Workshop $workshop): RedirectResponse
+    {
+        $this->ensureOrg($workshop);
+        $this->requirePermission('workshops.delete');
+
+        if ($workshop->enrollments()->exists() || $workshop->entries()->exists() || $workshop->payouts()->exists()) {
+            return back()->with('error', 'No se puede eliminar: tiene inscripciones o movimientos de finanzas. Cambiá el estado a Cerrado en su lugar.');
+        }
+
+        $nombre = $workshop->name;
+        $workshop->delete();
+
+        return redirect()->route('workshops.index')->with('success', "Taller «{$nombre}» eliminado.");
     }
 
     // ── Inscripciones ─────────────────────────────────────────────────────────
