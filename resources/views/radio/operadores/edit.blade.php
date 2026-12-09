@@ -19,14 +19,56 @@
                         <option value="{{ $u->id }}" @selected(old('user_id', $operador->user_id) == $u->id)>{{ $u->name }} ({{ $u->username }})</option>
                     @endforeach
                 </select>
-                <div class="form-text text-white-50">El teléfono se usa para los WhatsApp: con código de área, ej. 11 5555-4444.</div>
+                <div class="form-text">El teléfono se usa para los WhatsApp: con código de área, ej. 11 5555-4444.</div>
             </div>
             <textarea name="notes" class="form-control" rows="2" placeholder="Notas">{{ old('notes', $operador->notes) }}</textarea>
+            @if($canPagos)
+            <div>
+                <label class="form-label small" for="op-tarifa">Tarifa por hora propia</label>
+                <input id="op-tarifa" type="number" name="hourly_rate" class="form-control" min="0" step="1"
+                    value="{{ old('hourly_rate', $operador->hourly_rate !== null ? (int) $operador->hourly_rate : '') }}"
+                    placeholder="Vacío = la del espacio (${{ number_format($tarifaLocal, 0, ',', '.') }})">
+            </div>
+            @endif
             <div class="form-check"><input class="form-check-input" type="checkbox" name="is_active" value="1" id="act" @checked($operador->is_active)>
                 <label class="form-check-label" for="act">Activo</label></div>
             @if($canUpdate)<button class="btn btn-primary">Guardar</button>@endif
         </form>
-    </div></div></div>
+    </div></div>
+
+    @if($canCuentas)
+    <div class="card mt-4"><div class="card-body">
+        <h6><i class="bi bi-key"></i> Cuenta de acceso</h6>
+        @if($operador->user)
+            <p class="small mb-2">Entra como <strong>{{ $operador->user->username }}</strong>
+                ({{ \App\Models\User::roleLabels()[$operador->user->role] ?? $operador->user->role }}).</p>
+            @if(in_array($operador->user->role, \App\Models\User::RADIO_ROLES, true))
+            <form method="POST" action="{{ route('radio.operadores.cuenta.update', $operador) }}" class="d-grid gap-2">@csrf @method('PUT')
+                <input type="password" name="password" class="form-control" placeholder="Nueva contraseña (mín. 8)" minlength="8" required autocomplete="new-password">
+                <input type="password" name="password_confirmation" class="form-control" placeholder="Repetir contraseña" minlength="8" required autocomplete="new-password">
+                <button class="btn btn-outline-primary">Cambiar contraseña</button>
+            </form>
+            @endif
+        @else
+            <p class="small text-muted mb-2">Creá su usuario para que vea su panel, sus emisiones, sus horas y sus pagos.</p>
+            <form method="POST" action="{{ route('radio.operadores.cuenta.store', $operador) }}" class="d-grid gap-2">@csrf
+                <input name="username" class="form-control" placeholder="Usuario" value="{{ old('username') }}" required maxlength="255" autocomplete="off">
+                <input type="password" name="password" class="form-control" placeholder="Contraseña (mín. 8)" minlength="8" required autocomplete="new-password">
+                <input type="password" name="password_confirmation" class="form-control" placeholder="Repetir contraseña" minlength="8" required autocomplete="new-password">
+                @if(count($rolesCuenta) > 1)
+                <select name="role" class="form-select" aria-label="Perfil">
+                    @foreach($rolesCuenta as $rol)<option value="{{ $rol }}">{{ \App\Models\User::roleLabels()[$rol] }}</option>@endforeach
+                </select>
+                @else
+                <input type="hidden" name="role" value="{{ $rolesCuenta[0] }}">
+                @endif
+                @if($errors->any())<div class="small text-danger">{{ $errors->first() }}</div>@endif
+                <button class="btn btn-primary">Crear cuenta y vincular</button>
+            </form>
+        @endif
+    </div></div>
+    @endif
+    </div>
 
     <div class="col-lg-7"><div class="card"><div class="card-body">
         <h6>Disponibilidad semanal</h6>

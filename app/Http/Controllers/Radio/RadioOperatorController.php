@@ -6,8 +6,11 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\RadioOperator;
 use App\Models\RadioOperatorAvailability;
+use App\Models\User;
+use App\Services\Radio\RadioHoursService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -39,11 +42,15 @@ class RadioOperatorController extends Controller
         $this->ensureOrg($operador);
         $this->requirePermission('radio.view');
 
-        return view('radio.operadores.edit', ['operador' => $operador->load('availabilities'),
+        return view('radio.operadores.edit', ['operador' => $operador->load(['availabilities', 'user']),
             'canUpdate' => $this->can('radio.update'),
-            // Cuentas del local que pueden ser operadores: las de rol operador, más la ya vinculada.
-            'usuarios' => \App\Models\User::query()->where('restaurant_id', $this->org())
-                ->where(fn ($q) => $q->where('role', \App\Models\User::ROLE_OPERADOR_RADIO)->orWhere('id', $operador->user_id))
+            'canCuentas' => $this->can('radio.cuentas'),
+            'canPagos' => $this->can('radio.pagos'),
+            'rolesCuenta' => $this->rolesQuePuedeCrear(),
+            'tarifaLocal' => app(RadioHoursService::class)->tarifaLocal($this->org()),
+            // Cuentas del local que pueden ser operadores: las de rol de radio (operador o jefe), más la ya vinculada.
+            'usuarios' => User::query()->where('restaurant_id', $this->org())
+                ->where(fn ($q) => $q->whereIn('role', User::RADIO_ROLES)->orWhere('id', $operador->user_id))
                 ->orderBy('name')->get()]);
     }
 
@@ -51,9 +58,51 @@ class RadioOperatorController extends Controller
     {
         $this->ensureOrg($operador);
         $this->requirePermission('radio.update');
-        $operador->update($this->datos($request, $operador));
+        $datos = $this->datos($request, $operador);
+        // La tarifa propia sólo la toca quien maneja los pagos.
+        if ($this->can('radio.pagos') && $request->has('hourly_rate')) {
+            $datos['hourly_rate'] = $request->validate(['hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:9999999']])['hourly_rate'] ?? null;
+        }
+        $operador->update($datos);
 
         return back()->with('success', 'Operador actualizado.');
+    }
+
+    /** Crea la cuenta de acceso del operador (rol de radio) y la deja vinculada. */
+    public function storeCuenta(Request $request, RadioOperator $operador): RedirectResponse
+    {
+        $this->ensureOrg($operador);
+        $this->requirePermission('radio.cuentas');
+        abort_if($operador->user_id !== null, 422, 'El operador ya tiene una cuenta vinculada.');
+
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:255', 'alpha_dash', 'unique:users,username'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'role' => ['required', Rule::in($this->rolesQuePuedeCrear())],
+        ]);
+
+        $user = User::query()->create([
+            'name' => $operador->name, 'username' => $data['username'], 'password' => Hash::make($data['password']),
+            'role' => $data['role'], 'restaurant_id' => $this->org(), 'is_active' => true,
+        ]);
+        $operador->update(['user_id' => $user->id]);
+
+        return back()->with('success', "Cuenta «{$user->username}» creada y vinculada a {$operador->name}.");
+    }
+
+    /** Nueva contraseña para la cuenta de radio vinculada (no toca cuentas de otros roles). */
+    public function updateCuenta(Request $request, RadioOperator $operador): RedirectResponse
+    {
+        $this->ensureOrg($operador);
+        $this->requirePermission('radio.cuentas');
+        $user = $operador->user;
+        abort_if($user === null, 404);
+        abort_unless($this->puedeGestionarCuenta($user), 403, 'Esa cuenta no es de Conur TV: cambiala desde Usuarios.');
+
+        $data = $request->validate(['password' => ['required', 'string', 'min:8', 'confirmed']]);
+        $user->update(['password' => Hash::make($data['password'])]);
+
+        return back()->with('success', "Contraseña de «{$user->username}» actualizada.");
     }
 
     public function destroy(RadioOperator $operador): RedirectResponse
@@ -87,6 +136,19 @@ class RadioOperatorController extends Controller
         $ventana->delete();
 
         return back()->with('success', 'Ventana eliminada.');
+    }
+
+    /** El jefe crea operadores; un administrador también puede crear jefes. @return list<string> */
+    private function rolesQuePuedeCrear(): array
+    {
+        return $this->user()->isAdminLevel() ? User::RADIO_ROLES : [User::ROLE_OPERADOR_RADIO];
+    }
+
+    private function puedeGestionarCuenta(User $user): bool
+    {
+        return (int) $user->restaurant_id === $this->org()
+            && ($user->role === User::ROLE_OPERADOR_RADIO || ($user->role === User::ROLE_JEFE_OPERADORES && $this->user()->isAdminLevel())
+                || (int) $user->id === (int) $this->user()->id);
     }
 
     private function datos(Request $request, ?RadioOperator $operador = null): array

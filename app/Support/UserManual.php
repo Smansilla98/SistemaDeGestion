@@ -153,6 +153,17 @@ class UserManual
                 ],
                 'sections' => ['ingreso', 'agenda', 'notificaciones'],
             ],
+            'JEFE_OPERADORES' => [
+                'label' => 'Jefe/a de operadores',
+                'icon' => 'bi-person-gear',
+                'summary' => 'Coordinás Conur TV: grilla, operadores y sus cuentas, banco de horas y pagos con comprobante. También podés operar.',
+                'day' => [
+                    'En Conur TV › Banco de horas traés las emisiones hechas y cargás horas intermedias o feriados.',
+                    'A fin de mes liquidás a cada operador: queda un pago numerado y podés adjuntar el comprobante.',
+                    'Desde Operadores creás la cuenta de acceso de cada operador nuevo.',
+                ],
+                'sections' => ['ingreso', 'agenda', 'notificaciones'],
+            ],
             'EMPRENDEDOR' => [
                 'label' => 'Emprendedor/a',
                 'icon' => 'bi-shop',

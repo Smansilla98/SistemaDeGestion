@@ -53,6 +53,12 @@ class User extends Authenticatable
     /** Operador de Conur TV: cuenta propia en la app para ver sus emisiones y avisos. */
     const ROLE_OPERADOR_RADIO = 'OPERADOR_RADIO';
 
+    /** Jefe de operadores de Conur TV: banco de horas, pagos y cuentas de operadores; también puede operar. */
+    const ROLE_JEFE_OPERADORES = 'JEFE_OPERADORES';
+
+    /** Roles que sólo usan Conur TV (van a su panel y no ven el dashboard operativo). */
+    const RADIO_ROLES = [self::ROLE_OPERADOR_RADIO, self::ROLE_JEFE_OPERADORES];
+
     /**
      * Sucursal activa en esta request (no se persiste). Ver useRestaurant().
      */
@@ -180,6 +186,7 @@ class User extends Authenticatable
             self::ROLE_EMPRENDEDOR => 'Emprendedor', self::ROLE_ARTISTA => 'Artista',
             self::ROLE_MARKETING => 'Responsable de marketing', self::ROLE_INVENTARIO => 'Responsable de inventario',
             self::ROLE_OPERADOR_RADIO => 'Operador de radio',
+            self::ROLE_JEFE_OPERADORES => 'Jefe de operadores',
         ];
     }
 
@@ -287,7 +294,7 @@ class User extends Authenticatable
     {
         // También los roles del espacio cultural (coordinación, profe, alumno, etc.).
         $all = array_values(array_unique(array_merge(self::getRoles(), self::SELF_SIGNUP_COMMUNITY, self::SELF_SIGNUP_STAFF,
-            [self::ROLE_MARKETING, self::ROLE_INVENTARIO, self::ROLE_OPERADOR_RADIO])));
+            [self::ROLE_MARKETING, self::ROLE_INVENTARIO, self::ROLE_OPERADOR_RADIO, self::ROLE_JEFE_OPERADORES])));
         if ($actor !== null && $actor->isSuperAdmin()) {
             return $all;
         }

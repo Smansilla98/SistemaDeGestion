@@ -100,6 +100,48 @@
                 @endif
             </div>
         </div>
+        @php $plata = fn ($n) => '$'.number_format((float) $n, 0, ',', '.'); @endphp
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-hourglass-split"></i> Mis horas · {{ $banco['mes'] }}</span>
+                <span class="small"><strong>{{ $banco['horas'] }} h</strong> · {{ $plata($banco['monto']) }}
+                    @if($banco['pendiente'] > 0)<span class="badge text-bg-warning ms-1">{{ $plata($banco['pendiente']) }} por cobrar</span>@endif</span>
+            </div>
+            <div class="card-body p-0">
+                @if(count($banco['filas']) === 0)
+                    <div class="p-3 small text-muted">Todavía no hay horas cargadas este mes. Las carga el jefe de operadores a partir de la grilla.</div>
+                @else
+                    <div class="table-responsive" style="max-height: 320px;">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead><tr><th>Día</th><th>Tarea</th><th>Horario</th><th class="text-end">Horas</th><th class="text-end">Pago</th></tr></thead>
+                        <tbody>
+                        @foreach($banco['filas'] as $f)
+                            <tr>
+                                <td class="text-nowrap">{{ \Illuminate\Support\Carbon::parse($f['date'])->format('d/m') }}</td>
+                                <td>{{ $f['task'] }}@if($f['program'])<div class="small text-muted">{{ $f['program'] }}</div>@endif</td>
+                                <td class="text-nowrap small">{{ $f['start'] }}–{{ $f['end'] }}</td>
+                                <td class="text-end">{{ $f['horas'] }}</td>
+                                <td class="text-end text-nowrap">{{ $plata($f['amount']) }}@if($f['paid'])<i class="bi bi-check-circle-fill text-success ms-1" title="Pagada"></i>@endif</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                    </div>
+                @endif
+                @if(count($banco['pagos']) > 0)
+                    <div class="p-3 border-top">
+                        <div class="small fw-semibold mb-1">Mis pagos</div>
+                        @foreach($banco['pagos'] as $p)
+                            <div class="d-flex justify-content-between small py-1">
+                                <a href="{{ route('radio.pagos.show', $p['id']) }}">N.º {{ $p['numero'] }} · {{ \Illuminate\Support\Carbon::parse($p['paid_at'])->format('d/m/Y') }}</a>
+                                <span>{{ $plata($p['amount']) }}@if($p['receipt'])<i class="bi bi-paperclip ms-1" title="Con comprobante"></i>@endif</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+
     </div>
 </div>
 @endif

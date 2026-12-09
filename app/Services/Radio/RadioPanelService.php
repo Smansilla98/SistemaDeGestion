@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\Radio;
 
+use App\Models\RadioHour;
 use App\Models\RadioNotification;
 use App\Models\RadioOperator;
+use App\Models\RadioPayment;
 use App\Models\RadioProgram;
 use App\Models\RadioSlot;
 use App\Models\User;
@@ -87,6 +89,40 @@ final class RadioPanelService
             ])->values()->all();
     }
 
+    /**
+     * Banco de horas propio del mes en curso y los últimos pagos recibidos (con su comprobante).
+     *
+     * @return array{mes:string, minutos:int, horas:string, monto:float, pendiente:float, filas:list<array<string,mixed>>, pagos:list<array<string,mixed>>}
+     */
+    public function banco(RadioOperator $operador): array
+    {
+        $desde = CarbonImmutable::now()->startOfMonth();
+        $filas = RadioHour::query()->with('program')->where('radio_operator_id', $operador->id)
+            ->whereBetween('date', [$desde->toDateString(), $desde->endOfMonth()->toDateString()])
+            ->orderBy('date')->orderBy('starts_at')->get();
+        $minutos = (int) $filas->sum('minutes');
+
+        return [
+            'mes' => ucfirst($desde->locale('es')->isoFormat('MMMM YYYY')),
+            'minutos' => $minutos,
+            'horas' => RadioHoursService::horas($minutos),
+            'monto' => (float) $filas->sum('amount'),
+            'pendiente' => (float) $filas->whereNull('radio_payment_id')->sum('amount'),
+            'filas' => $filas->map(fn (RadioHour $h) => [
+                'date' => $h->date->toDateString(), 'task' => $h->tareaLabel(), 'program' => $h->program?->name,
+                'start' => substr((string) $h->starts_at, 0, 5), 'end' => substr((string) $h->ends_at, 0, 5),
+                'horas' => RadioHoursService::horas($h->minutes), 'amount' => (float) $h->amount, 'paid' => $h->pagada(),
+            ])->values()->all(),
+            'pagos' => RadioPayment::query()->where('radio_operator_id', $operador->id)
+                ->where('direction', RadioPayment::EGRESO)
+                ->latest('paid_at')->latest('id')->limit(6)->get()
+                ->map(fn (RadioPayment $p) => [
+                    'id' => $p->id, 'numero' => $p->numero(), 'concept' => $p->concept, 'amount' => (float) $p->amount,
+                    'paid_at' => $p->paid_at->toDateString(), 'receipt' => $p->receipt_path !== null,
+                ])->values()->all(),
+        ];
+    }
+
     /** Avisos de la app de la cuenta (los más recientes). */
     public function avisos(User $user): array
     {
@@ -116,6 +152,7 @@ final class RadioPanelService
             'emisiones' => $operador ? $this->emisiones($operador) : [],
             'disponibilidad' => $operador ? $this->disponibilidad($operador) : [],
             'programas' => $operador ? $this->programas($operador) : [],
+            'banco' => $operador ? $this->banco($operador) : null,
             'avisos' => $avisos,
             'noLeidos' => count(array_filter($avisos, fn (array $a) => ! $a['read'])),
         ];

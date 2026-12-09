@@ -6,6 +6,9 @@
 @php
     $dia = fn ($d) => ucfirst($d->locale('es')->isoFormat('dddd D/MM'));
     $notificador = app(\App\Services\Radio\RadioNotifier::class);
+    $permisos = app(\App\Services\PermissionService::class);
+    $canHoras = $permisos->allowed(auth()->user(), 'radio.horas');
+    $canPagos = $permisos->allowed(auth()->user(), 'radio.pagos');
 @endphp
 @include('community._head', ['icon' => 'bi-broadcast', 'title' => 'Conur TV · Horarios',
     'subtitle' => $vista === 'mes'
@@ -14,6 +17,8 @@
     'actions' => '<a class="btn btn-outline-light btn-sm" href="'.route('radio.programas.index').'"><i class="bi bi-list-ul"></i> Planilla de programas</a>'
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.operadores.index').'"><i class="bi bi-people"></i> Operadores</a>'
         .'<a class="btn btn-outline-light btn-sm" href="'.route('radio.configuracion').'"><i class="bi bi-bell"></i> Avisos</a>'
+        .($canHoras ? '<a class="btn btn-outline-light btn-sm" href="'.route('radio.horas.index').'"><i class="bi bi-hourglass-split"></i> Banco de horas</a>' : '')
+        .($canPagos ? '<a class="btn btn-outline-light btn-sm" href="'.route('radio.pagos.index').'"><i class="bi bi-receipt"></i> Pagos</a>' : '')
         .($canCreate ? '<a class="btn btn-primary btn-sm" href="'.route('radio.generar').'"><i class="bi bi-magic"></i> Generar horarios</a>' : '')])
 
 @php

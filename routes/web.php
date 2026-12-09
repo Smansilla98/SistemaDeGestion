@@ -638,6 +638,25 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::delete('/operadores/{operador}', [$o, 'destroy'])->name('operadores.destroy');
         Route::post('/operadores/{operador}/disponibilidad', [$o, 'storeDisponibilidad'])->name('operadores.disponibilidad.store');
         Route::delete('/operadores/{operador}/disponibilidad/{ventana}', [$o, 'destroyDisponibilidad'])->name('operadores.disponibilidad.destroy');
+        Route::post('/operadores/{operador}/cuenta', [$o, 'storeCuenta'])->name('operadores.cuenta.store');
+        Route::put('/operadores/{operador}/cuenta', [$o, 'updateCuenta'])->name('operadores.cuenta.update');
+
+        $h = \App\Http\Controllers\Radio\RadioHorasController::class;
+        Route::get('/horas', [$h, 'index'])->name('horas.index');
+        Route::post('/horas', [$h, 'store'])->name('horas.store');
+        Route::post('/horas/importar', [$h, 'importar'])->name('horas.importar');
+        Route::put('/horas/tarifa', [$h, 'tarifa'])->name('horas.tarifa');
+        Route::post('/horas/liquidar/{operador}', [$h, 'liquidar'])->name('horas.liquidar');
+        Route::put('/horas/{hora}', [$h, 'update'])->name('horas.update');
+        Route::delete('/horas/{hora}', [$h, 'destroy'])->name('horas.destroy');
+
+        $pg = \App\Http\Controllers\Radio\RadioPagosController::class;
+        Route::get('/pagos', [$pg, 'index'])->name('pagos.index');
+        Route::post('/pagos', [$pg, 'store'])->name('pagos.store');
+        Route::get('/pagos/{pago}', [$pg, 'show'])->name('pagos.show');
+        Route::post('/pagos/{pago}/comprobante', [$pg, 'adjuntar'])->name('pagos.adjuntar');
+        Route::get('/pagos/{pago}/comprobante', [$pg, 'comprobante'])->name('pagos.comprobante');
+        Route::delete('/pagos/{pago}', [$pg, 'destroy'])->name('pagos.destroy');
     });
 
     Route::prefix('contactos')->name('contacts.')->group(function () {

@@ -24,7 +24,7 @@ class DashboardController extends Controller
         // El operador de radio nunca ve el dashboard operativo (mesas, pedidos, ventas: son de otros módulos).
         // Con Conur TV habilitado va a su panel; si no, al manual (el panel lo rebotaría acá y se armaría un bucle).
         $user = auth()->user();
-        if ($user->role === \App\Models\User::ROLE_OPERADOR_RADIO) {
+        if (in_array($user->role, \App\Models\User::RADIO_ROLES, true)) {
             return app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'radio')
                 ? redirect()->route('radio.panel')
                 : redirect()->route('manual');

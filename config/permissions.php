@@ -28,7 +28,7 @@ return [
         ['key' => 'tutorials', 'label' => 'Tutoriales', 'actions' => ['view', 'create', 'update', 'delete']],
         ['key' => 'workshops', 'label' => 'Talleres y clases', 'actions' => ['view', 'create', 'update', 'delete', 'attendance']],
         ['key' => 'agenda', 'label' => 'Agenda', 'actions' => ['view', 'create']],
-        ['key' => 'radio', 'label' => 'Conur TV (radio)', 'actions' => ['view', 'create', 'update', 'delete', 'panel']],
+        ['key' => 'radio', 'label' => 'Conur TV (radio)', 'actions' => ['view', 'create', 'update', 'delete', 'panel', 'horas', 'pagos', 'cuentas']],
         ['key' => 'contacts', 'label' => 'Contactos y difusión', 'actions' => ['view', 'create', 'update', 'delete', 'export', 'campaign']],
         ['key' => 'market', 'label' => 'Emprendedores y mercado', 'actions' => ['view', 'create', 'update', 'delete', 'settle']],
         ['key' => 'documents', 'label' => 'Documentos', 'actions' => ['view', 'create', 'update', 'delete']],
@@ -47,6 +47,9 @@ return [
         'settle' => 'Liquidar',
         'send' => 'Enviar',
         'panel' => 'Panel propio (operador)',
+        'horas' => 'Banco de horas',
+        'pagos' => 'Pagos y comprobantes',
+        'cuentas' => 'Crear cuentas de operadores',
     ],
 
     /*
@@ -160,6 +163,13 @@ return [
         'OPERADOR_RADIO' => [
             'radio.view' => true, 'radio.create' => true, 'radio.update' => true, 'radio.delete' => true,
             'radio.panel' => true, 'agenda.view' => true,
+        ],
+        // Jefe de operadores: todo lo del operador más el banco de horas, los pagos con comprobante
+        // y crear las cuentas de operadores. También puede operar (vincularse a un operador).
+        'JEFE_OPERADORES' => [
+            'radio.view' => true, 'radio.create' => true, 'radio.update' => true, 'radio.delete' => true,
+            'radio.panel' => true, 'radio.horas' => true, 'radio.pagos' => true, 'radio.cuentas' => true,
+            'agenda.view' => true,
         ],
         'ARTISTA' => [
             'dashboard.view' => true, 'agenda.view' => true, 'events.view' => true, 'documents.view' => true, 'messages.send' => true,
