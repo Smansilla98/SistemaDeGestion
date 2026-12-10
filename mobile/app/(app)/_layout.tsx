@@ -65,6 +65,12 @@ export default function AppLayout() {
       <Stack.Screen name="cash/sessions/index" options={{ title: 'Historial de cajas' }} />
       <Stack.Screen name="cash/sessions/[id]" options={{ title: 'Caja' }} />
       <Stack.Screen name="quick-sale" options={{ title: 'Venta rápida' }} />
+      <Stack.Screen name="radio" options={{ title: 'Conur TV' }} />
+      <Stack.Screen name="contacts/index" options={{ title: 'Contactos' }} />
+      <Stack.Screen name="contacts/[id]" options={{ title: 'Contacto' }} />
+      <Stack.Screen name="forms/index" options={{ title: 'Formularios' }} />
+      <Stack.Screen name="forms/new" options={{ title: 'Vincular formulario', presentation: 'modal' }} />
+      <Stack.Screen name="forms/[id]" options={{ title: 'Formulario' }} />
     </Stack>
   );
 }

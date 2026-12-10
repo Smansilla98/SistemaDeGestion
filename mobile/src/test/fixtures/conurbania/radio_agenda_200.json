@@ -1,0 +1,65 @@
+{
+ "success": true,
+ "data": {
+  "operador": {
+   "id": 1,
+   "name": "Ana"
+  },
+  "emisiones": [
+   {
+    "id": 1,
+    "date": "2026-12-11",
+    "start": "18:00",
+    "end": "19:00",
+    "program": "Vinilos del sur",
+    "host": "Marta",
+    "status": "PROGRAMADO",
+    "cancelled": false,
+    "operators": [
+     "Ana",
+     "Luis"
+    ],
+    "companeros": [
+     "Luis"
+    ],
+    "notes": null
+   }
+  ],
+  "disponibilidad": [
+   {
+    "weekday": 1,
+    "dia": "Lunes",
+    "desde": "09:00",
+    "hasta": "12:00"
+   }
+  ],
+  "programas": [
+   {
+    "id": 1,
+    "name": "Vinilos del sur",
+    "host": "Marta",
+    "duration_minutes": 60
+   }
+  ],
+  "banco": {
+   "mes": "Diciembre 2026",
+   "minutos": 60,
+   "horas": "1:00",
+   "monto": 3000,
+   "pendiente": 3000,
+   "filas": [
+    {
+     "date": "2026-12-01",
+     "task": "Video (emisión)",
+     "program": "Vinilos del sur",
+     "start": "18:00",
+     "end": "19:00",
+     "horas": "1:00",
+     "amount": 3000,
+     "paid": false
+    }
+   ],
+   "pagos": []
+  }
+ }
+}
