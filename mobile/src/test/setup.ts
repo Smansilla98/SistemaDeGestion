@@ -13,3 +13,11 @@ jest.mock('expo-secure-store', () => {
     __store: store,
   };
 });
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- factoría de jest.mock (no admite import)
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(async () => ({ isConnected: true, isInternetReachable: true })),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));

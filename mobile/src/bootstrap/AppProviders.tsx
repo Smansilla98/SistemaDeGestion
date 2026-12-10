@@ -1,9 +1,13 @@
-import { focusManager, onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { type ReactNode, useEffect } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { getEnv } from '@/core/config/env';
+import { startOfflineSync } from '@/features/offline/offlineQueue';
+import { startNetworkListener } from '@/services/offline/network';
+import { PERSIST_MAX_AGE, queryPersister, shouldPersistQuery } from '@/services/query/persist';
 import { queryClient } from '@/services/query/queryClient';
 import { ThemeProvider, ToastProvider } from '@/ui';
 
@@ -17,20 +21,32 @@ function useAppStateFocus() {
   }, []);
 }
 
-// Sin listener de red nativo (expo-network no hace falta en E2): se asume online y los errores de red
-// se manejan por reintento. La cola offline llega en la Etapa 9.
-onlineManager.setOnline(true);
+/** Red del sistema → TanStack Query, y envío de la cola offline al recuperar la red. */
+function useNetworkAndOfflineSync() {
+  useEffect(() => {
+    const stopNet = startNetworkListener();
+    const stopSync = startOfflineSync(queryClient);
+    return () => {
+      stopNet();
+      stopSync();
+    };
+  }, []);
+}
 
 export function AppProviders({ children }: { children: ReactNode }) {
   useAppStateFocus();
-  const { brand } = getEnv();
+  useNetworkAndOfflineSync();
+  const { brand, variant, appVersion } = getEnv();
   return (
     <SafeAreaProvider>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{ persister: queryPersister, maxAge: PERSIST_MAX_AGE, buster: `${variant}-${appVersion}`, dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery } }}
+      >
         <ThemeProvider brandColors={brand.colors}>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </SafeAreaProvider>
   );
 }

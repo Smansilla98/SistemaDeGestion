@@ -150,3 +150,8 @@ export function errorFromResponse(status: number, body: unknown, headers?: { get
     ref: env.ref ?? headers?.get('x-request-id') ?? undefined,
   });
 }
+
+/** Sin red o sin respuesta: lo único que justifica encolar una escritura idempotente. */
+export function isOfflineError(e: unknown): boolean {
+  return isApiError(e) && (e.kind === 'network' || e.kind === 'timeout');
+}

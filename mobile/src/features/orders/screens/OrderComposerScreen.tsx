@@ -3,6 +3,8 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useReducer, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { offlineQueue } from '@/features/offline/offlineQueue';
+import { isOfflineError } from '@/services/api/errors';
 import { createIdempotencyKeeper, type IdempotencyKeeper, useIdempotencyKey } from '@/services/api/idempotency';
 import { qk } from '@/services/query/keys';
 import { errorMessage } from '@/services/query/useApiMutation';
@@ -51,6 +53,29 @@ export function OrderComposerScreen() {
 
   const refresh = () => Promise.all([qk.orders, qk.tables, qk.kitchen].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 
+  /** Sin red: el pedido (o los ítems que faltan) quedan en la cola offline con su clave y se envían solos. */
+  async function queueOffline(sendToKitchen: boolean) {
+    const where = tableId ? `Mesa ${tables.data?.find((x) => x.id === tableId)?.number ?? tableId}` : customer.trim() || 'Mostrador';
+    if (orderId == null) {
+      const payload = { tableId, customerName: customer, observations: notes, lines: cartLines(items), sendToKitchen };
+      await offlineQueue.enqueue('orders.create', `Pedido nuevo · ${where} · ${items.length} ítem(s)`, payload, createKey.keyFor(payload));
+      createKey.reset();
+      toast.show('Sin conexión: el pedido quedó en cola y se envía solo al volver la red', 'warning');
+    } else {
+      for (const item of items) {
+        let keeper = lineKeys.get(item.key);
+        if (!keeper) {
+          keeper = createIdempotencyKeeper();
+          lineKeys.set(item.key, keeper);
+        }
+        const line = cartLines([item])[0]!;
+        await offlineQueue.enqueue('orders.addItem', `${existing.data?.number ?? 'Pedido'} · ${item.quantity}× ${item.name}`, { orderId, line }, keeper.keyFor({ orderId, line }));
+      }
+      toast.show(sendToKitchen ? 'Sin conexión: los ítems se agregan solos al volver la red; después enviá a cocina' : 'Sin conexión: los ítems se agregan solos al volver la red', 'warning');
+    }
+    router.back();
+  }
+
   async function submit(sendToKitchen: boolean) {
     if (!items.length || sending) return;
     setSending(sendToKitchen ? 'kitchen' : 'save');
@@ -80,6 +105,10 @@ export function OrderComposerScreen() {
       toast.show(sendToKitchen ? 'Ítems agregados y enviados a cocina' : 'Ítems agregados', 'success');
       router.back();
     } catch (e) {
+      if (isOfflineError(e)) {
+        await queueOffline(sendToKitchen);
+        return;
+      }
       await refresh();
       toast.show(errorMessage(e), 'danger');
     } finally {

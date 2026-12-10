@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import { getEnv } from '@/core/config/env';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
+import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { registerPushDevice } from '@/features/notifications/push';
 import { usePushNavigation } from '@/features/notifications/usePushNavigation';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
@@ -24,6 +25,7 @@ export default function AppLayout() {
   usePushNavigation(!!userId);
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: t.colors.surface },
@@ -98,11 +100,14 @@ export default function AppLayout() {
       <Stack.Screen name="users/index" options={{ title: 'Usuarios' }} />
       <Stack.Screen name="users/[id]" options={{ title: 'Usuario' }} />
       <Stack.Screen name="users/permissions" options={{ title: 'Permisos' }} />
+      <Stack.Screen name="offline" options={{ title: 'Envíos pendientes' }} />
       <Stack.Screen name="contacts/index" options={{ title: 'Contactos' }} />
       <Stack.Screen name="contacts/[id]" options={{ title: 'Contacto' }} />
       <Stack.Screen name="forms/index" options={{ title: 'Formularios' }} />
       <Stack.Screen name="forms/new" options={{ title: 'Vincular formulario', presentation: 'modal' }} />
       <Stack.Screen name="forms/[id]" options={{ title: 'Formulario' }} />
     </Stack>
+    <OfflineBanner />
+    </View>
   );
 }

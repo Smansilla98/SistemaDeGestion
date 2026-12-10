@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Vibration } from 'react-native';
 
 import { parseApiDate } from '@/core/format/dates';
+import { offlineQueue } from '@/features/offline/offlineQueue';
+import { isOfflineError } from '@/services/api/errors';
 import { qk } from '@/services/query/keys';
 import { POLL, usePollInterval } from '@/services/query/polling';
 import { errorMessage } from '@/services/query/useApiMutation';
@@ -49,7 +51,23 @@ export function useItemStatus() {
   const toast = useToast();
   return useMutation({
     mutationFn: async (changes: { itemId: number; status: KitchenItemStatus }[]) => {
-      for (const c of changes) await kitchenApi.setItemStatus(c.itemId, c.status);
+      for (let i = 0; i < changes.length; i++) {
+        const c = changes[i]!;
+        try {
+          await kitchenApi.setItemStatus(c.itemId, c.status);
+        } catch (e) {
+          if (!isOfflineError(e)) throw e;
+          // Sin red: el cambio queda en la cola (y en pantalla); se envía solo al volver.
+          for (const rest of changes.slice(i)) {
+            await offlineQueue.enqueue('kitchen.itemStatus', `Cocina: ítem ${rest.itemId} → ${rest.status}`, rest, `kitchen:${rest.itemId}:${rest.status}`);
+          }
+          return { queued: changes.length - i };
+        }
+      }
+      return { queued: 0 };
+    },
+    onSuccess: (r) => {
+      if (r.queued) toast.show('Sin conexión: el cambio se envía solo al volver la red', 'warning');
     },
     onMutate: async (changes) => {
       await queryClient.cancelQueries({ queryKey: qk.kitchen });

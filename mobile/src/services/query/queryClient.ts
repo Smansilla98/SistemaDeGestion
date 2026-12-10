@@ -35,6 +35,9 @@ export function createQueryClient(): QueryClient {
       },
       mutations: {
         retry: false,
+        // Sin red la mutación falla enseguida (no queda "pausada" para dispararse después): cobros, caja y
+        // demás escrituras nunca se envían solas más tarde. Lo encolable va por la cola offline explícita.
+        networkMode: 'always',
       },
     },
   });
