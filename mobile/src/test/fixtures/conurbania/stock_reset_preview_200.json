@@ -1,0 +1,62 @@
+{
+ "success": true,
+ "data": {
+  "active_orders": 0,
+  "active_orders_total_cents": 0,
+  "open_sessions": 0,
+  "busy_tables": 0,
+  "products": [
+   {
+    "id": 12,
+    "name": "Agua Mineral",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 32
+   },
+   {
+    "id": 4,
+    "name": "Bife de Chorizo",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 23
+   },
+   {
+    "id": 13,
+    "name": "Cerveza Artesanal",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 53
+   },
+   {
+    "id": 11,
+    "name": "Coca Cola 500ml",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 63
+   },
+   {
+    "id": 3,
+    "name": "Empanadas (x6)",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 21
+   },
+   {
+    "id": 7,
+    "name": "Pizza Margarita",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 20
+   },
+   {
+    "id": 5,
+    "name": "Pollo al Disco",
+    "type": "PRODUCT",
+    "unit": null,
+    "current_stock": 18
+   }
+  ],
+  "confirmation": "PUESTA A PUNTO",
+  "history": []
+ }
+}

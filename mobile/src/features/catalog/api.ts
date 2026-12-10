@@ -26,6 +26,8 @@ export const productSchema = z
     stock_minimum: zNum.nullable().optional(),
     is_active: zBool.optional(),
     variants: z.array(variantSchema).optional(),
+    /** Sólo en el detalle (aditivo en la API): extras activos, se suman al precio. */
+    extras: z.array(variantSchema).optional(),
     current_stock: zNum.nullable().optional(),
   })
   .transform((p) => ({
@@ -41,7 +43,7 @@ export const productSchema = z
     hasStock: p.has_stock ?? false,
     stockMinimum: p.stock_minimum ?? 0,
     isActive: p.is_active ?? true,
-    variants: p.variants ?? [],
+    variants: [...(p.variants ?? []), ...(p.extras ?? []).map((e) => ({ ...e, kind: 'EXTRA' }))],
     currentStock: p.current_stock ?? null,
   }));
 export type Product = z.infer<typeof productSchema>;

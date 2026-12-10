@@ -42,6 +42,7 @@ export type FeatureId =
   | 'quickSale'
   | 'stock'
   | 'products'
+  | 'catalog'
   | 'dashboard'
   | 'reports'
   | 'users'
@@ -78,8 +79,9 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
   kitchen: { id: 'kitchen', title: 'Cocina', description: 'Tablero de comandas por estado.', icon: 'flame-outline', stage: 'Etapa 4', module: 'kitchen', anyPermission: ['kitchen.read'], route: '/kitchen' },
   cash: { id: 'cash', title: 'Caja', description: 'Apertura, cobros, movimientos y cierre.', icon: 'wallet-outline', stage: 'Etapa 5', module: 'cash', anyPermission: ['cash.read'], route: '/cash' },
   quickSale: { id: 'quickSale', title: 'Venta rápida', description: 'Venta sin mesa con cobro inmediato.', icon: 'flash-outline', stage: 'Etapa 5', module: 'orders', anyPermission: ['cash.write'], allPermissions: ['orders.write', 'cash.write'], backend: ['orders.quick'], route: '/quick-sale' },
-  stock: { id: 'stock', title: 'Stock', description: 'Existencias, movimientos e insumos.', icon: 'cube-outline', stage: 'Etapa 6', module: 'stock', anyPermission: ['stock.read'] },
-  products: { id: 'products', title: 'Productos', description: 'Catálogo, precios y variantes.', icon: 'pricetags-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['products.write'] },
+  stock: { id: 'stock', title: 'Stock', description: 'Existencias, movimientos e insumos.', icon: 'cube-outline', stage: 'Etapa 6', module: 'stock', anyPermission: ['stock.read', 'stock_mozo.create'], route: '/stock' },
+  products: { id: 'products', title: 'Productos', description: 'Catálogo, precios y variantes.', icon: 'pricetags-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['products.write'], route: '/products' },
+  catalog: { id: 'catalog', title: 'Catálogo', description: 'Categorías, sectores y descuentos.', icon: 'albums-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['catalog.write'], route: '/catalog' },
   dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'] },
   reports: { id: 'reports', title: 'Reportes', description: 'Ventas, productos y personal.', icon: 'bar-chart-outline', stage: 'Etapa 7', module: 'reports', anyPermission: ['reports.read'] },
   users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'] },

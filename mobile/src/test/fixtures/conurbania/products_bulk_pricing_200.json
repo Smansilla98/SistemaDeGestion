@@ -1,0 +1,111 @@
+{
+ "success": true,
+ "data": {
+  "rows": [
+   {
+    "id": 12,
+    "name": "Agua Mineral",
+    "category": "Bebidas",
+    "cost_price": null,
+    "price": 350,
+    "profit_margin": null
+   },
+   {
+    "id": 4,
+    "name": "Bife de Chorizo",
+    "category": "Platos Principales",
+    "cost_price": null,
+    "price": 3500,
+    "profit_margin": null
+   },
+   {
+    "id": 2,
+    "name": "Bruschettas",
+    "category": "Entradas",
+    "cost_price": null,
+    "price": 650,
+    "profit_margin": null
+   },
+   {
+    "id": 13,
+    "name": "Cerveza Artesanal",
+    "category": "Bebidas",
+    "cost_price": null,
+    "price": 750,
+    "profit_margin": null
+   },
+   {
+    "id": 11,
+    "name": "Coca Cola 500ml",
+    "category": "Bebidas",
+    "cost_price": null,
+    "price": 450,
+    "profit_margin": null
+   },
+   {
+    "id": 3,
+    "name": "Empanadas (x6)",
+    "category": "Entradas",
+    "cost_price": null,
+    "price": 1200,
+    "profit_margin": null
+   },
+   {
+    "id": 1,
+    "name": "Ensalada César",
+    "category": "Entradas",
+    "cost_price": null,
+    "price": 850,
+    "profit_margin": null
+   },
+   {
+    "id": 9,
+    "name": "Flan Casero",
+    "category": "Postres",
+    "cost_price": null,
+    "price": 650,
+    "profit_margin": null
+   },
+   {
+    "id": 10,
+    "name": "Helado (x3 Bochas)",
+    "category": "Postres",
+    "cost_price": null,
+    "price": 800,
+    "profit_margin": null
+   },
+   {
+    "id": 6,
+    "name": "Pasta Carbonara",
+    "category": "Platos Principales",
+    "cost_price": null,
+    "price": 2200,
+    "profit_margin": null
+   },
+   {
+    "id": 7,
+    "name": "Pizza Margarita",
+    "category": "Platos Principales",
+    "cost_price": null,
+    "price": 1800,
+    "profit_margin": null
+   },
+   {
+    "id": 5,
+    "name": "Pollo al Disco",
+    "category": "Platos Principales",
+    "cost_price": null,
+    "price": 2800,
+    "profit_margin": null
+   },
+   {
+    "id": 8,
+    "name": "Tiramisú",
+    "category": "Postres",
+    "cost_price": null,
+    "price": 950,
+    "profit_margin": null
+   }
+  ]
+ }
+}
