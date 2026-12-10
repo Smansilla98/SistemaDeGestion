@@ -233,6 +233,8 @@ final class CashOpsController extends ApiController
             'payments_count' => $count,
             'expected_amount' => $expected,
             'payment_breakdown' => $cash->paymentBreakdown($session),
+            // Esperado por medio (fondo + cobros + ingresos − egresos), para el arqueo desde la app.
+            'expected_by_method' => $cash->esperadosPorMedio($session),
             'open_sessions' => $openSessionsPayload,
         ]);
     }
@@ -245,9 +247,14 @@ final class CashOpsController extends ApiController
         }
 
         $validated = $request->validate([
-            'final_amount' => ['required', 'numeric', 'min:0'],
+            'final_amount' => ['required_without:counts', 'nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:500'],
             'session_id' => ['nullable', 'integer'],
+            // Arqueo por medio (igual que la web): lo contado de cada medio y el motivo de cada diferencia.
+            'counts' => ['nullable', 'array'],
+            'counts.*' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'reasons' => ['nullable', 'array'],
+            'reasons.*' => ['nullable', 'string', 'max:255'],
         ]);
 
         $session = $this->resolveOpenSession($restaurantId, $validated['session_id'] ?? null);
@@ -259,6 +266,8 @@ final class CashOpsController extends ApiController
 
         try {
             $closed = $cash->closeSession($session, $validated);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'CLOSE_CASH_ERROR');
         }
@@ -358,6 +367,8 @@ final class CashOpsController extends ApiController
             'egresos' => $egresos,
             'expected_amount' => $expected,
             'payment_breakdown' => $breakdown,
+            'expected_by_method' => $cash->esperadosPorMedio($session),
+            'counts' => $session->conteos()->get(['payment_method', 'expected_amount', 'counted_amount', 'difference', 'reason'])->toArray(),
             'payments' => $session->payments->map(fn ($p) => [
                 'id' => $p->id,
                 'amount' => (float) $p->amount,
