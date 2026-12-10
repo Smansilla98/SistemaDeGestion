@@ -20,7 +20,7 @@ final class RadioOpsController extends ApiController
     {
         $operador = $panel->operadorDe($request->user());
         if ($operador === null) {
-            return ApiResponse::success(['operador' => null, 'emisiones' => [], 'disponibilidad' => [], 'programas' => []]);
+            return ApiResponse::success(['operador' => null, 'emisiones' => [], 'disponibilidad' => [], 'programas' => [], 'banco' => null]);
         }
 
         return ApiResponse::success([
@@ -28,6 +28,8 @@ final class RadioOpsController extends ApiController
             'emisiones' => $panel->emisiones($operador),
             'disponibilidad' => $panel->disponibilidad($operador),
             'programas' => $panel->programas($operador),
+            // Banco de horas del mes y últimos pagos (igual que el panel web).
+            'banco' => $panel->banco($operador),
         ]);
     }
 

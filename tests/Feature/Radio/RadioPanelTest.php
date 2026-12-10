@@ -6,7 +6,6 @@ use App\Models\RadioOperator;
 use App\Models\RadioOperatorAvailability;
 use App\Models\RadioProgram;
 use App\Models\RadioSlot;
-use App\Models\User;
 use App\Services\PermissionService;
 use Carbon\CarbonImmutable;
 
@@ -136,7 +135,8 @@ it('la API del operador devuelve emisiones con compañeros, disponibilidad, prog
         ->assertJsonPath('data.emisiones.0.companeros.0', 'Luis')
         ->assertJsonPath('data.disponibilidad.0.dia', 'Lunes')
         ->assertJsonPath('data.disponibilidad.0.desde', '09:00')
-        ->assertJsonPath('data.programas.0.name', 'Vinilos del sur');
+        ->assertJsonPath('data.programas.0.name', 'Vinilos del sur')
+        ->assertJsonStructure(['data' => ['banco' => ['mes', 'minutos', 'horas', 'monto', 'pendiente', 'filas', 'pagos']]]);
 
     $this->withHeaders($h)->getJson('/api/radio/avisos')->assertOk()->assertJsonPath('data.0.read', false);
 
@@ -149,6 +149,7 @@ it('la API no muestra emisiones de otro operador ni de otra organización', func
 
     $this->withHeaders($h)->getJson('/api/radio/mi-agenda')->assertOk()
         ->assertJsonPath('data.operador', null)
+        ->assertJsonPath('data.banco', null)
         ->assertJsonCount(0, 'data.emisiones');
 
     // El aviso de Ana no es leíble por otra cuenta.
