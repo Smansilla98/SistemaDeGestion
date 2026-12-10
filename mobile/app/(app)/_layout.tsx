@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { getEnv } from '@/core/config/env';
+import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { registerPushDevice } from '@/features/notifications/push';
+import { usePushNavigation } from '@/features/notifications/usePushNavigation';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { useTheme } from '@/ui';
 
@@ -19,6 +21,7 @@ export default function AppLayout() {
   useEffect(() => {
     if (userId) void registerPushDevice();
   }, [userId, branchId]);
+  usePushNavigation(!!userId);
 
   return (
     <Stack
@@ -34,6 +37,8 @@ export default function AppLayout() {
         options={{
           title: getEnv().brand.name,
           headerRight: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+            <NotificationsBell />
             <Pressable
               testID="open-profile"
               accessibilityRole="button"
@@ -44,6 +49,7 @@ export default function AppLayout() {
             >
               <Ionicons name="person-circle-outline" size={30} color={t.colors.primary} />
             </Pressable>
+            </View>
           ),
         }}
       />
@@ -79,6 +85,9 @@ export default function AppLayout() {
       <Stack.Screen name="products/[id]" options={{ title: 'Producto' }} />
       <Stack.Screen name="products/pricing" options={{ title: 'Precios masivos' }} />
       <Stack.Screen name="catalog" options={{ title: 'Catálogo' }} />
+      <Stack.Screen name="dashboard" options={{ title: 'Resumen' }} />
+      <Stack.Screen name="reports" options={{ title: 'Reportes' }} />
+      <Stack.Screen name="notifications" options={{ title: 'Notificaciones' }} />
       <Stack.Screen name="contacts/index" options={{ title: 'Contactos' }} />
       <Stack.Screen name="contacts/[id]" options={{ title: 'Contacto' }} />
       <Stack.Screen name="forms/index" options={{ title: 'Formularios' }} />

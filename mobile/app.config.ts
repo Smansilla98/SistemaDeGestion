@@ -1,6 +1,8 @@
 // Permite importar el registro de marcas (TypeScript) desde la config. Debe ir primero.
 import 'tsx/cjs';
 
+import { existsSync } from 'node:fs';
+
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { resolveAppConfig } from './src/core/brand/resolveConfig';
@@ -12,6 +14,12 @@ import { resolveAppConfig } from './src/core/brand/resolveConfig';
 export default ({ config }: ConfigContext): ExpoConfig => {
   const resolved = resolveAppConfig(process.env);
   const { brand } = resolved;
+  /**
+   * Firebase (FCM V1) es obligatorio para que el push llegue a Android. En EAS se sube como variable de
+   * tipo archivo `GOOGLE_SERVICES_JSON`; en local, `mobile/google-services.json` (ignorado por git).
+   * Sin él la app funciona igual, pero Android no recibe push. Ver README › Push con Firebase.
+   */
+  const googleServices = process.env.GOOGLE_SERVICES_JSON ?? (existsSync('./google-services.json') ? './google-services.json' : undefined);
 
   return {
     ...config,
@@ -34,6 +42,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       package: brand.bundleId,
+      ...(googleServices ? { googleServicesFile: googleServices } : {}),
       softwareKeyboardLayoutMode: 'resize',
       adaptiveIcon: {
         foregroundImage: brand.assets.adaptiveIcon,
@@ -45,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-secure-store',
       'expo-font',
       ['expo-splash-screen', { backgroundColor: brand.splashBackground, image: brand.assets.splash }],
-      ['expo-notifications', { color: brand.colors.primary }],
+      ['expo-notifications', { color: brand.colors.primary, defaultChannel: 'default' }],
     ],
     extra: {
       variant: resolved.variant,

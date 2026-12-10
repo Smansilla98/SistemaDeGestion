@@ -35,6 +35,44 @@ Fuera de desarrollo (`APP_ENV=staging|production`) la URL sale del registro de m
 Notas: en Expo Go de Android no hay push remoto (se omite el registro sin error); para probar push
 usá un development build (`eas build --profile conurbania-development`).
 
+Instalar dependencias nativas siempre con la variante (la config la exige):
+`APP_VARIANT=conurbania npx expo install <paquete>`.
+
+## Push con Firebase (Conurbania, `com.conurbania.app`)
+
+El backend manda los push por Expo (`https://exp.host/--/api/v2/push/send`, `app/Jobs/SendExpoPushNotification.php`)
+con `data.order_id` (pedido listo) o `data.url` (ruta de la web); la app traduce eso a su pantalla
+(`src/features/notifications/routes.ts`) al tocar la notificación, también con la app cerrada.
+El token se obtiene con el projectId de EAS de la marca y se registra en `POST /devices`.
+En Android el canal es `default` (importancia alta; lo crea la app y lo declara el plugin `expo-notifications`).
+
+Para que llegue a Android hace falta Firebase (FCM V1):
+
+1. En [console.firebase.google.com](https://console.firebase.google.com) crear (o usar) un proyecto y agregar una app
+   Android con el paquete **`com.conurbania.app`**.
+2. Descargar `google-services.json` y subirlo a EAS como variable de tipo archivo (una por entorno que uses):
+   `npx eas-cli@latest env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment preview`
+   (y `--environment production` para el build de tienda). En local alcanza con dejarlo en
+   `mobile/google-services.json`, que git ignora. `app.config.ts` lo toma de `GOOGLE_SERVICES_JSON` o de ese archivo
+   (`android.googleServicesFile`); sin él la app funciona pero Android no recibe push.
+3. Firebase → Configuración del proyecto → Cuentas de servicio → *Generar nueva clave privada* (JSON) y cargarla en
+   `npx eas-cli@latest credentials` → Android → `com.conurbania.app` → *FCM V1 service account key*.
+4. iOS: `npx eas-cli@latest credentials` → iOS → *Push Notifications key*.
+5. Build nuevo (`eas build --platform android --profile conurbania-preview`). Para probar: iniciar sesión como mozo,
+   pedir algo, marcarlo LISTO desde cocina: llega "Pedido listo" y al tocarlo abre el pedido.
+
+## Pruebas contra el backend real (e2e de API)
+
+`scripts/e2e/*.ts` ejercitan los mismos servicios de la app contra un backend Laravel real (sin RN):
+
+```bash
+# desde la raíz del repo, con la base de pruebas migrada y sembrada y `php artisan serve --port=8799`
+cd mobile && API_URL=http://127.0.0.1:8799/api npx tsx scripts/e2e/e5-caja.ts
+```
+
+Los de comunidad (`c1c2-radio-contactos.ts`, `c3-talleres.ts`) necesitan además el seed
+`scripts/e2e/seed-comunidad.php` (`php artisan tinker --execute="$(sed 1d mobile/scripts/e2e/seed-comunidad.php)"`).
+
 ## Verificación
 
 ```bash

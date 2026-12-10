@@ -1,0 +1,27 @@
+{
+ "success": true,
+ "data": {
+  "date_from": "2026-11-10",
+  "date_to": "2026-12-10",
+  "top_products": [
+   {
+    "id": 3,
+    "name": "Empanadas (x6)",
+    "total_quantity": 2,
+    "total_revenue": 2400
+   },
+   {
+    "id": 1,
+    "name": "Ensalada César",
+    "total_quantity": 2,
+    "total_revenue": 1700
+   },
+   {
+    "id": 12,
+    "name": "Agua Mineral",
+    "total_quantity": 1,
+    "total_revenue": 350
+   }
+  ]
+ }
+}
