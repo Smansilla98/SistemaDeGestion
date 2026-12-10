@@ -1,0 +1,10 @@
+{
+ "success": true,
+ "data": {
+  "session": null,
+  "sales_total": 0,
+  "payments_count": 0,
+  "expected_amount": 0,
+  "open_sessions": []
+ }
+}

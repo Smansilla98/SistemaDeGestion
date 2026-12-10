@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { usePermission } from '@/features/access/useCapabilities';
+import { useFeature, usePermission } from '@/features/access/useCapabilities';
 import { orderIsClosed } from '@/features/orders/api';
 import { OrderCard } from '@/features/orders/components/OrderCard';
 import { BottomSheet, Button, Card, ConfirmDialog, EmptyState, ListRow, PriceDisplay, QueryView, StatusIndicator, Text, useIsTablet, useTheme } from '@/ui';
@@ -21,6 +21,9 @@ export function TableDetailScreen() {
   const actions = useTableActions();
   const canWrite = usePermission('tables.write');
   const canOrder = usePermission('orders.write');
+  const canPayPerm = usePermission('tables.pay');
+  const cashEnabled = useFeature('cash');
+  const canPay = canPayPerm && cashEnabled;
   const [sheet, setSheet] = useState<'transfer' | 'cuenta' | null>(null);
   const [confirmFree, setConfirmFree] = useState(false);
   const free = useTables(null, 'number');
@@ -72,7 +75,9 @@ export function TableDetailScreen() {
                   {canWrite && (table.status === 'LIBRE' || table.status === 'RESERVADA') ? (
                     <Button testID="table-occupy" label="Ocupar" icon="enter-outline" variant="secondary" loading={actions.occupy.isPending} onPress={() => actions.occupy.mutate(table.id)} />
                   ) : null}
-                  {/* COBRAR */}
+                  {busy && canPay ? (
+                    <Button testID="table-pay" label="Cobrar" icon="cash-outline" onPress={() => router.push({ pathname: '/cash/pay/[tableId]', params: { tableId: String(table.id) } })} />
+                  ) : null}
                   {busy ? <Button testID="table-cuenta" label="Ver cuenta" icon="document-text-outline" variant="secondary" onPress={() => setSheet('cuenta')} /> : null}
                   {busy && canWrite ? <Button testID="table-transfer" label="Transferir" icon="swap-horizontal-outline" variant="secondary" onPress={() => setSheet('transfer')} /> : null}
                   {canWrite && table.status === 'LIBRE' ? (

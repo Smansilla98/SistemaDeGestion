@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { formatDateTime, formatTime } from '@/core/format/dates';
-import { usePermission } from '@/features/access/useCapabilities';
+import { useFeature, usePermission } from '@/features/access/useCapabilities';
+import { OrderPaySheet } from '@/features/cash/components/OrderPaySheet';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { useDiscountTypes } from '@/features/catalog/hooks';
 import { ProductPicker } from '@/features/catalog/components/ProductPicker';
@@ -28,6 +29,9 @@ export function OrderDetailScreen() {
   const a = useOrderActions(id);
   const canWrite = usePermission('orders.write');
   const canDiscount = usePermission('catalog.read');
+  const canCash = usePermission('cash.write');
+  const cashEnabled = useFeature('cash');
+  const [payOpen, setPayOpen] = useState(false);
   const role = useSessionStore((s) => s.user?.role);
   const discounts = useDiscountTypes(canDiscount);
   const [sheet, setSheet] = useState<null | 'item' | 'replace' | 'discount' | 'cancel'>(null);
@@ -128,6 +132,9 @@ export function OrderDetailScreen() {
                   {o.tableId && !closed ? (
                     <Button label="Ver mesa" icon="grid-outline" variant="ghost" onPress={() => router.push({ pathname: '/tables/[id]', params: { id: String(o.tableId) } })} />
                   ) : null}
+                  {canCash && cashEnabled && !o.tableId && !closed ? (
+                    <Button testID="order-pay" label="Cobrar" icon="cash-outline" onPress={() => setPayOpen(true)} />
+                  ) : null}
                   {canWrite && !o.tableId && (o.status === 'ENTREGADO' || o.status === 'ABIERTO') ? (
                     <Button testID="order-close" label="Cerrar pedido" icon="checkmark-done-outline" variant="secondary" onPress={() => setConfirm('close')} />
                   ) : null}
@@ -150,6 +157,7 @@ export function OrderDetailScreen() {
                   </Card>
                 ) : null}
 
+                <OrderPaySheet orderId={o.id} total={o.total} visible={payOpen} onClose={() => setPayOpen(false)} />
                 <BottomSheet visible={sheet === 'item'} onClose={() => setSheet(null)} title={item ? `${item.quantity}× ${item.name}` : 'Ítem'}>
                   {editable ? <ListRow title="Quitar del pedido" subtitle="Si ya estaba en cocina, se avisa." onPress={() => { setSheet(null); setConfirm('remove-item'); }} testID="item-remove" /> : null}
                   {editable ? <ListRow title="Reemplazar por otro producto" onPress={() => setSheet('replace')} testID="item-replace" /> : null}

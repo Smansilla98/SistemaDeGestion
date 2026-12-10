@@ -1,0 +1,11 @@
+{
+ "success": true,
+ "data": {
+  "order_id": 3,
+  "number": "ORD-2026-0003",
+  "total": 850,
+  "total_paid": 5000,
+  "change": 4150
+ },
+ "message": "Venta rápida registrada."
+}

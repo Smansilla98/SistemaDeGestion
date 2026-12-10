@@ -34,9 +34,12 @@ describe('capacidades con usuarios reales de Conurbania', () => {
   });
 
   it('venta rápida requiere el contrato de backend (no existe en Patuka/main)', () => {
+    const mozo = { role: 'MOZO', permissions: ['cash.write', 'cash.read', 'orders.write'], modules: { orders: true, cash: true } };
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(mozo, 'conurbania'))).toBe(true);
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(mozo, 'patuka'))).toBe(false);
+    // CAJERO no tiene orders.write: el backend le respondería 403 en quick-orders.
     const cajero = { role: 'CAJERO', permissions: ['cash.write', 'cash.read'], modules: { orders: true, cash: true } };
-    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(true);
-    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'patuka'))).toBe(false);
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(false);
   });
 
   it('SUPERADMIN pasa la licencia, como en el backend', () => {

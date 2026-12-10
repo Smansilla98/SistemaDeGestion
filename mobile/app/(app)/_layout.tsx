@@ -59,6 +59,12 @@ export default function AppLayout() {
       <Stack.Screen name="orders/new" options={{ title: 'Nuevo pedido' }} />
       <Stack.Screen name="orders/[id]" options={{ title: 'Pedido' }} />
       <Stack.Screen name="kitchen/index" options={{ title: 'Cocina' }} />
+      <Stack.Screen name="cash/index" options={{ title: 'Caja' }} />
+      <Stack.Screen name="cash/pay/[tableId]" options={{ title: 'Cobrar mesa' }} />
+      <Stack.Screen name="cash/close" options={{ title: 'Cierre de caja', presentation: 'modal' }} />
+      <Stack.Screen name="cash/sessions/index" options={{ title: 'Historial de cajas' }} />
+      <Stack.Screen name="cash/sessions/[id]" options={{ title: 'Caja' }} />
+      <Stack.Screen name="quick-sale" options={{ title: 'Venta rápida' }} />
     </Stack>
   );
 }

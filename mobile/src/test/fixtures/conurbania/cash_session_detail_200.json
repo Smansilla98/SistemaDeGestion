@@ -1,0 +1,374 @@
+{
+ "success": true,
+ "data": {
+  "session": {
+   "id": 1,
+   "restaurant_id": 1,
+   "cash_register_id": 1,
+   "user_id": 1,
+   "initial_amount": "1000.00",
+   "final_amount": null,
+   "expected_amount": null,
+   "difference": null,
+   "opened_at": "2026-12-10T10:31:26-03:00",
+   "closed_at": null,
+   "status": "ABIERTA",
+   "notes": null,
+   "created_at": "2026-12-10T10:31:26-03:00",
+   "updated_at": "2026-12-10T10:31:26-03:00",
+   "cash_register": {
+    "id": 1,
+    "name": "Caja Principal"
+   },
+   "user": {
+    "id": 1,
+    "name": "Administrador"
+   },
+   "payments": [
+    {
+     "id": 1,
+     "restaurant_id": 1,
+     "order_id": 1,
+     "table_session_id": 1,
+     "cash_register_session_id": 1,
+     "user_id": 1,
+     "payment_method": "MERCADOPAGO",
+     "amount": "100.00",
+     "tendered_amount": null,
+     "amount_cents": 10000,
+     "reference": null,
+     "operation_number": "op-1",
+     "notes": "Mesa: Barra 1 | Mozo: Administrador",
+     "created_at": "2026-12-10T10:31:26-03:00",
+     "updated_at": "2026-12-10T10:31:26-03:00",
+     "order": {
+      "id": 1,
+      "idempotency_key": "KNN4YQK5JP3000000000000000",
+      "restaurant_id": 1,
+      "table_id": 1,
+      "subsector_item_id": null,
+      "table_session_id": 1,
+      "user_id": 1,
+      "number": "ORD-2026-0001",
+      "status": "CERRADO",
+      "lock_version": 0,
+      "subtotal": "2750.00",
+      "subtotal_cents": 275000,
+      "discount": "890.00",
+      "discount_cents": 89000,
+      "total": "1860.00",
+      "total_cents": 186000,
+      "observations": null,
+      "customer_name": null,
+      "sent_at": "2026-12-10T10:31:25-03:00",
+      "kitchen_printed_at": null,
+      "closed_at": "2026-12-10T10:31:26-03:00",
+      "created_at": "2026-12-10T10:31:24-03:00",
+      "updated_at": "2026-12-10T10:31:26-03:00",
+      "table": {
+       "id": 1,
+       "restaurant_id": 1,
+       "sector_id": 1,
+       "number": "Barra 1",
+       "capacity": 1,
+       "position_x": 150,
+       "position_y": 50,
+       "status": "LIBRE",
+       "current_order_id": null,
+       "current_session_id": null,
+       "created_at": "2026-12-10T10:31:23-03:00",
+       "updated_at": "2026-12-10T10:31:26-03:00"
+      }
+     }
+    },
+    {
+     "id": 2,
+     "restaurant_id": 1,
+     "order_id": 1,
+     "table_session_id": 1,
+     "cash_register_session_id": 1,
+     "user_id": 1,
+     "payment_method": "EFECTIVO",
+     "amount": "1760.00",
+     "tendered_amount": "2260.00",
+     "amount_cents": 176000,
+     "reference": null,
+     "operation_number": null,
+     "notes": "Mesa: Barra 1 | Mozo: Administrador",
+     "created_at": "2026-12-10T10:31:26-03:00",
+     "updated_at": "2026-12-10T10:31:26-03:00",
+     "order": {
+      "id": 1,
+      "idempotency_key": "KNN4YQK5JP3000000000000000",
+      "restaurant_id": 1,
+      "table_id": 1,
+      "subsector_item_id": null,
+      "table_session_id": 1,
+      "user_id": 1,
+      "number": "ORD-2026-0001",
+      "status": "CERRADO",
+      "lock_version": 0,
+      "subtotal": "2750.00",
+      "subtotal_cents": 275000,
+      "discount": "890.00",
+      "discount_cents": 89000,
+      "total": "1860.00",
+      "total_cents": 186000,
+      "observations": null,
+      "customer_name": null,
+      "sent_at": "2026-12-10T10:31:25-03:00",
+      "kitchen_printed_at": null,
+      "closed_at": "2026-12-10T10:31:26-03:00",
+      "created_at": "2026-12-10T10:31:24-03:00",
+      "updated_at": "2026-12-10T10:31:26-03:00",
+      "table": {
+       "id": 1,
+       "restaurant_id": 1,
+       "sector_id": 1,
+       "number": "Barra 1",
+       "capacity": 1,
+       "position_x": 150,
+       "position_y": 50,
+       "status": "LIBRE",
+       "current_order_id": null,
+       "current_session_id": null,
+       "created_at": "2026-12-10T10:31:23-03:00",
+       "updated_at": "2026-12-10T10:31:26-03:00"
+      }
+     }
+    },
+    {
+     "id": 3,
+     "restaurant_id": 1,
+     "order_id": 3,
+     "table_session_id": null,
+     "cash_register_session_id": 1,
+     "user_id": 1,
+     "payment_method": "EFECTIVO",
+     "amount": "850.00",
+     "tendered_amount": "5000.00",
+     "amount_cents": 85000,
+     "reference": null,
+     "operation_number": null,
+     "notes": "Pedido rápido - Consumo inmediato",
+     "created_at": "2026-12-10T10:31:26-03:00",
+     "updated_at": "2026-12-10T10:31:26-03:00",
+     "order": {
+      "id": 3,
+      "idempotency_key": null,
+      "restaurant_id": 1,
+      "table_id": null,
+      "subsector_item_id": null,
+      "table_session_id": null,
+      "user_id": 1,
+      "number": "ORD-2026-0003",
+      "status": "CERRADO",
+      "lock_version": 0,
+      "subtotal": "850.00",
+      "subtotal_cents": 85000,
+      "discount": "0.00",
+      "discount_cents": 0,
+      "total": "850.00",
+      "total_cents": 85000,
+      "observations": "Pedido rápido - Consumo inmediato",
+      "customer_name": "Juan",
+      "sent_at": null,
+      "kitchen_printed_at": null,
+      "closed_at": "2026-12-10T10:31:26-03:00",
+      "created_at": "2026-12-10T10:31:26-03:00",
+      "updated_at": "2026-12-10T10:31:26-03:00",
+      "table": null
+     }
+    },
+    {
+     "id": 4,
+     "restaurant_id": 1,
+     "order_id": 4,
+     "table_session_id": null,
+     "cash_register_session_id": 1,
+     "user_id": 1,
+     "payment_method": "EFECTIVO",
+     "amount": "100.00",
+     "tendered_amount": null,
+     "amount_cents": 10000,
+     "reference": null,
+     "operation_number": null,
+     "notes": null,
+     "created_at": "2026-12-10T10:31:26-03:00",
+     "updated_at": "2026-12-10T10:31:26-03:00",
+     "order": {
+      "id": 4,
+      "idempotency_key": "KHM2EG39MKR000000000000000",
+      "restaurant_id": 1,
+      "table_id": null,
+      "subsector_item_id": null,
+      "table_session_id": null,
+      "user_id": 1,
+      "number": "ORD-2026-0004",
+      "status": "CERRADO",
+      "lock_version": 0,
+      "subtotal": "850.00",
+      "subtotal_cents": 85000,
+      "discount": "0.00",
+      "discount_cents": 0,
+      "total": "850.00",
+      "total_cents": 85000,
+      "observations": null,
+      "customer_name": "Mostrador",
+      "sent_at": null,
+      "kitchen_printed_at": null,
+      "closed_at": "2026-12-10T10:31:26-03:00",
+      "created_at": "2026-12-10T10:31:26-03:00",
+      "updated_at": "2026-12-10T10:31:26-03:00",
+      "table": null
+     }
+    }
+   ],
+   "cash_movements": [
+    {
+     "id": 1,
+     "restaurant_id": 1,
+     "cash_register_session_id": 1,
+     "user_id": 1,
+     "type": "EGRESO",
+     "amount": "150.00",
+     "description": "Hielo",
+     "reference": null,
+     "payment_method": "EFECTIVO",
+     "created_at": "2026-12-10T10:31:26-03:00",
+     "updated_at": "2026-12-10T10:31:26-03:00",
+     "user": {
+      "id": 1,
+      "name": "Administrador"
+     }
+    }
+   ]
+  },
+  "sales_total": 2810,
+  "ingresos": 0,
+  "egresos": 150,
+  "expected_amount": 3560,
+  "payment_breakdown": {
+   "MERCADOPAGO": 100,
+   "EFECTIVO": 2710
+  },
+  "payments": [
+   {
+    "id": 1,
+    "amount": 100,
+    "payment_method": "MERCADOPAGO",
+    "order_number": "ORD-2026-0001",
+    "table": "Barra 1",
+    "created_at": "2026-12-10T10:31:26-03:00"
+   },
+   {
+    "id": 2,
+    "amount": 1760,
+    "payment_method": "EFECTIVO",
+    "order_number": "ORD-2026-0001",
+    "table": "Barra 1",
+    "created_at": "2026-12-10T10:31:26-03:00"
+   },
+   {
+    "id": 3,
+    "amount": 850,
+    "payment_method": "EFECTIVO",
+    "order_number": "ORD-2026-0003",
+    "table": null,
+    "created_at": "2026-12-10T10:31:26-03:00"
+   },
+   {
+    "id": 4,
+    "amount": 100,
+    "payment_method": "EFECTIVO",
+    "order_number": "ORD-2026-0004",
+    "table": null,
+    "created_at": "2026-12-10T10:31:26-03:00"
+   }
+  ],
+  "movements": [
+   {
+    "id": 1,
+    "type": "EGRESO",
+    "amount": 150,
+    "description": "Hielo",
+    "reference": null,
+    "payment_method": "EFECTIVO",
+    "user_id": 1,
+    "can_delete": true,
+    "created_at": "2026-12-10T10:31:26-03:00"
+   }
+  ],
+  "sales_detail": [
+   {
+    "id": 1,
+    "number": "ORD-2026-0001",
+    "total": 1860,
+    "customer_name": null,
+    "table": "Barra 1",
+    "user": "Administrador",
+    "created_at": "2026-12-10T10:31:24-03:00",
+    "items": [
+     {
+      "id": 2,
+      "product": "Agua Mineral",
+      "product_id": 12,
+      "quantity": 1,
+      "unit_price": 350,
+      "subtotal": 350,
+      "has_stock": true
+     },
+     {
+      "id": 4,
+      "product": "Empanadas (x6)",
+      "product_id": 3,
+      "quantity": 2,
+      "unit_price": 1200,
+      "subtotal": 2400,
+      "has_stock": true
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "number": "ORD-2026-0003",
+    "total": 850,
+    "customer_name": "Juan",
+    "table": null,
+    "user": "Administrador",
+    "created_at": "2026-12-10T10:31:26-03:00",
+    "items": [
+     {
+      "id": 6,
+      "product": "Ensalada César",
+      "product_id": 1,
+      "quantity": 1,
+      "unit_price": 850,
+      "subtotal": 850,
+      "has_stock": false
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "number": "ORD-2026-0004",
+    "total": 850,
+    "customer_name": "Mostrador",
+    "table": null,
+    "user": "Administrador",
+    "created_at": "2026-12-10T10:31:26-03:00",
+    "items": [
+     {
+      "id": 7,
+      "product": "Ensalada César",
+      "product_id": 1,
+      "quantity": 1,
+      "unit_price": 850,
+      "subtotal": 850,
+      "has_stock": false
+     }
+    ]
+   }
+  ]
+ }
+}
