@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    /** App móvil (Expo): versión mínima aceptada (semver, p. ej. "2.1.0"). Vacío = sin mínimo. */
+    'mobile' => [
+        'min_app_version' => env('MOBILE_MIN_APP_VERSION') ?: null,
+    ],
+
 ];

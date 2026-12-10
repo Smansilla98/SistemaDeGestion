@@ -39,6 +39,8 @@ Route::get('/health', function () {
     return \App\Core\ApiResponse::success([
         'status' => 'ok',
         'time' => now()->toIso8601String(),
+        // Aditivo (B12): versión mínima de la app móvil. Si la instalada es menor, la app pide actualizar.
+        'min_app_version' => config('services.mobile.min_app_version'),
     ]);
 })->name('api.health.check');
 
