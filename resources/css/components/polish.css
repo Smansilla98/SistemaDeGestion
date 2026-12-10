@@ -28,3 +28,22 @@
   .conurbania-app .row.mb-4 > .col-12.tables-header.d-flex.justify-content-between.align-items-center > :first-child{flex:1 1 100%}
   .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{flex-wrap:wrap}
 }
+
+/* 4. Contraste de botoneras.
+      Bootstrap (CDN) se carga después de app.css y su .btn deja transparentes los .btn-outline /
+      .btn-ghost propios: sobre el fondo oscuro de la página el texto gris se perdía. */
+.conurbania-app .btn-outline{background:#fff;color:var(--g700);border-color:var(--g200)}
+.conurbania-app .btn-outline:hover{background:var(--g50);color:var(--g900);border-color:var(--g300)}
+
+/*    En el encabezado de página (sobre el fondo oscuro) los botones secundarios van translúcidos. */
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark){
+  background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45);
+}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark):hover{
+  background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.7);
+}
+
+/*    Verde y celeste con texto legible (mínimo 4.5:1). */
+.conurbania-app .btn-success{background:#15803d !important;border-color:#15803d !important;color:#fff !important}
+.conurbania-app .btn-success:hover{background:#166534 !important;border-color:#166534 !important}
+.conurbania-app .btn-outline-info{--bs-btn-color:#0b7285;--bs-btn-border-color:#0b7285;--bs-btn-hover-color:#fff;--bs-btn-hover-bg:#0b7285;--bs-btn-hover-border-color:#0b7285;--bs-btn-active-bg:#095c6b;--bs-btn-active-border-color:#095c6b}
