@@ -16,6 +16,21 @@ class StoreOrderRequest extends FormRequest
     }
 
     /**
+     * La columna orders.idempotency_key es CHAR(26) (ULID). Si la app manda una clave más larga
+     * (p. ej. UUID) o sólo el header Idempotency-Key, se deriva una clave estable de 26 caracteres:
+     * el mismo reintento siempre cae en el mismo pedido.
+     */
+    protected function prepareForValidation(): void
+    {
+        $clave = trim((string) ($this->input('idempotency_key') ?: $this->header('Idempotency-Key', '')));
+        if ($clave === '' || strlen($clave) > 64) {
+            return;
+        }
+
+        $this->merge(['idempotency_key' => strlen($clave) > 26 ? substr(hash('sha256', $clave), 0, 26) : $clave]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

@@ -48,4 +48,16 @@ return [
 
     'algo' => 'HS256',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Alta pública por API (POST /api/auth/register)
+    |--------------------------------------------------------------------------
+    |
+    | Apagada por defecto: creaba un MOZO activo en el primer local sin aprobación.
+    | Las cuentas se crean desde la administración (web o /api/users).
+    |
+    */
+
+    'register_enabled' => (bool) env('API_REGISTER_ENABLED', false),
+
 ];

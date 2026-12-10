@@ -15,6 +15,7 @@ use App\Models\OrderItem;
 use App\Models\PaymentMethodConfiguration;
 use App\Models\Product;
 use App\Services\CashRegisterService;
+use App\Services\Kitchen\OrderReadyNotifier;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,6 +73,10 @@ final class OrderOpsController extends ApiController
             $order->transitionTo($target, $request->user(), $validated['note'] ?? null);
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'TRANSITION_ERROR');
+        }
+
+        if ($target === OrderStatus::LISTO) {
+            app(OrderReadyNotifier::class)->notify($order, 'LISTO');
         }
 
         return ApiResponse::success($order->fresh(['items.product', 'table'])->toArray());

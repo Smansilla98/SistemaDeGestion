@@ -244,7 +244,7 @@
                             <span class="badge bg-info"><i class="bi bi-wallet2"></i> Mercado Pago</span>
                         @endif
                     </td>
-                    <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
+                    <td><strong>${{ number_format($payment->entregado, 2) }}</strong></td>
                     <td>{{ $payment->operation_number ?? '-' }}</td>
                     <td>{{ $payment->notes ?? '-' }}</td>
                 </tr>
@@ -252,7 +252,7 @@
             </tbody>
             <tfoot>
                 @php
-                    $totalPaid = $payments->sum('amount');
+                    $totalPaid = $payments->sum(fn ($p) => $p->entregado);
                     $calculatedSubtotal = $consolidatedItems->sum('subtotal');
                     $calculatedDiscount = $totalDiscount ?? 0;
                     $calculatedTotal = $calculatedSubtotal - $calculatedDiscount;

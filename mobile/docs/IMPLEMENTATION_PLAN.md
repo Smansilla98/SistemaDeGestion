@@ -9,6 +9,16 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 
 > **Conurbania @ `04b29a92`**: **B3 (para cobros), B6, B7 (impresión) y B8 ya están hechas en esta rama** — `idempotent` en `quick-orders`, `orders/{id}/payments`, `tables/{id}/pay`, `stock/conteo` (`app/Core/ApiRouter.php:77, 78, 105, 155`); `quick-orders` y `orders/{id}/payments` (76-78); `print/kitchen|ticket|cuenta` (67-69); `lock_version` → `409 STALE_ORDER` (`OrderController.php:100-101`). Falta en esta rama: B3 en `POST orders` y `orders/{id}/items` (`ApiRouter.php:63`), aviso "listo" de B7, el vuelto y `operation_number` de B5, B1, B4, B9-B13. B2 está hecha a medias: `Capabilities` existe y `auth/me.permissions` lo usa, pero no hay lista de `features` del backend.
 
+> **Conurbania — aplicado el 2026-12-10 (aprobado por el usuario; ver `tests/Feature/Api/BackendAppMovilTest.php`):**
+> - **B1 hecha**: el limitador `api` toma el usuario del Bearer JWT (`RouteServiceProvider::jwtUserId`): 120/min por usuario, 60/min por IP sólo sin token. El 429 conserva `Retry-After`/`X-RateLimit-*` con `code: TOO_MANY_REQUESTS` (`Handler::handleHttpException`).
+> - **B3 completa**: `idempotent` también en `POST orders`, `orders/{id}/items`, `cash/registers/{id}/open`, `cash/session/close`, `cash/movements`, `stock/movements`. `POST orders` acepta claves de hasta 64 (UUID): si supera 26 se deriva una estable de 26 (`StoreOrderRequest::prepareForValidation`); sin clave en el cuerpo usa el header.
+> - **B5 vuelto**: el vuelto sale sólo del efectivo (`App\Services\Cash\PaymentChange`). `payments.amount` = aplicado (lo que queda en caja); `payments.tendered_amount` = entregado cuando hubo vuelto. Pagos no-efectivo que superan el total → 422. Esperado por medio (EFECTIVO, MERCADOPAGO, DEBITO, CREDITO, TRANSFERENCIA, QR) con ingresos/egresos de cada medio (`CashRegisterService::esperadosPorMedio`). `tables/{id}/pay` ahora guarda `operation_number` y `notes`. Decisión del negocio: el MOZO cobra (se mantiene).
+> - **B7 aviso "listo" hecho**: `App\Services\Kitchen\OrderReadyNotifier`, usado por la cocina web, `kitchen/items/{id}/status` y `orders/{id}/transition` → LISTO.
+> - **B10 hecha (temporal)**: `POST auth/register` → 403 `REGISTER_DISABLED` salvo `API_REGISTER_ENABLED=true`.
+> - **B11 opt-in**: header `X-Api-Format: 2` → fechas ISO 8601 con zona del local, `is_*`/`has_*` booleanos, `payment_breakdown` siempre objeto (`ApiResponseFormat`). Sin el header, idéntico a antes (la app actual sigue funcionando). Dinero: la app normaliza a centavos (ADR).
+> - **B13 con ETag**: todos los GET JWT devuelven `ETag` y 304 con `If-None-Match` (`ApiEtag`). Se descartó `updated_since`: tablero de cocina y salón son fotos completas y un delta no informa lo que desaparece.
+> - Decisión: la API de radio se protege sólo por permiso (`radio.panel`), sin chequeo de licencia — intencional.
+
 | # | Propuesta | Resuelve | Conurbania | Bloquea etapa |
 |---|---|---|---|---|
 | **B1** | Rate limit por usuario: sacar `throttle:api` del grupo `api` para rutas JWT (o resolver el usuario del JWT antes del limitador) y conservar `jwt-api` 120/min por `sub`; devolver `Retry-After` y `X-RateLimit-*` en el 429 (`Handler.php` preservando headers de `ThrottleRequestsException`); código `RATE_LIMITED`. | L1 | Pendiente (mismo `RouteServiceProvider`) | 4 (cocina con polling) |

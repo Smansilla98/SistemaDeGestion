@@ -15,10 +15,10 @@ use App\Services\TableService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 final class TableOpsController extends ApiController
 {
@@ -597,6 +597,8 @@ final class TableOpsController extends ApiController
             'payments' => ['required', 'array', 'min:1'],
             'payments.*.payment_method' => ['required', 'string', Rule::in(PaymentMethodConfiguration::types())],
             'payments.*.amount' => ['required', 'numeric', 'min:0.01'],
+            'payments.*.operation_number' => ['nullable', 'string', 'max:100'],
+            'payments.*.notes' => ['nullable', 'string', 'max:255'],
             'discount_type_id' => ['nullable', 'integer'],
         ]);
 

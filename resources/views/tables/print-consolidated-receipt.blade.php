@@ -76,13 +76,13 @@
                 $calculatedSubtotal = $consolidatedItems->sum('subtotal');
                 $calculatedDiscount = $totalDiscount ?? 0;
                 $calculatedTotal = $calculatedSubtotal - $calculatedDiscount;
-                $totalPaid = $payments->sum('amount');
+                $totalPaid = $payments->sum(fn ($p) => $p->entregado);
                 $change = $totalPaid - $calculatedTotal;
             @endphp
             @foreach($payments as $payment)
             <div class="payment-line">
                 <span>{{ $payment->payment_method }}:</span>
-                <span>${{ number_format($payment->amount, 2) }}</span>
+                <span>${{ number_format($payment->entregado, 2) }}</span>
             </div>
             @if($payment->operation_number)
             <div class="payment-line" style="font-size: 11px; color: #666;">
