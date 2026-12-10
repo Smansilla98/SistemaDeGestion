@@ -1,0 +1,5 @@
+{
+ "success": false,
+ "message": "Transición de pedido inválida: ENTREGADO → ENVIADO",
+ "code": "TRANSITION_ERROR"
+}

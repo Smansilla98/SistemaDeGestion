@@ -46,3 +46,26 @@ describe('formatCents (es-AR)', () => {
     expect(formatCents(123456789)).toBe('$ 1.234.567,89');
   });
 });
+
+describe('entrada de importes', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { parseMoneyInput, centsToApi, centsToInput } = require('../money') as typeof import('../money');
+  it.each([
+    ['1500', 150000],
+    ['1.500', 150000],
+    ['1500,5', 150050],
+    ['1.500,50', 150050],
+    ['1500.50', 150050],
+    ['$ 2.000', 200000],
+    ['abc', null],
+    ['', null],
+    ['1,234', null],
+  ])('%s → %s', (input, expected) => {
+    expect(parseMoneyInput(input)).toBe(expected);
+  });
+  it('ida y vuelta', () => {
+    expect(centsToApi(150050)).toBe(1500.5);
+    expect(centsToInput(150050)).toBe('1500,50');
+    expect(centsToInput(150000)).toBe('1500');
+  });
+});

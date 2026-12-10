@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 
@@ -55,7 +55,7 @@ export function HomeScreen() {
                 <FeatureTile
                   key={f.id}
                   feature={f}
-                  onPress={() => router.push({ pathname: '/feature/[id]', params: { id: f.id } })}
+                  onPress={() => router.push(f.route ? (f.route as Href) : { pathname: '/feature/[id]', params: { id: f.id } })}
                 />
               ))}
               {Array.from({ length: columns - row.length }).map((_, k) => (

@@ -11,12 +11,12 @@ export function FeatureTile({ feature, onPress }: { feature: FeatureDefinition; 
     <Card
       testID={`feature-${feature.id}`}
       onPress={onPress}
-      accessibilityLabel={`${feature.title}. ${feature.description}. Disponible en la ${feature.stage}.`}
+      accessibilityLabel={feature.route ? `${feature.title}. ${feature.description}` : `${feature.title}. ${feature.description}. Disponible en la ${feature.stage}.`}
       style={{ flex: 1, minHeight: 132 }}
     >
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <Ionicons name={feature.icon as ComponentProps<typeof Ionicons>['name']} size={28} color={t.colors.primary} />
-        <Badge label="Próximamente" tone="neutral" />
+        {feature.route ? null : <Badge label="Próximamente" tone="neutral" />}
       </View>
       <Text variant="subtitle">{feature.title}</Text>
       <Text variant="caption" tone="muted" numberOfLines={2}>

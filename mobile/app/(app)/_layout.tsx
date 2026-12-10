@@ -50,6 +50,14 @@ export default function AppLayout() {
       <Stack.Screen name="profile" options={{ title: 'Mi perfil' }} />
       <Stack.Screen name="switch-branch" options={{ title: 'Sucursal', presentation: 'modal' }} />
       <Stack.Screen name="feature/[id]" options={{ title: '' }} />
+      <Stack.Screen name="tables/index" options={{ title: 'Mesas' }} />
+      <Stack.Screen name="tables/[id]/index" options={{ title: 'Mesa' }} />
+      <Stack.Screen name="tables/[id]/edit" options={{ title: 'Mesa', presentation: 'modal' }} />
+      <Stack.Screen name="tables/[id]/reserve" options={{ title: 'Reserva', presentation: 'modal' }} />
+      <Stack.Screen name="tables/editor" options={{ title: 'Editar salón' }} />
+      <Stack.Screen name="orders/index" options={{ title: 'Pedidos' }} />
+      <Stack.Screen name="orders/new" options={{ title: 'Nuevo pedido' }} />
+      <Stack.Screen name="orders/[id]" options={{ title: 'Pedido' }} />
     </Stack>
   );
 }

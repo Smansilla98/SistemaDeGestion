@@ -66,11 +66,13 @@ export type FeatureDefinition = {
   backend?: BackendFeature[];
   /** Módulo de cliente que tiene que estar registrado en la variante. */
   clientModule?: ClientModuleId;
+  /** Ruta de la pantalla ya implementada (sin ruta: aviso "llega en la etapa X"). */
+  route?: string;
 };
 
 export const FEATURES: Record<FeatureId, FeatureDefinition> = {
-  tables: { id: 'tables', title: 'Mesas', description: 'Salón, ocupar, liberar y transferir mesas.', icon: 'grid-outline', stage: 'Etapa 3', module: 'tables', anyPermission: ['tables.read'] },
-  orders: { id: 'orders', title: 'Pedidos', description: 'Tomar pedidos, agregar ítems y enviar a cocina.', icon: 'receipt-outline', stage: 'Etapa 3', module: 'orders', anyPermission: ['orders.read'] },
+  tables: { id: 'tables', title: 'Mesas', description: 'Salón, ocupar, liberar y transferir mesas.', icon: 'grid-outline', stage: 'Etapa 3', module: 'tables', anyPermission: ['tables.read'], route: '/tables' },
+  orders: { id: 'orders', title: 'Pedidos', description: 'Tomar pedidos, agregar ítems y enviar a cocina.', icon: 'receipt-outline', stage: 'Etapa 3', module: 'orders', anyPermission: ['orders.read'], route: '/orders' },
   kitchen: { id: 'kitchen', title: 'Cocina', description: 'Tablero de comandas por estado.', icon: 'flame-outline', stage: 'Etapa 4', module: 'kitchen', anyPermission: ['kitchen.read'] },
   cash: { id: 'cash', title: 'Caja', description: 'Apertura, cobros, movimientos y cierre.', icon: 'wallet-outline', stage: 'Etapa 5', module: 'cash', anyPermission: ['cash.read'] },
   quickSale: { id: 'quickSale', title: 'Venta rápida', description: 'Venta sin mesa con cobro inmediato.', icon: 'flash-outline', stage: 'Etapa 5', module: 'orders', anyPermission: ['cash.write'], backend: ['orders.quick'] },
