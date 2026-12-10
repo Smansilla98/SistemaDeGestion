@@ -1,0 +1,46 @@
+import { getBrand } from '@/core/brand/brands';
+import { authPayloadSchema } from '@/features/auth/schemas/auth';
+import { registeredModuleIds } from '@/modules/registry';
+import { fixture } from '@/test/helpers';
+
+import { enabledFeatures, type FeatureContext, FEATURES, hasModule, isFeatureEnabled } from '../capabilities';
+
+const userOf = (name: string) => authPayloadSchema.parse(fixture<{ data: unknown }>(name).data).user;
+const ctx = (user: FeatureContext['user'], variant: 'conurbania' | 'patuka' | 'base' = 'conurbania'): FeatureContext => {
+  const brand = getBrand(variant);
+  return { user, brand, registeredModules: registeredModuleIds(variant, brand.modules) };
+};
+
+describe('capacidades con usuarios reales de Conurbania', () => {
+  it('MOZO ve mesas, pedidos, caja, venta rápida y stock; no cocina ni usuarios', () => {
+    const ids = enabledFeatures(ctx(userOf('login_mozo_200'))).map((f) => f.id);
+    expect(ids).toEqual(expect.arrayContaining(['tables', 'orders', 'cash', 'quickSale', 'stock']));
+    expect(ids).not.toContain('kitchen');
+    expect(ids).not.toContain('users');
+    expect(ids).not.toContain('workshops'); // licencia workshops apagada en el seed
+  });
+
+  it('ADMIN ve gestión; radio no aparece porque la licencia radio está apagada', () => {
+    const ids = enabledFeatures(ctx(userOf('login_admin_200'))).map((f) => f.id);
+    expect(ids).toEqual(expect.arrayContaining(['dashboard', 'kitchen', 'reports', 'users', 'products']));
+    expect(ids).not.toContain('radio');
+  });
+
+  it('OPERADOR_RADIO con radio.panel y licencia ve Radio solo en Conurbania', () => {
+    const op = { role: 'OPERADOR_RADIO', permissions: ['radio.panel', 'agenda.read'], modules: { radio: true, workshops: true } };
+    expect(isFeatureEnabled(FEATURES.radio, ctx(op, 'conurbania'))).toBe(true);
+    expect(isFeatureEnabled(FEATURES.radio, ctx(op, 'patuka'))).toBe(false); // módulo no registrado
+    expect(isFeatureEnabled(FEATURES.radio, ctx({ ...op, modules: { radio: false } }))).toBe(false); // sin licencia
+  });
+
+  it('venta rápida requiere el contrato de backend (no existe en Patuka/main)', () => {
+    const cajero = { role: 'CAJERO', permissions: ['cash.write', 'cash.read'], modules: { orders: true, cash: true } };
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(true);
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'patuka'))).toBe(false);
+  });
+
+  it('SUPERADMIN pasa la licencia, como en el backend', () => {
+    expect(hasModule({ role: 'SUPERADMIN', permissions: [], modules: {} }, 'kitchen')).toBe(true);
+    expect(hasModule({ role: 'ADMIN', permissions: [], modules: {} }, 'kitchen')).toBe(false);
+  });
+});

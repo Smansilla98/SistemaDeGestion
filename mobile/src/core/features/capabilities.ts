@@ -1,0 +1,105 @@
+import type { BackendFeature, Brand, ClientModuleId } from '@/core/brand/brands';
+
+/**
+ * Capacidades = licencia ∧ permiso ∧ contrato del backend (ADR-10, ARCHITECTURE §10.4).
+ *
+ * - Licencia: `auth/me.modules` (ModuleLicenseService::mapFor). SUPERADMIN siempre pasa
+ *   (`EnsureLicensedModule`), igual que en la web.
+ * - Permiso: `auth/me.permissions`. En Conurbania sale de `Capabilities::keysFor`
+ *   (`app/Core/Access/Capabilities.php`), alineado con las Policies: es confiable para mostrar/ocultar.
+ * - Contrato: lo que la rama desplegada soporta (`brand.backendFeatures`, hasta que exista B2).
+ */
+
+export type CapabilityUser = {
+  role: string;
+  permissions: readonly string[];
+  modules: Readonly<Record<string, boolean>>;
+};
+
+export function isSuperAdmin(user: CapabilityUser): boolean {
+  return user.role === 'SUPERADMIN';
+}
+
+export function hasPermission(user: CapabilityUser, permission: string): boolean {
+  return user.permissions.includes(permission);
+}
+
+export function hasAnyPermission(user: CapabilityUser, permissions: readonly string[]): boolean {
+  return permissions.length === 0 || permissions.some((p) => hasPermission(user, p));
+}
+
+/** Módulo licenciado para el local actual. Un módulo desconocido por el backend se considera apagado. */
+export function hasModule(user: CapabilityUser, module: string): boolean {
+  if (isSuperAdmin(user)) return true;
+  return user.modules[module] === true;
+}
+
+export type FeatureId =
+  | 'tables'
+  | 'orders'
+  | 'kitchen'
+  | 'cash'
+  | 'quickSale'
+  | 'stock'
+  | 'products'
+  | 'dashboard'
+  | 'reports'
+  | 'users'
+  | 'workshops'
+  | 'agenda'
+  | 'radio'
+  | 'contacts';
+
+export type FeatureDefinition = {
+  id: FeatureId;
+  title: string;
+  description: string;
+  /** Ícono de @expo/vector-icons (Ionicons). */
+  icon: string;
+  /** Etapa del IMPLEMENTATION_PLAN donde se implementa. */
+  stage: string;
+  /** Clave de licencia (`config/sellable_modules.php`). */
+  module?: string;
+  /** Alcanza con uno de estos permisos. */
+  anyPermission: string[];
+  /** Contratos de backend requeridos. */
+  backend?: BackendFeature[];
+  /** Módulo de cliente que tiene que estar registrado en la variante. */
+  clientModule?: ClientModuleId;
+};
+
+export const FEATURES: Record<FeatureId, FeatureDefinition> = {
+  tables: { id: 'tables', title: 'Mesas', description: 'Salón, ocupar, liberar y transferir mesas.', icon: 'grid-outline', stage: 'Etapa 3', module: 'tables', anyPermission: ['tables.read'] },
+  orders: { id: 'orders', title: 'Pedidos', description: 'Tomar pedidos, agregar ítems y enviar a cocina.', icon: 'receipt-outline', stage: 'Etapa 3', module: 'orders', anyPermission: ['orders.read'] },
+  kitchen: { id: 'kitchen', title: 'Cocina', description: 'Tablero de comandas por estado.', icon: 'flame-outline', stage: 'Etapa 4', module: 'kitchen', anyPermission: ['kitchen.read'] },
+  cash: { id: 'cash', title: 'Caja', description: 'Apertura, cobros, movimientos y cierre.', icon: 'wallet-outline', stage: 'Etapa 5', module: 'cash', anyPermission: ['cash.read'] },
+  quickSale: { id: 'quickSale', title: 'Venta rápida', description: 'Venta sin mesa con cobro inmediato.', icon: 'flash-outline', stage: 'Etapa 5', module: 'orders', anyPermission: ['cash.write'], backend: ['orders.quick'] },
+  stock: { id: 'stock', title: 'Stock', description: 'Existencias, movimientos e insumos.', icon: 'cube-outline', stage: 'Etapa 6', module: 'stock', anyPermission: ['stock.read'] },
+  products: { id: 'products', title: 'Productos', description: 'Catálogo, precios y variantes.', icon: 'pricetags-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['products.write'] },
+  dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'] },
+  reports: { id: 'reports', title: 'Reportes', description: 'Ventas, productos y personal.', icon: 'bar-chart-outline', stage: 'Etapa 7', module: 'reports', anyPermission: ['reports.read'] },
+  users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'] },
+  workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'] },
+  agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'] },
+  radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', module: 'radio', anyPermission: ['radio.panel'], clientModule: 'radio' },
+  contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts' },
+};
+
+export type FeatureContext = {
+  user: CapabilityUser;
+  brand: Pick<Brand, 'backendFeatures' | 'modules'>;
+  /** Módulos de cliente realmente registrados en este build. */
+  registeredModules: readonly ClientModuleId[];
+};
+
+export function isFeatureEnabled(feature: FeatureDefinition, ctx: FeatureContext): boolean {
+  if (feature.module && !hasModule(ctx.user, feature.module)) return false;
+  if (!hasAnyPermission(ctx.user, feature.anyPermission)) return false;
+  if (feature.backend && !feature.backend.every((b) => ctx.brand.backendFeatures.includes(b))) return false;
+  if (feature.clientModule && !ctx.registeredModules.includes(feature.clientModule)) return false;
+  return true;
+}
+
+export function enabledFeatures(ctx: FeatureContext): FeatureDefinition[] {
+  return Object.values(FEATURES).filter((f) => isFeatureEnabled(f, ctx));
+}
