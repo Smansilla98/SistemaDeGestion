@@ -51,3 +51,34 @@ export function formatCents(
   const amount = hideZeroDecimals && dec === '00' ? intPart : `${intPart},${dec}`;
   return `${negative ? '-' : ''}${symbol} ${amount}`;
 }
+
+/** Centavos → número decimal para el cuerpo de la API (`amount: 1500.5`). */
+export function centsToApi(cents: Cents): number {
+  return Math.round(cents) / 100;
+}
+
+/**
+ * Lo que escribe el usuario → centavos. Acepta "1500", "1.500", "1500,50", "1.500,50" y "1500.50".
+ * Devuelve null si no es un importe válido.
+ */
+export function parseMoneyInput(text: string): Cents | null {
+  const t = text.replace(/\$/g, '').replace(/\s/g, '');
+  if (t === '') return null;
+  let normalized: string;
+  if (t.includes(',')) {
+    normalized = t.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) {
+    normalized = t.replace(/\./g, '');
+  } else {
+    normalized = t;
+  }
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  return toCents(normalized);
+}
+
+/** Centavos → texto editable ("1500,50" / "1500"). */
+export function centsToInput(cents: Cents): string {
+  const abs = Math.abs(Math.round(cents));
+  const dec = abs % 100;
+  return `${cents < 0 ? '-' : ''}${Math.floor(abs / 100)}${dec ? `,${String(dec).padStart(2, '0')}` : ''}`;
+}

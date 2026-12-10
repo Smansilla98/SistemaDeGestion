@@ -50,3 +50,42 @@ export function toBool(value: unknown): boolean {
   if (typeof value === 'string') return value === '1' || value.toLowerCase() === 'true';
   return false;
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "21:05" en la hora del dispositivo. */
+export function formatTime(value: unknown): string {
+  const d = value instanceof Date ? value : parseApiDate(value);
+  return d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '—';
+}
+
+/** "10/12/2026 21:05" (o sin hora). */
+export function formatDateTime(value: unknown, withTime = true): string {
+  const d = value instanceof Date ? value : parseApiDate(value);
+  if (!d) return '—';
+  const day = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return withTime ? `${day} ${pad(d.getHours())}:${pad(d.getMinutes())}` : day;
+}
+
+/** Minutos transcurridos desde `value` hasta `now` (para comandas). */
+export function minutesSince(value: unknown, now: Date | number = Date.now()): number | null {
+  const d = parseApiDate(value);
+  if (!d) return null;
+  const ref = typeof now === 'number' ? now : now.getTime();
+  return Math.max(0, Math.floor((ref - d.getTime()) / 60000));
+}
+
+/** "Hace 5 min", "Hace 2 h 10 min". */
+export function formatElapsed(minutes: number | null): string {
+  if (minutes === null) return '—';
+  if (minutes < 1) return 'Recién';
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+/** Fecha local YYYY-MM-DD (para filtros y formularios de la API). */
+export function toApiDate(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}

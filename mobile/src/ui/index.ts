@@ -1,9 +1,11 @@
 export { Badge, type BadgeTone } from './components/Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './components/Button';
 export { Card } from './components/Card';
+export { Chip, ChipGroup, ListRow, Stepper } from './components/Chip';
 export { Input, type InputProps } from './components/Input';
 export { BottomSheet, ConfirmDialog, Modal } from './components/Overlays';
 export { PriceDisplay } from './components/PriceDisplay';
+export { QueryView } from './components/QueryView';
 export { Screen, useIsTablet } from './components/Screen';
 export { SearchBar } from './components/SearchBar';
 export { Select, type SelectOption } from './components/Select';
