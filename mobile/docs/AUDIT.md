@@ -291,6 +291,12 @@ Diferencias de API: ninguna salvo el nombre en `GET /api` (`routes/api.php:19,35
 
 ## 7. `mobile/` actual: diagnóstico y veredicto
 
+> **Patuka @ `95cfad3c`**: `mobile/` difiere de `main` solo en 5 archivos (`app.config.ts`, `eas.json` y 3 imágenes en `assets/patuka/`; `git diff --stat main..Patuka -- mobile`), así que el diagnóstico de abajo aplica igual. Particularidades:
+> - `app.config.ts:26-49` define la marca `patuka` (nombre `Patuka`, slug/scheme `patuka`, bundle `com.patuka.app`, `projectId` = `EAS_PROJECT_ID_PATUKA`, API `https://patuka.up.railway.app/api`, íconos `assets/patuka/*`, fondos `#000000`, `brandColor: '#111111'`).
+> - **Default peligroso**: sin `APP_VARIANT`, `brands[VARIANT] ?? {...}` (`app.config.ts:51-64`) arma nombre `Al Toque` pero con slug/scheme `conurbania`, bundle `com.conurbania.app` y el `projectId` de Conurbania. Un build o `eas init` sin la variable apunta a la app de Conurbania. Además `src/config.ts:11-14` cae en `https://conurbaniabar.up.railway.app/api` si no hay `EXPO_PUBLIC_API_URL` ni `extra.apiUrl`.
+> - **Tema**: solo se pisa el color de marca del prototipo `fx` (`src/theme.ts:106-107`, `extra.brandColor`); el resto de los tokens sigue siendo el teal de Conurbania (`theme.ts:3`). La paleta monocromo no está aplicada a toda la app.
+> - El veredicto (reconstruir con brand registry, ARCHITECTURE §10) se mantiene; el patrón `APP_VARIANT` de esta rama es la base del ADR-08, pero el build tiene que **fallar** sin variante en vez de caer en Conurbania.
+
 ### 7.1 Stack y estructura
 
 | Ítem | Valor | Fuente |

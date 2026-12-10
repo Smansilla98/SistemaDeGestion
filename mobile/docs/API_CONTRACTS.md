@@ -100,9 +100,11 @@
 
 ### 1.6 `POST /auth/register` — **no usar desde la app**
 - Request: `{ name, username, password (min 8), password_confirmation }`. Crea un **MOZO activo** en el primer restaurante activo (`JwtAuthService.php:229-243`). 201 con tokens. Errores `USERNAME_TAKEN`, `NO_RESTAURANT` (503). Ver AUDIT L18.
+- **Patuka @ `95cfad3c`**: la API no cambió (ruta en `app/Core/ApiRouter.php:192`, sin diferencias en `JwtAuthService` ni en los controladores API respecto de `main`). El que cambió es el **registro web** (`POST /register`, `routes/web.php:86-87`, `app/Http/Controllers/Auth/AuthController.php:48`): `RegisterRequest` exige `role` ∈ `SELF_SIGNUP_COMMUNITY` (ALUMNO, PROFESOR, ARTISTA, EMPRENDEDOR) o `SELF_SIGNUP_STAFF` (COORDINADOR, GERENTE, ENCARGADO, MARKETING, INVENTARIO, CAJERO, MOZO, COCINA, SUPERVISOR) (`app/Http/Requests/Auth/RegisterRequest.php:24`, `app/Models/User.php:104-108`), y los roles de equipo quedan **inactivos hasta que la administración los apruebe** (`AuthController.php:58-69`, `'is_active' => ! $isStaff`). La API, en cambio, sigue dando un MOZO **activo** sin aprobación: la diferencia hace más urgente B10 en esta rama. La app no ofrece registro; dirige a la web.
 
 ### 1.7 Salud
 - `GET /` → `{ success, data: { name, api: "jwt", version: "1.0", docs, endpoints[] }, message: "API Al Toque OK" }` (`routes/api.php:17-36`).
+- **Patuka @ `95cfad3c`**: `data.name` = `config('app.name', 'Patuka')` (`routes/api.php:18`, `config/app.php:16`, default `Patuka`) y `message: "API Patuka OK"` (`routes/api.php:35`). La app puede usar `data.name` solo como dato informativo; la variante se decide en build (`APP_VARIANT`), no por esta respuesta.
 - `GET /health` → `{ success, data: { status: "ok", time: ISO8601 } }`. Ambas cuentan para el throttle por IP.
 
 ---

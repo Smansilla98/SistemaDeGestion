@@ -1,7 +1,9 @@
+> **Variante de esta rama: Patuka** (`Patuka` @ `95cfad3c` + estos docs). Los documentos se escribieron sobre `main` @ `25083281`; la API JWT de esta rama es idéntica a la de `main` (123 definiciones / 86 URIs en `app/Core/ApiRouter.php`), así que API_CONTRACTS y BUSINESS_RULES aplican tal cual salvo lo marcado con «**Patuka @ `95cfad3c`**». La variante principal de esta rama es la de [CLIENTS.md §3](CLIENTS.md).
+
 # Documentación de la app móvil — índice
 
 Etapa 1 (auditoría) de la reconstrucción de la app móvil de SistemaDeGestion (rama `main`, producto base).
-Fecha de la auditoría: 2026-12-10. Base auditada: `main` @ `25083281`.
+Fecha de la auditoría: 2026-12-10. Base auditada: `main` @ `25083281`; ajustes verificados contra `Patuka` @ `95cfad3c`.
 
 | Documento | Qué tiene | Para quién |
 |-----------|-----------|------------|

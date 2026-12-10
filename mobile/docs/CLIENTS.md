@@ -100,18 +100,23 @@ Etapas 2-10 completas **más**: E5 usa `orders/{id}/payments` y `quick-orders` (
 
 ---
 
-## 3. Patuka (espacio cultural)
+## 3. Patuka (espacio cultural) — **variante principal de esta rama**
+
+> Esta rama (`Patuka` @ `95cfad3c`) publica la app con `APP_VARIANT=patuka`. Las secciones 1 y 2 quedan como referencia de las otras variantes.
 
 ### 3.1 Backend: diferencias con main
 - API JWT **idéntica** a main (123/86 rutas); solo cambia el nombre en `GET /api`. Sigue con `rbac.php`.
 - Módulos **solo web**: `design` (editor gráfico + kit de marca), `guide` (guía de comunicación y sus secciones), `special-menus`, tareas por sector, `order_cycle_products`, `talleres_stock`. Ninguno tiene rutas API.
-- `RegisterRequest` (web) permite elegir rol al registrarse. **A verificar** si afecta `POST /api/auth/register` (en main la API crea siempre MOZO).
+- Registro web con elección de rol: `RegisterRequest` exige `role` (`app/Http/Requests/Auth/RegisterRequest.php:24`); los roles de comunidad (ALUMNO, PROFESOR, ARTISTA, EMPRENDEDOR) quedan activos y los de equipo (COORDINADOR, GERENTE, ENCARGADO, MARKETING, INVENTARIO, CAJERO, MOZO, COCINA, SUPERVISOR) esperan aprobación (`app/Models/User.php:104-108`, `AuthController.php:58-69`). **No afecta la API**: `POST /api/auth/register` sigue creando un MOZO activo (ver API_CONTRACTS §1.6).
+- Marca web: `config/app.php:16, 35-45` (nombre `Patuka`, tagline "Espacio cultural", módulos "Talleres · Agenda · Comunidad · Feria · Barra", logos en `public/brand/`); paleta en `resources/css/components/theme-fallbacks.css:3` (`--conurbania-primary: #111111`).
 - Por lo tanto, para Patuka **todo lo que mejore la API en main hay que portarlo por cherry-pick** (no hay merge).
 
 ### 3.2 `mobile/` en Patuka
-- `app.config.ts:22-62` (Patuka): `APP_VARIANT=patuka` define `name: 'Patuka'`, slug/scheme `patuka`, bundle `com.patuka.app`, `projectId` desde `EAS_PROJECT_ID_PATUKA` (vacío si no está), API `https://patuka.up.railway.app/api`, íconos en `assets/patuka/*`, splash `#000000`.
-- **Bug**: sin `APP_VARIANT` cae en la marca Conurbania (bundle `com.conurbania.app`, `app.config.ts:51-62`). Un build sin la variable publicaría sobre la app de Conurbania.
-- `eas.json` (Patuka): perfiles `patuka-preview` y `patuka` (desde línea 64); los perfiles `production`/`production-apk` siguen apuntando a `conurbaniabar.up.railway.app` (líneas 43 y 59).
+- `app.config.ts:26-49`: `APP_VARIANT=patuka` define `name: 'Patuka'`, slug/scheme `patuka`, bundle `com.patuka.app`, `projectId` desde `EAS_PROJECT_ID_PATUKA` (vacío si no está), API `https://patuka.up.railway.app/api`, íconos en `assets/patuka/*`, splash `#000000`.
+- **Bug**: sin `APP_VARIANT` cae en un default con nombre `Al Toque` pero slug/scheme `conurbania`, bundle `com.conurbania.app` y projectId de Conurbania (`app.config.ts:51-64`); `src/config.ts:11-14` además cae en la URL de Conurbania. Un build sin la variable publicaría sobre la app de Conurbania.
+- Tema: solo `extra.brandColor` (`app.config.ts:113`) pisa el color del prototipo `fx` (`src/theme.ts:106-107`); el resto sigue teal.
+- Alcance funcional documentado en `docs/PATUKA.md:123-141`: Agenda (todos), Talleres con asistencia (coordinación, profes, gestión) y avisos push. Sin `EAS_PROJECT_ID_PATUKA` la app funciona pero no registra push (`docs/PATUKA.md:141`).
+- `eas.json`: perfiles `patuka-preview` (líneas 64-79, APK interno) y `patuka` (80-96, app-bundle, `autoIncrement`), ambos con `APP_ENV=production`, `APP_VARIANT=patuka` y la URL de Patuka. **Riesgo**: los perfiles heredados `production` (33-48) y `production-apk` (49-63) no fijan `APP_VARIANT` y apuntan a `conurbaniabar.up.railway.app` (líneas 43 y 59): en esta rama un `eas build --profile production` genera la app de Conurbania. Además `patuka-preview` usa `APP_ENV=production` (no hay staging de Patuka). El alta del proyecto EAS está documentada (`APP_VARIANT=patuka npx eas-cli init`, `docs/PATUKA.md:136-139`).
 - Paleta web: `#111111` / `#000000` / `#5c5c5c` (monocromo).
 
 ### 3.3 Identidad y EAS
@@ -119,13 +124,13 @@ Etapas 2-10 completas **más**: E5 usa `orders/{id}/payments` y `quick-orders` (
 |---|---|
 | `APP_VARIANT` | `patuka` |
 | bundle / package | `com.patuka.app` |
-| EAS projectId | `EAS_PROJECT_ID_PATUKA` (**A verificar** que exista el proyecto EAS) |
+| EAS projectId | `EAS_PROJECT_ID_PATUKA` (procedimiento en `docs/PATUKA.md:136-139`; **A verificar** que el proyecto ya esté creado) |
 | API | `https://patuka.up.railway.app/api` |
 | Tema | monocromo `#111111` / `#000000` / `#5c5c5c` |
-| Perfiles EAS | `patuka-preview`, `patuka`; eliminar `production` genérico de esa rama o hacerlo fallar sin variante |
+| Perfiles EAS | Hoy: `patuka-preview`, `patuka`. Propuesto: `patuka-development`, `patuka-preview` (con `APP_ENV=staging` si hay staging), `patuka` (production); quitar `production`/`production-apk` de esta rama o hacerlos fallar sin variante |
 
 ### 3.4 Qué parte del roadmap aplica
-Etapas 2-10 del núcleo según los módulos licenciados en Patuka (**A verificar** con el usuario si Patuka usa salón/caja o principalmente talleres/comunidad). Los módulos `design`, `guide`, `special-menus` quedan fuera de la app hasta que exista API.
+Según `docs/PATUKA.md:125-131` la app de Patuka hoy se usa para Agenda, Talleres (asistencia) y push; la marca web incluye "Barra" (`config/app.php:37`), así que el salón/caja puede aplicar (**A verificar** con el usuario). Orden sugerido para esta variante: Etapa 2 (fundaciones) → talleres/agenda/push del núcleo (adelantar esa parte de la Etapa 9 y la 7) → Mesas/Pedidos/Cocina/Caja si la barra opera con la app. Los módulos `design`, `guide`, `special-menus` quedan fuera de la app hasta que exista API.
 
 ---
 

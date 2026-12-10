@@ -128,8 +128,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 ### 11.3 Patuka
 - **Sincronización**: igual que Conurbania (cherry-pick de commits solo-`mobile/`).
 - **Backend**: API idéntica a main → necesita cherry-pick de cada propuesta B aprobada (B1, B3, B5 como mínimo antes de cobrar con la app).
-- **Etapas**: núcleo según módulos licenciados del local (**A verificar** si Patuka opera salón/caja o solo comunidad). Módulos `design`, `guide`, `special-menus` fuera del alcance mobile hasta que tengan API.
-- **Identidad**: `APP_VARIANT=patuka`, `com.patuka.app`, `EAS_PROJECT_ID_PATUKA` (**A verificar** que el proyecto EAS exista), tema monocromo; eliminar el default a Conurbania de `app.config.ts` y los perfiles `production` que apuntan a `conurbaniabar`.
+- **Etapas**: hoy la app de Patuka se usa para Agenda, Talleres y push (`docs/PATUKA.md:125-131`): priorizar Etapa 2 + talleres/agenda (de la Etapa 9) + notificaciones (Etapa 7); Mesas → Caja solo si la barra opera con la app (**A verificar**). Módulos `design`, `guide`, `special-menus` fuera del alcance mobile hasta que tengan API.
+- **Identidad**: `APP_VARIANT=patuka`, `com.patuka.app`, `EAS_PROJECT_ID_PATUKA` (**A verificar** que el proyecto EAS exista), tema monocromo; eliminar el default a Conurbania de `app.config.ts:51-64` y de `src/config.ts:11-14`, y los perfiles `production`/`production-apk` de `eas.json:33-63` que apuntan a `conurbaniabar`. Cerrar `auth/register` (B10) es prioritario acá porque la web exige aprobación para roles de equipo y la API no.
 - **Estimación adicional**: 1-2 días (marca, assets, QA de variante).
 
 ## 12. Riesgos transversales
