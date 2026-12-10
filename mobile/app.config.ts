@@ -1,75 +1,60 @@
-import { ExpoConfig, ConfigContext } from 'expo/config';
+// Permite importar el registro de marcas (TypeScript) desde la config. Debe ir primero.
+import 'tsx/cjs';
 
-const APP_ENV = process.env.APP_ENV ?? 'development';
+import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-/** Producción por defecto: API Railway. Override con EXPO_PUBLIC_API_URL. */
-const apiUrls: Record<string, string> = {
-  development: process.env.EXPO_PUBLIC_API_URL ?? 'http://127.0.0.1:8000/api',
-  staging: process.env.EXPO_PUBLIC_API_URL ?? 'https://conurbaniabar.up.railway.app/api',
-  production:
-    process.env.EXPO_PUBLIC_API_URL ?? 'https://conurbaniabar.up.railway.app/api',
-};
+import { resolveAppConfig } from './src/core/brand/resolveConfig';
 
 /**
- * Project ID real de @smansilla/conurbania (eas init).
- * Override con EAS_PROJECT_ID en .env / EAS secrets si hace falta.
+ * Configuración por variante (APP_VARIANT) y entorno (APP_ENV).
+ * Sin APP_VARIANT el build falla a propósito. Ver docs/ARCHITECTURE.md §10.2 y docs/CLIENTS.md.
  */
-const easProjectId =
-  (process.env.EAS_PROJECT_ID ?? '').trim() ||
-  '8079310e-3205-4c1e-88d3-22964fb97c60';
+export default ({ config }: ConfigContext): ExpoConfig => {
+  const resolved = resolveAppConfig(process.env);
+  const { brand } = resolved;
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: 'Conurbania',
-  slug: 'conurbania',
-  version: '1.0.0',
-  orientation: 'portrait',
-  scheme: 'conurbania',
-  userInterfaceStyle: 'light',
-  icon: './assets/icon.png',
-  owner: 'smansilla',
-  ios: {
-    supportsTablet: true,
-    bundleIdentifier: 'com.conurbania.app',
-    infoPlist: {
-      UIBackgroundModes: ['remote-notification'],
-      ITSAppUsesNonExemptEncryption: false,
-    },
-  },
-  android: {
-    package: 'com.conurbania.app',
-    softwareKeyboardLayoutMode: 'resize',
-    adaptiveIcon: {
-      foregroundImage: './assets/android-icon-foreground.png',
-      backgroundColor: '#1e8081',
-    },
-  },
-  plugins: [
-    'expo-router',
-    'expo-secure-store',
-    'expo-font',
-    [
-      'expo-splash-screen',
-      {
-        backgroundColor: '#082822',
-        image: './assets/splash-icon.png',
+  return {
+    ...config,
+    name: brand.name,
+    slug: brand.slug,
+    owner: brand.owner,
+    scheme: brand.scheme,
+    version: '1.0.0',
+    runtimeVersion: { policy: 'appVersion' },
+    orientation: 'default',
+    userInterfaceStyle: 'automatic',
+    icon: brand.assets.icon,
+    ios: {
+      supportsTablet: true,
+      bundleIdentifier: brand.bundleId,
+      infoPlist: {
+        UIBackgroundModes: ['remote-notification'],
+        ITSAppUsesNonExemptEncryption: false,
       },
-    ],
-    [
-      'expo-notifications',
-      {
-        color: '#1e8081',
-      },
-    ],
-  ],
-  extra: {
-    appEnv: APP_ENV,
-    apiUrl: apiUrls[APP_ENV] ?? apiUrls.development,
-    eas: {
-      projectId: easProjectId,
     },
-  },
-  experiments: {
-    typedRoutes: true,
-  },
-});
+    android: {
+      package: brand.bundleId,
+      softwareKeyboardLayoutMode: 'resize',
+      adaptiveIcon: {
+        foregroundImage: brand.assets.adaptiveIcon,
+        backgroundColor: brand.adaptiveIconBackground,
+      },
+    },
+    plugins: [
+      'expo-router',
+      'expo-secure-store',
+      'expo-font',
+      ['expo-splash-screen', { backgroundColor: brand.splashBackground, image: brand.assets.splash }],
+      ['expo-notifications', { color: brand.colors.primary }],
+    ],
+    extra: {
+      variant: resolved.variant,
+      appEnv: resolved.appEnv,
+      apiUrl: resolved.apiUrl,
+      ...(resolved.easProjectId ? { eas: { projectId: resolved.easProjectId } } : {}),
+    },
+    experiments: {
+      typedRoutes: true,
+    },
+  };
+};

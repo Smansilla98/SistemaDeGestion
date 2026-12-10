@@ -4,66 +4,64 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
+    "common": {
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
+      }
+    },
+    "conurbania-development": {
+      "extends": "common",
       "developmentClient": true,
       "distribution": "internal",
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "development",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+      "ios": { "simulator": false },
+      "env": { "APP_VARIANT": "conurbania", "APP_ENV": "development" }
     },
-    "preview": {
+    "conurbania-preview": {
+      "extends": "common",
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "staging",
-        "EXPO_PUBLIC_API_URL": "https://conurbaniabar.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false },
+      "env": { "APP_VARIANT": "conurbania", "APP_ENV": "staging" }
     },
-    "production": {
-      "android": {
-        "buildType": "app-bundle"
-      },
-      "ios": {
-        "simulator": false,
-        "resourceClass": "m-medium"
-      },
-      "env": {
-        "APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://conurbaniabar.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      },
+    "conurbania": {
+      "extends": "common",
+      "android": { "buildType": "app-bundle" },
+      "ios": { "simulator": false, "resourceClass": "m-medium" },
+      "env": { "APP_VARIANT": "conurbania", "APP_ENV": "production" },
       "autoIncrement": true
     },
-    "production-apk": {
-      "extends": "production",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://conurbaniabar.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+    "conurbania-apk": {
+      "extends": "conurbania",
+      "android": { "buildType": "apk" }
+    },
+    "development": { "extends": "conurbania-development" },
+    "preview": { "extends": "conurbania-preview" },
+    "production": { "extends": "conurbania" },
+    "production-apk": { "extends": "conurbania-apk" },
+    "patuka-preview": {
+      "extends": "common",
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false },
+      "env": { "APP_VARIANT": "patuka", "APP_ENV": "production" }
+    },
+    "patuka": {
+      "extends": "common",
+      "android": { "buildType": "app-bundle" },
+      "ios": { "simulator": false, "resourceClass": "m-medium" },
+      "env": { "APP_VARIANT": "patuka", "APP_ENV": "production" },
+      "autoIncrement": true
+    },
+    "base-development": {
+      "extends": "common",
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": { "APP_VARIANT": "base", "APP_ENV": "development" }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "conurbania": {}
   }
 }
