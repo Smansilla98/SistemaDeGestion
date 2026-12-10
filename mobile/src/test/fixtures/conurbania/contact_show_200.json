@@ -1,0 +1,19 @@
+{
+ "success": true,
+ "data": {
+  "id": 2,
+  "name": "Pedro Alumno",
+  "alias": null,
+  "kind": "ALUMNO",
+  "kind_label": "Alumno",
+  "email": "pedro@example.test",
+  "phone": null,
+  "document": null,
+  "birth_date": null,
+  "notes": null,
+  "accepts_marketing": false,
+  "is_active": true,
+  "tags": [],
+  "groups": []
+ }
+}

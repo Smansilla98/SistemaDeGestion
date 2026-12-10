@@ -1,0 +1,44 @@
+{
+ "success": true,
+ "data": {
+  "data": [
+   {
+    "id": 1,
+    "name": "Laura Docente",
+    "alias": null,
+    "kind": "PROFESOR",
+    "kind_label": "Profesor",
+    "email": null,
+    "phone": "1122223333",
+    "document": null,
+    "birth_date": null,
+    "notes": null,
+    "accepts_marketing": false,
+    "is_active": true,
+    "tags": [],
+    "groups": []
+   },
+   {
+    "id": 2,
+    "name": "Pedro Alumno",
+    "alias": null,
+    "kind": "ALUMNO",
+    "kind_label": "Alumno",
+    "email": "pedro@example.test",
+    "phone": null,
+    "document": null,
+    "birth_date": null,
+    "notes": null,
+    "accepts_marketing": false,
+    "is_active": true,
+    "tags": [],
+    "groups": []
+   }
+  ],
+  "meta": {
+   "current_page": 1,
+   "last_page": 1,
+   "total": 2
+  }
+ }
+}
