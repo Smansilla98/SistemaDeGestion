@@ -1,6 +1,6 @@
 # IMPLEMENTATION_PLAN — Roadmap de la app móvil (Etapas 2-10) y plan por cliente
 
-> Prioridad de negocio: **MESAS → PEDIDOS → COCINA → CAJA**. La app se reconstruye en la rama `mobile-v2` (desde `main`) y se mergea a `main` al cerrar la Etapa 5 (ADR-01). Estimaciones en días-persona de un dev mobile con experiencia en Expo; **orientativas**.
+> Prioridad de negocio: **MESAS → PEDIDOS → COCINA → CAJA**. La app se reconstruye en la rama `conurbania-mobile-v2` (desde `Conurbania` @ `7785ca4b`) y se mergea a `Conurbania` cuando iguala a la app actual (ADR-01, actualizado 2026-12-10); después se lleva a `main` y `Patuka` por cherry-pick de commits solo-`mobile/`. Estimaciones en días-persona de un dev mobile con experiencia en Expo; **orientativas**.
 > Referencias: AUDIT L1-L20, API_CONTRACTS §n, BUSINESS_RULES §n, ARCHITECTURE §n/ADR-nn, CLIENTS §n.
 
 ## 0. Propuestas de backend (no implementadas; requieren aprobación)
@@ -29,7 +29,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 
 ## Etapa 2 — Fundaciones (núcleo, auth, sucursal, white-label)
 
-- **Alcance**: rama `mobile-v2`; limpiar `mobile/` (ADR-01); `app.config.ts` por `APP_VARIANT`/`APP_ENV` con brand registry (`base`, `conurbania`, `patuka`) y `eas.json` por variante; cliente de red, errores, refresh single-flight, SecureStore estricto, TanStack Query, Zustand de sesión; tema con tokens + marca; design system base (§8); login, selección de sucursal, logout, `auth/me`; `FeatureGate`/`PermissionGate` + `capabilities.ts` (matriz efectiva de BUSINESS_RULES §2); registro de módulos vacío; registro de push (`POST /devices`).
+- **Rama**: `conurbania-mobile-v2` (worktree propio). Variante de desarrollo y verificación: `conurbania` contra la API de Conurbania (Capabilities, `auth/me.permissions` confiable, idempotencia por header disponible).
+- **Alcance**: reconstruir `mobile/` desde cero (ADR-01), guardando el inventario de la app vieja en `docs/LEGACY_APP_INVENTORY.md`; identidad de Conurbania intacta (`com.conurbania.app`, projectId EAS existente, perfiles `conurbania-preview`/`conurbania`/`conurbania-apk`, más alias de los nombres viejos); `app.config.ts` por `APP_VARIANT`/`APP_ENV` con brand registry (`base`, `conurbania`, `patuka`) y `eas.json` por variante; cliente de red, errores, refresh single-flight, SecureStore estricto, TanStack Query, Zustand de sesión; tema con tokens + marca; design system base (§8); login, selección de sucursal, logout, `auth/me`; `FeatureGate`/`PermissionGate` + `capabilities.ts` (matriz efectiva de BUSINESS_RULES §2); registro de módulos vacío; registro de push (`POST /devices`).
 - **Endpoints**: `auth/login`, `auth/refresh`, `auth/logout`, `auth/me`, `auth/select-branch`, `devices` POST/DELETE, `GET /api`.
 - **Backend**: B10 (cerrar register), B2 deseable.
 - **Criterios de finalización**: login/refresh/logout/cambio de sucursal funcionando en iOS y Android para las 3 variantes; builds `preview` de las 3 variantes con bundle/íconos correctos; ningún token fuera de SecureStore; 401/403/429 manejados según ARCHITECTURE §4; `tsc` y eslint en verde.
@@ -62,7 +63,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Alcance**: abrir caja, resumen en vivo, cobro de mesa con pago dividido entre medios y vuelto, descuento al cobrar, movimientos (ingreso/egreso), cierre con arqueo y diferencia, historial de sesiones; reintento seguro del cobro ("No hay pedidos activos para cerrar" tras reintento → refrescar y mostrar "Ya estaba cobrada").
 - **Endpoints**: `cash/registers`, `cash/registers/{id}/open`, `cash/session`, `cash/summary`, `cash/movements` POST/DELETE, `cash/session/close`, `cash/sessions`, `cash/sessions/{id}`, `payment-method-configurations/active`, `tables/{id}/pay`.
 - **Backend**: **B5 y B3 obligatorios** para cobro en producción; B6 opcional (venta rápida).
-- **Criterios**: imposible cobrar dos veces la misma mesa con doble toque o reintento; montos en centavos sin errores de redondeo; arqueo coincide con la web para el mismo set de pagos; MOZO ve u oculta "Cobrar" según la decisión del negocio. **Al cerrar esta etapa: merge de `mobile-v2` a `main`.**
+- **Criterios**: imposible cobrar dos veces la misma mesa con doble toque o reintento; montos en centavos sin errores de redondeo; arqueo coincide con la web para el mismo set de pagos; MOZO ve u oculta "Cobrar" según la decisión del negocio. (El merge ya no depende de esta etapa: ver ADR-01 y §11.2.)
 - **Tests**: `PaymentSplitter` (suma, vuelto solo en efectivo), mapeo de errores `PAY_ERROR`, normalización de `payment_breakdown`.
 - **Riesgos**: vuelto inflando el esperado (L5) hasta B5; caja tomada = última abierta del local, no la del usuario.
 - **Estimación**: 7-9 días.
@@ -114,7 +115,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - Corrige identidad: `APP_VARIANT=base`, bundle propio, sin projectId/URL de Conurbania (CLIENTS §1). **A verificar** nombre/bundle con el usuario.
 
 ### 11.2 Conurbania
-- **Sincronización**: desde el merge de `mobile-v2` a main, llevar `mobile/` a Conurbania con cherry-pick de commits solo-`mobile/` (ARCHITECTURE §10.6). Antes, archivar las pantallas actuales de Conurbania que no tengan equivalente (quick-sale, radio, contactos, formularios, talleres, conteo, pricing) como referencia funcional.
+- **Rama de trabajo**: `conurbania-mobile-v2` (desde `origin/Conurbania` @ `7785ca4b`). Conurbania es la **primera** variante reconstruida: la v2 se mergea a `Conurbania` cuando cubra todas las pantallas de `docs/LEGACY_APP_INVENTORY.md` (E2 → E3 → E4 → E5 → E6 → E-C1/E-C2/E-C3 → E7 → E8 → E9). Hasta entonces la app vieja sigue siendo la que se publica desde `Conurbania`.
+- **Después del merge**: `mobile/` se lleva a `main` y `Patuka` con cherry-pick de los commits solo-`mobile/` de `conurbania-mobile-v2` (ARCHITECTURE §10.6). Las capacidades que esas ramas no tengan (idempotencia por header, pagos parciales, impresión) quedan apagadas por capability.
 - **Diferencias de etapas**:
   - E3: usar `lock_version` (409 `STALE_ORDER` ya existe), `tables/{id}/cuenta`.
   - E4: botón "Reimprimir comanda" (`orders/{id}/print/kitchen`), `print/ticket` por ítem.

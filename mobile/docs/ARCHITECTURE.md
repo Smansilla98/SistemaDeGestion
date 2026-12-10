@@ -184,7 +184,8 @@ Tres fuentes, combinadas en `useFeature(id)`:
 | D. **`mobile/` idéntico en las tres ramas, con las variantes como datos + módulos registrados** y sincronización por **cherry-pick de commits que solo tocan `mobile/`** | Un solo árbol de app; las diferencias por cliente son archivos que no conflictan (`brands.ts`, `assets/brands/*`, `src/modules/*`) | Requiere disciplina: commits de app separados de backend |
 
 **Elección: D.**
-- Toda la app (incluyendo `src/modules/radio` y la marca Patuka) se desarrolla **en main** (rama `mobile-v2` → main). Los módulos de cliente se compilan solo en su variante, así que tenerlos en main no los expone en otros clientes.
+- **Actualización (aprobada por el usuario, 2026-12-10)**: la reconstrucción arranca por **Conurbania**, que ya usa la app en desarrollo con Expo. Vive en la rama `conurbania-mobile-v2` (creada desde `origin/Conurbania` @ `7785ca4b`) y se mergea a `Conurbania` cuando iguale a la app actual (inventario en `mobile/docs/LEGACY_APP_INVENTORY.md`). Después, `mobile/` se lleva a `main` y `Patuka` con cherry-pick de los commits solo-`mobile/` de esa rama (nunca merge entre `Conurbania`, `main` y `Patuka`).
+- El árbol de `mobile/` es el mismo para todas las variantes (incluyendo `src/modules/radio` y las marcas `base` y `patuka`). Los módulos de cliente se registran solo en su variante, así que tenerlos en el árbol común no los expone en otros clientes.
 - Regla de commits: un commit nunca mezcla `mobile/` con backend (`git diff --name-only` en un hook o check de CI).
 - Para llevar la app a Conurbania/Patuka: `git cherry-pick` del rango de commits de `mobile/` (o `git checkout main -- mobile/` cuando el árbol de `mobile/` de la rama no tenga cambios propios). Como la rama cliente no edita `mobile/`, no hay conflictos. Se agrega un script `mobile/scripts/sync-from-main.sh` que muestra los commits de `mobile/` pendientes (`git log origin/<rama>..main -- mobile/`). **Ningún merge entre ramas.**
 - Para que funcione, la app debe tolerar backends distintos: el contrato se detecta por capability (§10.4), no por rama.
@@ -201,7 +202,7 @@ Tres fuentes, combinadas en `useFeature(id)`:
 
 | # | Decisión | Estado | Alternativas descartadas |
 |---|---|---|---|
-| ADR-01 | Reconstruir dentro de `mobile/` (rama `mobile-v2`), reusando versiones, tsconfig, eas y el refresh single-flight; descartar pantallas, `ui`, `storage.ts`, `queue.ts` | Propuesto | Refactor incremental (deuda de `client.ts` de 765 líneas y claves de idempotencia que duplican pedidos, AUDIT §7) |
+| ADR-01 | Reconstruir dentro de `mobile/` en la rama `conurbania-mobile-v2` (desde `Conurbania` @ `7785ca4b`; merge a `Conurbania` al alcanzar paridad con la app actual; luego cherry-pick solo-`mobile/` a `main` y `Patuka`), reusando versiones, tsconfig, eas y el refresh single-flight; descartar pantallas, `ui`, `storage.ts`, `queue.ts` | **Aceptado** (2026-12-10; antes: rama `mobile-v2` desde `main`) | Refactor incremental (deuda de `client.ts` de 765 líneas y claves de idempotencia que duplican pedidos, AUDIT §7) |
 | ADR-02 | TanStack Query para estado servidor y Zustand para estado local | Propuesto | Redux Toolkit/RTK Query (más ceremonia), solo Context (re-renders, sin cache) |
 | ADR-03 | Zod en el borde de red para normalizar formatos inconsistentes | Propuesto | Tipos TS sin validación (fallan en runtime con `0/1`, fechas sin zona) |
 | ADR-04 | Dinero en centavos enteros en toda la app | Propuesto | `number` decimal (errores de redondeo) |
