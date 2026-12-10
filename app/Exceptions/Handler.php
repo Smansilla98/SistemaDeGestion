@@ -220,7 +220,13 @@ class Handler extends ExceptionHandler
         $message = $exception->getMessage() ?: 'Error en la solicitud';
 
         if ($request->is('api/*') || $request->expectsJson() || $request->wantsJson()) {
-            return ApiResponse::error($message, $statusCode, 'HTTP_ERROR');
+            if ($statusCode === 429) {
+                // Conserva Retry-After / X-RateLimit-* para que la app sepa cuánto esperar.
+                return ApiResponse::error('Demasiadas solicitudes. Esperá unos segundos y reintentá.', 429, 'TOO_MANY_REQUESTS')
+                    ->withHeaders($exception->getHeaders());
+            }
+
+            return ApiResponse::error($message, $statusCode, 'HTTP_ERROR')->withHeaders($exception->getHeaders());
         }
 
         return response()->view('errors.generic', [

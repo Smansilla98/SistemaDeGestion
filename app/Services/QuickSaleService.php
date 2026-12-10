@@ -8,6 +8,7 @@ use App\Models\CashRegisterSession;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Services\Cash\PaymentChange;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -80,7 +81,9 @@ final class QuickSaleService
                 ));
             }
 
-            foreach ($data['payments'] as $p) {
+            $pagosAplicados = PaymentChange::aplicar($data['payments'], $total)['payments'];
+
+            foreach ($pagosAplicados as $p) {
                 Payment::query()->create([
                     'restaurant_id' => $restaurantId,
                     'order_id' => $order->id,
@@ -88,6 +91,7 @@ final class QuickSaleService
                     'user_id' => $userId,
                     'payment_method' => $p['payment_method'],
                     'amount' => $p['amount'],
+                    'tendered_amount' => $p['tendered_amount'] ?? null,
                     'operation_number' => $p['operation_number'] ?? null,
                     'notes' => $p['notes'] ?? 'Pedido rápido - Consumo inmediato',
                 ]);

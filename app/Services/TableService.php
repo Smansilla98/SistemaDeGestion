@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Table;
 use App\Models\TableSession;
+use App\Services\Cash\PaymentChange;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -262,7 +263,12 @@ class TableService
             ];
         }
 
-        $change = $totalPaid - $totalAmount;
+        // El vuelto sale del efectivo: se guarda lo aplicado y lo entregado queda en tendered_amount.
+        try {
+            ['payments' => $pagosAplicados, 'change' => $change] = PaymentChange::aplicar($validated['payments'], (float) $totalAmount);
+        } catch (\DomainException $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
 
         $cashRegisterSession = CashRegisterSession::where('restaurant_id', $table->restaurant_id)
             ->where('status', CashRegisterSession::STATUS_ABIERTA)
@@ -335,7 +341,7 @@ class TableService
         $firstOrder = $ordersClosed[0];
         $waiterName = $firstOrder->user->name ?? 'N/A';
         $paymentsCreated = [];
-        foreach ($validated['payments'] as $paymentData) {
+        foreach ($pagosAplicados as $paymentData) {
             $notes = $paymentData['notes'] ?? '';
             $additionalInfo = "Mesa: {$table->number} | Mozo: {$waiterName}";
             $notes = $notes ? "{$additionalInfo} | {$notes}" : $additionalInfo;
@@ -347,6 +353,7 @@ class TableService
                 'user_id' => $userId,
                 'payment_method' => $paymentData['payment_method'],
                 'amount' => $paymentData['amount'],
+                'tendered_amount' => $paymentData['tendered_amount'] ?? null,
                 'operation_number' => $paymentData['operation_number'] ?? null,
                 'notes' => $notes,
             ]);

@@ -58,13 +58,13 @@
         @if($order->payments && $order->payments->count() > 0)
         <div class="payments">
             @php
-                $totalPaid = $order->payments->sum('amount');
+                $totalPaid = $order->payments->sum(fn ($p) => $p->entregado);
                 $change = $totalPaid - $order->total;
             @endphp
             @foreach($order->payments as $payment)
             <div class="payment-line">
                 <span>{{ $payment->payment_method }}:</span>
-                <span>${{ number_format($payment->amount, 2) }}</span>
+                <span>${{ number_format($payment->entregado, 2) }}</span>
             </div>
             @if($payment->operation_number)
             <div class="payment-line" style="font-size: 11px; color: #666;">

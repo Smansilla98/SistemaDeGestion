@@ -75,5 +75,7 @@ class Kernel extends HttpKernel
         'entry.choice' => \App\Http\Middleware\EnsureDemoEntryChosen::class,
         'perm' => \App\Http\Middleware\RequirePermission::class,
         'idempotent' => \App\Http\Middleware\IdempotentRequest::class,
+        'api.etag' => \App\Http\Middleware\ApiEtag::class,
+        'api.format' => \App\Http\Middleware\ApiResponseFormat::class,
     ];
 }
