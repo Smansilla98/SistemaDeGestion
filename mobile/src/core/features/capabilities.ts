@@ -81,7 +81,7 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
   users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'] },
   workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'] },
   agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'] },
-  radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', module: 'radio', anyPermission: ['radio.panel'], clientModule: 'radio' },
+  radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', anyPermission: ['radio.panel'], clientModule: 'radio' },
   contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts' },
 };
 

@@ -61,8 +61,13 @@ describe('errorFromResponse con respuestas reales capturadas', () => {
     expect(e.isTransient).toBe(true);
   });
 
-  it('429 con Retry-After (tras B1)', () => {
-    expect(errorFromResponse(429, {}, headers({ 'retry-after': '7' })).retryAfterMs).toBe(7000);
+  it('429 TOO_MANY_REQUESTS (límite por usuario, cd2010b4): mensaje del backend y Retry-After', () => {
+    const msg = 'Demasiadas solicitudes. Esperá unos segundos y reintentá.';
+    const e = errorFromResponse(429, { success: false, message: msg, code: 'TOO_MANY_REQUESTS' }, headers({ 'retry-after': '7' }));
+    expect(e.kind).toBe('rate_limited');
+    expect(e.code).toBe('TOO_MANY_REQUESTS');
+    expect(e.message).toBe(msg);
+    expect(e.retryAfterMs).toBe(7000);
   });
 
   it('500 DATABASE_ERROR con ref', () => {

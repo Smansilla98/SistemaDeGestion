@@ -54,6 +54,39 @@ describe('createApiClient', () => {
     expect(calls[0]!.headers.Authorization).toBe(`Bearer ${valid}`);
     expect(calls[0]!.headers['X-Device-Name']).toBe('android test');
     expect(calls[0]!.headers.Accept).toBe('application/json');
+    expect(calls[0]!.headers['X-Api-Format']).toBe('2');
+  });
+
+  it('GET condicional: manda If-None-Match y ante 304 devuelve los datos anteriores', async () => {
+    let n = 0;
+    const { fetchImpl, calls } = fakeServer({
+      'GET /auth/me': () => {
+        n += 1;
+        return n === 1
+          ? jsonResponse({ body: meFixture, headers: { ETag: '"abc"' } })
+          : new Response(null, { status: 304, headers: { ETag: '"abc"' } });
+      },
+    });
+    const api = createApiClient({ baseUrl: BASE, tokenStore: createMemoryTokenStore({ accessToken: makeJwt(3600) }), fetchImpl });
+    const first = await api.request('/auth/me', { schema: userSchema, conditional: true });
+    const second = await api.request('/auth/me', { schema: userSchema, conditional: true });
+    expect(calls[0]!.headers['If-None-Match']).toBeUndefined();
+    expect(calls[1]!.headers['If-None-Match']).toBe('"abc"');
+    expect(first.notModified).toBe(false);
+    expect(second.notModified).toBe(true);
+    expect(second.data).toBe(first.data);
+
+    api.clearConditionalCache();
+    await api.request('/auth/me', { schema: userSchema, conditional: true }).catch(() => undefined);
+    expect(calls[2]!.headers['If-None-Match']).toBeUndefined();
+  });
+
+  it('sin conditional no se manda If-None-Match aunque haya ETag', async () => {
+    const { fetchImpl, calls } = fakeServer({ 'GET /auth/me': () => jsonResponse({ body: meFixture, headers: { ETag: '"abc"' } }) });
+    const api = createApiClient({ baseUrl: BASE, tokenStore: createMemoryTokenStore({ accessToken: makeJwt(3600) }), fetchImpl });
+    await api.request('/auth/me', { schema: userSchema });
+    await api.request('/auth/me', { schema: userSchema });
+    expect(calls[1]!.headers['If-None-Match']).toBeUndefined();
   });
 
   it('refresh single-flight: 10 requests concurrentes que reciben 401 disparan UN solo refresh', async () => {

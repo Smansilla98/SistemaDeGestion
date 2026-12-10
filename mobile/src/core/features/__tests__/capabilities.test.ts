@@ -20,17 +20,17 @@ describe('capacidades con usuarios reales de Conurbania', () => {
     expect(ids).not.toContain('workshops'); // licencia workshops apagada en el seed
   });
 
-  it('ADMIN ve gestión; radio no aparece porque la licencia radio está apagada', () => {
+  it('ADMIN ve gestión y radio (radio depende solo del permiso, no de la licencia)', () => {
     const ids = enabledFeatures(ctx(userOf('login_admin_200'))).map((f) => f.id);
-    expect(ids).toEqual(expect.arrayContaining(['dashboard', 'kitchen', 'reports', 'users', 'products']));
-    expect(ids).not.toContain('radio');
+    expect(ids).toEqual(expect.arrayContaining(['dashboard', 'kitchen', 'reports', 'users', 'products', 'radio']));
   });
 
-  it('OPERADOR_RADIO con radio.panel y licencia ve Radio solo en Conurbania', () => {
+  it('OPERADOR_RADIO con radio.panel ve Radio solo en Conurbania, con o sin licencia', () => {
     const op = { role: 'OPERADOR_RADIO', permissions: ['radio.panel', 'agenda.read'], modules: { radio: true, workshops: true } };
     expect(isFeatureEnabled(FEATURES.radio, ctx(op, 'conurbania'))).toBe(true);
     expect(isFeatureEnabled(FEATURES.radio, ctx(op, 'patuka'))).toBe(false); // módulo no registrado
-    expect(isFeatureEnabled(FEATURES.radio, ctx({ ...op, modules: { radio: false } }))).toBe(false); // sin licencia
+    expect(isFeatureEnabled(FEATURES.radio, ctx({ ...op, modules: { radio: false } }))).toBe(true); // backend: solo permiso
+    expect(isFeatureEnabled(FEATURES.radio, ctx({ ...op, permissions: ['agenda.read'] }))).toBe(false);
   });
 
   it('venta rápida requiere el contrato de backend (no existe en Patuka/main)', () => {

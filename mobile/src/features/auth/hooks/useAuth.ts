@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
-import { api, getTokenStore } from '@/services/api/instance';
+import { api, getApiClient, getTokenStore } from '@/services/api/instance';
 import { queryClient } from '@/services/query/queryClient';
 
 import { unregisterPushDevice } from '../../notifications/push';
@@ -13,6 +13,7 @@ export function createAuthDeps(): authService.AuthDeps {
     tokenStore: getTokenStore(),
     queryClient,
     unregisterPush: unregisterPushDevice,
+    clearHttpCache: () => getApiClient().clearConditionalCache(),
   };
 }
 

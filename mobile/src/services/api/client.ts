@@ -46,6 +46,11 @@ export type RequestOptions<T> = {
   auth?: boolean;
   idempotencyKey?: string;
   headers?: Record<string, string>;
+  /**
+   * GET condicional (polling): manda `If-None-Match` con el ETag de la última respuesta de esa URL
+   * y, si el servidor contesta 304, devuelve la misma respuesta anterior con `notModified: true`.
+   */
+  conditional?: boolean;
 };
 
 export const paginationMetaSchema = z.object({
@@ -65,6 +70,8 @@ export type ApiResult<T> = {
   /** true si el servidor devolvió una respuesta guardada por idempotencia. */
   replayed: boolean;
   status: number;
+  /** true si fue un 304: los datos son los mismos de la respuesta anterior. */
+  notModified: boolean;
 };
 
 const successEnvelopeSchema = z
@@ -87,6 +94,8 @@ export type ApiClient = {
   request<T>(path: string, options: RequestOptions<T>): Promise<ApiResult<T>>;
   /** Renueva la sesión (single-flight). Devuelve true si quedó renovada. */
   refreshSession(): Promise<boolean>;
+  /** Olvida los ETag guardados (al cerrar sesión o cambiar de sucursal). */
+  clearConditionalCache(): void;
   readonly baseUrl: string;
 };
 
@@ -106,8 +115,10 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
   const skew = config.refreshSkewSeconds ?? 120;
   const now = config.now ?? Date.now;
   let refreshInFlight: Promise<boolean> | null = null;
+  const etags = new Map<string, { etag: string; result: ApiResult<unknown> }>();
 
   async function endSession(reason: SessionEndReason): Promise<void> {
+    etags.clear();
     await config.tokenStore.clear();
     config.onSessionEnded?.(reason);
   }
@@ -154,6 +165,8 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     return {
       Accept: 'application/json',
       'Content-Type': 'application/json',
+      // Formato uniforme v2: fechas ISO con zona, is_*/has_* booleanos, payment_breakdown objeto.
+      'X-Api-Format': '2',
       ...(config.deviceName ? { 'X-Device-Name': config.deviceName } : {}),
       ...extra,
     };
@@ -235,11 +248,14 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     const auth = options.auth ?? true;
     const url = buildUrl(config.baseUrl, path, options.query);
     const body = options.body === undefined ? undefined : JSON.stringify(options.body);
+    const conditional = options.conditional === true && method === 'GET';
 
     const attempt = async (): Promise<{ res: Response; json: unknown }> => {
       const headers = baseHeaders(options.headers);
       if (auth) headers.Authorization = `Bearer ${await currentAccessToken()}`;
       if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
+      const cached = conditional ? etags.get(url) : undefined;
+      if (cached) headers['If-None-Match'] = cached.etag;
       return rawFetch(url, { method, headers, body }, options.signal, options.timeoutMs ?? defaultTimeout);
     };
 
@@ -262,6 +278,12 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       }
     }
 
+    if (res.status === 304) {
+      const cached = etags.get(url);
+      if (conditional && cached) return { ...(cached.result as ApiResult<T>), notModified: true, status: 304 };
+      throw new ApiError({ kind: 'invalid_response', status: 304, message: defaultMessage('invalid_response') });
+    }
+
     if (!res.ok) throw errorFromResponse(res.status, json, res.headers);
 
     const envelope = successEnvelopeSchema.safeParse(json);
@@ -280,14 +302,18 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
       throw new ApiError({ kind: 'invalid_response', status: res.status, message: defaultMessage('invalid_response') });
     }
 
-    return {
+    const result: ApiResult<T> = {
       data: parsed.data,
       message: envelope.data.message,
       meta: envelope.data.meta,
       replayed: res.headers.get('idempotent-replayed') === 'true',
       status: res.status,
+      notModified: false,
     };
+    const etag = res.headers.get('etag');
+    if (conditional && etag) etags.set(url, { etag, result });
+    return result;
   }
 
-  return { request, refreshSession, baseUrl: config.baseUrl };
+  return { request, refreshSession, clearConditionalCache: () => etags.clear(), baseUrl: config.baseUrl };
 }

@@ -16,7 +16,14 @@ export type AuthDeps = {
   queryClient: QueryClient;
   /** Desregistra el push del dispositivo (best effort, antes de revocar tokens). */
   unregisterPush?: () => Promise<void>;
+  /** Olvida los ETag del cliente HTTP (las respuestas guardadas son de otra sesión o sucursal). */
+  clearHttpCache?: () => void;
 };
+
+function resetCaches(deps: AuthDeps): void {
+  deps.queryClient.clear();
+  deps.clearHttpCache?.();
+}
 
 async function applyAuthPayload(deps: AuthDeps, payload: AuthPayload): Promise<SessionUser> {
   await deps.tokenStore.setTokens({ accessToken: payload.access_token, refreshToken: payload.refresh_token });
@@ -26,7 +33,7 @@ async function applyAuthPayload(deps: AuthDeps, payload: AuthPayload): Promise<S
 
 export async function login(deps: AuthDeps, username: string, password: string): Promise<SessionUser> {
   const { data } = await deps.auth.login(username.trim(), password);
-  deps.queryClient.clear();
+  resetCaches(deps);
   return applyAuthPayload(deps, data);
 }
 
@@ -60,7 +67,7 @@ export async function selectBranch(deps: AuthDeps, restaurantId: number): Promis
   const refreshToken = await deps.tokenStore.getRefreshToken();
   const { data } = await deps.auth.selectBranch(restaurantId, refreshToken);
   // Todo lo cacheado es de la sucursal anterior.
-  deps.queryClient.clear();
+  resetCaches(deps);
   return applyAuthPayload(deps, data);
 }
 
@@ -78,7 +85,7 @@ export async function logout(deps: AuthDeps): Promise<void> {
     // Sin red o token ya revocado: igual se cierra localmente.
   }
   await deps.tokenStore.clear();
-  deps.queryClient.clear();
+  resetCaches(deps);
   useSessionStore.getState().signOut();
 }
 

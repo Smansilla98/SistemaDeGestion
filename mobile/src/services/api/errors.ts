@@ -90,7 +90,7 @@ const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
   conflict: 'Alguien cambió estos datos. Revisá y volvé a intentar.',
   validation: 'Revisá los datos marcados.',
   business: 'No se pudo completar la operación.',
-  rate_limited: 'Demasiadas solicitudes desde esta red. Esperá unos segundos.',
+  rate_limited: 'Demasiadas solicitudes. Esperá unos segundos y reintentá.',
   server: 'Hubo un error en el servidor. Reintentá en unos segundos.',
   invalid_response: 'La respuesta del servidor no tiene el formato esperado.',
 };
@@ -110,7 +110,7 @@ function kindForStatus(status: number, code: string | undefined): ApiErrorKind {
   return 'business';
 }
 
-/** `Retry-After` en segundos o fecha HTTP. El backend actual no lo manda (AUDIT L1). */
+/** `Retry-After` en segundos o fecha HTTP (el backend lo manda en el 429 `TOO_MANY_REQUESTS`). */
 export function parseRetryAfter(header: string | null, nowMs: number = Date.now()): number | undefined {
   if (!header) return undefined;
   const seconds = Number(header);
@@ -131,7 +131,10 @@ export function errorFromResponse(status: number, body: unknown, headers?: { get
 
   let message = env.message?.trim() || defaultMessage(kind);
   // Mensajes genéricos en inglés del framework → español.
-  if (kind === 'rate_limited' || message === 'Too Many Attempts.') message = defaultMessage('rate_limited');
+  // 429 TOO_MANY_REQUESTS ya viene en español; el "Too Many Attempts." de backends viejos se traduce.
+  if (message === 'Too Many Attempts.' || (kind === 'rate_limited' && env.code !== 'TOO_MANY_REQUESTS')) {
+    message = defaultMessage('rate_limited');
+  }
   if (kind === 'validation') {
     const first = Object.values(fieldErrors)[0]?.[0];
     message = first ?? translateValidationMessage(message);
