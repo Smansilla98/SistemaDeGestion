@@ -50,9 +50,9 @@ export function ProductsScreen() {
         ListEmptyComponent={<QueryView query={list}>{() => <EmptyState title="Sin productos" icon="pricetags-outline" />}</QueryView>}
         ListFooterComponent={list.isFetchingNextPage ? <Loader /> : null}
         renderItem={({ item }) => (
-          <Card onPress={() => router.push({ pathname: '/products/[id]', params: { id: String(item.id) } })} accessibilityLabel={item.name}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
-              <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
+            <View style={{ flex: 1 }}>
+              <Card onPress={() => router.push({ pathname: '/products/[id]', params: { id: String(item.id) } })} accessibilityLabel={`${item.name}${item.isActive ? '' : ', inactivo'}`}>
                 <Text variant="subtitle" tone={item.isActive ? undefined : 'muted'}>
                   {item.name}
                 </Text>
@@ -61,10 +61,10 @@ export function ProductsScreen() {
                   {item.variants.length ? <Badge label={`${item.variants.length} variantes/extras`} tone="info" /> : null}
                   {!item.isActive ? <Badge label="Inactivo" tone="warning" /> : null}
                 </View>
-              </View>
-              {canWrite ? <Switch value={item.isActive} onValueChange={(v) => toggle.mutate({ id: item.id, active: v })} accessibilityLabel={`${item.name} activo`} /> : null}
+              </Card>
             </View>
-          </Card>
+            {canWrite ? <Switch value={item.isActive} onValueChange={(v) => toggle.mutate({ id: item.id, active: v })} accessibilityLabel={`${item.name} activo`} /> : null}
+          </View>
         )}
       />
       {canWrite ? (

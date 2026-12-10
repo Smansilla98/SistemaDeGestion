@@ -1,0 +1,5 @@
+# Flujos E2E de UI (Maestro). Requieren un build de desarrollo o preview instalado en un emulador/dispositivo
+# y el backend con el seed de demo (admin/admin123, mozo/mozo123, cocina/cocina123, caja/caja123).
+# Correr: maestro test .maestro   (ver mobile/README.md › E2E de UI)
+flows:
+  - "flows/*.yaml"

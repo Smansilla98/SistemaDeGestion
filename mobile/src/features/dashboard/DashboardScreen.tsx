@@ -78,7 +78,7 @@ export function DashboardScreen() {
               </Card>
             ) : null}
             {d.insights && (d.insights.out_of_stock_list.length || d.insights.low_stock_list.length) ? (
-              <Card onPress={go('/stock')}>
+              <Card onPress={go('/stock')} accessibilityLabel="Stock para reponer. Abrir stock">
                 <Text variant="subtitle">Stock para reponer</Text>
                 {d.insights.out_of_stock_list.map((p, i) => (
                   <ListRow key={`o${i}`} title={p.name ?? ''} subtitle="Sin stock" />

@@ -1,0 +1,20 @@
+appId: com.conurbania.app
+name: Cocina toma la comanda y la marca lista
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login-username"
+- inputText: "cocina"
+- tapOn:
+    id: "login-password"
+- inputText: "cocina123"
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible: "Cocina"
+    timeout: 15000
+- tapOn: "Cocina"
+- tapOn: "Tomar comanda"
+- tapOn: "Todo listo"
+- assertVisible: "Listos"

@@ -25,6 +25,7 @@ export function Modal({
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel="Cerrar"
         onPress={onClose}
         style={{ flex: 1, backgroundColor: t.colors.overlay, justifyContent: 'center', padding: t.spacing.xl }}
@@ -98,7 +99,7 @@ export function BottomSheet({ visible, onClose, title, children }: OverlayProps)
   return (
     <RNModal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <Pressable accessibilityLabel="Cerrar" onPress={onClose} style={{ flex: 1, backgroundColor: t.colors.overlay }} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={{ flex: 1, backgroundColor: t.colors.overlay }} />
         <View
           accessibilityViewIsModal
           style={{

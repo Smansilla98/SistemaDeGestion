@@ -82,7 +82,7 @@ export function CrudScreen<T extends { id: number }>({
             ListHeaderComponent={header ? <View style={{ gap: t.spacing.sm }}>{header}</View> : null}
             ListEmptyComponent={<EmptyState title={emptyTitle} />}
             renderItem={({ item }) => (
-              <Card onPress={canWrite ? () => setEditing(item) : undefined} accessibilityLabel={title(item)}>
+              <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
                   <Text variant="subtitle" style={{ flex: 1 }}>
                     {title(item)}
@@ -94,9 +94,10 @@ export function CrudScreen<T extends { id: number }>({
                     {subtitle(item)}
                   </Text>
                 ) : null}
-                {canWrite && remove ? (
-                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-                    <Button label="Eliminar" variant="ghost" icon="trash-outline" onPress={() => setRemoving(item)} />
+                {canWrite ? (
+                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: t.spacing.sm }}>
+                    <Button label="Editar" variant="secondary" icon="create-outline" onPress={() => setEditing(item)} accessibilityHint={title(item)} />
+                    {remove ? <Button label="Eliminar" variant="ghost" icon="trash-outline" onPress={() => setRemoving(item)} accessibilityHint={title(item)} /> : null}
                   </View>
                 ) : null}
               </Card>

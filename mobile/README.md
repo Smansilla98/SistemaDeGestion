@@ -73,6 +73,18 @@ cd mobile && API_URL=http://127.0.0.1:8799/api npx tsx scripts/e2e/e5-caja.ts
 Los de comunidad (`c1c2-radio-contactos.ts`, `c3-talleres.ts`) necesitan además el seed
 `scripts/e2e/seed-comunidad.php` (`php artisan tinker --execute="$(sed 1d mobile/scripts/e2e/seed-comunidad.php)"`).
 
+## E2E de UI (Maestro)
+
+Los flujos de `.maestro/` (login, pedido, cocina y pedido sin conexión) se corren contra un build de
+desarrollo o preview instalado en un emulador Android, con el backend sembrado:
+`maestro test .maestro`. Usan los `testID` de las pantallas. El de modo avión sólo funciona en Android.
+
+## Versión mínima (B12)
+
+`GET /api/health` devuelve `min_app_version` (variable `MOBILE_MIN_APP_VERSION` del backend). Si la versión de
+la app (`version` de `app.config.ts`) es menor, la app muestra "Hay que actualizar la app" con el enlace a la tienda.
+Vacío = sin mínimo. Checklist de publicación: `docs/STORE_CHECKLIST.md`.
+
 ## Verificación
 
 ```bash

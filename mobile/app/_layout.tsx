@@ -7,6 +7,8 @@ import { AppProviders } from '@/bootstrap/AppProviders';
 import { useSessionBootstrap } from '@/bootstrap/useSessionBootstrap';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { configureNotificationHandler } from '@/features/notifications/push';
+import { UpdateRequiredScreen } from '@/features/update/UpdateRequiredScreen';
+import { useUpdateRequired } from '@/features/update/minVersion';
 import { useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -16,10 +18,13 @@ function RootNavigator() {
   const t = useTheme();
   const status = useSessionStore((s) => s.status);
   useSessionBootstrap();
+  const update = useUpdateRequired();
 
   useEffect(() => {
     if (status !== 'booting') void SplashScreen.hideAsync().catch(() => undefined);
   }, [status]);
+
+  if (update.required) return <UpdateRequiredScreen min={update.min} />;
 
   return (
     <>

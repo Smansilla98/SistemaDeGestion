@@ -1,0 +1,21 @@
+appId: com.conurbania.app
+name: Pedido sin conexión queda en cola y se envía una sola vez
+# Requiere un emulador Android (setAirplaneMode no funciona en iOS).
+---
+- runFlow: 01-login-mozo.yaml
+- setAirplaneMode: enabled
+- tapOn:
+    id: "table-2"
+- tapOn:
+    id: "table-new-order"
+- tapOn:
+    id: "pick-1"
+- tapOn:
+    id: "order-submit-kitchen"
+- assertVisible:
+    id: "offline-banner"
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible:
+      id: "offline-banner"
+    timeout: 60000

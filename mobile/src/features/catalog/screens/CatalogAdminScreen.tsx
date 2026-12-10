@@ -32,7 +32,7 @@ export function CatalogAdminScreen({ initial = 'categories' }: { initial?: Catal
             ListHeaderComponent={<ChipGroup value={kind} onChange={setKind} options={(Object.keys(CATALOG_KINDS) as CatalogKind[]).map((k) => ({ value: k, label: CATALOG_KINDS[k].title }))} />}
             ListEmptyComponent={<EmptyState title={`Sin ${meta.title.toLowerCase()}`} />}
             renderItem={({ item }) => (
-              <Card onPress={canWrite ? () => setEditing(item) : undefined} accessibilityLabel={item.name}>
+              <Card>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
                   <Text variant="subtitle" style={{ flex: 1 }}>
                     {item.name}
@@ -42,8 +42,9 @@ export function CatalogAdminScreen({ initial = 'categories' }: { initial?: Catal
                 </View>
                 {item.description ? <Text variant="caption" tone="muted">{item.description}</Text> : null}
                 {canWrite ? (
-                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-                    <Button label="Eliminar" variant="ghost" icon="trash-outline" onPress={() => setRemoving(item)} />
+                  <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: t.spacing.sm }}>
+                    <Button label="Editar" variant="secondary" icon="create-outline" onPress={() => setEditing(item)} accessibilityHint={item.name} />
+                    <Button label="Eliminar" variant="ghost" icon="trash-outline" onPress={() => setRemoving(item)} accessibilityHint={item.name} />
                   </View>
                 ) : null}
               </Card>

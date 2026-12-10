@@ -1,13 +1,15 @@
+import { useQuery } from '@tanstack/react-query';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
+import { formatDateTime } from '@/core/format/dates';
 import { useFeature, usePermission } from '@/features/access/useCapabilities';
 import { orderIsClosed } from '@/features/orders/api';
 import { OrderCard } from '@/features/orders/components/OrderCard';
 import { BottomSheet, Button, Card, ConfirmDialog, EmptyState, ListRow, PriceDisplay, QueryView, StatusIndicator, Text, useIsTablet, useTheme } from '@/ui';
 
-import { TABLE_STATUS_LABEL } from '../api';
+import { TABLE_STATUS_LABEL, tablesApi } from '../api';
 import { CuentaView } from '../components/CuentaView';
 import { useTableActions, useTableDetail, useTables } from '../hooks';
 import { TABLE_TONE } from '../status';
@@ -24,7 +26,7 @@ export function TableDetailScreen() {
   const canPayPerm = usePermission('tables.pay');
   const cashEnabled = useFeature('cash');
   const canPay = canPayPerm && cashEnabled;
-  const [sheet, setSheet] = useState<'transfer' | 'cuenta' | null>(null);
+  const [sheet, setSheet] = useState<'transfer' | 'cuenta' | 'cierre' | null>(null);
   const [confirmFree, setConfirmFree] = useState(false);
   const free = useTables(null, 'number');
 
@@ -86,6 +88,7 @@ export function TableDetailScreen() {
                   {canWrite && (busy || table.status === 'RESERVADA') ? (
                     <Button testID="table-free" label="Liberar" icon="exit-outline" variant="secondary" onPress={() => setConfirmFree(true)} />
                   ) : null}
+                  <Button testID="table-cierre" label="Cierre de mesa" icon="receipt-outline" variant="ghost" onPress={() => setSheet('cierre')} />
                   {canWrite ? (
                     <Button label="Editar mesa" icon="create-outline" variant="ghost" onPress={() => router.push({ pathname: '/tables/[id]/edit', params: { id: String(table.id) } })} />
                   ) : null}
@@ -122,6 +125,9 @@ export function TableDetailScreen() {
                     ))}
                   {(free.data ?? []).every((x) => x.status !== 'LIBRE' || x.id === table.id) ? <Text tone="muted">No hay mesas libres.</Text> : null}
                 </BottomSheet>
+                <BottomSheet visible={sheet === 'cierre'} onClose={() => setSheet(null)} title={`Cierre · Mesa ${table.number}`}>
+                  {sheet === 'cierre' ? <CierreView tableId={table.id} /> : null}
+                </BottomSheet>
                 <BottomSheet visible={sheet === 'cuenta'} onClose={() => setSheet(null)} title={`Cuenta · Mesa ${table.number}`}>
                   <CuentaView tableId={table.id} onPrint={() => actions.printCuenta.mutate(table.id)} printing={actions.printCuenta.isPending} />
                 </BottomSheet>
@@ -131,5 +137,26 @@ export function TableDetailScreen() {
         </QueryView>
       </ScrollView>
     </>
+  );
+}
+
+/** Últimos pedidos cerrados de la mesa con su total (paridad con la app vieja y la web). */
+function CierreView({ tableId }: { tableId: number }) {
+  const q = useQuery({ queryKey: ['tables', 'cierre', tableId], queryFn: () => tablesApi.cierre(tableId) });
+  return (
+    <QueryView query={q}>
+      {(c) =>
+        c.orders.length === 0 ? (
+          <Text tone="muted">Todavía no hay pedidos cerrados en esta mesa.</Text>
+        ) : (
+          <View>
+            {c.orders.map((o) => (
+              <ListRow key={o.id} title={`${o.number} · ${o.items_count} ítems`} subtitle={o.closed_at ? formatDateTime(o.closed_at) : null} right={<PriceDisplay cents={o.total} />} />
+            ))}
+            <ListRow title="Total" right={<PriceDisplay cents={c.total} variant="subtitle" />} />
+          </View>
+        )
+      }
+    </QueryView>
   );
 }

@@ -59,3 +59,31 @@ Tamaño: 12744 líneas en `app/` y 4114 en `src/` (cliente API `src/api/client.t
 | `app/workshop/[id].tsx` | 261 | generateWorkshopSessions, updateWorkshopSession, workshop | E9 / E-C3 |
 
 Infra reutilizada como idea (reescrita en v2): refresh single-flight (`src/api/client.ts:44-79`), `useIdempotencyKey` (`src/api/idempotency.ts`), cola offline con fallidos (`src/offline/queue.ts`, pendiente para E9), rutas de push (`src/notifications/rutas.ts`, pendiente para E7), paleta de `src/theme.ts`.
+
+## Paridad de la v2 (2026-12-10)
+
+Todas las pantallas de la tabla tienen equivalente en la v2 (`conurbania-mobile-v2`), con los mismos endpoints:
+
+| App vieja | v2 |
+|---|---|
+| `admin/categories`, `admin/sectors`, `admin/discounts` | `/catalog` (pestañas categorías, sectores, descuentos) |
+| `admin/clients`, `admin/events`, `admin/recurring`, `admin/expenses`, `admin/index` | `/admin/*` (ABM) y `/admin` |
+| `admin/notifications` | `/notifications` + campana en el inicio |
+| `admin/permissions` | `/users/permissions` (por rol) y `?userId=` (por usuario, con excepciones) |
+| `admin/reports` | `/reports` (ventas, productos, personal; link al historial de cajas) |
+| `branch`, `login`, `index`, `_layout` | `/select-branch`, `/login`, guards de `app/_layout.tsx` |
+| `cash/[id]`, `(tabs)/caja` | `/cash`, `/cash/close`, `/cash/sessions/[id]`, `/cash/pay/[tableId]` |
+| `contacts/*`, `forms/*` | `/contacts`, `/contacts/[id]`, `/forms`, `/forms/new`, `/forms/[id]` |
+| `order/[id]`, `(tabs)/pedidos`, `(tabs)/pedido` | `/orders`, `/orders/[id]`, `/orders/new` |
+| `products/*`, `products/pricing` | `/products`, `/products/[id]`, `/products/pricing` |
+| `quick-sale` | `/quick-sale` |
+| `radio/index` | `/radio` |
+| `stock/conteo`, `stock/reset`, `(tabs)/stock` | `/stock`, `/stock/conteo`, `/stock/reset` |
+| `table/[id]` (incl. cierre de mesa), `tables/edit`, `tables/map`, `tables/reserve`, `(tabs)/mesas` | `/tables`, `/tables/[id]` (cuenta, cierre, transferir…), `/tables/[id]/edit`, `/tables/editor`, `/tables/[id]/reserve` |
+| `(tabs)/agenda`, `(tabs)/talleres`, `workshop/*` | `/agenda`, `/workshops`, `/workshops/[id]`, `…/enrollments`, `…/evaluations`, `…/attendance/[session]` |
+| `(tabs)/cocina`, `(tabs)/dashboard` | `/kitchen`, `/dashboard` |
+| `users/*` | `/users`, `/users/[id]` (`new` para alta) |
+| Cola offline, rutas de push | `src/services/offline/queue.ts` (con idempotencia y fallidos), `src/features/notifications/routes.ts` |
+
+Diferencias deliberadas: la contraseña temporal sólo la ofrece al superadmin (el backend la rechaza para el resto);
+la cola offline sólo encola escrituras idempotentes (la vieja reintentaba cualquier cosa sin clave).

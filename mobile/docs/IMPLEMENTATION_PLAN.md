@@ -59,6 +59,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: `useIdempotencyKey` (misma clave en reintento, nueva al cambiar el carrito); integración MSW del flujo; 422 de stock; transición inválida.
 - **Riesgos**: `GET products` sin extras ni stock (L8); `tables/{id}` con `receipt` pesado (usar solo `orders`); 60 req/min por IP (L1).
 - **Estimación**: 10-12 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`2d6186e5`). E2E de API `scripts/e2e/e3-salon-pedidos.ts` en verde contra el backend real.
 
 ## Etapa 4 — Cocina (KDS)
 
@@ -69,6 +70,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: reducer de diff de pedidos nuevos; optimistic update + rollback ante 422/500; pausa de polling en background.
 - **Riesgos**: sin B1 la cocina se bloquea por 429; sin B7 el local pierde la comanda impresa al dejar la web.
 - **Estimación**: 6-8 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`b37e6b87`). E2E `e4-cocina.ts` en verde (ETag/304, sincronía de estados, aviso al mozo).
 
 ## Etapa 5 — Caja y cobro
 
@@ -79,6 +81,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: `PaymentSplitter` (suma, vuelto solo en efectivo), mapeo de errores `PAY_ERROR`, normalización de `payment_breakdown`.
 - **Riesgos**: vuelto inflando el esperado (L5) hasta B5; caja tomada = última abierta del local, no la del usuario.
 - **Estimación**: 7-9 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`e2ec00a5` backend arqueo, `b97ada0a` app). E2E `e5-caja.ts` en verde.
 
 ## Etapa 6 — Productos y stock
 
@@ -88,6 +91,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Criterios**: cantidades enteras (L20); validaciones de mozo respetadas; listado paginado con búsqueda.
 - **Tests**: formularios con react-hook-form + zod; errores 422 por campo.
 - **Estimación**: 5-6 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`9ff8d98e` backend extras, `fb91570f` app): productos, variantes/extras, precios masivos, catálogo, stock, conteo, puesta a punto, insumos del mozo. E2E `e6-productos-stock.ts` en verde. Recetas/ingredientes: el endpoint existe pero el detalle no los devuelve (la app vieja tampoco los tenía).
 
 ## Etapa 7 — Dashboard, reportes y notificaciones
 
@@ -95,12 +99,14 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Endpoints**: `dashboard`, `reports/*`, `reports/*/export*`, `notifications*`.
 - **Criterios**: exportes descargados con token y abiertos con el share sheet; push abre la pantalla correcta.
 - **Estimación**: 4-5 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`6d6409b7`): resumen por rol, reportes por rango, bandeja con campana, deep links desde push, Firebase (FCM V1) por variable de archivo de EAS. E2E `e7-resumen-notificaciones.ts` en verde. Exportes Excel/PDF: siguen en la web.
 
 ## Etapa 8 — Administración (usuarios, permisos, clientes, eventos, gastos fijos, medios de pago)
 
 - **Alcance**: ABM de usuarios y reset de contraseña; matriz de permisos **solo lectura** hasta B2 (la matriz no afecta la API en main/Patuka); clientes; eventos y actividades recurrentes; gastos fijos; configuración de medios de pago con QR.
 - **Endpoints**: `users*`, `permissions/*`, `clients*`, `events*`, `recurring-activities*`, `fixed-expenses*`, `payment-method-configurations*`.
 - **Estimación**: 5-6 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`94512f88` backend categorías de gastos, `197c9d6c` app). Matriz de permisos editable (por rol y por usuario; Conurbania ya aplica la matriz en la API). QR de medios de cobro: se sube desde la web. E2E `e8-administracion.ts` en verde.
 
 ## Etapa 9 — Offline, robustez y comunidad del núcleo
 
@@ -109,6 +115,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Backend**: B3 completo.
 - **Criterios**: modo avión durante la toma de pedido → al volver la red el pedido se crea una sola vez; fallidos visibles y descartables.
 - **Estimación**: 5-7 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`212f60ec`); talleres/agenda en `cdf50172` (E-C3). E2E `e9-offline.ts`: el pedido hecho sin red se crea una sola vez.
 
 ## Etapa 10 — Calidad, accesibilidad, release
 
@@ -119,6 +126,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 **Total núcleo**: ~53-68 días-persona (sin backend).
 
 ---
+- **Estado (2026-12-10, Conurbania)**: auditoría de accesibilidad (sin botones anidados en tarjetas, roles en todos los táctiles), `min_app_version` (B12) en `/health` con pantalla de actualización, flujos Maestro en `.maestro/` (no ejecutados: requieren emulador y build), `docs/STORE_CHECKLIST.md`. Pendiente: correr Maestro en CI, Sentry, FlashList si las listas crecen.
 
 ## 11. Plan por cliente
 

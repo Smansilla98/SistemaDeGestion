@@ -1,0 +1,20 @@
+appId: com.conurbania.app
+name: Tomar un pedido y enviarlo a cocina
+---
+- runFlow: 01-login-mozo.yaml
+- tapOn:
+    id: "table-1"
+- tapOn:
+    id: "table-new-order"
+- tapOn:
+    id: "pick-1"
+- tapOn:
+    id: "pick-1"
+- tapOn:
+    id: "order-open-cart"
+    optional: true
+- tapOn:
+    id: "order-submit-kitchen"
+- extendedWaitUntil:
+    visible: "Pedido enviado a cocina"
+    timeout: 10000

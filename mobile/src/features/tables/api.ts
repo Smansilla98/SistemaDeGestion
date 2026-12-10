@@ -71,11 +71,19 @@ export type Cuenta = z.infer<typeof cuentaSchema>;
 
 const anyData = z.unknown();
 
+export const cierreSchema = z.looseObject({
+  orders: z.array(z.looseObject({ id: z.number(), number: z.string(), total: zMoney, items_count: zNum.catch(0), closed_at: zStr })).catch([]),
+  total: zMoney,
+});
+export type TableCierre = z.infer<typeof cierreSchema>;
+
 export const tablesApi = {
   list: (params: { sectorId?: number | null; sort?: TableSort } = {}) =>
     http.get('/tables', z.array(tableSchema), { query: { sector_id: params.sectorId ?? undefined, sort: params.sort }, conditional: true }),
   layout: (sectorId?: number | null) => http.get('/tables/layout', layoutSchema, { query: { sector_id: sectorId ?? undefined }, conditional: true }),
   cuenta: (id: number) => http.get(`/tables/${id}/cuenta`, cuentaSchema),
+  /** Cierre de mesa: últimos pedidos cerrados (como en la web). */
+  cierre: (id: number) => http.get(`/tables/${id}/cierre`, cierreSchema),
   occupy: (id: number) => http.send('POST', `/tables/${id}/occupy`, {}, anyData),
   free: (id: number) => http.send('POST', `/tables/${id}/free`, {}, anyData),
   transfer: (id: number, targetTableId: number) => http.send('POST', `/tables/${id}/transfer`, { target_table_id: targetTableId }, anyData),
