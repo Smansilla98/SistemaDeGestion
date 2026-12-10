@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "message": "Token no proporcionado",
+  "code": "MISSING_TOKEN"
+}

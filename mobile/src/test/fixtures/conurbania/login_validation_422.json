@@ -1,0 +1,13 @@
+{
+  "success": false,
+  "message": "Error de validación.",
+  "code": "VALIDATION_ERROR",
+  "errors": {
+    "username": [
+      "The username field is required."
+    ],
+    "password": [
+      "The password field is required."
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "message": "Token inválido o expirado",
+  "code": "INVALID_TOKEN"
+}

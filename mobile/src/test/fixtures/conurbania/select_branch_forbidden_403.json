@@ -1,0 +1,5 @@
+{
+  "success": false,
+  "message": "No tenés acceso a esa sucursal.",
+  "code": "BRANCH_FORBIDDEN"
+}
