@@ -1,0 +1,73 @@
+{
+ "success": true,
+ "data": {
+  "id": 1,
+  "name": "Percusión",
+  "status": "EN_CURSO",
+  "room": "Sala 1",
+  "teacher": "Laura Docente",
+  "schedules": [
+   "Lunes 18:00–20:00",
+   "Miércoles 18:00–20:00"
+  ],
+  "capacity": 10,
+  "active_count": 0,
+  "description": "Taller inicial",
+  "sessions": [
+   {
+    "id": 1,
+    "date": "2026-12-14",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   },
+   {
+    "id": 4,
+    "date": "2026-12-16",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   },
+   {
+    "id": 2,
+    "date": "2026-12-21",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   },
+   {
+    "id": 5,
+    "date": "2026-12-23",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   },
+   {
+    "id": 3,
+    "date": "2026-12-28",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   },
+   {
+    "id": 6,
+    "date": "2026-12-30",
+    "start": "18:00",
+    "end": "20:00",
+    "status": "PROGRAMADA",
+    "note": null,
+    "attendance_taken": false
+   }
+  ]
+ }
+}

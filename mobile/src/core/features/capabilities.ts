@@ -83,8 +83,8 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
   dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'] },
   reports: { id: 'reports', title: 'Reportes', description: 'Ventas, productos y personal.', icon: 'bar-chart-outline', stage: 'Etapa 7', module: 'reports', anyPermission: ['reports.read'] },
   users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'] },
-  workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'] },
-  agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'] },
+  workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'], route: '/workshops' },
+  agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'], route: '/agenda' },
   radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', anyPermission: ['radio.panel'], clientModule: 'radio', route: '/radio' },
   contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts', route: '/contacts' },
 };
