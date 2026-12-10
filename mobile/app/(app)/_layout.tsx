@@ -58,6 +58,7 @@ export default function AppLayout() {
       <Stack.Screen name="orders/index" options={{ title: 'Pedidos' }} />
       <Stack.Screen name="orders/new" options={{ title: 'Nuevo pedido' }} />
       <Stack.Screen name="orders/[id]" options={{ title: 'Pedido' }} />
+      <Stack.Screen name="kitchen/index" options={{ title: 'Cocina' }} />
     </Stack>
   );
 }

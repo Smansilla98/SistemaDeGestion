@@ -1,0 +1,52 @@
+{
+ "success": true,
+ "data": {
+  "counts": {
+   "ENVIADO": 1,
+   "EN_PREPARACION": 0,
+   "LISTO": 0
+  },
+  "orders": [
+   {
+    "id": 1,
+    "number": "ORD-2026-0001",
+    "status": "ENVIADO",
+    "sent_at": "2026-12-10T10:31:25-03:00",
+    "table": "Barra 1",
+    "place": "Barra 1",
+    "sector": "Barra",
+    "waiter": "Administrador",
+    "observations": null,
+    "items_count": 3,
+    "items": [
+     {
+      "id": 1,
+      "name": "Ensalada César",
+      "quantity": 2,
+      "status": "EN_PREPARACION",
+      "observations": "sin sal",
+      "modifiers": []
+     },
+     {
+      "id": 2,
+      "name": "Agua Mineral",
+      "quantity": 1,
+      "status": "EN_PREPARACION",
+      "observations": null,
+      "modifiers": []
+     },
+     {
+      "id": 4,
+      "name": "Empanadas (x6)",
+      "quantity": 2,
+      "status": "EN_PREPARACION",
+      "observations": null,
+      "modifiers": []
+     }
+    ],
+    "updated_at": "2026-12-10T10:31:25-03:00"
+   }
+  ],
+  "server_time": "2026-12-10T10:31:25-03:00"
+ }
+}
