@@ -43,6 +43,7 @@ export type FeatureId =
   | 'stock'
   | 'products'
   | 'catalog'
+  | 'admin'
   | 'dashboard'
   | 'reports'
   | 'users'
@@ -82,9 +83,18 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
   stock: { id: 'stock', title: 'Stock', description: 'Existencias, movimientos e insumos.', icon: 'cube-outline', stage: 'Etapa 6', module: 'stock', anyPermission: ['stock.read', 'stock_mozo.create'], route: '/stock' },
   products: { id: 'products', title: 'Productos', description: 'Catálogo, precios y variantes.', icon: 'pricetags-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['products.write'], route: '/products' },
   catalog: { id: 'catalog', title: 'Catálogo', description: 'Categorías, sectores y descuentos.', icon: 'albums-outline', stage: 'Etapa 6', module: 'catalog', anyPermission: ['catalog.write'], route: '/catalog' },
+  admin: {
+    id: 'admin',
+    title: 'Administración',
+    description: 'Clientes, eventos, gastos, cajas y medios de cobro.',
+    icon: 'settings-outline',
+    stage: 'Etapa 8',
+    anyPermission: ['clients.read', 'events.read', 'expenses.read', 'payment-methods.write', 'users.write'],
+    route: '/admin',
+  },
   dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'], route: '/dashboard' },
   reports: { id: 'reports', title: 'Reportes', description: 'Ventas, productos y personal.', icon: 'bar-chart-outline', stage: 'Etapa 7', module: 'reports', anyPermission: ['reports.read'], route: '/reports' },
-  users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'] },
+  users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'], route: '/users' },
   workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'], route: '/workshops' },
   agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'], route: '/agenda' },
   radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', anyPermission: ['radio.panel'], clientModule: 'radio', route: '/radio' },

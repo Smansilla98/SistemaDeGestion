@@ -88,6 +88,16 @@ export default function AppLayout() {
       <Stack.Screen name="dashboard" options={{ title: 'Resumen' }} />
       <Stack.Screen name="reports" options={{ title: 'Reportes' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notificaciones' }} />
+      <Stack.Screen name="admin/index" options={{ title: 'Administración' }} />
+      <Stack.Screen name="admin/clients" options={{ title: 'Clientes' }} />
+      <Stack.Screen name="admin/events" options={{ title: 'Eventos' }} />
+      <Stack.Screen name="admin/recurring" options={{ title: 'Actividades recurrentes' }} />
+      <Stack.Screen name="admin/expenses" options={{ title: 'Gastos fijos' }} />
+      <Stack.Screen name="admin/registers" options={{ title: 'Cajas' }} />
+      <Stack.Screen name="admin/payment-methods" options={{ title: 'Medios de cobro' }} />
+      <Stack.Screen name="users/index" options={{ title: 'Usuarios' }} />
+      <Stack.Screen name="users/[id]" options={{ title: 'Usuario' }} />
+      <Stack.Screen name="users/permissions" options={{ title: 'Permisos' }} />
       <Stack.Screen name="contacts/index" options={{ title: 'Contactos' }} />
       <Stack.Screen name="contacts/[id]" options={{ title: 'Contacto' }} />
       <Stack.Screen name="forms/index" options={{ title: 'Formularios' }} />
