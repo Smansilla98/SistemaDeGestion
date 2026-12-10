@@ -58,3 +58,16 @@ it('un mozo no puede tocar precios ni duplicar', function () {
     conToken($this, 'PUT', 'products/bulk-pricing', ['items' => [['id' => $this->birra->id, 'price' => 1]]], $this->mozo)->assertForbidden();
     conToken($this, 'POST', "products/{$this->birra->id}/duplicate", [], $this->mozo)->assertForbidden();
 });
+
+it('el detalle trae los extras activos aparte de las variantes', function () {
+    conToken($this, 'POST', "products/{$this->birra->id}/variants", ['name' => 'Pinta', 'kind' => 'VARIANT', 'price' => 4000])->assertCreated();
+    conToken($this, 'POST', "products/{$this->birra->id}/variants", ['name' => 'Con limón', 'kind' => 'EXTRA', 'price' => 300])->assertCreated();
+    ProductModifier::create(['product_id' => $this->birra->id, 'name' => 'Viejo', 'kind' => 'EXTRA', 'price_modifier' => 100, 'is_active' => false]);
+
+    conToken($this, 'GET', "products/{$this->birra->id}")->assertOk()
+        ->assertJsonCount(1, 'data.variants')
+        ->assertJsonPath('data.variants.0.name', 'Pinta')
+        ->assertJsonCount(1, 'data.extras')
+        ->assertJsonPath('data.extras.0.name', 'Con limón')
+        ->assertJsonPath('data.extras.0.price', 300);
+});

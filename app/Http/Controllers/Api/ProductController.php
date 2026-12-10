@@ -57,6 +57,17 @@ final class ProductController extends ApiController
             $this->authorize('view', $product);
         }
 
+        // Aditivo: los extras activos (se suman al precio) para administrarlos desde la app.
+        // `variants` sigue trayendo sólo variantes, como espera la app vieja.
+        $row['extras'] = \App\Models\ProductModifier::query()
+            ->where('product_id', $id)
+            ->where('kind', \App\Models\ProductModifier::KIND_EXTRA)
+            ->where('is_active', true)
+            ->orderBy('sort_order')->orderBy('name')
+            ->get(['id', 'name', 'price_modifier'])
+            ->map(fn ($m) => ['id' => (int) $m->id, 'name' => (string) $m->name, 'price' => (float) $m->price_modifier])
+            ->values()->all();
+
         return ApiResponse::success($row);
     }
 
