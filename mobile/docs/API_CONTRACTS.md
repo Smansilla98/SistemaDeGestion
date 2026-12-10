@@ -2,6 +2,7 @@
 
 > Fuente: `app/Core/ApiRouter.php` (tabla de rutas), controladores en `app/Http/Controllers/Api/`, FormRequests en `app/Requests/Api/`, servicios. Rama `main` @ `25083281`.
 > **Capturado** = JSON real obtenido ejecutando la API (datos de prueba). **Derivado** = leído del código, no ejecutado.
+> **Conurbania @ `04b29a92`**: esta rama tiene 166 definiciones / 117 URIs (`app/Core/ApiRouter.php`). Las diferencias con `main` están marcadas en cada sección y las rutas propias en §11.
 > Ordenado por prioridad: Auth/sucursal → Mesas → Pedidos → Cocina → Caja → Productos/Stock → Reportes/Usuarios/Admin → Comunidad.
 
 ## 0. Convenciones transversales
@@ -14,9 +15,10 @@
 | `Authorization: Bearer <access_token>` | Todas salvo `auth/login|register|refresh|logout`, `/`, `/health`. |
 | `Accept: application/json` | Siempre (garantiza respuestas JSON del handler de errores). |
 | `Content-Type: application/json` | Bodies JSON. `multipart/form-data` solo en `payment-method-configurations/{id}/qr-image`. |
+| `Idempotency-Key` | **Conurbania @ `04b29a92`**: opcional en rutas con middleware `idempotent` (§11). Máx. 64 caracteres; usar ULID. |
 | `X-Device-Name` | Opcional en login/refresh/select-branch: se guarda en el refresh token (`JwtAuthService.php:348`). |
 
-**Middlewares de cada ruta** (`ApiRouter.php:38`): `jwt.auth` → `module.license` → `throttle:jwt-api` → `permission:<clave>`. Usuarios: `jwt.auth`, `throttle:jwt-api`, `role:ADMIN,GERENTE,SUPERADMIN`, `permission:` (`ApiRouter.php:173`). Todas además pasan por el grupo `api` con `throttle:api` (60/min por IP, ver AUDIT L1).
+**Middlewares de cada ruta** (`ApiRouter.php:38`; **Conurbania @ `04b29a92`**: `ApiRouter.php:45`): `jwt.auth` → `module.license` → `throttle:jwt-api` → `permission:<clave>` (→ `idempotent` en las rutas de dinero). **Conurbania @ `04b29a92`**: `permission:` se resuelve con `App\Core\Access\Capabilities::allows` (`EnsurePermission.php:26`), no con `config/rbac.php` (eliminado). Usuarios: `jwt.auth`, `throttle:jwt-api`, `role:ADMIN,GERENTE,SUPERADMIN`, `permission:` (`ApiRouter.php:173`). Todas además pasan por el grupo `api` con `throttle:api` (60/min por IP, ver AUDIT L1).
 
 **Sobre de éxito** (`app/Core/ApiResponse.php:18-29`)
 ```json
@@ -43,11 +45,16 @@
 | 403 | `FORBIDDEN` | Policy: "No tienes permiso para realizar esta acción" (`Handler.php:211`) | ✓ |
 | 403 | `NO_RESTAURANT` | Usuario sin `restaurant_id` | Derivado |
 | 404 | `NOT_FOUND` | Recurso de otro local o inexistente / ruta inexistente | ✓ "Mesa no encontrada" |
+| 409 | `IDEMPOTENCY_IN_PROGRESS` | **Conurbania @ `04b29a92`**: misma `Idempotency-Key` todavía procesándose: "La operación ya se está procesando. Reintentá en unos segundos." (`IdempotentRequest.php:53-57`). Reintentar con la **misma** clave. | Derivado |
+| 409 | `STALE_ORDER` | **Conurbania @ `04b29a92`**: `lock_version` desactualizado en `PUT orders/{id}` (`OrderController.php:100-101`) | Derivado |
+| 422 | `IDEMPOTENCY_KEY_INVALID` | **Conurbania @ `04b29a92`**: clave > 64 (`IdempotentRequest.php:34-36`) | Derivado |
 | 409 | `DATABASE_ERROR` | Duplicado 1062 no manejado (`Handler.php:176-197`) | Derivado |
 | 422 | `VALIDATION_ERROR` | `ValidationException`; `errors` por campo, **mensajes en inglés** (locale `en`) | ✓ |
 | 422 | `<OPERACION>_ERROR` | Error de negocio capturado en el controlador; `message` es el texto a mostrar | ✓ |
 | 429 | `HTTP_ERROR` | Throttle; `"Too Many Attempts."`, **sin `Retry-After`** | ✓ |
 | 500 | `SERVER_ERROR` / `DATABASE_ERROR` | Genérico (`Handler.php:147-157`); `DATABASE_ERROR` incluye `ref` = header `X-Request-Id` | Derivado |
+
+**Replay idempotente** (**Conurbania @ `04b29a92`**): la respuesta exitosa guardada se devuelve igual, con header `Idempotent-Replayed: true` (`IdempotentRequest.php:46-51`). Solo se guardan respuestas 2xx: tras un 4xx/5xx la clave queda libre.
 
 **Tipos y formatos** (ver AUDIT L13): dinero como string decimal `"14000.00"` + entero `*_cents` en modelos; float en resúmenes. Fechas: modelos → UTC `2026-12-10T12:23:26.000000Z`; resúmenes → `2026-12-10T09:23:27-03:00`; `GET orders`/`GET products` → `2026-12-10 09:23:26` (hora Argentina sin zona). Booleanos `0/1` en `GET products`.
 
@@ -215,6 +222,8 @@ Controladores `OrderController` (CRUD) y `OrderOpsController` (operaciones). Lic
 - No acepta extras (`modifiers`). No imprime comanda.
 
 ### 3.4 `PUT/PATCH /orders/{id}` — `orders.write` + `OrderPolicy::update` — **restringir en la app a `observations` y `customer_name`**
+
+> **Conurbania @ `04b29a92`**: acepta además `lock_version` (int ≥ 0, `UpdateOrderRequest.php:35`). Si viene, la escritura solo aplica si nadie cambió el pedido desde esa versión (`OrderRestService.php:126-128`); si no, `409 STALE_ORDER` (`OrderController.php:100-101`). La app de esta rama ya lo manda (`mobile/app/order/[id].tsx:443`). El resto (status/totales sin reglas) sigue igual.
 - Request (`UpdateOrderRequest.php:83-93`): `status` (cualquiera), `observations`, `customer_name`, `subtotal`, `discount`, `total`. Guarda sin reglas (AUDIT L4).
 - Response: Order + table + user + items.product. `404 NOT_FOUND`. Pedido CERRADO/CANCELADO → 403 (capturado).
 
@@ -317,6 +326,8 @@ Controlador `CashOpsController` + `TableOpsController@pay`. Licencia `cash` (sal
 - Errores: `422 NO_OPEN_SESSION`, `422 CASH_MOVEMENT_ERROR`. Borrar: `403 FORBIDDEN` según `can_delete`, `"Movimiento eliminado"`.
 
 ### 5.6 `POST /tables/{id}/pay` — `cash.write` + `TablePolicy::update`
+
+> **Conurbania @ `04b29a92`**: la ruta es `permission:tables.pay` + `idempotent` (`ApiRouter.php:105`); `tables.pay` = `TablePolicy::UPDATE_ROLES` (SUPERADMIN, ADMIN, GERENTE, ENCARGADO, MOZO, CAJERO, SUPERVISOR; `Capabilities.php:54`, `TablePolicy.php:17`), así que **MOZO puede cobrar**. `payments.*.payment_method` se valida con `Rule::in(PaymentMethodConfiguration::types())` = `EFECTIVO|DEBITO|CREDITO|TRANSFERENCIA|QR|MERCADOPAGO` (`TableOpsController.php:596-601`); un valor fuera de la lista da `422 VALIDATION_ERROR` (no error de base) y **`MIXTO` ya no se acepta**. Mandar `Idempotency-Key`; un reintento con la misma clave tras éxito devuelve la misma respuesta con `Idempotent-Replayed: true` en vez de "No hay pedidos activos". Mesa y pedidos con `lockForUpdate` (`TableService.php:223, 237`). Siguen descartándose `operation_number`/`notes` y el pago se guarda por el monto entregado. Para cobrar en partes, usar `orders/{id}/payments` (§11.2).
 - Request (`TableOpsController.php:516-521`):
 ```json
 { "payments": [ { "payment_method": "EFECTIVO", "amount": 10000 }, { "payment_method": "DEBITO", "amount": 6500 } ],
@@ -326,6 +337,8 @@ Controlador `CashOpsController` + `TableOpsController@pay`. Licencia `cash` (sal
 - Response 200 `"Mesa cobrada"` (capturado): `{ "success": true, "message": "Mesa cerrada y pago procesado exitosamente. Cambio: $500.00", "session_id": 1, "change": 500 }` (nota: `data.success` duplicado dentro de `data`).
 - Errores (capturados, todos `422 PAY_ERROR`): "No hay una caja abierta. Abrí una sesión de caja antes de cobrar la mesa."; "El total pagado ($1) es menor al total a pagar ($16500). Faltan $16,499.00"; "No hay pedidos activos para cerrar" (reintento tras cobro exitoso). `403 FORBIDDEN` para MOZO (capturado).
 - Sin idempotencia ni lock (AUDIT L5, L9).
+
+> **Conurbania @ `04b29a92`**: `POST /cash/movements` acepta además `payment_method` (opcional, mismos tipos que el cobro; `CashOpsController.php:391-398`); sin él, el movimiento cuenta como EFECTIVO en el esperado (`CashRegisterService.php:100-104`). `expected_amount` = esperado **solo de efectivo** (`CashOpsController.php:228`, `CashRegisterService::calculateExpectedAmount`).
 
 ### 5.7 `POST /cash/session/close` — `cash.write`
 - Request: `{ final_amount: number ≥0 req, notes?: ≤500, session_id?: int }`.
@@ -424,3 +437,52 @@ Controlador `CashOpsController` + `TableOpsController@pay`. Licencia `cash` (sal
 - Documenta `v1/*` (Sanctum) como vigentes.
 - No documenta el throttle global por IP ni el formato real de 429.
 - Propuesta: regenerar el OpenAPI desde `ApiRouter` + este documento y validarlo en CI con tests de contrato (IMPLEMENTATION_PLAN, B12).
+
+---
+
+## 11. Rutas propias de Conurbania (`origin/Conurbania` @ `04b29a92`)
+
+Todas con `jwt.auth`, `module.license`, `throttle:jwt-api` (`ApiRouter.php:45`). Respuestas **derivadas del código** (no capturadas). Ver CLIENTS §2.
+
+### 11.1 Venta rápida (sin mesa)
+- `GET /quick-orders` — `orders.read` (`ApiRouter.php:76`). Response: `{ caja_abierta: {id} | null, pedidos: [ { id, number, customer_name, status, total (float), items_count, created_at (ISO -03:00) } ] }` — pedidos sin mesa ni sub-sector, no cerrados (`QuickSaleOpsController.php:22-56`).
+- `POST /quick-orders` — `orders.write` + `cash.write` + `idempotent` (`ApiRouter.php:77`). Request (`QuickSaleOpsController.php:65-78`): `{ cash_register_session_id?, customer_name (req, 2..255), items: [ { product_id, variant_id?, quantity 1..999, observations? ≤500 } ] (min 1), payments: [ { payment_method ∈ EFECTIVO|DEBITO|CREDITO|TRANSFERENCIA|QR|MIXTO|MERCADOPAGO, amount ≥0.01, operation_number? ≤255, notes? ≤500 } ] (min 1) }`. Response 201 `"Venta rápida registrada."`: `{ order_id, number, total, total_paid, change }` (`QuickSaleOpsController.php:101-107`). Errores: `422 NO_OPEN_CASH`, `422 QUICK_SALE_ERROR`, `422 STOCK_INSUFICIENTE` (`QuickSaleOpsController.php:90-98`). Nota: acá sí se aceptan `MIXTO` y `operation_number`.
+
+### 11.2 Pago parcial de un pedido
+- `POST /orders/{id}/payments` — `cash.write` + `idempotent` (`ApiRouter.php:78`). Request (`OrderOpsController.php:257-261`): `{ payment_method ∈ types() (incl. MERCADOPAGO), amount ≥0.01, reference? ≤255 }`. En transacción con `lockForUpdate` del pedido y de la sesión de caja; rechaza montos mayores al pendiente; cuando lo pagado ≥ total, pasa el pedido a CERRADO (`OrderOpsController.php:264-301`). **No libera la mesa ni cierra la sesión de mesa** (A verificar flujo de mesa con pagos parciales; usar `tables/{id}/pay` para cerrar mesa). Response 200 `"Pago registrado"`: `{ order_id, status, total, paid }`. Errores `404 NOT_FOUND`, `422 PAY_ERROR` ("El pedido ya está cerrado o cancelado.", "Abrí la caja antes de cobrar.", "El monto excede el pendiente del pedido ($X).").
+
+### 11.3 Impresión (`PrintBridge`, tabla `print_jobs`)
+| Ruta | Permiso | Response |
+|---|---|---|
+| `POST /orders/{id}/print/kitchen` (`ApiRouter.php:67`) | `orders.read` | 202 `{ job_id }` "Comanda enviada a imprimir" (`PrintOpsController.php:21-31`) |
+| `POST /orders/{orderId}/items/{itemId}/print/ticket` (68) | `orders.read` | 202 `{ job_id }` "Ticket enviado a imprimir" (`PrintOpsController.php:34-48`) |
+| `POST /tables/{id}/print/cuenta` (69) | `tables.read` | 202 `{ job_id }` "Cuenta enviada a imprimir" (`PrintOpsController.php:51-61`) |
+Errores `404 NOT_FOUND`. 202 = encolado, no impreso (A verificar si hay endpoint de estado del job: no existe en `ApiRouter`).
+
+### 11.4 Mesa: cuenta y cierre
+- `GET /tables/{id}/cuenta` — `tables.read` + `TablePolicy::view` (`ApiRouter.php:104`, `TableOpsController.php:547-580`): `{ table: {id, number, sector}, items: [ {product_id, product_name, quantity, unit_price, subtotal} ], subtotal, discount, total, payments: [ {payment_method, amount} ] }` (floats). Reemplaza al `receipt` pesado de `GET tables/{id}` para la pantalla de cobro.
+- `GET /tables/{id}/cierre` — idem (`ApiRouter.php:103`, `TableOpsController.php:513-544`): `{ table: {id, number}, orders: [ {id, number, total, items_count, closed_at} ] (últimos 10 CERRADO), total }`.
+
+### 11.5 Productos y stock
+| Ruta | Permiso | Línea |
+|---|---|---|
+| `GET /products/bulk-pricing`, `PUT /products/bulk-pricing` | `products.read` / `products.write` | 49-50 |
+| `POST /products/{id}/duplicate` | `products.write` | 54 |
+| `POST /products/{id}/variants`, `DELETE /products/{id}/variants/{modifier}` | `products.write` | 55-56 |
+| `POST /products/{id}/ingredients`, `DELETE /products/{id}/ingredients/{ingredient}` | `products.write` | 57-58 |
+| `GET /stock/conteo` → `{ rows: [...] }`; `POST /stock/conteo` `{ contados?: {product_id: int 0..1e8}, nota? ≤255 }` → `{ ajustados }` | `stock.write` (+ `idempotent` en POST) | 154-155 (`StockOpsController.php:141-170`) |
+| `GET /reports/orders/export` | `reports.read` | 166 |
+Request/response de `ProductExtrasOpsController`: **A verificar** (no relevado en detalle).
+
+### 11.6 Contactos y formularios (licencia `contacts`, api `['contacts','forms']`)
+- `GET/POST /contacts`, `GET/PUT/PATCH/DELETE /contacts/{id}` — `contacts.read/write/update/delete` (`ApiRouter.php:98-102`). Store: `name` req ≤255, `kind` ∈ `Contact::KINDS`, `alias`, `email`, `phone` ≤40, `document` ≤30, `birth_date`, `notes` ≤5000 (`ContactOpsController.php:101-108`).
+- `GET /forms` (filtro `estado`), `GET /forms/{id}`, `POST /forms` (`name`, `target` ∈ `FormSource::TARGETS`, `sheet_url` URL de planilla), `POST /forms/{id}/sync` (throttle 20/min), `DELETE /forms/{id}` — `contacts.*` (`ApiRouter.php:193-197`, `FormsOpsController.php:43, 67-69`).
+
+### 11.7 Radio (panel del operador)
+Permiso `radio.panel` (`Capabilities.php:95`, vía `PermissionService`). **Sin chequeo de licencia en API** (módulo `radio` con `api: []`, CLIENTS §2.2).
+- `GET /radio/mi-agenda` (`ApiRouter.php:172`, `RadioOpsController.php:19-32`): `{ operador: {id, name} | null, emisiones: [...], disponibilidad: [...], programas: [...] }` (forma interna de `RadioPanelService`: **A verificar** campos).
+- `GET /radio/avisos` (173): lista de `RadioPanelService::avisos($user)` (A verificar campos).
+- `POST /radio/avisos/{id}/leer` (174): `data: null`, `"Aviso leído."`; `404` "Aviso no encontrado" si no es del usuario (`RadioOpsController.php:39-48`).
+
+### 11.8 Talleres (extensiones)
+`GET /workshops/{id}/contacts` (`workshops.write`, 180); `GET/POST /workshops/{id}/enrollments`, `PUT/PATCH/DELETE …/{enrollment}`, `POST …/{enrollment}/cancel` (`workshops.read/write`, 181-185); `POST /workshops/{id}/sessions/generate`, `PUT/PATCH /workshops/{id}/sessions/{session}` (`workshops.write`, 186-187); `GET/POST /workshops/{id}/evaluations`, `PUT/PATCH/DELETE …/{evaluation}` (`workshops.read` / `workshops.attendance`, 188-191). Payloads: **A verificar** en `WorkshopOpsController`.

@@ -19,6 +19,8 @@ Constantes en `app/Models/User.php:21-51`; etiquetas en `User::roleLabels()` (`U
 | `ENCARGADO` | Encargado | Local | idem |
 | `COORDINADOR`, `PROFESOR`, `ALUMNO`, `EMPRENDEDOR`, `ARTISTA`, `MARKETING`, `INVENTARIO` | Comunidad | Por membresía (`organization_memberships`) | Organización de la membresía |
 
+> **Conurbania @ `04b29a92`**: se suman `OPERADOR_RADIO` ("Operador de radio") y `JEFE_OPERADORES` ("Jefe de operadores") (`app/Models/User.php:54-60, 188-189`), roles de comunidad (`User.php:297`). Permisos por defecto en `config/permissions.php:163-173`: OPERADOR_RADIO → `radio.view/create/update/delete`, `radio.panel`, `agenda.view`; JEFE_OPERADORES → lo mismo + `radio.horas`, `radio.pagos`, `radio.cuentas` (módulo `radio`, `config/permissions.php:31`). En la API solo les sirve `radio.panel` (`GET radio/mi-agenda`, `GET radio/avisos`, `POST radio/avisos/{id}/leer`) y `agenda.read`; no operan salón ni caja.
+
 Rol efectivo por request: si la sucursal elegida no es la "home" y el usuario no es SUPERADMIN, el rol es el de la membresía activa en esa organización (`User::useRestaurant`, `User.php:110-126`; `getRoleAttribute`, `User.php:131-134`). El JWT trae un claim `role`, pero **el middleware no lo usa**: relee el usuario de la base en cada request (`app/Http/Middleware/AuthenticateJwt.php:39-45`), así que cambios de rol o desactivación aplican en el request siguiente (usuario inactivo → `401 USER_INVALID`).
 
 ## 2. Permisos: tres capas que hay que satisfacer a la vez
@@ -30,6 +32,13 @@ Un request JWT pasa, en orden:
 3. **Policy / chequeo ad hoc** dentro del controlador (`Gate::authorize`, listas de roles hardcodeadas). Error: `403 FORBIDDEN` "No tienes permiso para realizar esta acción" (`app/Exceptions/Handler.php:208-212`).
 
 La web, en cambio, usa `PermissionService::allowed` (override por usuario → ADMIN/SUPERADMIN todo → `role_permissions` en BD → `config/permissions.php` `role_defaults`; `app/Services/PermissionService.php:14-48`) más middlewares `role:` en las rutas. **Los cambios hechos en la matriz de permisos (web o `POST /api/permissions/*`) no impactan la API.**
+
+> **Conurbania @ `04b29a92`**: la capa 2 cambia. `config/rbac.php` y `RbacChecker` no existen; `EnsurePermission` llama a `App\Core\Access\Capabilities::allows` (`app/Http/Middleware/EnsurePermission.php:26`). Reglas en `app/Core/Access/Capabilities.php:41-99`:
+> - Claves operativas por lista de roles alineada con las Policies: `orders.write` = SUPERADMIN/ADMIN/ENCARGADO/MOZO (línea 49, igual que `OrderPolicy::create`: GERENTE y CAJERO ya no reciben un permiso que después se rechaza); `tables.read/write/pay` = `TablePolicy::VIEW_ROLES/UPDATE_ROLES` (líneas 51-54); `cash.read/write` y `payment-methods.read` = SUPERADMIN/ADMIN/GERENTE/ENCARGADO/CAJERO/MOZO (`CAJA`, líneas 29, 59-63); `kitchen.*` = SUPERADMIN/ADMIN/COCINA; `catalog.*` solo SUPERADMIN/ADMIN; `reports.read` incluye CAJERO.
+> - Claves de comunidad por `PermissionService::allowed` (líneas 82-98): `contacts.*`, `clients.*`, `events.*`, `expenses.*`, `agenda.read`, `radio.view`, `radio.panel`, `workshops.*`. Para estas, **la matriz web sí impacta la API**.
+> - SUPERADMIN pasa toda regla por roles (líneas 127-129). Clave desconocida = denegado.
+> - `auth/me.permissions` = `Capabilities::keysFor($user)` (`app/Services/JwtAuthService.php:229`): en esta rama es una base confiable para mostrar u ocultar acciones (las Policies de 2.2 siguen aplicándose, pero ya no contradicen el permiso en pedidos y mesas).
+> - La tabla 2.1 de abajo describe `main`; no aplica a esta rama.
 
 ### 2.1 Permisos API por rol (`config/rbac.php:45-160`)
 
@@ -90,6 +99,8 @@ Comunidad (`rbac.php:153-159`): COORDINADOR `agenda.read, workshops.read, worksh
 **Regla para la app**: no derivar acciones permitidas solo de `auth/me.permissions`. Mientras no exista el endpoint de capacidades (propuesta B2), usar la matriz efectiva de esta sección (intersección de 2.1 y 2.2) codificada en un único módulo `capabilities.ts`, y tratar cualquier 403 como verdad del servidor.
 
 ### 2.3 Matriz efectiva rol × acción operativa (API `main`)
+
+> **Conurbania @ `04b29a92`**: diferencias principales con la matriz de abajo: GERENTE y CAJERO no tienen `orders.write` (antes lo tenían y la policy los rechazaba: el resultado efectivo no cambia); **MOZO, CAJERO y SUPERVISOR pueden cobrar mesa** (`tables.pay`); MOZO tiene `cash.write` (abrir/cerrar caja, movimientos, `orders/{id}/payments`, `quick-orders`); `stock.write` es solo SUPERADMIN/ADMIN/GERENTE/ENCARGADO (`Capabilities.php:33, 67-68`).
 
 | Acción | SUPERADMIN | ADMIN | GERENTE | CAJERO | MOZO | COCINA | SUPERVISOR | ENCARGADO |
 |---|---|---|---|---|---|---|---|---|
@@ -206,6 +217,14 @@ Reglas:
 - Tiempos: `sent_at` (o `created_at`) para calcular demora; `server_time` en la respuesta para corregir reloj del dispositivo.
 
 ## 6. Caja
+
+> **Conurbania @ `04b29a92`**: cambios respecto de lo que sigue:
+> - **Medios**: `PaymentMethodConfiguration::types()` = EFECTIVO, DEBITO, CREDITO, TRANSFERENCIA, QR, MERCADOPAGO (`app/Models/PaymentMethodConfiguration.php:57-66`); migración `2026_12_03_000003_add_mercadopago_to_payment_method_enums.php:16` agrega MERCADOPAGO a los enum. `tables/{id}/pay` y `orders/{id}/payments` validan contra esa lista (MIXTO rechazado); `quick-orders` acepta además MIXTO.
+> - **Cobro de mesa**: `lockForUpdate` de mesa y pedidos (`TableService.php:223, 237`) + idempotencia por header. El resto del algoritmo es igual (`TableService.php:232-380`), incluido el `Payment` por monto entregado y la imputación a la última caja abierta.
+> - **Pago parcial**: `POST orders/{id}/payments` registra un pago ≤ pendiente y cierra el pedido al completarse (`OrderOpsController.php:264-301`). Existe además venta rápida sin mesa (`quick-orders`, `QuickSaleOpsController.php:58-107`).
+> - **Esperado por medio**: `CashRegisterService::esperadosPorMedio` (`CashRegisterService.php:84-110`) = cobros por medio ± movimientos de ese medio; EFECTIVO suma el fondo inicial. `expected_amount` = solo el de EFECTIVO. Los movimientos aceptan `payment_method` (sin medio = EFECTIVO).
+> - **Arqueo por medio**: `closeSession` acepta `counts` (medio → contado) y `reasons`, exige motivo si un medio no cuadra y guarda filas en `cash_session_counts` (`CashRegisterService.php:45-75, 119-155`). **La API no lo expone**: `POST cash/session/close` solo valida `final_amount`, `notes`, `session_id` (`CashOpsController.php:247-251`), así que desde la app el cierre es solo por efectivo.
+> - El vuelto sigue inflando el esperado de efectivo (A verificar con el negocio, propuesta B5).
 
 - Ejemplo real (capturado): apertura con 5000, egreso 300, cobro de mesa 10000 + 7000 en efectivo con total 16500 → `change: 500`, `sales_total: 17000`, `expected_amount: 21700` (= 5000 + 17000 − 300; el vuelto no se descuenta del esperado: **A verificar** con el negocio si el efectivo esperado debería restar el vuelto entregado), cierre con 20000 → `difference: -1700`.
 - **Abrir**: por caja (`cash_register_id`), rechaza si esa caja ya tiene sesión ABIERTA (`CashRegisterService.php:18-24`, `422 OPEN_CASH_ERROR` "Ya existe una sesión de caja abierta", capturado). Sin lock ni índice único: dos aperturas simultáneas podrían crear dos sesiones (A verificar índice en BD). Puede haber varias cajas abiertas en el local a la vez.

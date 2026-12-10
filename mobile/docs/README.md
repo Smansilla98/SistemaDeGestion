@@ -1,7 +1,9 @@
+> **Variante de esta rama: Conurbania** (`Conurbania` @ `04b29a92` + estos docs). Los documentos se escribieron sobre `main` @ `25083281`; las diferencias de esta rama están marcadas con «**Conurbania @ `04b29a92`**» y detalladas en [CLIENTS.md §2](CLIENTS.md).
+
 # Documentación de la app móvil — índice
 
 Etapa 1 (auditoría) de la reconstrucción de la app móvil de SistemaDeGestion (rama `main`, producto base).
-Fecha de la auditoría: 2026-12-10. Base auditada: `main` @ `25083281`.
+Fecha de la auditoría: 2026-12-10. Base auditada: `main` @ `25083281`; ajustes verificados contra `Conurbania` @ `04b29a92`.
 
 | Documento | Qué tiene | Para quién |
 |-----------|-----------|------------|
