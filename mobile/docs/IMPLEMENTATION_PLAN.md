@@ -47,6 +47,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: unit de schemas con fixtures capturadas (login, me, refresh, errores), refresh single-flight (N requests concurrentes → 1 refresh), normalizadores; RNTL de login y selector de sucursal.
 - **Riesgos**: bundle ids/proyectos EAS mal configurados publicando sobre otra app (mitigación: el build falla sin variante); SecureStore en Android con datos grandes (guardar solo tokens).
 - **Estimación**: 6-8 días.
+- **Estado (2026-12-10, Conurbania)**: implementada en `conurbania-mobile-v2`. Verificado: `tsc`, eslint, Jest (15 suites / 141 tests), `scripts/check-variants.js` (3 variantes + casos negativos), `expo export` android de `conurbania`, y el cliente real contra el backend local (login, select-branch, 403 ajena, refresh single-flight, ETag/304, devices, logout, refresh revocado). Pendiente del criterio: builds `preview` en dispositivo para las 3 variantes (requiere EAS) y prueba manual iOS/Android.
+- **Ajustes por el backend aplicado (cd2010b4)**: la app manda siempre `X-Api-Format: 2`; el 429 `TOO_MANY_REQUESTS` usa el mensaje del backend y `Retry-After` (el reintento de TanStack Query lo respeta); el cliente soporta GET condicional (`conditional: true` → `If-None-Match`, 304 = mismos datos) para el polling de etapas 3-5; los ETag se olvidan al cambiar de sucursal o cerrar sesión; Radio se habilita sólo por permiso `radio.panel` (sin licencia), igual que la API; `auth/register` no se usa.
 
 ## Etapa 3 — Mesas (salón) y pedidos de mesa
 
