@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 final class AdminExtrasOpsController extends ApiController
 {
@@ -437,7 +438,8 @@ final class AdminExtrasOpsController extends ApiController
             'name' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'type' => 'required|in:GASTO,INGRESO',
-            'category' => 'required|string|max:100',
+            // La columna es ENUM: validar evita un 500 con categorías libres (p. ej. 'GENERAL').
+            'category' => ['required', Rule::in($this->fixedExpenseCategories())],
             'amount' => 'required|numeric|min:0',
             'frequency' => 'required|in:MENSUAL,QUINCENAL,SEMANAL,DIARIO,ANUAL',
             'due_day' => 'nullable|integer|min:1|max:31',
@@ -479,7 +481,7 @@ final class AdminExtrasOpsController extends ApiController
             'name' => 'sometimes|string|max:255',
             'description' => 'nullable|string|max:2000',
             'type' => 'sometimes|in:GASTO,INGRESO',
-            'category' => 'sometimes|string|max:100',
+            'category' => ['sometimes', Rule::in($this->fixedExpenseCategories())],
             'amount' => 'sometimes|numeric|min:0',
             'frequency' => 'sometimes|in:MENSUAL,QUINCENAL,SEMANAL,DIARIO,ANUAL',
             'due_day' => 'nullable|integer|min:1|max:31',
@@ -490,6 +492,15 @@ final class AdminExtrasOpsController extends ApiController
         $row->update($data);
 
         return ApiResponse::success($row->fresh()->toArray());
+    }
+
+    /** @return list<string> */
+    private function fixedExpenseCategories(): array
+    {
+        return array_values(array_unique(array_merge(
+            array_keys(FixedExpense::categoriesForType(FixedExpense::TYPE_GASTO)),
+            array_keys(FixedExpense::categoriesForType(FixedExpense::TYPE_INGRESO)),
+        )));
     }
 
     public function destroyFixedExpense(Request $request, int $id): JsonResponse
