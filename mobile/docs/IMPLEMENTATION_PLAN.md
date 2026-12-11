@@ -150,11 +150,68 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Estimación adicional**: 8-11 días.
 
 ### 11.3 Patuka
-- **Sincronización**: igual que Conurbania (cherry-pick de commits solo-`mobile/`).
-- **Backend**: API idéntica a main → necesita cherry-pick de cada propuesta B aprobada (B1, B3, B5 como mínimo antes de cobrar con la app).
-- **Etapas**: núcleo según módulos licenciados del local (**A verificar** si Patuka opera salón/caja o solo comunidad). Módulos `design`, `guide`, `special-menus` fuera del alcance mobile hasta que tengan API.
-- **Identidad**: `APP_VARIANT=patuka`, `com.patuka.app`, `EAS_PROJECT_ID_PATUKA` (**A verificar** que el proyecto EAS exista), tema monocromo; eliminar el default a Conurbania de `app.config.ts` y los perfiles `production` que apuntan a `conurbaniabar`.
-- **Estimación adicional**: 1-2 días (marca, assets, QA de variante).
+
+**Estado (2026-12-11, rama `patuka-v2`): implementado.** La app v2 de Conurbania se trajo con copia de código, sin
+merge entre ramas, y se adaptó a Patuka. La versión es la 2.0.0.
+
+- **Sincronización.** `mobile/` sale de la app v2 de `origin/Conurbania`. Las mejoras futuras se traen igual:
+  cherry-pick de commits que solo tocan `mobile/`, o copia de archivos. Las ramas no se mergean entre sí.
+  El registro de marca de esta rama tiene una sola variante (`patuka`). Las otras marcas no existen acá, así que un
+  build no puede caer en la identidad de otro cliente.
+- **Identidad.**
+  - Nombre "Patuka", `com.patuka.app`, slug y scheme `patuka`, owner `smansilla`.
+  - projectId desde `EAS_PROJECT_ID` (también acepta `EAS_PROJECT_ID_PATUKA` de la v1).
+  - API `https://patuka.up.railway.app/api` en producción.
+  - Assets de `assets/patuka/`.
+  - `APP_VARIANT=patuka` obligatorio y sin default.
+- **Perfiles de `eas.json`.**
+  - `patuka-development`.
+  - `patuka-preview`: APK con la API de producción.
+  - `patuka`: AAB con `autoIncrement`.
+  - `development`, `preview` y `production` son alias de los anteriores.
+  - `npm run config:check` falla si algún perfil apunta a otra marca.
+- **Diseño.** Tema monocromo: neutros en gris puro; estados verde #2d6a4f, ámbar #9a5b13 y rojo #b3261e, iguales
+  que la web; info en gris. Tipografía Lato (`@expo-google-fonts/lato`); el peso 600 o más usa la negrita.
+- **Módulos.**
+  - Núcleo completo: mesas, pedidos, cocina, caja con cobro y vuelto, venta rápida, stock, productos, catálogo,
+    resumen, reportes, usuarios y administración.
+  - Comunidad: talleres con inscripciones, clases, asistencia y evaluaciones; agenda; contactos y formularios
+    (módulo `contacts`).
+  - Fuera: **radio** (es de Conurbania).
+  - Siguen solo en la web: `design`, `guide`, `special-menus`, `tareas`, `order_cycle_products` y `talleres_stock`.
+- **Contratos de backend** (`backendFeatures`): `idempotency.header`, `orders.payments`, `orders.quick`,
+  `orders.lockVersion` y `tables.account`.
+  - **Sin `print`**: Patuka no tiene impresión por API (PrintBridge). La app oculta "Imprimir comanda",
+    "Imprimir cuenta" e "Imprimir ticket del ítem".
+- **Diferencias de reglas con Conurbania**, porque los permisos salen de `config/rbac.php` de Patuka:
+  - El conteo de stock pide `stock.reset` (el MOZO tiene `stock.write`).
+  - Los medios de cobro no incluyen Mercado Pago.
+  - CAJERO y COCINA tienen `orders.write`: el CAJERO puede hacer venta rápida y COCINA podría cambiar el estado
+    del pedido. Es el comportamiento que ya tenía Patuka y no se cambió.
+- **Backend portado (aditivo).**
+  - Límite de uso por usuario.
+  - `Idempotency-Key`.
+  - ETag y `X-Api-Format: 2`.
+  - Vuelto solo en efectivo.
+  - Aviso push de pedido LISTO.
+  - Cobro de mesa para MOZO (`tables.pay`).
+  - Venta rápida, pagos parciales, cuenta y cierre de mesa, conteo de stock, arqueo por medio de pago,
+    exportación de pedidos.
+  - Productos: precios masivos, duplicar, variantes e ingredientes.
+  - Talleres extendido y contactos/formularios.
+  - `auth/register` cerrado (B10, `API_REGISTER_ENABLED=false`).
+  - `min_app_version` en `/health`.
+  - Migraciones nuevas: `cash_movements.payment_method`, `cash_session_counts`, `idempotency_keys` y
+    `payments.tendered_amount`.
+- **Verificación.**
+  - Backend: suite Pest completa.
+  - App: tsc, eslint, jest (235 tests), `config:check` y `expo export` de Android.
+  - e2e de API (`scripts/e2e/*.ts`, 9 scripts) contra el backend local.
+- **Pendiente (lo hace el usuario).**
+  - `eas init` y `EAS_PROJECT_ID`.
+  - App Android en Firebase, `GOOGLE_SERVICES_JSON` y clave FCM V1 en EAS.
+  - Variables de Railway: `MOBILE_MIN_APP_VERSION` y `API_REGISTER_ENABLED`.
+  - Ficha de la tienda: `docs/STORE_CHECKLIST.md`.
 
 ## 12. Riesgos transversales
 

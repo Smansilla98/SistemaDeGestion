@@ -122,25 +122,52 @@ php artisan patuka:setup --org=2
 
 ## App (celular)
 
-La app Expo de `mobile/` tiene una variante Patuka (`APP_VARIANT=patuka`): nombre, ícono y colores
-de Patuka, y apunta a `https://patuka.up.railway.app/api`. Los roles del espacio entran con su
-usuario de la web:
+La app Expo de `mobile/` es la **v2 (2.0.0)** de Patuka: nombre "Patuka", paquete `com.patuka.app`, ícono de
+`mobile/assets/patuka/`, tema blanco y negro y tipografía Lato, igual que la web. En producción usa
+`https://patuka.up.railway.app/api`. Cada persona entra con su usuario de la web y ve lo que le permiten su rol y
+los módulos licenciados:
 
-- **Agenda** (todos): clases, eventos, entregas y avisos; alumnos y profes ven lo suyo.
-- **Talleres** (coordinación, profes, gestión): clases de cada taller y **asistencia** con un toque por alumno.
-- **Avisos push**: lo que el sistema avisa en la web (inscripciones, clases suspendidas, faltas seguidas, pedidos del nodo) llega al celular.
+- **Barra y salón** (mozo, caja, cocina, encargado, gerencia):
+  - Mesas y pedidos.
+  - Cocina con aviso push "Pedido listo" al mozo.
+  - Caja: apertura, cobro con vuelto solo en efectivo, arqueo por medio de pago y cierre.
+  - Venta rápida, stock (el conteo pide `stock.reset`) y productos.
+  - Resumen y reportes.
+- **Comunidad** (coordinación, profes, alumnos, marketing):
+  - Agenda.
+  - Talleres: clases, asistencia, inscripciones y evaluaciones.
+  - Contactos y formularios.
+- **Avisos push**: inscripciones, clases suspendidas, faltas seguidas, pedidos del nodo y pedidos listos.
 
-Primera vez (una sola, con tu cuenta de Expo):
+No tiene radio ni impresión: la impresión sigue en la web. Diseño, Guía, Menús especiales, Tareas, Mercado y
+Stock de talleres también se usan solo desde la web.
+
+Sin `APP_VARIANT=patuka` la app no arranca ni compila. Detalle técnico: `mobile/README.md`. Antes de publicar:
+`mobile/docs/STORE_CHECKLIST.md`.
+
+Primera vez (una sola, con la cuenta de Expo `smansilla`):
 
 ```bash
 cd mobile
 APP_VARIANT=patuka npx eas-cli@latest init        # crea el proyecto «patuka» y muestra su ID
-# guardar ese ID como EAS_PROJECT_ID_PATUKA (en .env y en los secrets de EAS)
+# guardar ese ID como EAS_PROJECT_ID (en mobile/.env y como variable de EAS)
 APP_VARIANT=patuka npx eas-cli@latest build --profile patuka-preview --platform android   # APK para probar
-APP_VARIANT=patuka npx eas-cli@latest build --profile patuka                               # tiendas
+APP_VARIANT=patuka npx eas-cli@latest build --profile patuka                               # tiendas (AAB)
 ```
 
-Sin `EAS_PROJECT_ID_PATUKA` la app funciona, pero no registra el celular para recibir push.
+**Push en Android:** necesita Firebase.
+
+1. Crear en Firebase una app Android `com.patuka.app`.
+2. Subir `google-services.json` a EAS como variable de archivo `GOOGLE_SERVICES_JSON`.
+3. Cargar la clave FCM V1 en `eas credentials`.
+
+El paso a paso está en `mobile/README.md` (*Push con Firebase*). Sin `EAS_PROJECT_ID` o sin Firebase la app
+funciona, pero el celular no recibe push.
+
+**Variables del backend para la app** (servicio web en Railway):
+
+- `MOBILE_MIN_APP_VERSION`: vacía hasta publicar la v2. Después, `2.0.0` si hace falta obligar a actualizar.
+- `API_REGISTER_ENABLED=false`: el alta de usuarios sigue siendo solo desde la web.
 
 ## Railway
 
