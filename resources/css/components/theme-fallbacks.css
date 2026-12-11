@@ -25,6 +25,6 @@
   --conurbania-secondary-10: rgba(34, 86, 94, 0.1);
   --conurbania-secondary-30: rgba(34, 86, 94, 0.3);
   --conurbania-accent-10: rgba(201, 74, 45, 0.1);
-  --font-primary: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-secondary: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-primary: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-secondary: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }

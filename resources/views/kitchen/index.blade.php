@@ -7,6 +7,7 @@
     <title>Cocina - {{ config('app.name', 'Conurbania') }}</title>
     @include('partials.favicon')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    @include('partials.brand-fonts')
     <style>
         :root {
             --bg: #0e1416;
@@ -26,7 +27,7 @@
             margin: 0;
             background: var(--bg);
             color: var(--ink);
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: flex;
             flex-direction: column;
             overflow: hidden;

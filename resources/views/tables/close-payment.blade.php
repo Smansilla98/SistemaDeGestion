@@ -578,7 +578,7 @@ document.getElementById('paymentForm').addEventListener('submit', function(e) {
             icon: 'warning',
             title: 'Pago incompleto',
             text: `Falta pagar $${remaining.toFixed(2)}. El total pagado debe ser igual o mayor al total a pagar.`,
-            confirmButtonColor: '#ffc107',
+            confirmButtonColor: '#c9822d',
             confirmButtonText: 'Entendido'
         });
         return;

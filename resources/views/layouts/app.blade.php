@@ -6,10 +6,7 @@
         $restaurant = auth()->check() ? \App\Models\Restaurant::find(auth()->user()->restaurant_id) : null;
         $settings = $restaurant?->settings ?? [];
         $colors = \App\Support\Branding::palette(is_array($settings) ? $settings : null);
-        $fonts = $settings['fonts'] ?? [
-            'primary' => 'Inter',
-            'secondary' => 'Roboto',
-        ];
+        $fonts = \App\Support\Branding::fonts();
         if (! function_exists('hexToRgba')) {
             function hexToRgba($hex, $alpha = 0.1) {
                 $hex = str_replace('#', '', $hex);
@@ -44,18 +41,9 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <meta name="theme-color" content="{{ $colors['primary'] }}">
     @include('partials.favicon')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-    @if($primaryFont !== $secondaryFont)
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family={{ $primaryFont }}:wght@300;400;500;600;700&family={{ $secondaryFont }}:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    @else
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family={{ $primaryFont }}:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    @endif
+    @include('partials.brand-fonts')
     
+    @include('partials.brand-bootstrap-vars')
     @stack('styles')
     {{-- Variables de tema dinámicas (colores/fuentes del restaurante). El resto del CSS vive en resources/css/components/*.css vía Vite. --}}
     <style>
@@ -581,7 +569,7 @@
                     timerProgressBar: true,
                     background: '#fff3cd',
                     color: '#856404',
-                    iconColor: '#ffc107',
+                    iconColor: '#c9822d',
                 });
             @endif
 
@@ -636,7 +624,7 @@
                 },
                 warning: {
                     icon: 'warning',
-                    iconColor: '#ffc107',
+                    iconColor: '#c9822d',
                     background: '#fff3cd',
                     color: '#856404'
                 },

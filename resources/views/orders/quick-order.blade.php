@@ -346,7 +346,7 @@ document.getElementById('newQuickOrderForm')?.addEventListener('submit', async f
             icon: 'warning',
             title: 'Pedido vacío',
             text: 'Debes agregar al menos un producto',
-            confirmButtonColor: '#ffc107'
+            confirmButtonColor: '#c9822d'
         });
         return;
     }

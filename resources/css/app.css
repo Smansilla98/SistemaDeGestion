@@ -15,6 +15,7 @@
 @import 'components/order-ux.css';
 @import 'components/branding.css';
 @import 'components/conurbania-refresh.css';
+@import 'components/brand-palette.css';
 @import 'components/polish.css';
 
 :root {
@@ -23,7 +24,7 @@
 }
 
 body {
-    font-family: var(--font, 'Outfit', sans-serif);
+    font-family: var(--font, 'Lato', sans-serif);
 }
 
 /* Mejoras para tablas */

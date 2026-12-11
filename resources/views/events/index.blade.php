@@ -267,12 +267,12 @@
 
 .calendar-day.today {
     background-color: #e7f3ff;
-    border: 2px solid #0d6efd !important;
+    border: 2px solid var(--conurbania-primary, #1e8081) !important;
     font-weight: 600;
 }
 
 .calendar-day.today .day-number {
-    color: #0d6efd;
+    color: var(--conurbania-primary, #1e8081);
 }
 
 /* Número del día */
@@ -381,17 +381,17 @@
 
 /* Colores de eventos */
 .event-programado {
-    background-color: #0d6efd;
+    background-color: var(--conurbania-primary, #1e8081);
     color: white;
 }
 
 .event-en_curso {
-    background-color: #ffc107;
+    background-color: #c9822d;
     color: #000;
 }
 
 .event-finalizado {
-    background-color: #198754;
+    background-color: var(--conurbania-secondary, #22565e);
     color: white;
 }
 
@@ -508,7 +508,7 @@
 .event-list-item:hover,
 .event-list-item:focus {
     background-color: rgba(13, 110, 253, 0.05);
-    border-left-color: #0d6efd;
+    border-left-color: var(--conurbania-primary, #1e8081);
     transform: translateX(2px);
 }
 
@@ -546,7 +546,7 @@
 .event-list-item:hover .event-arrow,
 .event-list-item:focus .event-arrow {
     transform: translateX(3px);
-    color: #0d6efd;
+    color: var(--conurbania-primary, #1e8081);
 }
 
 /* Mejoras móvil para lista de eventos */

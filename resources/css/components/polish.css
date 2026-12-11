@@ -43,10 +43,9 @@
   background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.7);
 }
 
-/*    Verde y celeste con texto legible (mínimo 4.5:1). */
-.conurbania-app .btn-success{background:#15803d !important;border-color:#15803d !important;color:#fff !important}
-.conurbania-app .btn-success:hover{background:#166534 !important;border-color:#166534 !important}
-.conurbania-app .btn-outline-info{--bs-btn-color:#0b7285;--bs-btn-border-color:#0b7285;--bs-btn-hover-color:#fff;--bs-btn-hover-bg:#0b7285;--bs-btn-hover-border-color:#0b7285;--bs-btn-active-bg:#095c6b;--bs-btn-active-border-color:#095c6b}
+/*    Verde de éxito = secundario de marca (texto blanco legible). El contorneado celeste va en brand-palette.css. */
+.conurbania-app .btn-success{background:var(--conurbania-secondary,#22565e) !important;border-color:var(--conurbania-secondary,#22565e) !important;color:#fff !important}
+.conurbania-app .btn-success:hover{background:var(--conurbania-dark,#262c3b) !important;border-color:var(--conurbania-dark,#262c3b) !important}
 
 /* 5. Subtítulos del encabezado de página: .text-muted (gris oscuro) no se leía sobre el fondo. */
 .conurbania-app .row.mb-4 > .col-12 p.text-muted,
@@ -62,7 +61,7 @@
 /* 8. Botón flotante de impresión: solo ícono para no tapar contenido (el estado va en el título). */
 #print-bridge-toggle{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;opacity:.85}
 #print-bridge-toggle:hover{opacity:1}
-#print-bridge-toggle.btn-success{background:#15803d !important;color:#fff !important;opacity:1}
+#print-bridge-toggle.btn-success{background:var(--conurbania-secondary,#22565e) !important;color:#fff !important;opacity:1}
 #print-bridge-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* 9. Celular. */

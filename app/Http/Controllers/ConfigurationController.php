@@ -30,10 +30,7 @@ class ConfigurationController extends Controller
             'secondary' => '#22565e',
             'accent' => '#c94a2d',
         ];
-        $fonts = $settings['fonts'] ?? [
-            'primary' => 'Inter',
-            'secondary' => 'Roboto',
-        ];
+        $fonts = \App\Support\Branding::fonts();
 
         return view('configuration.index', compact('restaurant', 'logo', 'colors', 'fonts'));
     }
@@ -50,8 +47,6 @@ class ConfigurationController extends Controller
             'primary_color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'secondary_color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'accent_color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
-            'primary_font' => 'nullable|string|max:100',
-            'secondary_font' => 'nullable|string|max:100',
         ]);
 
         $settings = $restaurant->settings ?? [];
@@ -59,9 +54,6 @@ class ConfigurationController extends Controller
         // Inicializar arrays si no existen
         if (! isset($settings['colors'])) {
             $settings['colors'] = [];
-        }
-        if (! isset($settings['fonts'])) {
-            $settings['fonts'] = [];
         }
 
         // Manejar logo
@@ -86,14 +78,8 @@ class ConfigurationController extends Controller
         if ($request->filled('accent_color')) {
             $settings['colors']['accent'] = $validated['accent_color'];
         }
-
-        // Actualizar fuentes
-        if ($request->filled('primary_font')) {
-            $settings['fonts']['primary'] = $validated['primary_font'];
-        }
-        if ($request->filled('secondary_font')) {
-            $settings['fonts']['secondary'] = $validated['secondary_font'];
-        }
+        // La tipografía es fija (Branding::FONT): ya no se guarda por local.
+        unset($settings['fonts']);
 
         $restaurant->settings = $settings;
         $restaurant->save();

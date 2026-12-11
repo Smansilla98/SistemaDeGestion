@@ -20,7 +20,7 @@ Preferí **tokens** (`var(--t500)`, clases `.bg-green`, `.badge-amber`) sobre ut
 | Token | Uso |
 |-------|-----|
 | `--rsm` / `--rmd` / `--rlg` / `--rxl` | 6 / 8 / 12 / 16 px |
-| `--font` | Outfit (UI) |
+| `--font` | Lato (UI, fija: no se cambia desde Configuración) |
 | `--mono` | DM Mono (montos, códigos) |
 
 ## Componentes Blade
