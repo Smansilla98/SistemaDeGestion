@@ -1,0 +1,5 @@
+{
+ "success": false,
+ "message": "La mesa destino debe estar libre",
+ "code": "INVALID_TARGET"
+}

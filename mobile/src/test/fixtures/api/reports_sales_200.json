@@ -1,0 +1,26 @@
+{
+ "success": true,
+ "data": {
+  "date_from": "2026-11-10",
+  "date_to": "2026-12-10",
+  "total_sales": 3560,
+  "total_orders": 3,
+  "sales_by_day": [
+   {
+    "day": "2026-12-10",
+    "total": 3560,
+    "count": 3
+   }
+  ],
+  "sales_by_method": [
+   {
+    "payment_method": "MERCADOPAGO",
+    "total": 100
+   },
+   {
+    "payment_method": "EFECTIVO",
+    "total": 2710
+   }
+  ]
+ }
+}

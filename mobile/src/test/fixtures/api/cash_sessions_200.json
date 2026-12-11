@@ -1,0 +1,15 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 1,
+   "status": "ABIERTA",
+   "register": "Caja Principal",
+   "user": "Administrador",
+   "initial_amount": 1000,
+   "final_amount": null,
+   "opened_at": "2026-12-10T10:31:26-03:00",
+   "closed_at": null
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "success": true,
+ "data": {
+  "session": {
+   "id": 1,
+   "date": "2026-12-14",
+   "start": "18:00",
+   "status": "PROGRAMADA"
+  },
+  "statuses": {
+   "PRESENTE": "Presente",
+   "TARDE": "Tarde",
+   "AUSENTE": "Ausente",
+   "JUSTIFICADA": "Justificada"
+  },
+  "students": [
+   {
+    "contact_id": 2,
+    "name": "Pedro Alumno",
+    "status": null
+   }
+  ]
+ }
+}

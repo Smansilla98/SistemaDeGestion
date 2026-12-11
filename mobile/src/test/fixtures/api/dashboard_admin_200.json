@@ -1,0 +1,81 @@
+{
+ "success": true,
+ "data": {
+  "role": "ADMIN",
+  "operational": {
+   "mesas_libres": 4,
+   "mesas_ocupadas": 0,
+   "total_tables": 4,
+   "pedidos_pendientes": 0,
+   "ventas_sesion": 0,
+   "tiene_sesion_abierta": false,
+   "low_stock_products": 0
+  },
+  "management": {
+   "low_stock_products": 0,
+   "stock_ok_products": 7,
+   "open_cash_sessions": 0,
+   "open_cash_session_labels": [],
+   "recent_stock_movements": [
+    {
+     "id": 2,
+     "type": "SALIDA",
+     "quantity": 2,
+     "product": "Empanadas (x6)",
+     "user": "Administrador",
+     "created_at": "2026-12-10T10:31:25-03:00"
+    },
+    {
+     "id": 1,
+     "type": "SALIDA",
+     "quantity": 1,
+     "product": "Agua Mineral",
+     "user": "Administrador",
+     "created_at": "2026-12-10T10:31:24-03:00"
+    }
+   ],
+   "ventas_hoy": 3560,
+   "ventas_sesion": 0,
+   "tiene_sesion_abierta": false,
+   "pedidos_pendientes": 0
+  },
+  "insights": {
+   "recent_orders": [],
+   "top_products": [
+    {
+     "name": "Empanadas (x6)",
+     "total_quantity": 2
+    },
+    {
+     "name": "Ensalada César",
+     "total_quantity": 2
+    },
+    {
+     "name": "Agua Mineral",
+     "total_quantity": 1
+    }
+   ],
+   "low_stock_list": [],
+   "out_of_stock_list": [],
+   "sales_by_waiter": [
+    {
+     "name": "Administrador",
+     "total_sales": 1860,
+     "payment_count": 2
+    }
+   ],
+   "income_by_method": [
+    {
+     "payment_method": "EFECTIVO",
+     "total": 2710
+    },
+    {
+     "payment_method": "MERCADOPAGO",
+     "total": 100
+    }
+   ],
+   "active_tables": [],
+   "today_orders": 4
+  }
+ }
+}

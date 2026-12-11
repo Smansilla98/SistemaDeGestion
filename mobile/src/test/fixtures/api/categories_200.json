@@ -1,0 +1,21 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 4,
+   "name": "Bebidas"
+  },
+  {
+   "id": 1,
+   "name": "Entradas"
+  },
+  {
+   "id": 2,
+   "name": "Platos Principales"
+  },
+  {
+   "id": 3,
+   "name": "Postres"
+  }
+ ]
+}

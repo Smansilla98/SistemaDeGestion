@@ -1,0 +1,403 @@
+{
+ "success": true,
+ "data": {
+  "user": {
+   "id": 2,
+   "name": "Juan Pérez",
+   "username": "mozo",
+   "role": "MOZO"
+  },
+  "matrix": {
+   "dashboard.view": true,
+   "tables.view": true,
+   "tables.create": false,
+   "tables.update": true,
+   "tables.delete": false,
+   "orders.view": true,
+   "orders.create": true,
+   "orders.update": true,
+   "orders.delete": false,
+   "kitchen.view": false,
+   "kitchen.update": false,
+   "cash-register.view": true,
+   "cash-register.create": false,
+   "cash-register.update": false,
+   "cash-register.delete": false,
+   "discount-types.view": false,
+   "discount-types.create": false,
+   "discount-types.update": false,
+   "discount-types.delete": false,
+   "sectors.view": false,
+   "sectors.create": false,
+   "sectors.update": false,
+   "sectors.delete": false,
+   "categories.view": false,
+   "categories.create": false,
+   "categories.update": false,
+   "categories.delete": false,
+   "products.view": true,
+   "products.create": false,
+   "products.update": false,
+   "products.delete": false,
+   "stock.view": true,
+   "stock.create": true,
+   "stock.update": false,
+   "stock.delete": false,
+   "stock_mozo.create": false,
+   "users.view": false,
+   "users.create": false,
+   "users.update": false,
+   "users.delete": false,
+   "printers.view": false,
+   "printers.create": false,
+   "printers.update": false,
+   "printers.delete": false,
+   "events.view": false,
+   "events.create": false,
+   "events.update": false,
+   "events.delete": false,
+   "recurring-activities.view": true,
+   "recurring-activities.create": false,
+   "recurring-activities.update": false,
+   "recurring-activities.delete": false,
+   "fixed-expenses.view": false,
+   "fixed-expenses.create": false,
+   "fixed-expenses.update": false,
+   "fixed-expenses.delete": false,
+   "reports.view": false,
+   "reports.export": false,
+   "configuration.view": false,
+   "configuration.update": false,
+   "payment-methods.view": false,
+   "payment-methods.create": false,
+   "payment-methods.update": false,
+   "payment-methods.delete": false,
+   "tutorials.view": true,
+   "tutorials.create": false,
+   "tutorials.update": false,
+   "tutorials.delete": false,
+   "workshops.view": false,
+   "workshops.create": false,
+   "workshops.update": false,
+   "workshops.delete": false,
+   "workshops.attendance": false,
+   "agenda.view": false,
+   "agenda.create": false,
+   "radio.view": false,
+   "radio.create": false,
+   "radio.update": false,
+   "radio.delete": false,
+   "radio.panel": false,
+   "radio.horas": false,
+   "radio.pagos": false,
+   "radio.cuentas": false,
+   "contacts.view": false,
+   "contacts.create": false,
+   "contacts.update": false,
+   "contacts.delete": false,
+   "contacts.export": false,
+   "contacts.campaign": false,
+   "market.view": false,
+   "market.create": false,
+   "market.update": false,
+   "market.delete": false,
+   "market.settle": false,
+   "documents.view": false,
+   "documents.create": false,
+   "documents.update": false,
+   "documents.delete": false,
+   "finance.view": false,
+   "finance.create": false,
+   "finance.settle": false,
+   "messages.send": false
+  },
+  "overrides": [],
+  "modules": [
+   {
+    "key": "dashboard",
+    "label": "Dashboard (Página Principal)",
+    "actions": [
+     "view"
+    ]
+   },
+   {
+    "key": "tables",
+    "label": "Mesas",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "orders",
+    "label": "Pedidos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "kitchen",
+    "label": "Cocina",
+    "actions": [
+     "view",
+     "update"
+    ]
+   },
+   {
+    "key": "cash-register",
+    "label": "Caja",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "discount-types",
+    "label": "Descuentos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "sectors",
+    "label": "Sectores",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "categories",
+    "label": "Categorías",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "products",
+    "label": "Productos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "stock",
+    "label": "Stock",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "stock_mozo",
+    "label": "Ingreso de insumos (mozos)",
+    "actions": [
+     "create"
+    ]
+   },
+   {
+    "key": "users",
+    "label": "Usuarios",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "printers",
+    "label": "Impresoras",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "events",
+    "label": "Eventos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "recurring-activities",
+    "label": "Actividades Recurrentes",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "fixed-expenses",
+    "label": "Gastos Fijos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "reports",
+    "label": "Reportes",
+    "actions": [
+     "view",
+     "export"
+    ]
+   },
+   {
+    "key": "configuration",
+    "label": "Configuración",
+    "actions": [
+     "view",
+     "update"
+    ]
+   },
+   {
+    "key": "payment-methods",
+    "label": "Medios de cobro",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "tutorials",
+    "label": "Tutoriales",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "workshops",
+    "label": "Talleres y clases",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete",
+     "attendance"
+    ]
+   },
+   {
+    "key": "agenda",
+    "label": "Agenda",
+    "actions": [
+     "view",
+     "create"
+    ]
+   },
+   {
+    "key": "radio",
+    "label": "Conur TV (radio)",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete",
+     "panel",
+     "horas",
+     "pagos",
+     "cuentas"
+    ]
+   },
+   {
+    "key": "contacts",
+    "label": "Contactos y difusión",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete",
+     "export",
+     "campaign"
+    ]
+   },
+   {
+    "key": "market",
+    "label": "Emprendedores y mercado",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete",
+     "settle"
+    ]
+   },
+   {
+    "key": "documents",
+    "label": "Documentos",
+    "actions": [
+     "view",
+     "create",
+     "update",
+     "delete"
+    ]
+   },
+   {
+    "key": "finance",
+    "label": "Finanzas de actividades",
+    "actions": [
+     "view",
+     "create",
+     "settle"
+    ]
+   },
+   {
+    "key": "messages",
+    "label": "Mensajes",
+    "actions": [
+     "send"
+    ]
+   }
+  ],
+  "action_labels": {
+   "view": "Ver",
+   "create": "Crear",
+   "update": "Actualizar",
+   "delete": "Eliminar",
+   "export": "Exportar",
+   "attendance": "Tomar asistencia",
+   "campaign": "Enviar comunicaciones",
+   "settle": "Liquidar",
+   "send": "Enviar",
+   "panel": "Panel propio (operador)",
+   "horas": "Banco de horas",
+   "pagos": "Pagos y comprobantes",
+   "cuentas": "Crear cuentas de operadores"
+  }
+ }
+}

@@ -4,98 +4,39 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
+    "common": {
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
+      }
+    },
+    "patuka-development": {
+      "extends": "common",
       "developmentClient": true,
       "distribution": "internal",
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "development",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
-    },
-    "preview": {
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "staging",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
-    },
-    "production": {
-      "android": {
-        "buildType": "app-bundle"
-      },
-      "ios": {
-        "simulator": false,
-        "resourceClass": "m-medium"
-      },
-      "env": {
-        "APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://conurbaniabar.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      },
-      "autoIncrement": true
-    },
-    "production-apk": {
-      "extends": "production",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "production",
-        "EXPO_PUBLIC_API_URL": "https://conurbaniabar.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+      "ios": { "simulator": false },
+      "env": { "APP_VARIANT": "patuka", "APP_ENV": "development" }
     },
     "patuka-preview": {
+      "extends": "common",
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "ios": {
-        "simulator": false
-      },
-      "env": {
-        "APP_ENV": "production",
-        "APP_VARIANT": "patuka",
-        "EXPO_PUBLIC_API_URL": "https://patuka.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      }
+      "android": { "buildType": "apk" },
+      "ios": { "simulator": false },
+      "env": { "APP_VARIANT": "patuka", "APP_ENV": "production" }
     },
     "patuka": {
-      "android": {
-        "buildType": "app-bundle"
-      },
-      "ios": {
-        "simulator": false,
-        "resourceClass": "m-medium"
-      },
-      "env": {
-        "APP_ENV": "production",
-        "APP_VARIANT": "patuka",
-        "EXPO_PUBLIC_API_URL": "https://patuka.up.railway.app/api",
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
-        "EAS_BUILD_NO_EXPO_GO_WARNING": "true"
-      },
+      "extends": "common",
+      "android": { "buildType": "app-bundle" },
+      "ios": { "simulator": false, "resourceClass": "m-medium" },
+      "env": { "APP_VARIANT": "patuka", "APP_ENV": "production" },
       "autoIncrement": true
-    }
+    },
+    "development": { "extends": "patuka-development" },
+    "preview": { "extends": "patuka-preview" },
+    "production": { "extends": "patuka" }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "patuka": {}
   }
 }

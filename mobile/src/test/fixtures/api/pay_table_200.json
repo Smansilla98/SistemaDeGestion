@@ -1,0 +1,10 @@
+{
+ "success": true,
+ "data": {
+  "success": true,
+  "message": "Mesa cerrada y pago procesado exitosamente. Cambio: $500.00",
+  "session_id": 1,
+  "change": 500
+ },
+ "message": "Mesa cobrada"
+}

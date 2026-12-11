@@ -1,0 +1,84 @@
+{
+ "success": true,
+ "data": {
+  "from": "2026-12-10",
+  "to": "2026-12-23",
+  "days": [
+   {
+    "date": "2026-12-11",
+    "items": [
+     {
+      "time": "18:00",
+      "kind": "Emisión",
+      "type": "Emisión",
+      "title": "Conur TV · Vinilos del sur",
+      "detail": "Ana, Luis",
+      "cancelled": false,
+      "category": null,
+      "color": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-14",
+    "items": [
+     {
+      "time": "18:00",
+      "kind": "Clase",
+      "type": "Clase",
+      "title": "Percusión",
+      "detail": "Suspendida",
+      "cancelled": true,
+      "category": null,
+      "color": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-16",
+    "items": [
+     {
+      "time": "18:00",
+      "kind": "Clase",
+      "type": "Clase",
+      "title": "Percusión",
+      "detail": "Sala 1",
+      "cancelled": false,
+      "category": null,
+      "color": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-21",
+    "items": [
+     {
+      "time": "18:00",
+      "kind": "Clase",
+      "type": "Clase",
+      "title": "Percusión",
+      "detail": "Sala 1",
+      "cancelled": false,
+      "category": null,
+      "color": null
+     }
+    ]
+   },
+   {
+    "date": "2026-12-23",
+    "items": [
+     {
+      "time": "18:00",
+      "kind": "Clase",
+      "type": "Clase",
+      "title": "Percusión",
+      "detail": "Sala 1",
+      "cancelled": false,
+      "category": null,
+      "color": null
+     }
+    ]
+   }
+  ]
+ }
+}

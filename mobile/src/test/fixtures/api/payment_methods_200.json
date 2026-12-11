@@ -1,0 +1,37 @@
+{
+ "success": true,
+ "data": [
+  {
+   "restaurant_id": 1,
+   "type": "EFECTIVO",
+   "label": "Efectivo",
+   "is_active": true,
+   "sort_order": 0,
+   "qr_image_url": null
+  },
+  {
+   "restaurant_id": 1,
+   "type": "DEBITO",
+   "label": "Tarjeta de débito",
+   "is_active": true,
+   "sort_order": 1,
+   "qr_image_url": null
+  },
+  {
+   "restaurant_id": 1,
+   "type": "CREDITO",
+   "label": "Tarjeta de crédito",
+   "is_active": true,
+   "sort_order": 2,
+   "qr_image_url": null
+  },
+  {
+   "restaurant_id": 1,
+   "type": "TRANSFERENCIA",
+   "label": "Transferencia",
+   "is_active": true,
+   "sort_order": 3,
+   "qr_image_url": null
+  }
+ ]
+}

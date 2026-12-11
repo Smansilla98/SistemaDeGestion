@@ -1,0 +1,49 @@
+{
+ "success": true,
+ "data": {
+  "rows": [
+   {
+    "id": 12,
+    "name": "Agua Mineral",
+    "category": "Bebidas",
+    "actual": 32
+   },
+   {
+    "id": 4,
+    "name": "Bife de Chorizo",
+    "category": "Platos Principales",
+    "actual": 23
+   },
+   {
+    "id": 13,
+    "name": "Cerveza Artesanal",
+    "category": "Bebidas",
+    "actual": 53
+   },
+   {
+    "id": 11,
+    "name": "Coca Cola 500ml",
+    "category": "Bebidas",
+    "actual": 63
+   },
+   {
+    "id": 3,
+    "name": "Empanadas (x6)",
+    "category": "Entradas",
+    "actual": 21
+   },
+   {
+    "id": 7,
+    "name": "Pizza Margarita",
+    "category": "Platos Principales",
+    "actual": 20
+   },
+   {
+    "id": 5,
+    "name": "Pollo al Disco",
+    "category": "Platos Principales",
+    "actual": 18
+   }
+  ]
+ }
+}

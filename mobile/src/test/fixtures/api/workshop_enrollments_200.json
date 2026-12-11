@@ -1,0 +1,21 @@
+{
+ "success": true,
+ "data": {
+  "capacity": 10,
+  "active_count": 1,
+  "enrollments": [
+   {
+    "id": 1,
+    "contact_id": 2,
+    "name": "Pedro Alumno",
+    "phone": null,
+    "email": "pedro@example.test",
+    "status": "ACTIVA",
+    "status_label": "Activa",
+    "waitlist_position": null,
+    "enrolled_at": "2026-12-10T14:24:50-03:00",
+    "note": null
+   }
+  ]
+ }
+}

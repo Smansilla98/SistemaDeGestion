@@ -1,0 +1,64 @@
+{
+  "success": true,
+  "data": {
+    "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.REDACTED.REDACTED",
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "user": {
+      "id": 2,
+      "name": "Juan Pérez",
+      "username": "mozo",
+      "email": "mozo@restaurante.com",
+      "role": "MOZO",
+      "restaurant_id": 1,
+      "restaurant_name": "Restaurante Ejemplo",
+      "home_restaurant_id": 1,
+      "branches": [
+        {
+          "id": 1,
+          "name": "Restaurante Ejemplo",
+          "address": "Av. Principal 123",
+          "is_main": true,
+          "kind": "RESTAURANTE"
+        }
+      ],
+      "requires_branch_selection": false,
+      "is_active": true,
+      "permissions": [
+        "auth.me",
+        "dashboard.read",
+        "products.read",
+        "orders.read",
+        "orders.write",
+        "tables.read",
+        "tables.write",
+        "tables.pay",
+        "cash.read",
+        "cash.write",
+        "payment-methods.read",
+        "stock.read",
+        "stock_mozo.create",
+        "devices.write"
+      ],
+      "modules": {
+        "tables": true,
+        "orders": true,
+        "kitchen": true,
+        "cash": true,
+        "catalog": true,
+        "stock": true,
+        "reports": true,
+        "events": true,
+        "fixed-expenses": true,
+        "workshops": false,
+        "radio": false,
+        "contacts": false,
+        "market": false,
+        "documents": false,
+        "finance": false
+      }
+    },
+    "refresh_token": "REDACTED_REFRESH_TOKEN_0000000000000000000000000000000000000000000000000000",
+    "refresh_expires_in": 2592000
+  }
+}

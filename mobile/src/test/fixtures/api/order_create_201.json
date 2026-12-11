@@ -1,0 +1,60 @@
+{
+ "success": true,
+ "data": {
+  "id": 1,
+  "idempotency_key": "KNN4YQK5JP3000000000000000",
+  "restaurant_id": 1,
+  "table_id": 1,
+  "subsector_item_id": null,
+  "table_session_id": 1,
+  "user_id": 1,
+  "number": "ORD-2026-0001",
+  "status": "ABIERTO",
+  "lock_version": 0,
+  "subtotal": "2050.00",
+  "subtotal_cents": 205000,
+  "discount": "0.00",
+  "discount_cents": 0,
+  "total": "2050.00",
+  "total_cents": 205000,
+  "observations": null,
+  "customer_name": null,
+  "sent_at": null,
+  "kitchen_printed_at": null,
+  "closed_at": null,
+  "created_at": "2026-12-10T10:31:24-03:00",
+  "updated_at": "2026-12-10T10:31:24-03:00",
+  "items": [
+   {
+    "id": 1,
+    "order_id": 1,
+    "product_id": 1,
+    "product_name_snapshot": "Ensalada César",
+    "quantity": 2,
+    "unit_price": "850.00",
+    "unit_price_cents": 85000,
+    "subtotal": "1700.00",
+    "line_total_cents": 170000,
+    "observations": "sin sal",
+    "status": "EN_PREPARACION",
+    "created_at": "2026-12-10T10:31:24-03:00",
+    "updated_at": "2026-12-10T10:31:24-03:00"
+   },
+   {
+    "id": 2,
+    "order_id": 1,
+    "product_id": 12,
+    "product_name_snapshot": "Agua Mineral",
+    "quantity": 1,
+    "unit_price": "350.00",
+    "unit_price_cents": 35000,
+    "subtotal": "350.00",
+    "line_total_cents": 35000,
+    "observations": null,
+    "status": "EN_PREPARACION",
+    "created_at": "2026-12-10T10:31:24-03:00",
+    "updated_at": "2026-12-10T10:31:24-03:00"
+   }
+  ]
+ }
+}

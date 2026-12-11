@@ -1,0 +1,38 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 1,
+   "idempotency_key": "KNN4YQK5JP3000000000000000",
+   "restaurant_id": 1,
+   "table_id": 1,
+   "subsector_item_id": null,
+   "table_session_id": 1,
+   "user_id": 1,
+   "number": "ORD-2026-0001",
+   "status": "ENTREGADO",
+   "lock_version": 0,
+   "subtotal": "2750.00",
+   "subtotal_cents": 275000,
+   "discount": "890.00",
+   "discount_cents": 89000,
+   "total": "1860.00",
+   "total_cents": 186000,
+   "observations": null,
+   "customer_name": null,
+   "sent_at": "2026-12-10T10:31:25-03:00",
+   "kitchen_printed_at": null,
+   "closed_at": null,
+   "created_at": "2026-12-10T10:31:24-03:00",
+   "updated_at": "2026-12-10T10:31:25-03:00"
+  }
+ ],
+ "meta": {
+  "current_page": 1,
+  "per_page": 20,
+  "total": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 1
+ }
+}

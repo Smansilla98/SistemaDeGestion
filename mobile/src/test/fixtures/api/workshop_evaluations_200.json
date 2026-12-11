@@ -1,0 +1,14 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 1,
+   "contact_id": 2,
+   "contact_name": "Pedro Alumno",
+   "title": "Parcial",
+   "grade": "8",
+   "comment": null,
+   "evaluated_on": "2026-12-10"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+appId: com.patuka.app
+name: Login del mozo y salón
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login-username"
+- inputText: "mozo"
+- tapOn:
+    id: "login-password"
+- inputText: "mozo123"
+- tapOn:
+    id: "login-submit"
+- extendedWaitUntil:
+    visible: "Mesas"
+    timeout: 15000
+- tapOn: "Mesas"
+- assertVisible:
+    id: "table-1"

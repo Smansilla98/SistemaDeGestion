@@ -1,22 +1,34 @@
 # IMPLEMENTATION_PLAN — Roadmap de la app móvil (Etapas 2-10) y plan por cliente
 
-> Prioridad de negocio: **MESAS → PEDIDOS → COCINA → CAJA**. La app se reconstruye en la rama `mobile-v2` (desde `main`) y se mergea a `main` al cerrar la Etapa 5 (ADR-01). Estimaciones en días-persona de un dev mobile con experiencia en Expo; **orientativas**.
+> Prioridad de negocio: **MESAS → PEDIDOS → COCINA → CAJA**. La app se reconstruye en la rama `conurbania-mobile-v2` (desde `Conurbania` @ `7785ca4b`) y se mergea a `Conurbania` cuando iguala a la app actual (ADR-01, actualizado 2026-12-10); después se lleva a `main` y `Patuka` por cherry-pick de commits solo-`mobile/`. Estimaciones en días-persona de un dev mobile con experiencia en Expo; **orientativas**.
 > Referencias: AUDIT L1-L20, API_CONTRACTS §n, BUSINESS_RULES §n, ARCHITECTURE §n/ADR-nn, CLIENTS §n.
 
 ## 0. Propuestas de backend (no implementadas; requieren aprobación)
 
 Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **cherry-pick** (nunca merge). En Conurbania varias ya existen (columna "Conurbania").
 
+> **Conurbania @ `04b29a92`**: **B3 (para cobros), B6, B7 (impresión) y B8 ya están hechas en esta rama** — `idempotent` en `quick-orders`, `orders/{id}/payments`, `tables/{id}/pay`, `stock/conteo` (`app/Core/ApiRouter.php:77, 78, 105, 155`); `quick-orders` y `orders/{id}/payments` (76-78); `print/kitchen|ticket|cuenta` (67-69); `lock_version` → `409 STALE_ORDER` (`OrderController.php:100-101`). Falta en esta rama: B3 en `POST orders` y `orders/{id}/items` (`ApiRouter.php:63`), aviso "listo" de B7, el vuelto y `operation_number` de B5, B1, B4, B9-B13. B2 está hecha a medias: `Capabilities` existe y `auth/me.permissions` lo usa, pero no hay lista de `features` del backend.
+
+> **Conurbania — aplicado el 2026-12-10 (aprobado por el usuario; ver `tests/Feature/Api/BackendAppMovilTest.php`):**
+> - **B1 hecha**: el limitador `api` toma el usuario del Bearer JWT (`RouteServiceProvider::jwtUserId`): 120/min por usuario, 60/min por IP sólo sin token. El 429 conserva `Retry-After`/`X-RateLimit-*` con `code: TOO_MANY_REQUESTS` (`Handler::handleHttpException`).
+> - **B3 completa**: `idempotent` también en `POST orders`, `orders/{id}/items`, `cash/registers/{id}/open`, `cash/session/close`, `cash/movements`, `stock/movements`. `POST orders` acepta claves de hasta 64 (UUID): si supera 26 se deriva una estable de 26 (`StoreOrderRequest::prepareForValidation`); sin clave en el cuerpo usa el header.
+> - **B5 vuelto**: el vuelto sale sólo del efectivo (`App\Services\Cash\PaymentChange`). `payments.amount` = aplicado (lo que queda en caja); `payments.tendered_amount` = entregado cuando hubo vuelto. Pagos no-efectivo que superan el total → 422. Esperado por medio (EFECTIVO, MERCADOPAGO, DEBITO, CREDITO, TRANSFERENCIA, QR) con ingresos/egresos de cada medio (`CashRegisterService::esperadosPorMedio`). `tables/{id}/pay` ahora guarda `operation_number` y `notes`. Decisión del negocio: el MOZO cobra (se mantiene).
+> - **B7 aviso "listo" hecho**: `App\Services\Kitchen\OrderReadyNotifier`, usado por la cocina web, `kitchen/items/{id}/status` y `orders/{id}/transition` → LISTO.
+> - **B10 hecha (temporal)**: `POST auth/register` → 403 `REGISTER_DISABLED` salvo `API_REGISTER_ENABLED=true`.
+> - **B11 opt-in**: header `X-Api-Format: 2` → fechas ISO 8601 con zona del local, `is_*`/`has_*` booleanos, `payment_breakdown` siempre objeto (`ApiResponseFormat`). Sin el header, idéntico a antes (la app actual sigue funcionando). Dinero: la app normaliza a centavos (ADR).
+> - **B13 con ETag**: todos los GET JWT devuelven `ETag` y 304 con `If-None-Match` (`ApiEtag`). Se descartó `updated_since`: tablero de cocina y salón son fotos completas y un delta no informa lo que desaparece.
+> - Decisión: la API de radio se protege sólo por permiso (`radio.panel`), sin chequeo de licencia — intencional.
+
 | # | Propuesta | Resuelve | Conurbania | Bloquea etapa |
 |---|---|---|---|---|
 | **B1** | Rate limit por usuario: sacar `throttle:api` del grupo `api` para rutas JWT (o resolver el usuario del JWT antes del limitador) y conservar `jwt-api` 120/min por `sub`; devolver `Retry-After` y `X-RateLimit-*` en el 429 (`Handler.php` preservando headers de `ThrottleRequestsException`); código `RATE_LIMITED`. | L1 | Pendiente (mismo `RouteServiceProvider`) | 4 (cocina con polling) |
-| **B2** | Capacidades unificadas: portar el patrón `app/Core/Access/Capabilities.php` de Conurbania (API y web sobre `PermissionService`) y exponer en `auth/me` una lista `capabilities` efectiva (permiso ∧ policy) y `features` del backend (p. ej. `idempotency.header`, `orders.payments`, `print`). | L2 | Parcial (Capabilities sí; lista en `auth/me` A verificar) | 2 (deseable), 3 |
-| **B3** | Idempotencia por header: portar `IdempotentRequest` + tabla `idempotency_keys` de Conurbania y aplicarlo a `orders` POST, `orders/{id}/items` POST, `tables/{id}/pay`, `cash/registers/{id}/open`, `cash/session/close`, `cash/movements` POST, `stock/movements` POST. Corregir `StoreOrderRequest` a `size:26` o ampliar la columna (L9). | L9 | Sí (parcial) | 3, 5 |
+| **B2** | Capacidades unificadas: portar el patrón `app/Core/Access/Capabilities.php` de Conurbania (API y web sobre `PermissionService`) y exponer en `auth/me` una lista `capabilities` efectiva (permiso ∧ policy) y `features` del backend (p. ej. `idempotency.header`, `orders.payments`, `print`). | L2 | Parcial (Capabilities y `auth/me.permissions` sí; sin `features`) | 2 (deseable), 3 |
+| **B3** | Idempotencia por header: portar `IdempotentRequest` + tabla `idempotency_keys` de Conurbania y aplicarlo a `orders` POST, `orders/{id}/items` POST, `tables/{id}/pay`, `cash/registers/{id}/open`, `cash/session/close`, `cash/movements` POST, `stock/movements` POST. Corregir `StoreOrderRequest` a `size:26` o ampliar la columna (L9). | L9 | **Hecha** para cobros/conteo; falta `orders` | 3, 5 |
 | **B4** | Extras/modificadores por API: incluir `extras` en `GET products` y aceptar `modifiers: [{product_modifier_id}]` en `POST orders` y `orders/{id}/items` reutilizando el servicio de la web. | L8 | A verificar | 3 (si el local vende extras) |
-| **B5** | Cobro de mesa: validar `payment_method` con el enum; guardar el monto aplicado (no el entregado) o registrar `change` y descontarlo del esperado; persistir `operation_number`/`notes`; `lockForUpdate` sobre la sesión; llamar a `ensureSessionForClose`; permiso consistente con la web para MOZO (decisión del negocio). | L5, L10 | Sí (enum, idempotent, `tables.pay`); vuelto A verificar | 5 |
-| **B6** | Cobro sin mesa / pago parcial: portar `quick-orders` y `orders/{id}/payments`. | L7 | Sí | 5 (opcional) |
-| **B7** | Efectos web en la API: imprimir comanda al crear/enviar (o `POST orders/{id}/print/kitchen` como en Conurbania) y disparar la notificación "pedido listo" + push al mozo desde el servicio (no desde el controlador web). | L6, L15 | Impresión sí; "listo" A verificar | 4 |
-| **B8** | Concurrencia optimista: exponer `lock_version` en `Order` y aceptarlo en mutaciones de pedido → `409 STALE_ORDER`. | L10 | Sí (en `update`) | 3 (deseable) |
+| **B5** | Cobro de mesa: validar `payment_method` con el enum; guardar el monto aplicado (no el entregado) o registrar `change` y descontarlo del esperado; persistir `operation_number`/`notes`; `lockForUpdate` sobre la sesión; llamar a `ensureSessionForClose`; permiso consistente con la web para MOZO (decisión del negocio). | L5, L10 | Parcial (enum, lock, idempotent, `tables.pay`); vuelto y `operation_number` pendientes | 5 |
+| **B6** | Cobro sin mesa / pago parcial: portar `quick-orders` y `orders/{id}/payments`. | L7 | **Hecha** | 5 (opcional) |
+| **B7** | Efectos web en la API: imprimir comanda al crear/enviar (o `POST orders/{id}/print/kitchen` como en Conurbania) y disparar la notificación "pedido listo" + push al mozo desde el servicio (no desde el controlador web). | L6, L15 | **Hecha** la impresión; aviso "listo" no | 4 |
+| **B8** | Concurrencia optimista: exponer `lock_version` en `Order` y aceptarlo en mutaciones de pedido → `409 STALE_ORDER`. | L10 | **Hecha** (en `update`) | 3 (deseable) |
 | **B9** | Endpoints seguros: `PUT orders/{id}` solo `observations`/`customer_name`; `DELETE orders/{id}` repone stock o se elimina de la API; `cancel` repone stock; `close` cierra la sesión si es el último pedido; `items/remove` rechaza pedidos cerrados; `subsector_item_id` con tenant. | L4, L18 | Parcial | 3 |
 | **B10** | Cerrar `auth/register` (deshabilitar o exigir invitación). | L18 | A verificar | 2 |
 | **B11** | Formatos: fechas siempre ISO 8601 con zona; dinero siempre en centavos enteros (o siempre string); booleanos reales; `payment_breakdown` siempre objeto; `payment-methods/active` con `id`; mensajes de validación en `es` (locale); código `RATE_LIMITED`; errores de negocio con `code` específico (`INSUFFICIENT_STOCK`, `VARIANT_REQUIRED`, `NO_OPEN_CASH`…). | L11, L13 | No | — (la app normaliza igual) |
@@ -27,13 +39,16 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 
 ## Etapa 2 — Fundaciones (núcleo, auth, sucursal, white-label)
 
-- **Alcance**: rama `mobile-v2`; limpiar `mobile/` (ADR-01); `app.config.ts` por `APP_VARIANT`/`APP_ENV` con brand registry (`base`, `conurbania`, `patuka`) y `eas.json` por variante; cliente de red, errores, refresh single-flight, SecureStore estricto, TanStack Query, Zustand de sesión; tema con tokens + marca; design system base (§8); login, selección de sucursal, logout, `auth/me`; `FeatureGate`/`PermissionGate` + `capabilities.ts` (matriz efectiva de BUSINESS_RULES §2); registro de módulos vacío; registro de push (`POST /devices`).
+- **Rama**: `conurbania-mobile-v2` (worktree propio). Variante de desarrollo y verificación: `conurbania` contra la API de Conurbania (Capabilities, `auth/me.permissions` confiable, idempotencia por header disponible).
+- **Alcance**: reconstruir `mobile/` desde cero (ADR-01), guardando el inventario de la app vieja en `docs/LEGACY_APP_INVENTORY.md`; identidad de Conurbania intacta (`com.conurbania.app`, projectId EAS existente, perfiles `conurbania-preview`/`conurbania`/`conurbania-apk`, más alias de los nombres viejos); `app.config.ts` por `APP_VARIANT`/`APP_ENV` con brand registry (`base`, `conurbania`, `patuka`) y `eas.json` por variante; cliente de red, errores, refresh single-flight, SecureStore estricto, TanStack Query, Zustand de sesión; tema con tokens + marca; design system base (§8); login, selección de sucursal, logout, `auth/me`; `FeatureGate`/`PermissionGate` + `capabilities.ts` (matriz efectiva de BUSINESS_RULES §2); registro de módulos vacío; registro de push (`POST /devices`).
 - **Endpoints**: `auth/login`, `auth/refresh`, `auth/logout`, `auth/me`, `auth/select-branch`, `devices` POST/DELETE, `GET /api`.
 - **Backend**: B10 (cerrar register), B2 deseable.
 - **Criterios de finalización**: login/refresh/logout/cambio de sucursal funcionando en iOS y Android para las 3 variantes; builds `preview` de las 3 variantes con bundle/íconos correctos; ningún token fuera de SecureStore; 401/403/429 manejados según ARCHITECTURE §4; `tsc` y eslint en verde.
 - **Tests**: unit de schemas con fixtures capturadas (login, me, refresh, errores), refresh single-flight (N requests concurrentes → 1 refresh), normalizadores; RNTL de login y selector de sucursal.
 - **Riesgos**: bundle ids/proyectos EAS mal configurados publicando sobre otra app (mitigación: el build falla sin variante); SecureStore en Android con datos grandes (guardar solo tokens).
 - **Estimación**: 6-8 días.
+- **Estado (2026-12-10, Conurbania)**: implementada en `conurbania-mobile-v2`. Verificado: `tsc`, eslint, Jest (15 suites / 141 tests), `scripts/check-variants.js` (3 variantes + casos negativos), `expo export` android de `conurbania`, y el cliente real contra el backend local (login, select-branch, 403 ajena, refresh single-flight, ETag/304, devices, logout, refresh revocado). Pendiente del criterio: builds `preview` en dispositivo para las 3 variantes (requiere EAS) y prueba manual iOS/Android.
+- **Ajustes por el backend aplicado (cd2010b4)**: la app manda siempre `X-Api-Format: 2`; el 429 `TOO_MANY_REQUESTS` usa el mensaje del backend y `Retry-After` (el reintento de TanStack Query lo respeta); el cliente soporta GET condicional (`conditional: true` → `If-None-Match`, 304 = mismos datos) para el polling de etapas 3-5; los ETag se olvidan al cambiar de sucursal o cerrar sesión; Radio se habilita sólo por permiso `radio.panel` (sin licencia), igual que la API; `auth/register` no se usa.
 
 ## Etapa 3 — Mesas (salón) y pedidos de mesa
 
@@ -44,6 +59,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: `useIdempotencyKey` (misma clave en reintento, nueva al cambiar el carrito); integración MSW del flujo; 422 de stock; transición inválida.
 - **Riesgos**: `GET products` sin extras ni stock (L8); `tables/{id}` con `receipt` pesado (usar solo `orders`); 60 req/min por IP (L1).
 - **Estimación**: 10-12 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`2d6186e5`). E2E de API `scripts/e2e/e3-salon-pedidos.ts` en verde contra el backend real.
 
 ## Etapa 4 — Cocina (KDS)
 
@@ -54,16 +70,18 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Tests**: reducer de diff de pedidos nuevos; optimistic update + rollback ante 422/500; pausa de polling en background.
 - **Riesgos**: sin B1 la cocina se bloquea por 429; sin B7 el local pierde la comanda impresa al dejar la web.
 - **Estimación**: 6-8 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`b37e6b87`). E2E `e4-cocina.ts` en verde (ETag/304, sincronía de estados, aviso al mozo).
 
 ## Etapa 5 — Caja y cobro
 
 - **Alcance**: abrir caja, resumen en vivo, cobro de mesa con pago dividido entre medios y vuelto, descuento al cobrar, movimientos (ingreso/egreso), cierre con arqueo y diferencia, historial de sesiones; reintento seguro del cobro ("No hay pedidos activos para cerrar" tras reintento → refrescar y mostrar "Ya estaba cobrada").
 - **Endpoints**: `cash/registers`, `cash/registers/{id}/open`, `cash/session`, `cash/summary`, `cash/movements` POST/DELETE, `cash/session/close`, `cash/sessions`, `cash/sessions/{id}`, `payment-method-configurations/active`, `tables/{id}/pay`.
 - **Backend**: **B5 y B3 obligatorios** para cobro en producción; B6 opcional (venta rápida).
-- **Criterios**: imposible cobrar dos veces la misma mesa con doble toque o reintento; montos en centavos sin errores de redondeo; arqueo coincide con la web para el mismo set de pagos; MOZO ve u oculta "Cobrar" según la decisión del negocio. **Al cerrar esta etapa: merge de `mobile-v2` a `main`.**
+- **Criterios**: imposible cobrar dos veces la misma mesa con doble toque o reintento; montos en centavos sin errores de redondeo; arqueo coincide con la web para el mismo set de pagos; MOZO ve u oculta "Cobrar" según la decisión del negocio. (El merge ya no depende de esta etapa: ver ADR-01 y §11.2.)
 - **Tests**: `PaymentSplitter` (suma, vuelto solo en efectivo), mapeo de errores `PAY_ERROR`, normalización de `payment_breakdown`.
 - **Riesgos**: vuelto inflando el esperado (L5) hasta B5; caja tomada = última abierta del local, no la del usuario.
 - **Estimación**: 7-9 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`e2ec00a5` backend arqueo, `b97ada0a` app). E2E `e5-caja.ts` en verde.
 
 ## Etapa 6 — Productos y stock
 
@@ -73,6 +91,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Criterios**: cantidades enteras (L20); validaciones de mozo respetadas; listado paginado con búsqueda.
 - **Tests**: formularios con react-hook-form + zod; errores 422 por campo.
 - **Estimación**: 5-6 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`9ff8d98e` backend extras, `fb91570f` app): productos, variantes/extras, precios masivos, catálogo, stock, conteo, puesta a punto, insumos del mozo. E2E `e6-productos-stock.ts` en verde. Recetas/ingredientes: el endpoint existe pero el detalle no los devuelve (la app vieja tampoco los tenía).
 
 ## Etapa 7 — Dashboard, reportes y notificaciones
 
@@ -80,12 +99,14 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Endpoints**: `dashboard`, `reports/*`, `reports/*/export*`, `notifications*`.
 - **Criterios**: exportes descargados con token y abiertos con el share sheet; push abre la pantalla correcta.
 - **Estimación**: 4-5 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`6d6409b7`): resumen por rol, reportes por rango, bandeja con campana, deep links desde push, Firebase (FCM V1) por variable de archivo de EAS. E2E `e7-resumen-notificaciones.ts` en verde. Exportes Excel/PDF: siguen en la web.
 
 ## Etapa 8 — Administración (usuarios, permisos, clientes, eventos, gastos fijos, medios de pago)
 
 - **Alcance**: ABM de usuarios y reset de contraseña; matriz de permisos **solo lectura** hasta B2 (la matriz no afecta la API en main/Patuka); clientes; eventos y actividades recurrentes; gastos fijos; configuración de medios de pago con QR.
 - **Endpoints**: `users*`, `permissions/*`, `clients*`, `events*`, `recurring-activities*`, `fixed-expenses*`, `payment-method-configurations*`.
 - **Estimación**: 5-6 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`94512f88` backend categorías de gastos, `197c9d6c` app). Matriz de permisos editable (por rol y por usuario; Conurbania ya aplica la matriz en la API). QR de medios de cobro: se sube desde la web. E2E `e8-administracion.ts` en verde.
 
 ## Etapa 9 — Offline, robustez y comunidad del núcleo
 
@@ -94,6 +115,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - **Backend**: B3 completo.
 - **Criterios**: modo avión durante la toma de pedido → al volver la red el pedido se crea una sola vez; fallidos visibles y descartables.
 - **Estimación**: 5-7 días.
+- **Estado (2026-12-10, Conurbania)**: implementada (`212f60ec`); talleres/agenda en `cdf50172` (E-C3). E2E `e9-offline.ts`: el pedido hecho sin red se crea una sola vez.
 
 ## Etapa 10 — Calidad, accesibilidad, release
 
@@ -104,6 +126,7 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 **Total núcleo**: ~53-68 días-persona (sin backend).
 
 ---
+- **Estado (2026-12-10, Conurbania)**: auditoría de accesibilidad (sin botones anidados en tarjetas, roles en todos los táctiles), `min_app_version` (B12) en `/health` con pantalla de actualización, flujos Maestro en `.maestro/` (no ejecutados: requieren emulador y build), `docs/STORE_CHECKLIST.md`. Pendiente: correr Maestro en CI, Sentry, FlashList si las listas crecen.
 
 ## 11. Plan por cliente
 
@@ -112,7 +135,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 - Corrige identidad: `APP_VARIANT=base`, bundle propio, sin projectId/URL de Conurbania (CLIENTS §1). **A verificar** nombre/bundle con el usuario.
 
 ### 11.2 Conurbania
-- **Sincronización**: desde el merge de `mobile-v2` a main, llevar `mobile/` a Conurbania con cherry-pick de commits solo-`mobile/` (ARCHITECTURE §10.6). Antes, archivar las pantallas actuales de Conurbania que no tengan equivalente (quick-sale, radio, contactos, formularios, talleres, conteo, pricing) como referencia funcional.
+- **Rama de trabajo**: `conurbania-mobile-v2` (desde `origin/Conurbania` @ `7785ca4b`). Conurbania es la **primera** variante reconstruida: la v2 se mergea a `Conurbania` cuando cubra todas las pantallas de `docs/LEGACY_APP_INVENTORY.md` (E2 → E3 → E4 → E5 → E6 → E-C1/E-C2/E-C3 → E7 → E8 → E9). Hasta entonces la app vieja sigue siendo la que se publica desde `Conurbania`.
+- **Después del merge**: `mobile/` se lleva a `main` y `Patuka` con cherry-pick de los commits solo-`mobile/` de `conurbania-mobile-v2` (ARCHITECTURE §10.6). Las capacidades que esas ramas no tengan (idempotencia por header, pagos parciales, impresión) quedan apagadas por capability.
 - **Diferencias de etapas**:
   - E3: usar `lock_version` (409 `STALE_ORDER` ya existe), `tables/{id}/cuenta`.
   - E4: botón "Reimprimir comanda" (`orders/{id}/print/kitchen`), `print/ticket` por ítem.
@@ -128,8 +152,8 @@ Cada propuesta se hace primero en `main` y se lleva a Conurbania/Patuka por **ch
 ### 11.3 Patuka
 - **Sincronización**: igual que Conurbania (cherry-pick de commits solo-`mobile/`).
 - **Backend**: API idéntica a main → necesita cherry-pick de cada propuesta B aprobada (B1, B3, B5 como mínimo antes de cobrar con la app).
-- **Etapas**: hoy la app de Patuka se usa para Agenda, Talleres y push (`docs/PATUKA.md:125-131`): priorizar Etapa 2 + talleres/agenda (de la Etapa 9) + notificaciones (Etapa 7); Mesas → Caja solo si la barra opera con la app (**A verificar**). Módulos `design`, `guide`, `special-menus` fuera del alcance mobile hasta que tengan API.
-- **Identidad**: `APP_VARIANT=patuka`, `com.patuka.app`, `EAS_PROJECT_ID_PATUKA` (**A verificar** que el proyecto EAS exista), tema monocromo; eliminar el default a Conurbania de `app.config.ts:51-64` y de `src/config.ts:11-14`, y los perfiles `production`/`production-apk` de `eas.json:33-63` que apuntan a `conurbaniabar`. Cerrar `auth/register` (B10) es prioritario acá porque la web exige aprobación para roles de equipo y la API no.
+- **Etapas**: núcleo según módulos licenciados del local (**A verificar** si Patuka opera salón/caja o solo comunidad). Módulos `design`, `guide`, `special-menus` fuera del alcance mobile hasta que tengan API.
+- **Identidad**: `APP_VARIANT=patuka`, `com.patuka.app`, `EAS_PROJECT_ID_PATUKA` (**A verificar** que el proyecto EAS exista), tema monocromo; eliminar el default a Conurbania de `app.config.ts` y los perfiles `production` que apuntan a `conurbaniabar`.
 - **Estimación adicional**: 1-2 días (marca, assets, QA de variante).
 
 ## 12. Riesgos transversales

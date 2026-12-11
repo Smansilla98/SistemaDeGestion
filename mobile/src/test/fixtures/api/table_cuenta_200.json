@@ -1,0 +1,30 @@
+{
+ "success": true,
+ "data": {
+  "table": {
+   "id": 1,
+   "number": "Barra 1",
+   "sector": "Barra"
+  },
+  "items": [
+   {
+    "product_id": 12,
+    "product_name": "Agua Mineral",
+    "quantity": 1,
+    "unit_price": 350,
+    "subtotal": 350
+   },
+   {
+    "product_id": 3,
+    "product_name": "Empanadas (x6)",
+    "quantity": 2,
+    "unit_price": 1200,
+    "subtotal": 2400
+   }
+  ],
+  "subtotal": 2750,
+  "discount": 890,
+  "total": 1860,
+  "payments": []
+ }
+}

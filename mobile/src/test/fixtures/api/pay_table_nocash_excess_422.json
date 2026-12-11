@@ -1,0 +1,5 @@
+{
+ "success": false,
+ "message": "Los pagos con tarjeta, transferencia, QR o Mercado Pago superan el total en $100,00. El vuelto sólo se da en efectivo: ajustá esos montos.",
+ "code": "PAY_ERROR"
+}
