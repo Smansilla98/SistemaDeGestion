@@ -5,6 +5,13 @@ declare(strict_types=1);
 /**
  * Permisos JWT alineados a la matriz web (config/permissions.php role_defaults).
  * GERENTE NO tiene comodín *: sin cocina; sin catálogo sectores/descuentos/categorías; sin reportes.
+ *
+ * App móvil v2 (aditivo, mismas reglas que la web de Patuka):
+ * - tables.pay: cobrar una mesa (la web lo autoriza con TablePolicy::update → UPDATE_ROLES).
+ * - cash.write para MOZO: las rutas web de caja (cash-register) admiten al MOZO; con esto cobra
+ *   desde la app (venta rápida y pago de pedido), igual que en Conurbania.
+ * - workshops.write: inscripciones, clases y evaluaciones (web: workshops.create/update → COORDINADOR).
+ * - contacts.*: contactos y formularios (web: contacts.view/create/update/delete → COORDINADOR, MARKETING).
  */
 return [
     'permissions' => [
@@ -41,6 +48,12 @@ return [
         'agenda.read',
         'workshops.read',
         'workshops.attendance',
+        'workshops.write',
+        'tables.pay',
+        'contacts.read',
+        'contacts.write',
+        'contacts.update',
+        'contacts.delete',
     ],
     'role_permissions' => [
         'SUPERADMIN' => ['*'],
@@ -61,6 +74,7 @@ return [
             'users.write',
             'tables.read',
             'tables.write',
+            'tables.pay',
             'cash.read',
             'cash.write',
             'payment-methods.read',
@@ -82,6 +96,7 @@ return [
             'clients.write',
             'tables.read',
             'tables.write',
+            'tables.pay',
             'cash.read',
             'cash.write',
             'payment-methods.read',
@@ -100,7 +115,9 @@ return [
             'clients.read',
             'tables.read',
             'tables.write',
+            'tables.pay',
             'cash.read',
+            'cash.write',
             'payment-methods.read',
             'stock.read',
             'stock.write',
@@ -124,6 +141,7 @@ return [
             'orders.read',
             'clients.read',
             'tables.read',
+            'tables.pay',
             'cash.read',
             'payment-methods.read',
             'stock.read',
@@ -140,6 +158,7 @@ return [
             'clients.read',
             'tables.read',
             'tables.write',
+            'tables.pay',
             'cash.read',
             'cash.write',
             'payment-methods.read',
@@ -150,12 +169,14 @@ return [
             'devices.write',
         ],
         // Espacio cultural: la app muestra la agenda a todos y talleres/asistencia a quien los gestiona.
-        'COORDINADOR' => ['auth.me', 'devices.write', 'agenda.read', 'workshops.read', 'workshops.attendance', 'events.read'],
+        'COORDINADOR' => ['auth.me', 'devices.write', 'agenda.read', 'workshops.read', 'workshops.attendance', 'workshops.write', 'events.read',
+            'contacts.read', 'contacts.write', 'contacts.update'],
         'PROFESOR' => ['auth.me', 'devices.write', 'agenda.read', 'workshops.read', 'workshops.attendance'],
         'ALUMNO' => ['auth.me', 'devices.write', 'agenda.read'],
         'EMPRENDEDOR' => ['auth.me', 'devices.write', 'agenda.read'],
         'ARTISTA' => ['auth.me', 'devices.write', 'agenda.read', 'events.read'],
-        'MARKETING' => ['auth.me', 'devices.write', 'agenda.read', 'events.read'],
+        'MARKETING' => ['auth.me', 'devices.write', 'agenda.read', 'events.read',
+            'contacts.read', 'contacts.write', 'contacts.update', 'contacts.delete'],
         'INVENTARIO' => ['auth.me', 'devices.write', 'agenda.read'],
     ],
 ];

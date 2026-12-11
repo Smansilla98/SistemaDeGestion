@@ -242,7 +242,7 @@
                             <span class="badge bg-secondary"><i class="bi bi-bank"></i> Transferencia</span>
                         @endif
                     </td>
-                    <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
+                    <td><strong>${{ number_format($payment->entregado, 2) }}</strong></td>
                     <td>{{ $payment->operation_number ?? '-' }}</td>
                     <td>{{ $payment->notes ?? '-' }}</td>
                 </tr>
@@ -250,7 +250,7 @@
             </tbody>
             <tfoot>
                 @php
-                    $totalPaid = $payments->sum('amount');
+                    $totalPaid = $payments->sum(fn ($p) => $p->entregado);
                     $calculatedSubtotal = $consolidatedItems->sum('subtotal');
                     $calculatedDiscount = $totalDiscount ?? 0;
                     $calculatedTotal = $calculatedSubtotal - $calculatedDiscount;

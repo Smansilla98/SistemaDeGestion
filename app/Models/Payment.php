@@ -29,6 +29,7 @@ class Payment extends Model
         'user_id',
         'payment_method',
         'amount',
+        'tendered_amount',
         'amount_cents',
         'reference',
         'operation_number',
@@ -37,6 +38,7 @@ class Payment extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'tendered_amount' => 'decimal:2',
         'amount_cents' => 'integer',
     ];
 
@@ -51,6 +53,12 @@ class Payment extends Model
                 $payment->amount_cents = Money::fromDecimal($payment->amount)->cents;
             }
         });
+    }
+
+    /** Lo que entregó el cliente (con vuelto en efectivo) o, si no hubo vuelto, lo cobrado. */
+    public function getEntregadoAttribute(): float
+    {
+        return (float) ($this->tendered_amount ?? $this->amount);
     }
 
     /**

@@ -40,6 +40,10 @@ final class AuthJwtController extends ApiController
 
     public function register(Request $request, JwtAuthService $auth): JsonResponse
     {
+        if (! config('jwt.register_enabled')) {
+            return ApiResponse::error('El alta de cuentas desde la app está deshabilitada. Pedile una cuenta a la administración.', 403, 'REGISTER_DISABLED');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255'],

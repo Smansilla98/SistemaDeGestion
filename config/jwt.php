@@ -48,4 +48,17 @@ return [
 
     'algo' => 'HS256',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Alta pública por API (POST /api/auth/register)
+    |--------------------------------------------------------------------------
+    |
+    | Apagada por defecto: creaba un MOZO activo en el primer local sin aprobación
+    | (la web de Patuka exige aprobación para los roles de equipo). Las cuentas se
+    | crean desde la web (registro con elección de rol) o la administración.
+    |
+    */
+
+    'register_enabled' => (bool) env('API_REGISTER_ENABLED', false),
+
 ];

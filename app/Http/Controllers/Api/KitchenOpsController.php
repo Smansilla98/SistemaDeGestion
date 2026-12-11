@@ -8,6 +8,7 @@ use App\Core\ApiResponse;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\Kitchen\OrderReadyNotifier;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -97,6 +98,7 @@ final class KitchenOpsController extends ApiController
             $allDone = $order->items()->whereNotIn('status', ['LISTO', 'ENTREGADO'])->count() === 0;
             if ($allDone && in_array($order->status, [OrderStatus::EN_PREPARACION->value, OrderStatus::ENVIADO->value], true)) {
                 $order->transitionTo(OrderStatus::LISTO, $request->user(), 'Ítems listos');
+                app(OrderReadyNotifier::class)->notify($order, 'LISTO');
             } elseif ($order->status === OrderStatus::ENVIADO->value && $validated['status'] === 'EN_PREPARACION') {
                 $order->transitionTo(OrderStatus::EN_PREPARACION, $request->user(), 'Cocina tomó el pedido');
             }

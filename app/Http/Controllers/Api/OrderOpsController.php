@@ -8,10 +8,14 @@ use App\Core\ApiResponse;
 use App\Domain\Money\Money;
 use App\Enums\OrderStatus;
 use App\Models\AuditLog;
+use App\Models\CashRegisterSession;
 use App\Models\DiscountType;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethodConfiguration;
 use App\Models\Product;
+use App\Services\CashRegisterService;
+use App\Services\Kitchen\OrderReadyNotifier;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -69,6 +73,10 @@ final class OrderOpsController extends ApiController
             $order->transitionTo($target, $request->user(), $validated['note'] ?? null);
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'TRANSITION_ERROR');
+        }
+
+        if ($target === OrderStatus::LISTO) {
+            app(OrderReadyNotifier::class)->notify($order, 'LISTO');
         }
 
         return ApiResponse::success($order->fresh(['items.product', 'table'])->toArray());
@@ -233,6 +241,74 @@ final class OrderOpsController extends ApiController
         }
 
         return ApiResponse::success($order->fresh()->toArray(), 200, 'Pedido anulado');
+    }
+
+    /**
+     * Cobro de un pedido suelto (misma regla que la web: no supera el saldo y, al pagarse todo, cierra el pedido).
+     * Bloquea el pedido mientras cobra para que dos cobros simultáneos no paguen dos veces el mismo saldo.
+     */
+    public function pay(Request $request, int $id, CashRegisterService $cash): JsonResponse
+    {
+        $restaurantId = $this->requireRestaurantId($request);
+        if ($restaurantId instanceof JsonResponse) {
+            return $restaurantId;
+        }
+
+        // El permiso de la ruta (cash.write) es el que habilita cobrar; acá sólo se verifica el restaurante.
+        if (! Order::query()->where('restaurant_id', $restaurantId)->whereKey($id)->exists()) {
+            return ApiResponse::error('Pedido no encontrado', 404, 'NOT_FOUND');
+        }
+
+        $validated = $request->validate([
+            'payment_method' => ['required', 'string', Rule::in(PaymentMethodConfiguration::types())],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'reference' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $pedido = DB::transaction(function () use ($restaurantId, $id, $validated, $request, $cash) {
+                $pedido = Order::query()->whereKey($id)->lockForUpdate()->firstOrFail();
+                if (in_array($pedido->status, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO], true)) {
+                    throw new \DomainException('El pedido ya está cerrado o cancelado.');
+                }
+
+                $sesion = CashRegisterSession::query()->where('restaurant_id', $restaurantId)
+                    ->where('status', CashRegisterSession::STATUS_ABIERTA)->orderByDesc('opened_at')->lockForUpdate()->first();
+                if ($sesion === null) {
+                    throw new \DomainException('Abrí la caja antes de cobrar.');
+                }
+
+                $pendiente = round((float) $pedido->total - (float) $pedido->payments()->sum('amount'), 2);
+                if ((float) $validated['amount'] > $pendiente + 0.001) {
+                    throw new \DomainException('El monto excede el pendiente del pedido ($'.number_format($pendiente, 2, ',', '.').').');
+                }
+
+                $cash->recordPayment([
+                    'restaurant_id' => $restaurantId,
+                    'order_id' => $pedido->id,
+                    'cash_register_session_id' => $sesion->id,
+                    'user_id' => (int) $request->user()->id,
+                    'payment_method' => $validated['payment_method'],
+                    'amount' => $validated['amount'],
+                    'reference' => $validated['reference'] ?? null,
+                ]);
+
+                if ((float) $pedido->payments()->sum('amount') >= (float) $pedido->total) {
+                    $pedido->update(['status' => Order::STATUS_CERRADO, 'closed_at' => now()]);
+                }
+
+                return $pedido->fresh(['payments']);
+            });
+        } catch (\DomainException $e) {
+            return ApiResponse::error($e->getMessage(), 422, 'PAY_ERROR');
+        }
+
+        return ApiResponse::success([
+            'order_id' => $pedido->id,
+            'status' => $pedido->status,
+            'total' => (float) $pedido->total,
+            'paid' => (float) $pedido->payments->sum('amount'),
+        ], 200, 'Pago registrado');
     }
 
     public function close(Request $request, int $id, OrderService $orders): JsonResponse

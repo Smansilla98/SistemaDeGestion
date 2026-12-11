@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Table;
 use App\Models\TableSession;
+use App\Services\Cash\PaymentChange;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -219,6 +220,9 @@ class TableService
     public function processTablePayment(Table $table, array $validated, int $userId): array
     {
         return DB::transaction(function () use ($table, $validated, $userId) {
+            // Serializa los cobros de la mesa: dos pedidos concurrentes no pueden cobrar el mismo saldo.
+            Table::query()->whereKey($table->id)->lockForUpdate()->first();
+
             return $this->executeProcessTablePayment($table, $validated, $userId);
         });
     }
@@ -231,6 +235,7 @@ class TableService
         $activeOrders = Order::where('table_id', $table->id)
             ->where('table_session_id', $table->current_session_id)
             ->whereNotIn('status', [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])
+            ->lockForUpdate()
             ->with(['items.product'])
             ->get();
 
@@ -258,7 +263,12 @@ class TableService
             ];
         }
 
-        $change = $totalPaid - $totalAmount;
+        // El vuelto sale del efectivo: se guarda lo aplicado y lo entregado queda en tendered_amount.
+        try {
+            ['payments' => $pagosAplicados, 'change' => $change] = PaymentChange::aplicar($validated['payments'], (float) $totalAmount);
+        } catch (\DomainException $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
+        }
 
         $cashRegisterSession = CashRegisterSession::where('restaurant_id', $table->restaurant_id)
             ->where('status', CashRegisterSession::STATUS_ABIERTA)
@@ -331,7 +341,7 @@ class TableService
         $firstOrder = $ordersClosed[0];
         $waiterName = $firstOrder->user->name ?? 'N/A';
         $paymentsCreated = [];
-        foreach ($validated['payments'] as $paymentData) {
+        foreach ($pagosAplicados as $paymentData) {
             $notes = $paymentData['notes'] ?? '';
             $additionalInfo = "Mesa: {$table->number} | Mozo: {$waiterName}";
             $notes = $notes ? "{$additionalInfo} | {$notes}" : $additionalInfo;
@@ -343,6 +353,7 @@ class TableService
                 'user_id' => $userId,
                 'payment_method' => $paymentData['payment_method'],
                 'amount' => $paymentData['amount'],
+                'tendered_amount' => $paymentData['tendered_amount'] ?? null,
                 'operation_number' => $paymentData['operation_number'] ?? null,
                 'notes' => $notes,
             ]);

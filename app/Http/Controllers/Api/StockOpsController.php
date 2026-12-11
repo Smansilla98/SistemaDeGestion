@@ -12,6 +12,7 @@ use App\Models\StockMovement;
 use App\Models\StockReset;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Services\Stock\ConteoStockService;
 use App\Services\StockResetService;
 use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
@@ -134,6 +135,37 @@ final class StockOpsController extends ApiController
         ])->values()->all();
 
         return ApiResponse::success($rows);
+    }
+
+    /** Conteo de inventario: productos con stock controlado y cantidad actual (misma fuente que la web). */
+    public function conteoIndex(Request $request, ConteoStockService $conteo): JsonResponse
+    {
+        $restaurantId = $this->requireRestaurantId($request);
+        if ($restaurantId instanceof JsonResponse) {
+            return $restaurantId;
+        }
+
+        return ApiResponse::success(['rows' => $conteo->filas($restaurantId)->values()->all()]);
+    }
+
+    /** Aplica el conteo: ajusta sólo los productos contados con diferencia. Vacío = no contado. */
+    public function conteoStore(Request $request, ConteoStockService $conteo): JsonResponse
+    {
+        $restaurantId = $this->requireRestaurantId($request);
+        if ($restaurantId instanceof JsonResponse) {
+            return $restaurantId;
+        }
+
+        $validated = $request->validate([
+            'contados' => ['nullable', 'array'],
+            'contados.*' => ['nullable', 'integer', 'min:0', 'max:100000000'],
+            'nota' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $ajustados = $conteo->aplicar($restaurantId, $request->user(), $validated['contados'] ?? [], $validated['nota'] ?? null);
+
+        return ApiResponse::success(['ajustados' => $ajustados],
+            200, $ajustados === 0 ? 'No hubo diferencias.' : "Conteo guardado: {$ajustados} producto(s) ajustado(s).");
     }
 
     public function storeMovement(Request $request, StockService $stock): JsonResponse

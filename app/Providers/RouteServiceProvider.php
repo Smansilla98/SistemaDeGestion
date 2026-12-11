@@ -26,8 +26,14 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // El throttle del grupo api corre antes de jwt.auth: sin esto todos los dispositivos de un local
+        // (misma IP del Wi-Fi) compartían 60 req/min. Con token válido, el límite es por usuario.
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            $userId = $request->user()?->id ?: self::jwtUserId($request);
+
+            return $userId
+                ? Limit::perMinute(120)->by('user:'.$userId)
+                : Limit::perMinute(60)->by('ip:'.$request->ip());
         });
 
         RateLimiter::for('auth-jwt', function (Request $request) {
@@ -35,7 +41,9 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('jwt-api', function (Request $request) {
-            return Limit::perMinute(120)->by($request->user()?->id ?: $request->ip());
+            $userId = $request->user()?->id ?: self::jwtUserId($request);
+
+            return Limit::perMinute(120)->by($userId ? 'user:'.$userId : 'ip:'.$request->ip());
         });
 
         $this->routes(function () {
@@ -46,5 +54,22 @@ class RouteServiceProvider extends ServiceProvider
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
         });
+    }
+
+    /** Usuario del Bearer JWT (firma válida) o null; no consulta la base. */
+    private static function jwtUserId(Request $request): ?int
+    {
+        $header = (string) $request->header('Authorization', '');
+        if (! str_starts_with($header, 'Bearer ')) {
+            return null;
+        }
+
+        try {
+            $sub = (int) (app(\App\Core\JwtTokenService::class)->decode(trim(substr($header, 7)))->sub ?? 0);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $sub > 0 ? $sub : null;
     }
 }

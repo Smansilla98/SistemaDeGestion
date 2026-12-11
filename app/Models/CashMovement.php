@@ -23,6 +23,7 @@ class CashMovement extends Model
         'amount',
         'description',
         'reference',
+        'payment_method',
     ];
 
     protected $casts = [

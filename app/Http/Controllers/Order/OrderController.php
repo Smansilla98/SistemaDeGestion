@@ -17,6 +17,7 @@ use App\Models\Payment;
 use App\Models\Printer;
 use App\Models\Product;
 use App\Models\Table;
+use App\Services\Cash\PaymentChange;
 use App\Services\OrderService;
 use App\Services\PrintService;
 use App\Services\StockService;
@@ -1048,11 +1049,15 @@ class OrderController extends Controller
                     ], 422);
                 }
 
-                // Calcular cambio si hay excedente
-                $change = $totalPaid - $totalAmount;
+                // Vuelto: sólo en efectivo; se guarda lo aplicado (tendered_amount = lo entregado).
+                try {
+                    ['payments' => $pagosAplicados, 'change' => $change] = PaymentChange::aplicar($validated['payments'], $totalAmount);
+                } catch (\DomainException $e) {
+                    return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+                }
 
                 // Registrar pagos
-                foreach ($validated['payments'] as $paymentData) {
+                foreach ($pagosAplicados as $paymentData) {
                     Payment::create([
                         'restaurant_id' => $restaurantId,
                         'order_id' => $order->id,
@@ -1060,6 +1065,7 @@ class OrderController extends Controller
                         'user_id' => auth()->id(),
                         'payment_method' => $paymentData['payment_method'],
                         'amount' => $paymentData['amount'],
+                        'tendered_amount' => $paymentData['tendered_amount'] ?? null,
                         'operation_number' => $paymentData['operation_number'] ?? null,
                         'notes' => $paymentData['notes'] ?? 'Pedido rápido - '.$order->customer_name,
                     ]);
@@ -1265,8 +1271,16 @@ class OrderController extends Controller
                     ], 422);
                 }
 
+                try {
+                    $pagosAplicados = PaymentChange::aplicar($validated['payments'], (float) $order->total)['payments'];
+                } catch (\DomainException $e) {
+                    $order->update(['status' => Order::STATUS_CANCELADO]);
+
+                    return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+                }
+
                 // Registrar pagos
-                foreach ($validated['payments'] as $index => $paymentData) {
+                foreach ($pagosAplicados as $index => $paymentData) {
                     try {
                         Payment::create([
                             'restaurant_id' => $restaurantId,
@@ -1275,6 +1289,7 @@ class OrderController extends Controller
                             'user_id' => auth()->id(),
                             'payment_method' => $paymentData['payment_method'],
                             'amount' => $paymentData['amount'],
+                            'tendered_amount' => $paymentData['tendered_amount'] ?? null,
                             'operation_number' => $paymentData['operation_number'] ?? null,
                             'notes' => $paymentData['notes'] ?? 'Pedido rápido - Consumo inmediato',
                         ]);

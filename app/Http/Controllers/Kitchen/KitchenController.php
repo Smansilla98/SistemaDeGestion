@@ -7,8 +7,7 @@ use App\Exceptions\InvalidOrderTransition;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\User;
-use App\Notifications\OrderDispatchedNotification;
+use App\Services\Kitchen\OrderReadyNotifier;
 use App\Services\NotificationService;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
@@ -240,11 +239,7 @@ class KitchenController extends Controller
 
     private function notifyReady(Order $order, string $status): void
     {
-        $this->notificationService->notifyOrderReady($order);
-        User::where('restaurant_id', $order->restaurant_id)
-            ->where('is_active', true)
-            ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN', 'CAJERO'])
-            ->get()
-            ->each(fn ($u) => $u->notify(new OrderDispatchedNotification($order, $status)));
+        // Mismo aviso que la API de cocina y la transición a LISTO (OrderReadyNotifier).
+        (new OrderReadyNotifier($this->notificationService))->notify($order, $status);
     }
 }

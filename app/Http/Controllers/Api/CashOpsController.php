@@ -9,10 +9,12 @@ use App\Models\CashMovement;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Order;
+use App\Models\PaymentMethodConfiguration;
 use App\Models\User;
 use App\Services\CashRegisterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 final class CashOpsController extends ApiController
 {
@@ -231,6 +233,8 @@ final class CashOpsController extends ApiController
             'payments_count' => $count,
             'expected_amount' => $expected,
             'payment_breakdown' => $cash->paymentBreakdown($session),
+            // Esperado por medio (fondo + cobros + ingresos − egresos), para el arqueo desde la app.
+            'expected_by_method' => $cash->esperadosPorMedio($session),
             'open_sessions' => $openSessionsPayload,
         ]);
     }
@@ -243,9 +247,14 @@ final class CashOpsController extends ApiController
         }
 
         $validated = $request->validate([
-            'final_amount' => ['required', 'numeric', 'min:0'],
+            'final_amount' => ['required_without:counts', 'nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:500'],
             'session_id' => ['nullable', 'integer'],
+            // Arqueo por medio (igual que la web): lo contado de cada medio y el motivo de cada diferencia.
+            'counts' => ['nullable', 'array'],
+            'counts.*' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'reasons' => ['nullable', 'array'],
+            'reasons.*' => ['nullable', 'string', 'max:255'],
         ]);
 
         $session = $this->resolveOpenSession($restaurantId, $validated['session_id'] ?? null);
@@ -257,6 +266,8 @@ final class CashOpsController extends ApiController
 
         try {
             $closed = $cash->closeSession($session, $validated);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'CLOSE_CASH_ERROR');
         }
@@ -356,6 +367,8 @@ final class CashOpsController extends ApiController
             'egresos' => $egresos,
             'expected_amount' => $expected,
             'payment_breakdown' => $breakdown,
+            'expected_by_method' => $cash->esperadosPorMedio($session),
+            'counts' => $session->conteos()->get(['payment_method', 'expected_amount', 'counted_amount', 'difference', 'reason'])->toArray(),
             'payments' => $session->payments->map(fn ($p) => [
                 'id' => $p->id,
                 'amount' => (float) $p->amount,
@@ -370,6 +383,7 @@ final class CashOpsController extends ApiController
                 'amount' => (float) $m->amount,
                 'description' => $m->description,
                 'reference' => $m->reference,
+                'payment_method' => $m->payment_method,
                 'user_id' => $m->user_id,
                 'can_delete' => $this->canDeleteMovement($user, $m, $session),
                 'created_at' => optional($m->created_at)->toIso8601String(),
@@ -390,6 +404,7 @@ final class CashOpsController extends ApiController
             'amount' => 'required|numeric|min:0.01',
             'description' => 'required|string|max:255',
             'reference' => 'nullable|string|max:255',
+            'payment_method' => ['nullable', Rule::in(PaymentMethodConfiguration::types())],
             'session_id' => 'nullable|integer',
         ]);
 
@@ -407,6 +422,7 @@ final class CashOpsController extends ApiController
                 'amount' => $validated['amount'],
                 'description' => $validated['description'],
                 'reference' => $validated['reference'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? PaymentMethodConfiguration::TYPE_EFECTIVO,
             ]);
         } catch (\Throwable $e) {
             return ApiResponse::error($e->getMessage(), 422, 'CASH_MOVEMENT_ERROR');

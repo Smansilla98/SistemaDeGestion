@@ -255,6 +255,17 @@ final class FormImportService
         return is_array($data) ? $data : null;
     }
 
+    /** Respuestas de la planilla que todavía no se importaron ni se omitieron. */
+    public function pendingCount(FormSource $source): int
+    {
+        $dataset = $this->dataset($source);
+        if ($dataset === null) {
+            return 0;
+        }
+
+        return max(0, count($dataset['rows']) - $source->rows()->whereIn('status', ['IMPORTADA', 'OMITIDA'])->count());
+    }
+
     /** Descarga la planilla de Google, la guarda e importa las respuestas nuevas. */
     public function sync(FormSource $source): array
     {
