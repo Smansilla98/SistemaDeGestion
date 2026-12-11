@@ -60,7 +60,9 @@ async function sondear() {
 
 function pintarBoton(boton) {
     const activo = encendido();
-    boton.querySelector('span').textContent = activo ? 'Impresión: encendida' : 'Impresión: apagada';
+    const texto = activo ? 'Impresión: encendida' : 'Impresión: apagada';
+    boton.querySelector('span').textContent = texto;
+    boton.title = texto + ' (imprime en este equipo los pedidos de la app)';
     boton.classList.toggle('btn-success', activo);
     boton.classList.toggle('btn-outline-secondary', !activo);
 }

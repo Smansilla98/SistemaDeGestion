@@ -47,3 +47,38 @@
 .conurbania-app .btn-success{background:#15803d !important;border-color:#15803d !important;color:#fff !important}
 .conurbania-app .btn-success:hover{background:#166534 !important;border-color:#166534 !important}
 .conurbania-app .btn-outline-info{--bs-btn-color:#0b7285;--bs-btn-border-color:#0b7285;--bs-btn-hover-color:#fff;--bs-btn-hover-bg:#0b7285;--bs-btn-hover-border-color:#0b7285;--bs-btn-active-bg:#095c6b;--bs-btn-active-border-color:#095c6b}
+
+/* 5. Subtítulos del encabezado de página: .text-muted (gris oscuro) no se leía sobre el fondo. */
+.conurbania-app .row.mb-4 > .col-12 p.text-muted,
+.conurbania-app .row.mb-4 > .col-12 > div > p.text-muted{color:rgba(255,255,255,.78) !important}
+
+/* 6. Pestañas (nav-pills) sueltas sobre el fondo: la inactiva era azul sobre verde azulado. */
+.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active){color:rgba(255,255,255,.88)}
+.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active):hover{color:#fff;background:rgba(255,255,255,.12)}
+
+/* 7. Botón amarillo: el degradé propio quedaba con el borde amarillo de Bootstrap. */
+.conurbania-app .btn-warning{border-color:transparent !important}
+
+/* 8. Botón flotante de impresión: solo ícono para no tapar contenido (el estado va en el título). */
+#print-bridge-toggle{width:40px;height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;opacity:.85}
+#print-bridge-toggle:hover{opacity:1}
+#print-bridge-toggle.btn-success{background:#15803d !important;color:#fff !important;opacity:1}
+#print-bridge-toggle span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 9. Celular. */
+@media (max-width:575.98px){
+  /* Botoneras del encabezado en grilla pareja de 2 columnas. */
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;
+  }
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group > :last-child:nth-child(odd){grid-column:1 / -1}
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group > .btn{
+    border-radius:var(--bs-border-radius) !important;margin:0 !important;justify-content:center;font-size:.875rem;padding:.45rem .5rem;
+  }
+  /* Encabezado de tarjeta con título + buscador: el buscador baja a su propia fila. */
+  .conurbania-app .card-header .d-flex.flex-grow-1{flex-wrap:wrap}
+  .conurbania-app .card-header .d-flex.flex-grow-1 > form{flex:1 1 100%;margin-left:0 !important}
+  .conurbania-app .card-header .d-flex.flex-grow-1 > form .form-control{max-width:none !important}
+  /* Mensaje de tabla vacía: centrado en una tabla más ancha que la pantalla quedaba cortado. */
+  .conurbania-app .table-responsive:not(.rtbl-cards) td[colspan]{text-align:left !important}
+}
