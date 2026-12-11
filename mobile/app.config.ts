@@ -27,7 +27,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: brand.slug,
     owner: brand.owner,
     scheme: brand.scheme,
-    version: '1.0.0',
+    version: '2.0.0',
     runtimeVersion: { policy: 'appVersion' },
     orientation: 'default',
     userInterfaceStyle: 'automatic',
