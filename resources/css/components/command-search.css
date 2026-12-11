@@ -1,0 +1,27 @@
+/* Buscador de módulos (Ctrl+K) en el topbar */
+.tb-search{position:relative;flex:0 1 340px;min-width:180px}
+.tb-search__icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--g400,#8fa39e);font-size:13px;pointer-events:none}
+.tb-search__input{width:100%;height:34px;padding:0 62px 0 32px;border:1px solid var(--g100,#e8eeec);border-radius:var(--rmd,8px);background:var(--g50,#f4f7f6);font-size:13px;color:var(--g800,#1e2a27);outline:none;transition:border-color .12s,background .12s,box-shadow .12s}
+.tb-search__input::placeholder{color:var(--g400,#8fa39e)}
+.tb-search__input:focus{background:#fff;border-color:var(--t500,#111111);box-shadow:0 0 0 3px color-mix(in srgb,var(--t500,#111111) 18%,transparent)}
+.tb-search__input::-webkit-search-cancel-button{display:none}
+.tb-search__kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-family:var(--mono,monospace);font-size:10.5px;color:var(--g500,#6b7f7a);background:#fff;border:1px solid var(--g200,#d1ddd9);border-radius:5px;padding:1px 6px;box-shadow:none;pointer-events:none}
+.tb-search__input:focus ~ .tb-search__kbd{display:none}
+.tb-search__results{position:absolute;top:calc(100% + 6px);left:0;right:0;min-width:300px;max-height:min(70vh,440px);overflow-y:auto;background:#fff;border:1px solid var(--g100,#e8eeec);border-radius:var(--rlg,12px);box-shadow:0 12px 32px rgba(19,26,24,.14);padding:6px;z-index:1100}
+.tb-search__group{font-size:10.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--g400,#8fa39e);padding:8px 10px 4px}
+.tb-search__item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--rmd,8px);color:var(--g800,#1e2a27);text-decoration:none;font-size:13.5px}
+.tb-search__item i{color:var(--g500,#6b7f7a);font-size:15px;width:18px;text-align:center}
+.tb-search__item.is-active,.tb-search__item:focus{background:var(--t100,#eeeeee);color:var(--g900,#1a1a1a)}
+.tb-search__item.is-active i{color:var(--t500,#111111)}
+.tb-search__empty{padding:14px 12px;font-size:13px;color:var(--g500,#6b7f7a)}
+.topbar .tb-search-toggle{display:none}
+
+@media (max-width:767.98px){
+  .tb-search{display:none}
+  .tb-search.is-open{display:block;position:fixed;top:0;left:0;right:0;z-index:1200;padding:9px 10px;background:#fff;border-bottom:1px solid var(--g100,#e8eeec);min-width:0}
+  .tb-search.is-open .tb-search__icon{left:21px}
+  .tb-search.is-open .tb-search__input{height:38px;font-size:16px;padding-right:12px}
+  .tb-search.is-open .tb-search__results{left:10px;right:10px;min-width:0;max-height:calc(100vh - 80px)}
+  .tb-search__kbd{display:none}
+  .topbar .tb-search-toggle{display:inline-flex;flex-shrink:0}
+}

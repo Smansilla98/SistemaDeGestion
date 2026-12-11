@@ -112,7 +112,7 @@ a.btn-danger {
     background: linear-gradient(135deg, rgba(25, 135, 84, 0.15), rgba(25, 135, 84, 0.1));
     background-color: rgba(212, 237, 218, 0.9) !important;
     color: #0f5132;
-    border-left: 4px solid #198754;
+    border-left: 4px solid #2d6a4f;
     border: 1px solid rgba(25, 135, 84, 0.3);
 }
 
@@ -138,7 +138,7 @@ a.btn-danger {
     background: linear-gradient(135deg, rgba(255, 193, 7, 0.2), rgba(255, 193, 7, 0.15));
     background-color: rgba(255, 243, 205, 0.95) !important;
     color: #664d03;
-    border-left: 4px solid #ffc107;
+    border-left: 4px solid #9a5b13;
     border: 1px solid rgba(255, 193, 7, 0.4);
 }
 
@@ -151,7 +151,7 @@ a.btn-danger {
     background: linear-gradient(135deg, rgba(13, 110, 253, 0.15), rgba(13, 110, 253, 0.1));
     background-color: rgba(207, 226, 255, 0.9) !important;
     color: #084298;
-    border-left: 4px solid #0d6efd;
+    border-left: 4px solid var(--conurbania-primary, #111111);
     border: 1px solid rgba(13, 110, 253, 0.3);
 }
 

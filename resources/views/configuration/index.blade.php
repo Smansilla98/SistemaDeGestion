@@ -106,38 +106,8 @@
 
                     <hr>
 
-                    <!-- Fuentes -->
-                    <h6 class="mb-3"><i class="bi bi-type"></i> Fuentes</h6>
-                    <div class="row mb-4">
-                        <div class="col-md-6 mb-3">
-                            <label for="primary_font" class="form-label">Fuente Primaria</label>
-                            <select class="form-select" id="primary_font" name="primary_font">
-                                <option value="Inter" {{ ($fonts['primary'] ?? 'Roboto') === 'Inter' ? 'selected' : '' }}>Inter</option>
-                                <option value="Roboto" {{ ($fonts['primary'] ?? 'Roboto') === 'Roboto' ? 'selected' : '' }}>Roboto</option>
-                                <option value="Open Sans" {{ ($fonts['primary'] ?? 'Roboto') === 'Open Sans' ? 'selected' : '' }}>Open Sans</option>
-                                <option value="Lato" {{ ($fonts['primary'] ?? 'Roboto') === 'Lato' ? 'selected' : '' }}>Lato</option>
-                                <option value="Montserrat" {{ ($fonts['primary'] ?? 'Roboto') === 'Montserrat' ? 'selected' : '' }}>Montserrat</option>
-                                <option value="Poppins" {{ ($fonts['primary'] ?? 'Roboto') === 'Poppins' ? 'selected' : '' }}>Poppins</option>
-                                <option value="Raleway" {{ ($fonts['primary'] ?? 'Roboto') === 'Raleway' ? 'selected' : '' }}>Raleway</option>
-                                <option value="Nunito" {{ ($fonts['primary'] ?? 'Roboto') === 'Nunito' ? 'selected' : '' }}>Nunito</option>
-                            </select>
-                            <small class="form-text text-muted">Fuente principal del sistema</small>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="secondary_font" class="form-label">Fuente Secundaria</label>
-                            <select class="form-select" id="secondary_font" name="secondary_font">
-                                <option value="Roboto" {{ ($fonts['secondary'] ?? 'Roboto') === 'Roboto' ? 'selected' : '' }}>Roboto</option>
-                                <option value="Inter" {{ ($fonts['secondary'] ?? 'Roboto') === 'Inter' ? 'selected' : '' }}>Inter</option>
-                                <option value="Open Sans" {{ ($fonts['secondary'] ?? 'Roboto') === 'Open Sans' ? 'selected' : '' }}>Open Sans</option>
-                                <option value="Lato" {{ ($fonts['secondary'] ?? 'Roboto') === 'Lato' ? 'selected' : '' }}>Lato</option>
-                                <option value="Montserrat" {{ ($fonts['secondary'] ?? 'Roboto') === 'Montserrat' ? 'selected' : '' }}>Montserrat</option>
-                                <option value="Poppins" {{ ($fonts['secondary'] ?? 'Roboto') === 'Poppins' ? 'selected' : '' }}>Poppins</option>
-                                <option value="Raleway" {{ ($fonts['secondary'] ?? 'Roboto') === 'Raleway' ? 'selected' : '' }}>Raleway</option>
-                                <option value="Nunito" {{ ($fonts['secondary'] ?? 'Roboto') === 'Nunito' ? 'selected' : '' }}>Nunito</option>
-                            </select>
-                            <small class="form-text text-muted">Fuente secundaria del sistema</small>
-                        </div>
-                    </div>
+                    <!-- Tipografía: fija en todo el sistema -->
+                    <p class="text-muted small mb-4"><i class="bi bi-type"></i> La tipografía del sistema es Lato y no se puede cambiar.</p>
 
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary">
@@ -157,10 +127,10 @@
             </div>
             <div class="card-body">
                 <div class="preview-box" style="border: 2px solid {{ $colors['primary'] ?? '#111111' }}; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
-                    <h6 style="color: {{ $colors['primary'] ?? '#111111' }}; font-family: {{ $fonts['primary'] ?? 'Roboto' }};">
+                    <h6 style="color: {{ $colors['primary'] ?? '#111111' }}; font-family: '{{ $fonts['primary'] }}';">
                         Texto Primario
                     </h6>
-                    <p style="color: {{ $colors['secondary'] ?? '#000000' }}; font-family: {{ $fonts['secondary'] ?? 'Roboto' }};">
+                    <p style="color: {{ $colors['secondary'] ?? '#000000' }}; font-family: '{{ $fonts['secondary'] }}';">
                         Texto Secundario
                     </p>
                     <button class="btn btn-sm" style="background-color: {{ $colors['accent'] ?? '#5c5c5c' }}; color: white; border: none;">

@@ -11,7 +11,7 @@
   --blue-500:#3b82f6;--blue-100:#dbeafe;--blue-800:#1e40af;
   --mosaic-bg:linear-gradient(135deg,#000000 0%,#161616 50%,#0a0a0a 100%);
   --sw:244px;--hh:52px;
-  --font:'Roboto',sans-serif;--mono:'DM Mono',monospace;
+  --font:'Lato',system-ui,sans-serif;--mono:'DM Mono',monospace;
   --rsm:6px;--rmd:8px;--rlg:12px;--rxl:16px;
   /* alias largos para compatibilidad */
   --teal-950:var(--t950);--teal-900:var(--t900);--teal-800:var(--t800);--teal-700:var(--t700);--teal-600:var(--t600);

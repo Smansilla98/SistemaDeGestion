@@ -41,7 +41,7 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <button type="submit" class="btn btn-outline-secondary w-100">
+                <button type="submit" class="btn btn-primary w-100">
                     <i class="bi bi-funnel"></i> Filtrar
                 </button>
             </div>

@@ -826,7 +826,7 @@ document.getElementById('addItemsConfirmBtn')?.addEventListener('click', async f
             icon: 'warning',
             title: 'Sin items',
             text: 'Debes agregar al menos un producto',
-            confirmButtonColor: '#ffc107'
+            confirmButtonColor: '#9a5b13'
         });
         return;
     }

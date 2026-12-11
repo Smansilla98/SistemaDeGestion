@@ -34,7 +34,7 @@
     --ds-info-soft: #dbeafe;
 
     /* Tipografía */
-    --ds-font: var(--font, 'Outfit', system-ui, sans-serif);
+    --ds-font: var(--font, 'Lato', system-ui, sans-serif);
     --ds-font-mono: 'DM Mono', ui-monospace, monospace;
     --ds-text-xs: 0.75rem;
     --ds-text-sm: 0.8125rem;

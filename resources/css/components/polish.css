@@ -1,0 +1,77 @@
+/* Pulido visual transversal: patrones repetidos en muchas vistas. */
+
+/* 1. Filtros dentro de .card-header (que es flex): el formulario en grilla ocupa todo el ancho
+      para que las columnas col-md-* no se achiquen y corten el texto de los selects. */
+.card-header > form.row,
+.card-header > .row{flex:1 1 100%;min-width:0}
+.card-header .form-select{text-overflow:ellipsis}
+
+/* 2. Grupos de botones con acciones envueltas en <form> (duplicar, eliminar):
+      mismo tamaño y bordes que los <a> del grupo. */
+.btn-group > form{display:inline-flex}
+.btn-group-sm > form > .btn{padding:.25rem .5rem;font-size:.875rem;border-radius:var(--bs-border-radius-sm,.25rem)}
+.btn-group > form:not(:first-child) > .btn{margin-left:calc(-1 * var(--bs-border-width,1px));border-top-left-radius:0;border-bottom-left-radius:0}
+.btn-group > form:not(:last-child) > .btn{border-top-right-radius:0;border-bottom-right-radius:0}
+.btn-group > .btn:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
+
+/* 3. Encabezado estándar de página (título + grupos de botones): baja de línea en vez de
+      aplastar el título cuando no entra. */
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center,
+.conurbania-app .row.mb-4 > .col-12.tables-header.d-flex.justify-content-between.align-items-center{
+  flex-wrap:wrap;gap:12px;
+}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > *{min-width:0;max-width:100%}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media (max-width:767.98px){
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > :first-child,
+  .conurbania-app .row.mb-4 > .col-12.tables-header.d-flex.justify-content-between.align-items-center > :first-child{flex:1 1 100%}
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{flex-wrap:wrap}
+}
+
+/* 4. Contraste de botoneras.
+      Bootstrap (CDN) se carga después de app.css y su .btn deja transparentes los .btn-outline /
+      .btn-ghost propios: sobre el fondo oscuro de la página el texto gris se perdía. */
+.conurbania-app .btn-outline{background:#fff;color:var(--g700);border-color:var(--g200)}
+.conurbania-app .btn-outline:hover{background:var(--g50);color:var(--g900);border-color:var(--g300)}
+
+/*    En el encabezado de página (sobre el fondo oscuro) los botones secundarios van translúcidos. */
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark){
+  background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45);
+}
+.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark):hover{
+  background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.7);
+}
+
+/*    Verde de éxito de la paleta de Patuka (#2d6a4f, texto blanco 6.4:1). El contorneado va en brand-palette.css. */
+.conurbania-app .btn-success{background:#2d6a4f !important;border-color:#2d6a4f !important;color:#fff !important}
+.conurbania-app .btn-success:hover{background:#1f4a37 !important;border-color:#1f4a37 !important}
+
+/* 5. Subtítulos del encabezado de página: .text-muted (gris oscuro) no se leía sobre el fondo. */
+.conurbania-app .row.mb-4 > .col-12 p.text-muted,
+.conurbania-app .row.mb-4 > .col-12 > div > p.text-muted{color:rgba(255,255,255,.78) !important}
+
+/* 6. Pestañas (nav-pills) sueltas sobre el fondo: la inactiva era azul sobre el fondo negro. */
+.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active){color:rgba(255,255,255,.88)}
+.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active):hover{color:#fff;background:rgba(255,255,255,.12)}
+
+/* 7. Botón de advertencia: el degradé propio quedaba con el borde amarillo de Bootstrap. */
+.conurbania-app .btn-warning{border-color:transparent !important}
+
+/* 8. Celular. */
+@media (max-width:575.98px){
+  /* Botoneras del encabezado en grilla pareja de 2 columnas. */
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;
+  }
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group > :last-child:nth-child(odd){grid-column:1 / -1}
+  .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group > .btn{
+    border-radius:var(--bs-border-radius) !important;margin:0 !important;justify-content:center;font-size:.875rem;padding:.45rem .5rem;
+  }
+  /* Encabezado de tarjeta con título + buscador: el buscador baja a su propia fila. */
+  .conurbania-app .card-header .d-flex.flex-grow-1{flex-wrap:wrap}
+  .conurbania-app .card-header .d-flex.flex-grow-1 > form{flex:1 1 100%;margin-left:0 !important}
+  .conurbania-app .card-header .d-flex.flex-grow-1 > form .form-control{max-width:none !important}
+  /* Mensaje de tabla vacía: centrado en una tabla más ancha que la pantalla quedaba cortado. */
+  .conurbania-app .table-responsive:not(.rtbl-cards) td[colspan]{text-align:left !important}
+}

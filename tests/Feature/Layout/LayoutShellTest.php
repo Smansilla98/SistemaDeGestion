@@ -79,3 +79,33 @@ it('la impresión del recibo oculta el menú y la barra superior con las clases 
         ->and($receipt)->toContain('.topbar,')
         ->and($receipt)->not->toContain('.nova-sidebar');
 });
+
+it('el buscador Ctrl+K aparece en la barra y sus accesos directos respetan los permisos', function () {
+    $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()
+        ->assertSee('data-cmd-search', false)
+        ->assertSee('Ctrl K')
+        ->assertSee('Nuevo taller')
+        ->assertSee('Nuevo evento')
+        ->assertDontSee('Conur TV');
+
+    // El alumno no gestiona talleres ni eventos: no ve esos accesos directos.
+    $alumno = orgUser($this->org, 'ALUMNO', ['username' => 'alumno_buscador']);
+    $this->actingAs($alumno)->get(route('agenda.index'))->assertOk()
+        ->assertSee('data-cmd-search', false)
+        ->assertDontSee('Nuevo taller')
+        ->assertDontSee('Nuevo evento');
+});
+
+it('la tipografía es Lato fija y la paleta de marca se aplica sobre Bootstrap', function () {
+    $html = $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('family=Lato')
+        ->and($html)->not->toContain('family=Roboto')
+        ->and($html)->toContain('--bs-primary-rgb');
+
+    // Configuración ya no ofrece elegir fuentes y no las guarda.
+    $this->actingAs($this->admin)->get(route('configuration.index'))->assertOk()
+        ->assertDontSee('name="primary_font"', false)
+        ->assertSee('La tipografía del sistema es Lato');
+    expect(\App\Support\Branding::fonts())->toBe(['primary' => 'Lato', 'secondary' => 'Lato']);
+});

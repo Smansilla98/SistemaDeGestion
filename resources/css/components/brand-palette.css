@@ -1,0 +1,67 @@
+/* Paleta de marca sobre Bootstrap (Patuka · Espacio cultural).
+   Bootstrap (CDN) trae azul, celeste, verde y amarillo propios; acá se reemplazan por la paleta
+   monocroma de Patuka con tres acentos sobrios para estados. Todos con texto blanco >= 4.5:1:
+     primario #111111 (18.9:1) · info #3d3d3d (10.9:1) · secundario #5c5c5c (6.7:1)
+     éxito #2d6a4f (6.4:1) · advertencia #9a5b13 (5.4:1) · peligro #b3261e (6.5:1)
+   El primario del local llega desde el layout (partials/brand-bootstrap-vars). */
+body.conurbania-app{
+  --brand-primary:var(--conurbania-primary,#111111);
+  --brand-secondary:var(--conurbania-secondary,#000000);
+  --brand-info:#3d3d3d;
+  --brand-medium:#5c5c5c;
+  --brand-success:#2d6a4f;
+  --brand-amber:#9a5b13;
+  --brand-danger:#b3261e;
+  --brand-dark:#111111;
+
+  --bs-secondary:var(--brand-medium);--bs-secondary-rgb:92, 92, 92;
+  --bs-success:var(--brand-success);--bs-success-rgb:45, 106, 79;
+  --bs-info:var(--brand-info);--bs-info-rgb:61, 61, 61;
+  --bs-warning:var(--brand-amber);--bs-warning-rgb:154, 91, 19;
+  --bs-danger:var(--brand-danger);--bs-danger-rgb:179, 38, 30;
+  --bs-dark:var(--brand-dark);--bs-dark-rgb:17, 17, 17;
+
+  --bs-link-color:var(--brand-primary);--bs-link-color-rgb:var(--bs-primary-rgb);
+  --bs-link-hover-color:var(--brand-medium);--bs-link-hover-color-rgb:92, 92, 92;
+  --bs-focus-ring-color:rgba(var(--bs-primary-rgb), .25);
+
+  --bs-primary-text-emphasis:var(--brand-primary);
+  --bs-primary-bg-subtle:#ededed;
+  --bs-primary-border-subtle:#c9c9c9;
+  --bs-info-text-emphasis:#262626;
+  --bs-info-bg-subtle:#f0f0f0;
+  --bs-info-border-subtle:#cfcfcf;
+  --bs-success-text-emphasis:#1f4a37;
+  --bs-success-bg-subtle:color-mix(in srgb, var(--brand-success) 12%, #fff);
+  --bs-success-border-subtle:color-mix(in srgb, var(--brand-success) 35%, #fff);
+  --bs-warning-text-emphasis:#6b3f0d;
+  --bs-warning-bg-subtle:color-mix(in srgb, var(--brand-amber) 14%, #fff);
+  --bs-warning-border-subtle:color-mix(in srgb, var(--brand-amber) 40%, #fff);
+  --bs-danger-text-emphasis:#7d1a15;
+  --bs-danger-bg-subtle:color-mix(in srgb, var(--brand-danger) 10%, #fff);
+  --bs-danger-border-subtle:color-mix(in srgb, var(--brand-danger) 35%, #fff);
+}
+
+/* Texto blanco legible sobre los fondos de marca (Bootstrap pone texto oscuro en info/warning). */
+.conurbania-app :is(.bg-info,.bg-warning,.text-bg-info,.text-bg-warning).badge,
+.conurbania-app .card :is(.bg-info,.bg-warning):not(.bg-opacity-10):not(.bg-opacity-25){color:#fff !important}
+.conurbania-app .text-bg-info{background-color:var(--brand-info) !important}
+.conurbania-app .text-bg-warning{background-color:var(--brand-amber) !important}
+
+/* Botones contorneados (los sólidos ya los resuelve mosaic-ui con degradé de marca). */
+.conurbania-app .btn-outline-primary{--bs-btn-color:var(--brand-primary);--bs-btn-border-color:var(--brand-primary);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--brand-primary);--bs-btn-hover-border-color:var(--brand-primary);--bs-btn-active-bg:var(--brand-secondary);--bs-btn-active-border-color:var(--brand-secondary)}
+.conurbania-app .btn-outline-success{--bs-btn-color:var(--brand-success);--bs-btn-border-color:var(--brand-success);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--brand-success);--bs-btn-hover-border-color:var(--brand-success);--bs-btn-active-bg:#1f4a37;--bs-btn-active-border-color:#1f4a37}
+.conurbania-app .btn-outline-danger{--bs-btn-color:var(--brand-danger);--bs-btn-border-color:var(--brand-danger);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--brand-danger);--bs-btn-hover-border-color:var(--brand-danger);--bs-btn-active-bg:#8f1e18;--bs-btn-active-border-color:#8f1e18}
+.conurbania-app .btn-outline-warning{--bs-btn-color:var(--brand-amber);--bs-btn-border-color:var(--brand-amber);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--brand-amber);--bs-btn-hover-border-color:var(--brand-amber)}
+.conurbania-app .btn-outline-info{--bs-btn-color:var(--brand-info);--bs-btn-border-color:var(--brand-info);--bs-btn-hover-color:#fff;--bs-btn-hover-bg:var(--brand-info);--bs-btn-hover-border-color:var(--brand-info);--bs-btn-active-bg:var(--brand-primary);--bs-btn-active-border-color:var(--brand-primary)}
+.conurbania-app .btn-link{--bs-btn-color:var(--brand-primary);--bs-btn-hover-color:var(--brand-medium)}
+
+/* Controles de formulario y navegación. */
+.conurbania-app .form-check-input:checked{background-color:var(--brand-primary);border-color:var(--brand-primary)}
+.conurbania-app .form-check-input:focus,.conurbania-app .form-control:focus,.conurbania-app .form-select:focus{border-color:#8a8a8a;box-shadow:0 0 0 .2rem rgba(var(--bs-primary-rgb), .15)}
+.conurbania-app .nav-pills{--bs-nav-pills-link-active-bg:var(--brand-primary)}
+.conurbania-app .nav{--bs-nav-link-color:var(--brand-primary);--bs-nav-link-hover-color:var(--brand-medium)}
+.conurbania-app .pagination{--bs-pagination-color:var(--brand-primary);--bs-pagination-hover-color:var(--brand-medium);--bs-pagination-active-bg:var(--brand-primary);--bs-pagination-active-border-color:var(--brand-primary);--bs-pagination-focus-box-shadow:0 0 0 .2rem rgba(var(--bs-primary-rgb), .15)}
+.conurbania-app .progress{--bs-progress-bar-bg:var(--brand-primary)}
+.conurbania-app .list-group{--bs-list-group-active-bg:var(--brand-primary);--bs-list-group-active-border-color:var(--brand-primary)}
+.conurbania-app .dropdown-menu{--bs-dropdown-link-active-bg:var(--brand-primary)}

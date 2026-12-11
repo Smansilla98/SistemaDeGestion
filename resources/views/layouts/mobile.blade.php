@@ -37,8 +37,9 @@
     @include('partials.favicon')
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    @include('partials.brand-fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.brand-bootstrap-vars')
     @stack('styles')
     @livewireStyles
 </head>

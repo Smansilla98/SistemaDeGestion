@@ -455,7 +455,7 @@ document.getElementById('paymentForm').addEventListener('submit', async function
             icon: 'warning',
             title: 'Pago incompleto',
             text: `Faltan $${remaining.toFixed(2)} para completar el pago.`,
-            confirmButtonColor: '#ffc107'
+            confirmButtonColor: '#9a5b13'
         });
         return;
     }

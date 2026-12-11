@@ -16,13 +16,13 @@
     @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         :root { --ink: #0a0a0a; --paper: #ffffff; --soft: #f4f4f4; --line: #e3e3e3; --muted: #5e5e5e; --ok: #1b7a43; --warn: #8a5a00; --err: #b3261e; }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
-        body { margin: 0; font-family: Roboto, system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
+        body { margin: 0; font-family: 'Lato', system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.5; }
         a { color: inherit; }
         img { max-width: 100%; }
         .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }

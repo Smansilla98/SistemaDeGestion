@@ -6,6 +6,15 @@ use Illuminate\Support\Facades\Storage;
 
 class Branding
 {
+    /** Tipografía única del sistema (web y app): no se puede cambiar desde Configuración. */
+    public const FONT = 'Lato';
+
+    /** @return array{primary: string, secondary: string} */
+    public static function fonts(): array
+    {
+        return ['primary' => self::FONT, 'secondary' => self::FONT];
+    }
+
     public static function name(): string
     {
         return (string) config('app.brand.name', config('app.name', 'Patuka'));
