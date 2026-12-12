@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="{{ $colors['primary'] }}">
+    <meta name="theme-color" content="#f5f3ef">
     @include('partials.favicon')
     @include('partials.brand-fonts')
     
@@ -54,11 +54,11 @@
             --conurbania-info-end: {{ $colors['secondary'] }};
             --conurbania-danger: {{ $colors['accent'] }};
             --conurbania-danger-end: #e67e51;
-            --mosaic-bg: linear-gradient(135deg, {{ $colors['primary'] }} 0%, {{ $colors['secondary'] }} 50%, #0a0a0a 100%);
+            --mosaic-bg: #f5f3ef;
             --mosaic-card-bg: #ffffff;
-            --mosaic-text-primary: #1a1a1a;
-            --mosaic-text-secondary: #7b7d84;
-            --mosaic-border: #cfcecd;
+            --mosaic-text-primary: #1f1f1f;
+            --mosaic-text-secondary: #5f5b55;
+            --mosaic-border: #948e83;
             
             /* Colores con transparencia */
             --conurbania-primary-10: {{ $primaryRgba10 }};
@@ -97,8 +97,8 @@
         .auth-card {
             background: var(--mosaic-card-bg);
             border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            border: none;
+            box-shadow: 0 1px 2px rgba(40, 32, 20, .04), 0 12px 40px rgba(40, 32, 20, .08);
+            border: 1px solid #e6e1d8;
             overflow: hidden;
             position: relative;
         }
@@ -109,8 +109,8 @@
             top: 0;
             left: 0;
             right: 0;
-            height: 4px;
-            background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary));
+            height: 0;
+            background: none;
         }
 
         .auth-card .card-body {
@@ -180,7 +180,9 @@
         .form-control,
         .form-select {
             border-radius: 12px;
-            border: 2px solid var(--mosaic-border);
+            border: 1px solid var(--mosaic-border);
+            min-height: 48px;
+            font-size: 16px;
             padding: 0.55rem 0.9rem;
             transition: all 0.3s ease;
             font-family: var(--font-secondary);

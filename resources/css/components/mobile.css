@@ -1,21 +1,22 @@
 /* Conurbania Mobile V2 — safe-area, bottom nav, dashboard */
 .m-app {
-  --m-bg: var(--t950, #050505);
-  --m-surface: #051611;
-  --m-card: var(--t800, #1c1c1c);
-  --m-header-from: var(--t700, #000000);
-  --m-header-to: var(--t800, #1c1c1c);
-  --m-muted: var(--t200, #dcdcdc);
-  --m-accent: var(--t300, #bdbdbd);
-  --m-text: #ffffff;
-  --m-nav-bg: #04120e;
-  --m-nav-inactive: var(--g500, #6b7f7a);
-  --m-warn-bg: #4a1b0c;
-  --m-warn-border: #712b13;
-  --m-warn-text: #f5c4b3;
-  --m-warn-icon: #f0997b;
-  --m-ok-bg: #111111;
-  --m-ok-fg: #04342c;
+  /* Papel y tinta (layout /m heredado: hoy esas rutas redirigen a la web normal). */
+  --m-bg: var(--paper, #f5f3ef);
+  --m-surface: var(--paper-2, #fbfaf8);
+  --m-card: #ffffff;
+  --m-header-from: var(--paper-2, #fbfaf8);
+  --m-header-to: var(--paper-2, #fbfaf8);
+  --m-muted: var(--ink-2, #5f5b55);
+  --m-accent: var(--ink, #1f1f1f);
+  --m-text: var(--ink, #1f1f1f);
+  --m-nav-bg: #ffffff;
+  --m-nav-inactive: var(--ink-3, #6f6b64);
+  --m-warn-bg: #f7efe3;
+  --m-warn-border: #e4cfa9;
+  --m-warn-text: #6b3f0d;
+  --m-warn-icon: #9a5b13;
+  --m-ok-bg: #e6efe9;
+  --m-ok-fg: #1f4a37;
   min-height: 100dvh;
   background: var(--m-bg);
   color: var(--m-text);
@@ -61,9 +62,9 @@
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  color: #fff;
+  background: #ffffff;
+  border: 1px solid var(--line, #e6e1d8);
+  color: var(--ink, #1f1f1f);
   display: inline-flex;
   align-items: center;
   justify-content: center;

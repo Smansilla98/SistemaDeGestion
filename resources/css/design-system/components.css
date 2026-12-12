@@ -119,12 +119,12 @@
 .ds-page-crumbs { margin-bottom: var(--ds-space-4); }
 .ds-breadcrumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-sm); }
 /* Las migas van sobre la cabecera oscura de ambas marcas (degradado teal / negro): texto claro fijo. */
-.ds-breadcrumbs__item { display: flex; align-items: center; gap: var(--ds-space-2); color: rgba(255, 255, 255, .72); }
-.ds-breadcrumbs__item + .ds-breadcrumbs__item::before { content: '/'; color: rgba(255, 255, 255, .45); }
-.ds-breadcrumbs__link { color: #fff; font-weight: 500; text-decoration: none; border-radius: var(--ds-radius-sm); }
+.ds-breadcrumbs__item { display: flex; align-items: center; gap: var(--ds-space-2); color: var(--ink-2, #5f5b55); }
+.ds-breadcrumbs__item + .ds-breadcrumbs__item::before { content: '/'; color: var(--g300, #cfc9bf); }
+.ds-breadcrumbs__link { color: var(--ink-2, #5f5b55); font-weight: 500; text-decoration: none; border-radius: var(--ds-radius-sm); }
 .ds-breadcrumbs__link:hover { text-decoration: underline; }
 .ds-breadcrumbs__link:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
-.ds-breadcrumbs__current { color: #fff; font-weight: 600; }
+.ds-breadcrumbs__current { color: var(--ink, #1f1f1f); font-weight: 600; }
 
 /* Campana de notificaciones (topbar): siempre visible, contador solo si hay no leídas */
 .ds-bell { position: relative; }

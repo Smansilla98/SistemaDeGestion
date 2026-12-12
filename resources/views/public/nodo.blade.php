@@ -4,10 +4,10 @@
 @section('description', 'Hacé tu pedido del nodo de '.\App\Support\Branding::name().' hasta el '.$cycle->closes_at->format('d/m').'.')
 
 @section('styles')
-        .ws-head { background: #000; color: #fff; padding: 48px 0; }
-        .ws-head a.back { color: rgba(255,255,255,.7); text-decoration: none; font-size: .92rem; }
+        .ws-head { background: var(--paper); color: var(--ink); padding: 48px 0; border-bottom: 1px solid var(--line); }
+        .ws-head a.back { color: var(--muted); text-decoration: none; font-size: .92rem; }
         .ws-head h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; margin: 12px 0 8px; letter-spacing: -.02em; }
-        .ws-head .chip { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+        .ws-head .chip { background: #fff; color: var(--ink); border-color: var(--line); }
         .ws-body { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; padding: 48px 0 72px; align-items: start; }
         .offer { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e5e5e5; }
         .offer li { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid #e5e5e5; }
@@ -16,12 +16,12 @@
         .offer .qty { display: flex; align-items: center; gap: 8px; }
         .offer input[type=number] { width: 84px; font: inherit; padding: 10px 12px; border: 1.5px solid #cfcfcf; border-radius: 12px; text-align: right; }
         .offer .cat { padding: 18px 0 6px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; border-bottom: 0; display: block; }
-        .form-card { border: 2px solid var(--ink); border-radius: 20px; padding: 26px; position: sticky; top: 84px; background: #fff; }
+        .form-card { border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(40,32,20,.04), 0 8px 24px rgba(40,32,20,.07); border-radius: 20px; padding: 26px; position: sticky; top: 84px; background: #fff; }
         .form-card h2 { margin: 0 0 4px; font-size: 1.4rem; font-weight: 900; }
         .form-card > p { margin: 0 0 18px; color: var(--muted); }
         label { display: block; font-weight: 500; margin: 0 0 6px; }
         .field { margin-bottom: 14px; }
-        input[type=text], input[type=tel], input[type=email], textarea { width: 100%; font: inherit; padding: 12px 14px; border: 1.5px solid #cfcfcf; border-radius: 12px; background: #fff; }
+        input[type=text], input[type=tel], input[type=email], textarea { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid #948e83; border-radius: 12px; background: #fff; min-height: 48px; font-size: 16px; }
         input:focus, textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
         .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--muted); font-size: .92rem; }
         .check input { margin-top: 4px; }

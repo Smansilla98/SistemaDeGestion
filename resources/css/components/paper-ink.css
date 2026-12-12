@@ -1,0 +1,163 @@
+/* Papel y tinta (Patuka).
+   Fondo papel cálido, superficies blancas y texto en grafito; el negro queda para el logo,
+   la acción principal, el ítem activo del menú y acentos puntuales.
+     papel #f5f3ef · lateral/encabezado #fbfaf8 · superficie #ffffff · borde #e6e1d8 / #d5cfc4
+     tinta #1f1f1f (14.9:1 sobre papel) · grafito #5f5b55 (6.1:1) · leyendas #6f6b64 (4.8:1)
+     borde de campos #948e83 (3.3:1 sobre blanco, WCAG 1.4.11)
+   Va último en app.css: Bootstrap (CDN) se carga después, por eso los selectores llevan .conurbania-app. */
+
+body.conurbania-app{
+  --bs-body-bg:var(--paper);
+  --bs-body-color:var(--ink);
+  --bs-body-color-rgb:31, 31, 31;
+  --bs-emphasis-color:var(--ink);
+  --bs-secondary-color:var(--ink-2);
+  --bs-tertiary-color:var(--ink-3);
+  --bs-secondary-bg:var(--g100);
+  --bs-tertiary-bg:var(--g50);
+  --bs-border-color:var(--line);
+  --bs-border-color-translucent:rgba(60, 48, 30, .12);
+  --field-border:#948e83;
+  --shadow-soft:0 1px 2px rgba(40, 32, 20, .04), 0 4px 16px rgba(40, 32, 20, .05);
+  --shadow-pop:0 12px 32px rgba(40, 32, 20, .14);
+}
+
+/* Área de contenido */
+.conurbania-app .page{background:var(--paper);color:var(--ink)}
+
+/* Tarjetas: superficie blanca, borde cálido y sombra mínima. Sin "salto" al pasar el mouse
+   (las tarjetas de formulario o listado no son clicables). */
+.conurbania-app .card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow-soft);
+}
+.conurbania-app .card:hover{transform:none;box-shadow:var(--shadow-soft)}
+.conurbania-app a.card:hover,.conurbania-app .stat-card:hover,.conurbania-app .sc:hover{box-shadow:0 6px 22px rgba(40, 32, 20, .09)}
+.conurbania-app .card-header{
+  background:#faf9f6;
+  border-bottom:1px solid var(--line);
+  color:var(--ink);
+}
+.conurbania-app .card-footer{background:#faf9f6;border-top:1px solid var(--line)}
+.conurbania-app .list-group{--bs-list-group-border-color:var(--line);--bs-list-group-action-hover-bg:var(--g50)}
+
+/* Botones: sin sombras ni saltos; foco visible en tinta. */
+.conurbania-app .btn{box-shadow:none;border-width:1px;border-style:solid}
+.conurbania-app .btn:hover{transform:none;box-shadow:none}
+.conurbania-app .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:none}
+.conurbania-app .btn-primary:focus-visible{outline-color:var(--ink)}
+
+/* Secundarias claras: las variantes "light" y grises de Bootstrap pensadas para el fondo negro
+   pasan a superficie blanca con borde cálido y texto en tinta. */
+.conurbania-app :is(.btn-outline-light,.btn-light,.btn-outline-secondary,.btn-info){
+  --bs-btn-color:var(--ink);
+  --bs-btn-bg:var(--surface);
+  --bs-btn-border-color:var(--line-strong);
+  --bs-btn-hover-color:var(--ink);
+  --bs-btn-hover-bg:var(--ink-hover);
+  --bs-btn-hover-border-color:var(--g300);
+  --bs-btn-active-color:var(--ink);
+  --bs-btn-active-bg:var(--g100);
+  --bs-btn-active-border-color:var(--g300);
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-color:var(--line-strong) !important;
+}
+.conurbania-app :is(.btn-outline-light,.btn-light,.btn-outline-secondary,.btn-info):hover{background:var(--ink-hover) !important;border-color:var(--g300) !important}
+.conurbania-app :is(.btn-outline-light,.btn-outline-secondary,.btn-info).active,
+.conurbania-app .btn-check:checked + :is(.btn-outline-light,.btn-outline-secondary){background:var(--t500) !important;border-color:var(--t500) !important;color:#fff !important}
+.conurbania-app .btn-outline-dark{--bs-btn-color:var(--ink);--bs-btn-border-color:var(--ink);--bs-btn-hover-bg:var(--ink);--bs-btn-hover-border-color:var(--ink);--bs-btn-hover-color:#fff;--bs-btn-active-bg:#000}
+
+/* Advertencia: ámbar sobrio con texto blanco (5.4:1). */
+.conurbania-app .btn-warning{background:#9a5b13 !important;color:#fff !important;border-color:#9a5b13 !important}
+.conurbania-app .btn-warning:hover{background:#7d4a0f !important;border-color:#7d4a0f !important}
+
+/* Grupos de botones segmentados (Semana / Mes, ← Hoy →): la opción elegida en tinta. */
+.conurbania-app .btn-group > .btn{position:relative}
+.conurbania-app .btn-group > .btn.active{z-index:1}
+
+/* Campos: borde con contraste suficiente y foco en tinta. */
+.conurbania-app :is(.form-control,.form-select){
+  border:1px solid var(--field-border);
+  background-color:var(--surface);
+  color:var(--ink);
+}
+.conurbania-app :is(.form-control,.form-select)::placeholder{color:var(--ink-3);opacity:1}
+.conurbania-app :is(.form-control,.form-select):focus{
+  border-color:var(--ink);
+  box-shadow:0 0 0 3px rgba(17, 17, 17, .12);
+}
+.conurbania-app .form-check-input{border-color:var(--field-border)}
+.conurbania-app .form-label{color:var(--ink)}
+.conurbania-app .form-text{color:var(--ink-3)}
+.conurbania-app .input-group-text{background:var(--g50);border-color:var(--field-border);color:var(--ink-2)}
+
+/* Tablas: encabezado papel, filas sin "zoom" al pasar el mouse. */
+.conurbania-app .table{--bs-table-bg:transparent;--bs-table-color:var(--ink);--bs-table-border-color:var(--line);--bs-table-hover-bg:var(--g50);--bs-table-striped-bg:var(--g50)}
+.conurbania-app .table thead th{background:var(--g50);color:var(--ink-3);border-bottom:1px solid var(--line)}
+.conurbania-app .table tbody tr:hover{background:var(--g50);transform:none}
+.conurbania-app .table tbody td{color:var(--g700);border-bottom-color:var(--line)}
+
+/* Avisos: tonos sobrios legibles sobre papel, con filete a la izquierda. */
+.conurbania-app .alert{box-shadow:none;border:1px solid transparent;border-left-width:4px;border-radius:12px}
+.conurbania-app .alert-success{background:var(--bs-success-bg-subtle) !important;color:var(--bs-success-text-emphasis);border-color:var(--bs-success-border-subtle);border-left-color:var(--brand-success)}
+.conurbania-app .alert-danger{background:var(--bs-danger-bg-subtle) !important;color:var(--bs-danger-text-emphasis);border-color:var(--bs-danger-border-subtle);border-left-color:var(--brand-danger)}
+.conurbania-app .alert-warning{background:var(--bs-warning-bg-subtle) !important;color:var(--bs-warning-text-emphasis);border-color:var(--bs-warning-border-subtle);border-left-color:var(--brand-amber)}
+.conurbania-app :is(.alert-info,.alert-primary,.alert-secondary,.alert-light){background:var(--g50) !important;color:var(--ink);border-color:var(--line);border-left-color:var(--ink)}
+.conurbania-app .alert :is(h5,strong){color:inherit}
+
+/* Badges neutros legibles */
+.conurbania-app .badge.bg-light,.conurbania-app .badge.text-bg-light{background:var(--g100) !important;color:var(--ink) !important;border:1px solid var(--line)}
+.conurbania-app .badge.bg-secondary,.conurbania-app .badge.text-bg-secondary{background:var(--g100) !important;color:var(--g700) !important;border:1px solid var(--line)}
+
+/* Modales y menús */
+.conurbania-app .modal-content{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-pop)}
+.conurbania-app .modal-header{border-bottom-color:var(--line)}
+.conurbania-app .modal-footer{border-top-color:var(--line)}
+.conurbania-app .dropdown-menu{border-color:var(--line);box-shadow:var(--shadow-pop);--bs-dropdown-link-hover-bg:var(--ink-hover)}
+
+/* Paginación */
+.conurbania-app .pagination{--bs-pagination-border-color:var(--line);--bs-pagination-hover-bg:var(--ink-hover);--bs-pagination-hover-border-color:var(--line-strong);--bs-pagination-disabled-color:var(--ink-3);--bs-pagination-disabled-bg:var(--g50)}
+
+/* Pestañas */
+.conurbania-app .nav-tabs{--bs-nav-tabs-border-color:var(--line);--bs-nav-tabs-link-active-color:var(--ink);--bs-nav-tabs-link-active-bg:var(--surface);--bs-nav-tabs-link-active-border-color:var(--line) var(--line) var(--surface);--bs-nav-tabs-link-hover-border-color:var(--line)}
+.conurbania-app .nav-tabs .nav-link:not(.active){color:var(--ink-2)}
+
+/* Encabezado superior */
+.conurbania-app .topbar .tb-user{color:var(--ink)}
+.conurbania-app .topbar .btn,.conurbania-app .topbar .tb-icon-btn{color:var(--ink)}
+
+/* Fondo detrás del menú lateral abierto en el celular */
+.conurbania-app .nova-overlay{background:rgba(31, 27, 20, .35)}
+
+/* Celular: áreas táctiles de 44px en el menú lateral y texto de cuerpo legible. */
+@media (max-width:768px){
+  .conurbania-app .sb-link{min-height:44px;font-size:15px}
+  .conurbania-app .sb-lo{width:44px;height:44px}
+}
+
+/* Encabezados de tarjeta "en tinta" (bg-primary / bg-dark): pasan a papel con filete negro a la
+   izquierda, así el negro queda como acento y no como bloque. Éxito/peligro conservan su color. */
+.conurbania-app .card-header:is(.bg-primary,.bg-dark,.bg-info){
+  background:#faf9f6 !important;
+  color:var(--ink) !important;
+  box-shadow:inset 4px 0 0 var(--t500);
+}
+.conurbania-app .card-header:is(.bg-primary,.bg-dark,.bg-info) :is(.text-white,.text-white-50,h1,h2,h3,h4,h5,h6,small,.small){color:inherit !important}
+.conurbania-app .card-header:is(.bg-primary,.bg-dark,.bg-info) .btn-close-white{filter:none}
+
+/* Tarjetas de indicadores pintadas (bg-primary/success/info/warning/dark + text-white): pasan a
+   superficie blanca con filete superior del color de estado y texto en tinta. */
+.conurbania-app .page .card:is(.bg-primary,.bg-success,.bg-info,.bg-warning,.bg-dark,.bg-secondary,.bg-danger){
+  background:var(--surface) !important;
+  color:var(--ink) !important;
+  border-top:4px solid var(--kpi, var(--t500)) !important;
+}
+.conurbania-app .page .card.bg-success{--kpi:var(--brand-success)}
+.conurbania-app .page .card.bg-warning{--kpi:var(--brand-amber)}
+.conurbania-app .page .card.bg-danger{--kpi:var(--brand-danger)}
+.conurbania-app .page .card.bg-info,.conurbania-app .page .card.bg-secondary{--kpi:var(--brand-medium)}
+.conurbania-app .page .card:is(.bg-primary,.bg-success,.bg-info,.bg-warning,.bg-dark,.bg-secondary,.bg-danger) :is(.text-white,.text-white-50,.text-dark,h1,h2,h3,h4,h5,h6,p,small,.small,.opacity-75){color:inherit !important}
+.conurbania-app .page .card:is(.bg-primary,.bg-success,.bg-info,.bg-warning,.bg-dark,.bg-secondary,.bg-danger) :is(.card-title,h6,small,.small,p:first-child){color:var(--ink-2) !important}

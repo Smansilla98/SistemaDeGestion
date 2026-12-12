@@ -26,10 +26,10 @@
     <div class="col-md-4 mb-4">
         <div class="card h-100">
             <div class="card-body text-center">
-                <i class="bi bi-box-seam report-hub-ico text-success"></i>
+                <i class="bi bi-box-seam report-hub-ico text-primary"></i>
                 <h5 class="card-title mt-3">Productos</h5>
                 <p class="card-text text-muted">Productos más vendidos y estadísticas</p>
-                <a href="{{ route('reports.products') }}" class="btn btn-success">
+                <a href="{{ route('reports.products') }}" class="btn btn-primary">
                     <i class="bi bi-arrow-right"></i> Ver Reporte
                 </a>
             </div>
@@ -39,10 +39,10 @@
     <div class="col-md-4 mb-4">
         <div class="card h-100">
             <div class="card-body text-center">
-                <i class="bi bi-people report-hub-ico text-warning"></i>
+                <i class="bi bi-people report-hub-ico text-primary"></i>
                 <h5 class="card-title mt-3">Personal</h5>
                 <p class="card-text text-muted">Ventas por mozo y rendimiento del personal</p>
-                <a href="{{ route('reports.staff') }}" class="btn btn-warning">
+                <a href="{{ route('reports.staff') }}" class="btn btn-primary">
                     <i class="bi bi-arrow-right"></i> Ver Reporte
                 </a>
             </div>

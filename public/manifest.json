@@ -3,8 +3,8 @@
   "short_name": "Patuka",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#f5f3ef",
+  "theme_color": "#fbfaf8",
   "orientation": "portrait-primary",
   "icons": [
     {

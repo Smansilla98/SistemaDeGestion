@@ -185,12 +185,12 @@
 <style>
 .nav-tabs-card .nav-link {
     border: none;
-    color: rgba(255,255,255,0.85);
+    color: var(--ink-2);
     font-weight: 600;
     padding: 0.75rem 1.25rem;
     border-radius: 12px 12px 0 0;
 }
-.nav-tabs-card .nav-link:hover { color: white; }
+.nav-tabs-card .nav-link:hover { color: var(--ink); background: var(--ink-hover); }
 .nav-tabs-card .nav-link.active {
     background: white;
     color: var(--conurbania-primary);

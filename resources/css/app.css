@@ -16,6 +16,7 @@
 @import 'components/branding.css';
 @import 'components/brand-palette.css';
 @import 'components/polish.css';
+@import 'components/paper-ink.css';
 
 :root {
     --primary-color: #111111;

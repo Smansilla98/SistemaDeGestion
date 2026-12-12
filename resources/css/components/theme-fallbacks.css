@@ -14,12 +14,12 @@
   --conurbania-info-end: var(--conurbania-secondary);
   --conurbania-danger: var(--conurbania-accent);
   --conurbania-danger-end: #e67e51;
-  --mosaic-bg: linear-gradient(135deg, var(--conurbania-primary) 0%, var(--conurbania-secondary) 50%, #0a0a0a 100%);
-  --mosaic-sidebar-bg: linear-gradient(180deg, #0a0a0a 0%, var(--conurbania-secondary) 50%, var(--conurbania-primary) 100%);
+  --mosaic-bg: #f5f3ef;
+  --mosaic-sidebar-bg: #fbfaf8;
   --mosaic-card-bg: #ffffff;
   --mosaic-text-primary: #1a1a1a;
-  --mosaic-text-secondary: #7b7d84;
-  --mosaic-border: #cfcecd;
+  --mosaic-text-secondary: #5f5b55;
+  --mosaic-border: #d5cfc4;
   --conurbania-primary-10: rgba(0,0,0, 0.1);
   --conurbania-primary-30: rgba(0,0,0, 0.3);
   --conurbania-secondary-10: rgba(0,0,0, 0.1);

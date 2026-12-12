@@ -5,11 +5,11 @@
 @push('styles')
 <style>
     .mu-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.1rem; }
-    .mu-head h1 { color: #fff; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0; }
-    .mu-head p { color: rgba(255,255,255,.85); margin: .25rem 0 0; max-width: 46em; }
-    .mu-btn { border: 0; border-radius: 12px; font-weight: 700; padding: .6rem 1rem; background: rgba(255,255,255,.95); color: var(--conurbania-dark); display: inline-flex; align-items: center; gap: .4rem; }
+    .mu-head h1 { color: var(--ink); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0; }
+    .mu-head p { color: var(--ink-2); margin: .25rem 0 0; max-width: 46em; }
+    .mu-btn { border: 1px solid var(--line-strong); border-radius: 12px; font-weight: 700; padding: .6rem 1rem; background: #fff; color: var(--ink); display: inline-flex; align-items: center; gap: .4rem; }
 
-    .mu-panel { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
+    .mu-panel { background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); padding: 1rem 1.1rem; margin-bottom: 1.1rem; }
     .mu-roles { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: .2rem; }
     .mu-role { flex: 0 0 auto; display: inline-flex; align-items: center; gap: .4rem; border: 1.5px solid #e2e5e7; border-radius: 999px; padding: .45rem .9rem; font-weight: 700; font-size: .9rem; color: #33403f; text-decoration: none; white-space: nowrap; }
     .mu-role.is-active { background: var(--conurbania-primary); border-color: var(--conurbania-primary); color: #fff; }
@@ -21,20 +21,20 @@
     .mu-search input:focus { outline: none; border-color: var(--conurbania-primary); box-shadow: 0 0 0 3px var(--conurbania-primary-10); }
 
     .mu-layout { display: grid; grid-template-columns: 250px 1fr; gap: 1.1rem; align-items: start; }
-    .mu-toc { position: sticky; top: 1rem; background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: .8rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+    .mu-toc { position: sticky; top: 1rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); padding: .8rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
     .mu-toc p { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #7b7d84; margin: .3rem .5rem .5rem; }
     .mu-toc a { display: flex; gap: .55rem; align-items: center; padding: .45rem .55rem; border-radius: 9px; color: #33403f; text-decoration: none; font-weight: 600; font-size: .9rem; }
     .mu-toc a:hover { background: #f2f4f5; }
     .mu-toc a i { color: var(--conurbania-secondary); }
 
-    .mu-hero { background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary)); color: #fff; border-radius: 18px; padding: 1.25rem 1.3rem; margin-bottom: 1.1rem; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+    .mu-hero { background: #fff; color: var(--ink); border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 18px; padding: 1.25rem 1.3rem; margin-bottom: 1.1rem; box-shadow: var(--shadow-soft); }
     .mu-hero h2 { font-size: 1.35rem; font-weight: 800; margin: 0 0 .3rem; display: flex; align-items: center; gap: .5rem; }
-    .mu-hero > p { margin: 0 0 1rem; opacity: .95; }
+    .mu-hero > p { margin: 0 0 1rem; color: var(--ink-2); }
     .mu-day { list-style: none; counter-reset: dia; margin: 0; padding: 0; display: grid; gap: .5rem; }
-    .mu-day li { counter-increment: dia; display: flex; gap: .7rem; align-items: flex-start; background: rgba(255,255,255,.12); border-radius: 12px; padding: .6rem .75rem; line-height: 1.45; }
-    .mu-day li::before { content: counter(dia); flex: 0 0 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--conurbania-secondary); font-weight: 800; display: grid; place-items: center; font-size: .85rem; }
+    .mu-day li { counter-increment: dia; display: flex; gap: .7rem; align-items: flex-start; background: var(--g50); border-radius: 12px; padding: .6rem .75rem; line-height: 1.45; }
+    .mu-day li::before { content: counter(dia); flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: .85rem; }
 
-    .mu-sec { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 1.1rem 1.2rem; margin-bottom: 1rem; scroll-margin-top: 1rem; }
+    .mu-sec { background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); padding: 1.1rem 1.2rem; margin-bottom: 1rem; scroll-margin-top: 1rem; }
     .mu-sec-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: .6rem; flex-wrap: wrap; }
     .mu-sec-head h3 { font-size: 1.12rem; font-weight: 800; margin: 0; display: flex; align-items: center; gap: .55rem; color: #1a1a1a; }
     .mu-sec-head h3 i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--conurbania-primary-10); color: var(--conurbania-secondary); font-size: 1.05rem; }
@@ -53,7 +53,7 @@
     .mu-faq summary::after { content: "+"; font-weight: 800; color: var(--conurbania-secondary); }
     .mu-faq details[open] summary::after { content: "−"; }
     .mu-faq details p { margin: .5rem 0 0; color: #4b5557; line-height: 1.55; }
-    .mu-nores { display: none; text-align: center; color: #fff; padding: 1.5rem; }
+    .mu-nores { display: none; text-align: center; color: var(--ink-2); padding: 1.5rem; }
     mark.mu-hit { background: #ffe58a; padding: 0 .1em; border-radius: 3px; }
 
     @media (max-width: 991.98px) {

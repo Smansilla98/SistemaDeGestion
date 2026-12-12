@@ -51,14 +51,14 @@
 <style>
     .pl, #tableActions { --pl-libre: #2f9e6e; --pl-ocupada: var(--conurbania-primary); --pl-reservada: #d99a1e; --pl-cerrada: #8a9397; }
     .pl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
-    .pl-head h1 { color: #fff; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0; }
-    .pl-head p { color: rgba(255,255,255,.85); margin: .25rem 0 0; }
+    .pl-head h1 { color: var(--ink); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0; }
+    .pl-head p { color: var(--ink-2); margin: .25rem 0 0; }
     .pl-head-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .pl-btn { border: 0; border-radius: 12px; font-weight: 700; padding: .6rem 1rem; background: rgba(255,255,255,.95); color: var(--conurbania-dark); text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
-    .pl-btn:hover { background: #fff; color: var(--conurbania-dark); }
+    .pl-btn { border: 1px solid var(--line-strong); border-radius: 12px; font-weight: 700; padding: .6rem 1rem; background: #fff; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: .4rem; }
+    .pl-btn:hover { background: var(--ink-hover); color: var(--ink); }
     .pl-btn.is-on { background: var(--conurbania-dark); color: #fff; }
 
-    .pl-panel { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: .9rem 1rem; margin-bottom: 1rem; }
+    .pl-panel { background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); padding: .9rem 1rem; margin-bottom: 1rem; }
     .pl-tabs { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: .15rem; }
     .pl-tab { flex: 0 0 auto; border: 1.5px solid #e2e5e7; background: #fff; color: #33403f; border-radius: 999px; padding: .45rem .95rem; font-weight: 700; font-size: .9rem; text-decoration: none; white-space: nowrap; }
     .pl-tab.is-active { background: var(--conurbania-primary); border-color: var(--conurbania-primary); color: #fff; }
@@ -71,7 +71,7 @@
     .pl-editbar p { margin: 0; font-weight: 600; color: #6b5212; font-size: .9rem; }
     .pl-editbar .btn { border-radius: 10px; font-weight: 700; }
 
-    .pl-board { background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: .75rem; }
+    .pl-board { background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); padding: .75rem; }
     .pl-scroll { overflow: auto; border-radius: 14px; -webkit-overflow-scrolling: touch; max-height: 72vh; }
     #plCanvas { position: relative; min-width: 100%; background-color: #f6f7f8; border-radius: 14px; }
     .pl.is-editing #plCanvas { background-image: linear-gradient(to right, rgba(148,163,184,.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,.22) 1px, transparent 1px); background-size: {{ $grid }}px {{ $grid }}px; outline: 2px dashed #f2d48a; outline-offset: -2px; }
@@ -91,7 +91,7 @@
     .pl.is-editing .pl-table, .pl.is-editing .pl-fixture, .pl.is-editing .pl-sub { cursor: grab; touch-action: none; }
     .pl.is-editing .is-dragging { cursor: grabbing; z-index: 50; transform: scale(1.06); box-shadow: 0 18px 36px rgba(15,23,42,.3); }
 
-    .pl-fixture { position: absolute; width: 220px; height: 84px; border-radius: 14px; background: linear-gradient(135deg, #262c3b, #22565e); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,.15); user-select: none; }
+    .pl-fixture { position: absolute; width: 220px; height: 84px; border-radius: 14px; background: linear-gradient(135deg, #3a3a3a, #111111); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,.15); user-select: none; }
     .pl-fixture small { font-weight: 500; opacity: .8; }
     .pl-sub { position: absolute; width: 150px; background: #fff; border: 2px solid #e2e5e7; border-radius: 14px; padding: .6rem; box-shadow: 0 6px 16px rgba(0,0,0,.08); user-select: none; }
     .pl-sub-title { font-weight: 800; font-size: .9rem; text-align: center; border-bottom: 1px solid #eceef0; padding-bottom: .4rem; margin-bottom: .5rem; }

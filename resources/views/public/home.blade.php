@@ -1,14 +1,15 @@
 @extends('public.layout')
 
 @section('styles')
-        .hero { background: #000; color: #fff; padding: 72px 0 84px; text-align: center; position: relative; overflow: hidden; }
+        .hero { background: var(--paper); color: var(--ink); padding: 64px 0 76px; border-bottom: 1px solid var(--line); text-align: center; position: relative; overflow: hidden; }
         .hero__logo { width: min(520px, 86%); height: auto; margin: 0 auto 18px; display: block; }
-        .hero p { font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 300; color: rgba(255,255,255,.82); max-width: 34em; margin: 0 auto 30px; }
+        .hero p { font-size: clamp(1.05rem, 2.2vw, 1.3rem); font-weight: 300; color: var(--muted); max-width: 34em; margin: 0 auto 30px; }
         .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        main > section.block:not(.space):not(.contact) { background: #fff; }
 
         .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-        .ws { border: 2px solid var(--ink); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; background: #fff; transition: transform .15s, box-shadow .15s; }
-        .ws:hover { transform: translateY(-3px); box-shadow: 8px 8px 0 var(--ink); }
+        .ws { border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(40,32,20,.04), 0 4px 16px rgba(40,32,20,.05); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; background: #fff; transition: transform .15s, box-shadow .15s; }
+        .ws:hover { transform: translateY(-2px); border-color: var(--ink); box-shadow: 6px 6px 0 var(--ink); }
         .ws h3 { margin: 0; font-size: 1.3rem; font-weight: 900; }
         .ws__meta { display: flex; flex-wrap: wrap; gap: 6px; }
         .ws__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--muted); font-size: .94rem; }
@@ -19,28 +20,27 @@
 
         .agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
         .agenda li { display: grid; grid-template-columns: 76px 1fr; gap: 18px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
-        .date { background: #000; color: #fff; border-radius: 14px; text-align: center; padding: 8px 4px; line-height: 1.1; }
+        .date { background: #111; color: #fff; border-radius: 14px; text-align: center; padding: 8px 4px; line-height: 1.1; }
         .date b { display: block; font-size: 1.7rem; font-weight: 900; }
         .date span { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; }
         .agenda h3 { margin: 0 0 4px; font-size: 1.12rem; }
         .agenda p { margin: 6px 0 0; color: var(--muted); }
         .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 
-        .space { background: var(--soft); }
+        .space { background: var(--paper); }
         .space-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-        .space-grid article { background: #fff; border-radius: 18px; padding: 22px; }
+        .space-grid article { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
         .space-grid i { font-size: 1.6rem; }
         .space-grid h3 { margin: 10px 0 4px; font-size: 1.08rem; }
         .space-grid p { margin: 0; color: var(--muted); font-size: .94rem; }
         .about { font-size: 1.15rem; max-width: 46em; margin: 0 0 28px; }
 
-        .contact { background: #000; color: #fff; }
-        .contact .kicker { color: rgba(255,255,255,.6); }
+        .contact { background: #fff; color: var(--ink); }
         .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .contact-grid a, .contact-grid div { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border: 1px solid rgba(255,255,255,.2); border-radius: 16px; text-decoration: none; }
-        .contact-grid a:hover { border-color: #fff; }
+        .contact-grid a, .contact-grid div { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border: 1px solid var(--line); background: var(--paper); border-radius: 16px; text-decoration: none; }
+        .contact-grid a:hover { border-color: var(--ink); }
         .contact-grid i { font-size: 1.4rem; }
-        .contact-grid small { display: block; color: rgba(255,255,255,.6); }
+        .contact-grid small { display: block; color: var(--muted); }
 
         @media (max-width: 900px) { .space-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 560px) { .space-grid { grid-template-columns: 1fr; } .hero .btn { width: 100%; } }
@@ -49,11 +49,11 @@
 @section('content')
     <section class="hero">
         <div class="wrap">
-            <img class="hero__logo" src="{{ asset(config('app.brand.logo')) }}" alt="{{ \App\Support\Branding::name() }} Espacio Cultural">
+            <img class="hero__logo" src="{{ asset(config('app.brand.logo_light')) }}" alt="{{ \App\Support\Branding::name() }} Espacio Cultural">
             <p>{{ $info['about'] }}</p>
             <div class="actions">
-                <a href="#talleres" class="btn btn--light"><i class="bi bi-easel"></i> Ver talleres</a>
-                <a href="#agenda" class="btn btn--light btn--ghost" style="color:#fff;border-color:#fff"><i class="bi bi-calendar-event"></i> Próximas fechas</a>
+                <a href="#talleres" class="btn"><i class="bi bi-easel"></i> Ver talleres</a>
+                <a href="#agenda" class="btn btn--light"><i class="bi bi-calendar-event"></i> Próximas fechas</a>
             </div>
         </div>
     </section>

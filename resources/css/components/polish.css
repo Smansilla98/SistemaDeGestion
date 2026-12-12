@@ -29,31 +29,27 @@
   .conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center > .btn-group{flex-wrap:wrap}
 }
 
-/* 4. Contraste de botoneras.
-      Bootstrap (CDN) se carga después de app.css y su .btn deja transparentes los .btn-outline /
-      .btn-ghost propios: sobre el fondo oscuro de la página el texto gris se perdía. */
-.conurbania-app .btn-outline{background:#fff;color:var(--g700);border-color:var(--g200)}
-.conurbania-app .btn-outline:hover{background:var(--g50);color:var(--g900);border-color:var(--g300)}
-
-/*    En el encabezado de página (sobre el fondo oscuro) los botones secundarios van translúcidos. */
-.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark){
-  background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45);
-}
-.conurbania-app .row.mb-4 > .col-12.d-flex.justify-content-between.align-items-center :is(.btn-outline,.btn-ghost,.btn-outline-secondary,.btn-outline-dark):hover{
-  background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.7);
-}
+/* 4. Botoneras sobre el papel.
+      Bootstrap (CDN) se carga después de app.css y deja transparentes los .btn-outline / .btn-ghost
+      propios: se fijan en superficie blanca con borde cálido (secundaria clara junto a la primaria en tinta). */
+.conurbania-app .btn-outline{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.conurbania-app .btn-outline:hover{background:var(--ink-hover);color:var(--ink);border-color:var(--g300)}
 
 /*    Verde de éxito de la paleta de Patuka (#2d6a4f, texto blanco 6.4:1). El contorneado va en brand-palette.css. */
 .conurbania-app .btn-success{background:#2d6a4f !important;border-color:#2d6a4f !important;color:#fff !important}
 .conurbania-app .btn-success:hover{background:#1f4a37 !important;border-color:#1f4a37 !important}
 
-/* 5. Subtítulos del encabezado de página: .text-muted (gris oscuro) no se leía sobre el fondo. */
+/* 5. Encabezado de página sobre el papel: títulos en tinta y bajadas en grafito (6.1:1).
+      Las vistas heredan text-white / text-white-50 de cuando el fondo era negro: se invierten acá,
+      salvo dentro de botones, badges y superficies de color (bg-*), que siguen con texto blanco. */
+.conurbania-app .page .text-white:not(:is(.btn,.badge,.toast,[class*="bg-"],[class*="bg-"] *,.btn *,.badge *,.modal-header *)){color:var(--ink) !important}
+.conurbania-app .page .text-white-50:not(:is([class*="bg-"] *,.btn *,.badge *)){color:var(--ink-2) !important}
 .conurbania-app .row.mb-4 > .col-12 p.text-muted,
-.conurbania-app .row.mb-4 > .col-12 > div > p.text-muted{color:rgba(255,255,255,.78) !important}
+.conurbania-app .row.mb-4 > .col-12 > div > p.text-muted{color:var(--ink-2) !important}
 
-/* 6. Pestañas (nav-pills) sueltas sobre el fondo: la inactiva era azul sobre el fondo negro. */
-.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active){color:rgba(255,255,255,.88)}
-.conurbania-app .nav-pills:not(.card .nav-pills) .nav-link:not(.active):hover{color:#fff;background:rgba(255,255,255,.12)}
+/* 6. Pestañas (nav-pills) sueltas sobre el papel: inactiva en grafito, activa en tinta. */
+.conurbania-app .nav-pills .nav-link:not(.active){color:var(--ink-2)}
+.conurbania-app .nav-pills .nav-link:not(.active):hover{color:var(--ink);background:var(--ink-hover)}
 
 /* 7. Botón de advertencia: el degradé propio quedaba con el borde amarillo de Bootstrap. */
 .conurbania-app .btn-warning{border-color:transparent !important}

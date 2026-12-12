@@ -10,7 +10,7 @@
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--conurbania-primary, #111111);
     color: #fff;
     display: inline-flex;
     align-items: center;
@@ -28,7 +28,7 @@
 .brand-logo-name {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--ink, #1f1f1f);
     letter-spacing: -0.02em;
     line-height: 1.2;
     white-space: nowrap;
@@ -39,7 +39,7 @@
 
 .brand-logo-tag,
 .brand-logo-modules {
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--ink-2, #5f5b55);
     line-height: 1.3;
 }
 

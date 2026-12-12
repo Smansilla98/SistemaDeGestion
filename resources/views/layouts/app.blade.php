@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="manifest" href="{{ asset('manifest.json') }}">
-    <meta name="theme-color" content="{{ $colors['primary'] }}">
+    <meta name="theme-color" content="#fbfaf8">
     @include('partials.favicon')
     @include('partials.brand-fonts')
     @include('partials.brand-bootstrap-vars')
@@ -62,12 +62,12 @@
             --conurbania-info-end: {{ $colors['secondary'] }};
             --conurbania-danger: {{ $colors['accent'] }};
             --conurbania-danger-end: #e67e51;
-            --mosaic-bg: linear-gradient(135deg, {{ $colors['primary'] }} 0%, {{ $colors['secondary'] }} 50%, #0a0a0a 100%);
-            --mosaic-sidebar-bg: linear-gradient(180deg, #0a0a0a 0%, {{ $colors['secondary'] }} 50%, {{ $colors['primary'] }} 100%);
+            --mosaic-bg: #f5f3ef;
+            --mosaic-sidebar-bg: #fbfaf8;
             --mosaic-card-bg: #ffffff;
             --mosaic-text-primary: #1a1a1a;
-            --mosaic-text-secondary: #7b7d84;
-            --mosaic-border: #cfcecd;
+            --mosaic-text-secondary: #5f5b55;
+            --mosaic-border: #d5cfc4;
             --conurbania-primary-10: {{ $primaryRgba10 }};
             --conurbania-primary-30: {{ $primaryRgba30 }};
             --conurbania-secondary-10: {{ $secondaryRgba10 }};
@@ -84,7 +84,7 @@
     <aside class="sidebar" id="novaSidebar">
         <div class="sb-logo">
             <a href="{{ route('dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none">
-                <x-brand-logo :settings="$settings ?? null" variant="sidebar" />
+                <x-brand-logo :settings="$settings ?? null" variant="sidebar" :on-light="true" />
             </a>
         </div>
 
