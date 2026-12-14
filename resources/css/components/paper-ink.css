@@ -140,7 +140,7 @@ body.conurbania-app{
 
 /* Encabezados de tarjeta "en tinta" (bg-primary / bg-dark): pasan a papel con filete negro a la
    izquierda, así el negro queda como acento y no como bloque. Éxito/peligro conservan su color. */
-.conurbania-app .card-header:is(.bg-primary,.bg-dark,.bg-info){
+body.conurbania-app .card .card-header:is(.bg-primary,.bg-dark,.bg-info):not(.bg-opacity-10):not(.bg-opacity-25){
   background:#faf9f6 !important;
   color:var(--ink) !important;
   box-shadow:inset 4px 0 0 var(--t500);
