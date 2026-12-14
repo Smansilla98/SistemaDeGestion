@@ -1,13 +1,13 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, Switch, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { minutesSince, parseApiDate } from '@/core/format/dates';
 import { usePermission } from '@/features/access/useCapabilities';
 import { ordersApi } from '@/features/orders/api';
 import { qk } from '@/services/query/keys';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { ChipGroup, EmptyState, QueryView, Text, useIsTablet, useTheme } from '@/ui';
+import { ChipGroup, EmptyState, QueryView, Switch, Text, useIsTablet, useTheme } from '@/ui';
 
 import { KITCHEN_COLUMN_LABEL, KITCHEN_COLUMNS, type KitchenColumn, type KitchenOrder } from '../api';
 import { KitchenTicket } from '../components/KitchenTicket';
@@ -112,7 +112,7 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: t.colors.primary, false: t.colors.border }} />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
       <Text variant="label">{label}</Text>
     </View>
   );

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Cents } from '@/core/format/money';
 import { MoneyInput } from '@/features/cash/components/MoneyInput';
@@ -9,7 +9,7 @@ import { catalogApi, type Product } from '@/features/catalog/api';
 import { usePermission } from '@/features/access/useCapabilities';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Badge, Button, Card, ChipGroup, ConfirmDialog, Input, ListRow, Loader, PriceDisplay, Screen, Select, Stepper, Text, useTheme } from '@/ui';
+import { Badge, Button, Card, ChipGroup, ConfirmDialog, Input, ListRow, Loader, PriceDisplay, Screen, Select, Stepper, Switch, Text, useTheme } from '@/ui';
 
 import { marginOf, type ProductInput, productsApi } from '../api';
 

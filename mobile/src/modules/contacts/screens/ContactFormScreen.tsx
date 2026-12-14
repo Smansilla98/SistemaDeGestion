@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { Linking, Switch, View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { usePermission } from '@/features/access/useCapabilities';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Button, ConfirmDialog, Input, Loader, Screen, Select, Text, useTheme } from '@/ui';
+import { Button, ConfirmDialog, Input, Loader, Screen, Select, Switch, Text, useTheme } from '@/ui';
 
 import { type Contact, CONTACT_KINDS, contactsApi } from '../api';
 

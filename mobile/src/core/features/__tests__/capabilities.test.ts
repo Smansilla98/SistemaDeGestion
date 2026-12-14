@@ -54,3 +54,11 @@ describe('capacidades en Patuka', () => {
     expect(hasModule({ role: 'ADMIN', permissions: [], modules: {} }, 'kitchen')).toBe(false);
   });
 });
+
+describe('orden del inicio en Patuka', () => {
+  it('la comunidad va antes que la barra', () => {
+    const ids = Object.keys(FEATURES);
+    expect(ids.slice(0, 3)).toEqual(['agenda', 'workshops', 'contacts']);
+    expect(ids.indexOf('workshops')).toBeLessThan(ids.indexOf('tables'));
+  });
+});

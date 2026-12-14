@@ -74,6 +74,11 @@ export type FeatureDefinition = {
 };
 
 export const FEATURES: Record<FeatureId, FeatureDefinition> = {
+  // Orden del inicio: Patuka es primero un espacio cultural (agenda, talleres, comunidad) y después barra.
+  agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'], route: '/agenda' },
+  workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'], route: '/workshops' },
+  contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts', route: '/contacts' },
+  dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'], route: '/dashboard' },
   tables: { id: 'tables', title: 'Mesas', description: 'Salón, ocupar, liberar y transferir mesas.', icon: 'grid-outline', stage: 'Etapa 3', module: 'tables', anyPermission: ['tables.read'], route: '/tables' },
   orders: { id: 'orders', title: 'Pedidos', description: 'Tomar pedidos, agregar ítems y enviar a cocina.', icon: 'receipt-outline', stage: 'Etapa 3', module: 'orders', anyPermission: ['orders.read'], route: '/orders' },
   kitchen: { id: 'kitchen', title: 'Cocina', description: 'Tablero de comandas por estado.', icon: 'flame-outline', stage: 'Etapa 4', module: 'kitchen', anyPermission: ['kitchen.read'], route: '/kitchen' },
@@ -91,12 +96,8 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
     anyPermission: ['clients.read', 'events.read', 'expenses.read', 'payment-methods.write', 'users.write'],
     route: '/admin',
   },
-  dashboard: { id: 'dashboard', title: 'Resumen', description: 'Indicadores del día.', icon: 'speedometer-outline', stage: 'Etapa 7', anyPermission: ['dashboard.read'], route: '/dashboard' },
   reports: { id: 'reports', title: 'Reportes', description: 'Ventas, productos y personal.', icon: 'bar-chart-outline', stage: 'Etapa 7', module: 'reports', anyPermission: ['reports.read'], route: '/reports' },
   users: { id: 'users', title: 'Usuarios', description: 'Equipo y accesos.', icon: 'people-outline', stage: 'Etapa 8', anyPermission: ['users.read'], route: '/users' },
-  workshops: { id: 'workshops', title: 'Talleres', description: 'Clases, asistencia e inscripciones.', icon: 'school-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['workshops.read'], route: '/workshops' },
-  agenda: { id: 'agenda', title: 'Agenda', description: 'Clases, eventos y actividades.', icon: 'calendar-outline', stage: 'Etapa 9', module: 'workshops', anyPermission: ['agenda.read'], route: '/agenda' },
-  contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts', route: '/contacts' },
 };
 
 export type FeatureContext = {

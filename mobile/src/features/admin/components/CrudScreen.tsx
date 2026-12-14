@@ -1,12 +1,12 @@
 import { type QueryKey, useQuery } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
-import { FlatList, RefreshControl, Switch, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { type Cents } from '@/core/format/money';
 import { MoneyInput } from '@/features/cash/components/MoneyInput';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Badge, BottomSheet, Button, Card, ConfirmDialog, EmptyState, Input, QueryView, Select, Text, useTheme } from '@/ui';
+import { Badge, BottomSheet, Button, Card, ConfirmDialog, EmptyState, Input, QueryView, Select, Switch, Text, useTheme } from '@/ui';
 
 /** Definición declarativa de un campo de formulario para ABM simples. */
 export type CrudField =

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Image, ScrollView, Switch, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
 
 import { paymentLabel } from '@/features/cash/api';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { BottomSheet, Button, Card, Input, QueryView, Text, useTheme } from '@/ui';
+import { BottomSheet, Button, Card, Input, QueryView, Switch, Text, useTheme } from '@/ui';
 
 import { adminApi, PAYMENT_TYPES, type PaymentConfig } from '../api';
 

@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { FlatList, RefreshControl, Switch, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { usePermission } from '@/features/access/useCapabilities';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Badge, BottomSheet, Button, Card, ChipGroup, ConfirmDialog, EmptyState, Input, QueryView, Stepper, Text, useTheme } from '@/ui';
+import { Badge, BottomSheet, Button, Card, ChipGroup, ConfirmDialog, EmptyState, Input, QueryView, Stepper, Switch, Text, useTheme } from '@/ui';
 
 import { CATALOG_KINDS, type CatalogItem, catalogAdminApi, type CatalogKind } from '../admin';
 

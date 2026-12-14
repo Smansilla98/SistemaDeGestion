@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Share, Switch, View } from 'react-native';
+import { Share, View } from 'react-native';
 
 import { usePermission } from '@/features/access/useCapabilities';
 import { roleLabel } from '@/features/auth/roles';
 import { useCurrentUser } from '@/features/auth/store/sessionStore';
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Button, Card, ConfirmDialog, Input, Loader, Screen, Select, Text, useTheme } from '@/ui';
+import { Button, Card, ConfirmDialog, Input, Loader, Screen, Select, Switch, Text, useTheme } from '@/ui';
 
 import { type AdminUser, type UserInput, usersApi } from '../api';
 

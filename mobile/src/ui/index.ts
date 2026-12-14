@@ -10,6 +10,7 @@ export { Screen, useIsTablet } from './components/Screen';
 export { SearchBar } from './components/SearchBar';
 export { Select, type SelectOption } from './components/Select';
 export { EmptyState, ErrorState, Loader } from './components/States';
+export { Switch } from './components/Switch';
 export { StatusIndicator, type StatusTone } from './components/StatusIndicator';
 export { Text, type TextVariant } from './components/Text';
 export { ToastProvider, useToast, type ToastTone } from './components/Toast';

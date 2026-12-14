@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 
 import { isApiError } from '@/services/api/errors';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Button, Input, Screen, Select, Text, useTheme } from '@/ui';
+import { Button, Input, Screen, Select, Switch, Text, useTheme } from '@/ui';
 
 import { CONTACT_KINDS, contactsApi, FORM_TARGETS } from '../api';
 

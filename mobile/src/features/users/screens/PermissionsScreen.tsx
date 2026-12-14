@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { roleLabel } from '@/features/auth/roles';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Badge, Button, Card, QueryView, Select, Text, useTheme } from '@/ui';
+import { Badge, Button, Card, QueryView, Select, Switch, Text, useTheme } from '@/ui';
 
 import { type PermissionModule, usersApi } from '../api';
 

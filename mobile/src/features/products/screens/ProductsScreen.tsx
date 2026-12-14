@@ -1,12 +1,12 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, RefreshControl, Switch, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 
 import { catalogApi } from '@/features/catalog/api';
 import { useFeatureContext, usePermission } from '@/features/access/useCapabilities';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Badge, Button, Card, ChipGroup, EmptyState, Loader, PriceDisplay, QueryView, SearchBar, Text, useTheme } from '@/ui';
+import { Badge, Button, Card, ChipGroup, EmptyState, Loader, PriceDisplay, QueryView, SearchBar, Switch, Text, useTheme } from '@/ui';
 
 import { productsApi } from '../api';
 
