@@ -25,3 +25,11 @@ describe('greetingFor', () => {
     expect(greetingFor(new Date(2026, 11, 10, h))).toBe(g);
   });
 });
+
+describe('inicio de administración en Patuka', () => {
+  it('después del resumen vienen agenda, talleres y contactos, antes que la barra', () => {
+    const ids = orderFeaturesForRole('ADMIN', Object.values(FEATURES)).map((f) => f.id);
+    expect(ids.slice(0, 4)).toEqual(['dashboard', 'agenda', 'workshops', 'contacts']);
+    expect(ids.indexOf('contacts')).toBeLessThan(ids.indexOf('tables'));
+  });
+});

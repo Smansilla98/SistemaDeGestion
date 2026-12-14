@@ -2,7 +2,8 @@ import type { FeatureDefinition, FeatureId } from '@/core/features/capabilities'
 
 /**
  * Orden del inicio por rol: lo que más usa cada rol va primero. Las features que el usuario no puede
- * usar ya vienen filtradas por capacidades; esto solo ordena.
+ * usar ya vienen filtradas por capacidades; esto solo ordena. En Patuka, administración y gerencia
+ * ven primero el espacio cultural (agenda, talleres, contactos) y después la barra.
  */
 const ROLE_PRIORITY: Record<string, FeatureId[]> = {
   MOZO: ['tables', 'orders', 'stock', 'cash'],
@@ -10,9 +11,9 @@ const ROLE_PRIORITY: Record<string, FeatureId[]> = {
   CAJERO: ['cash', 'quickSale', 'tables', 'orders', 'reports'],
   ENCARGADO: ['tables', 'orders', 'kitchen', 'cash', 'stock'],
   SUPERVISOR: ['tables', 'orders', 'cash'],
-  GERENTE: ['dashboard', 'cash', 'reports', 'tables', 'stock', 'users'],
-  ADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
-  SUPERADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
+  GERENTE: ['dashboard', 'agenda', 'workshops', 'contacts', 'cash', 'reports', 'tables', 'stock', 'users'],
+  ADMIN: ['dashboard', 'agenda', 'workshops', 'contacts', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
+  SUPERADMIN: ['dashboard', 'agenda', 'workshops', 'contacts', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
   COORDINADOR: ['workshops', 'agenda', 'contacts'],
   PROFESOR: ['workshops', 'agenda'],
   ALUMNO: ['agenda', 'workshops'],
