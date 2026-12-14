@@ -113,7 +113,7 @@ export function BottomSheet({ visible, onClose, title, children }: OverlayProps)
             gap: t.spacing.md,
           }}
         >
-          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.colors.border }} />
+          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.colors.fieldBorder }} />
           <Text variant="subtitle" accessibilityRole="header">
             {title}
           </Text>

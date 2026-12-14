@@ -30,7 +30,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     version: '2.0.0',
     runtimeVersion: { policy: 'appVersion' },
     orientation: 'default',
-    userInterfaceStyle: 'automatic',
+    userInterfaceStyle: brand.appearance,
     icon: brand.assets.icon,
     ios: {
       supportsTablet: true,

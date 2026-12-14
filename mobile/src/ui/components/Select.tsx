@@ -42,7 +42,7 @@ export function Select<V extends string | number>({
         style={{
           minHeight: MIN_TOUCH,
           borderWidth: error ? 2 : 1,
-          borderColor: error ? t.colors.danger : t.colors.border,
+          borderColor: error ? t.colors.danger : t.colors.fieldBorder,
           borderRadius: t.radius.md,
           backgroundColor: t.colors.surface,
           paddingHorizontal: t.spacing.md,

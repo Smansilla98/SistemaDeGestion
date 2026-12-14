@@ -63,15 +63,22 @@ describe('design system', () => {
     expect(fam('Mono')).toBe('monospace');
   });
 
-  it('tema claro monocromo: info en gris y estados con contraste AA', () => {
+  it('tema claro papel y tinta: fondo papel, superficies blancas y contraste AA', () => {
     const light = buildColors({ primary: '#111111', onPrimary: '#ffffff', secondary: '#000000', accent: '#5c5c5c' }, 'light');
-    expect(light.info).toBe('#3d3d3d');
+    expect(light.background).toBe('#f5f3ef');
+    expect(light.surface).toBe('#ffffff');
+    expect(light.primary).toBe('#111111');
+    expect(light.info).toBe('#3d3a36');
     const contrast = (a: string, b: string) => {
       const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
       return (hi + 0.05) / (lo + 0.05);
     };
     for (const c of [light.text, light.textMuted, light.success, light.warning, light.danger, light.info]) {
       expect(contrast(c, light.surface)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c, light.background)).toBeGreaterThanOrEqual(4.5);
     }
+    expect(contrast(light.onPrimary, light.primary)).toBeGreaterThanOrEqual(4.5);
+    // Borde de campos editables: componente no textual (WCAG 1.4.11).
+    expect(contrast(light.fieldBorder, light.surface)).toBeGreaterThanOrEqual(3);
   });
 });

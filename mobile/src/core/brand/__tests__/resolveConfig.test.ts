@@ -21,6 +21,8 @@ describe('resolveAppConfig (Patuka)', () => {
     expect(c.brand.slug).toBe('patuka');
     expect(c.brand.scheme).toBe('patuka');
     expect(c.brand.owner).toBe('smansilla');
+    // Papel y tinta: tema claro fijo aunque el teléfono esté en modo oscuro.
+    expect(c.brand.appearance).toBe('light');
     expect(c.apiUrl).toBe('https://patuka.up.railway.app/api');
     expect(c.easProjectId).toBeNull();
   });

@@ -36,7 +36,7 @@ export function PaymentEditor({
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text variant="label">Pago {i + 1}</Text>
               {payments.length > 1 ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Quitar pago ${i + 1}`} onPress={() => onChange(payments.filter((_, idx) => idx !== i))} hitSlop={8}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`Quitar pago ${i + 1}`} onPress={() => onChange(payments.filter((_, idx) => idx !== i))} hitSlop={12} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}>
                   <Text tone="danger">Quitar</Text>
                 </Pressable>
               ) : null}

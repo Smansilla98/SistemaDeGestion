@@ -52,6 +52,11 @@ export type Brand = {
   colors: BrandColors;
   /** Familia tipográfica (cargada con @expo-google-fonts). */
   font: 'Lato';
+  /**
+   * Apariencia: 'light' fija el tema claro aunque el teléfono esté en modo oscuro
+   * (Patuka usa "papel y tinta"); 'automatic' sigue al sistema.
+   */
+  appearance: 'light' | 'automatic';
   splashBackground: string;
   adaptiveIconBackground: string;
   assets: { icon: string; adaptiveIcon: string; splash: string };
@@ -81,7 +86,9 @@ export const BRANDS: Record<Variant, Brand> = {
     // Monocromo, igual que la web (Branding::palette de Patuka).
     colors: { primary: '#111111', onPrimary: '#ffffff', secondary: '#000000', accent: '#5c5c5c' },
     font: 'Lato',
-    splashBackground: '#000000',
+    appearance: 'light',
+    // Splash en papel con el logo negro (el ícono sigue negro con el logo blanco).
+    splashBackground: '#f5f3ef',
     adaptiveIconBackground: '#000000',
     assets: {
       icon: './assets/patuka/icon.png',

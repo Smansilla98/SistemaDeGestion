@@ -14,7 +14,7 @@ export type InputProps = TextInputProps & {
 export const Input = forwardRef<TextInput, InputProps>(function Input({ label, error, hint, style, onFocus, onBlur, ...rest }, ref) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? t.colors.danger : focused ? t.colors.focus : t.colors.border;
+  const borderColor = error ? t.colors.danger : focused ? t.colors.focus : t.colors.fieldBorder;
 
   return (
     <View style={{ gap: t.spacing.xs }}>

@@ -12,6 +12,8 @@ export type ThemeColors = {
   surface: string;
   surfaceAlt: string;
   border: string;
+  /** Borde de campos editables (>= 3:1 sobre surface, WCAG 1.4.11). */
+  fieldBorder: string;
   text: string;
   textMuted: string;
   primary: string;
@@ -31,25 +33,28 @@ export type ThemeColors = {
 };
 
 /**
- * Neutros en gris puro (Patuka es monocromo). Los estados usan los mismos tonos que la web
- * (resources/css/components/brand-palette.css): verde #2d6a4f, ámbar #9a5b13, rojo #b3261e; info en gris.
+ * "Papel y tinta" (igual que la web, resources/css/components/paper-ink.css): fondo papel cálido,
+ * superficies blancas y texto en grafito. El negro de marca queda para la acción principal.
+ *   texto #1f1f1f (14.9:1 sobre papel) · secundario #5f5b55 (6.1:1) · borde de campo #948e83 (3.3:1)
+ * Estados con los tonos de la web: verde #2d6a4f, ámbar #9a5b13, rojo #b3261e; info en grafito.
  */
 const LIGHT: Omit<ThemeColors, 'primary' | 'onPrimary' | 'secondary' | 'accent' | 'focus'> = {
-  background: '#f5f5f5',
+  background: '#f5f3ef',
   surface: '#ffffff',
-  surfaceAlt: '#ededed',
-  border: '#d4d4d4',
-  text: '#111111',
-  textMuted: '#595959',
+  surfaceAlt: '#f0ede7',
+  border: '#e3ded5',
+  fieldBorder: '#948e83',
+  text: '#1f1f1f',
+  textMuted: '#5f5b55',
   success: '#2d6a4f',
-  successBg: '#e3efe8',
+  successBg: '#e6efe9',
   warning: '#9a5b13',
-  warningBg: '#f6ecdf',
+  warningBg: '#f7efe3',
   danger: '#b3261e',
-  dangerBg: '#f8e3e1',
-  info: '#3d3d3d',
-  infoBg: '#e6e6e6',
-  overlay: 'rgba(0,0,0,0.5)',
+  dangerBg: '#f8e9e8',
+  info: '#3d3a36',
+  infoBg: '#eeeae3',
+  overlay: 'rgba(31,27,20,0.45)',
 };
 
 const DARK: typeof LIGHT = {
@@ -57,6 +62,7 @@ const DARK: typeof LIGHT = {
   surface: '#161616',
   surfaceAlt: '#212121',
   border: '#333333',
+  fieldBorder: '#7a7a7a',
   text: '#f2f2f2',
   textMuted: '#a6a6a6',
   success: '#8fd1ae',

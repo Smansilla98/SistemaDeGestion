@@ -25,7 +25,9 @@ export function SearchBar({
         gap: t.spacing.sm,
         paddingHorizontal: t.spacing.md,
         borderRadius: t.radius.pill,
-        backgroundColor: t.colors.surfaceAlt,
+        borderWidth: 1,
+        borderColor: t.colors.fieldBorder,
+        backgroundColor: t.colors.surface,
       }}
     >
       <Ionicons name="search" size={18} color={t.colors.textMuted} />
