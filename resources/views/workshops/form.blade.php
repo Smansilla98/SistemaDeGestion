@@ -14,11 +14,27 @@
         <div class="col-md-4"><label class="form-label">Estado</label>
             <select name="status" class="form-select">@foreach(\App\Models\Workshop::STATUSES as $k => $l)<option value="{{ $k }}" @selected(old('status', $workshop->status) === $k)>{{ $l }}</option>@endforeach</select></div>
         <div class="col-12"><label class="form-label">Descripción</label><textarea name="description" rows="3" class="form-control">{{ old('description', $workshop->description) }}</textarea></div>
-        <div class="col-md-6"><label class="form-label">Profe / responsable</label>
-            <select name="teacher_contact_id" class="form-select"><option value="">—</option>
-                @foreach($teachers as $t)<option value="{{ $t->id }}" @selected((int) old('teacher_contact_id', $workshop->teacher_contact_id) === $t->id)>{{ $t->name }} ({{ $t->kindLabel() }})</option>@endforeach
+        @php $teacherSel = old('teacher', $workshop->teacher_contact_id ? 'c:'.$workshop->teacher_contact_id : ''); @endphp
+        <div class="col-md-6"><label class="form-label" for="ws-teacher">Profe / responsable</label>
+            <select id="ws-teacher" name="teacher" class="form-select" data-new-teacher-toggle>
+                <option value="">Sin asignar</option>
+                @foreach($teachers as $t)<option value="{{ $t['value'] }}" @selected($teacherSel === $t['value'])>{{ $t['label'] }} — {{ $t['hint'] }}</option>@endforeach
+                <option value="new" @selected($teacherSel === 'new')>+ Agregar profe nuevo…</option>
             </select>
-            <div class="form-text">Los profes son contactos. Si tiene cuenta, ve sus talleres y toma asistencia.</div></div>
+            <div class="form-text">Profes y artistas de Contactos y cuentas con rol Profesor o Artista. Si tiene cuenta, ve sus talleres y toma asistencia.</div>
+            @error('teacher')<div class="text-danger small">{{ $message }}</div>@enderror</div>
+        <div class="col-12" id="ws-new-teacher" @if($teacherSel !== 'new') hidden @endif>
+            <div class="border rounded p-3">
+                <p class="fw-semibold mb-2">Profe nuevo</p>
+                <div class="row g-2">
+                    <div class="col-md-5"><label class="form-label" for="ws-nt-name">Nombre y apellido</label><input id="ws-nt-name" name="new_teacher_name" class="form-control" maxlength="255" value="{{ old('new_teacher_name') }}">
+                        @error('new_teacher_name')<div class="text-danger small">{{ $message }}</div>@enderror</div>
+                    <div class="col-md-4"><label class="form-label" for="ws-nt-email">Email</label><input id="ws-nt-email" type="email" name="new_teacher_email" class="form-control" maxlength="255" value="{{ old('new_teacher_email') }}" placeholder="Opcional"></div>
+                    <div class="col-md-3"><label class="form-label" for="ws-nt-phone">Teléfono</label><input id="ws-nt-phone" name="new_teacher_phone" class="form-control" maxlength="40" value="{{ old('new_teacher_phone') }}" placeholder="Opcional"></div>
+                </div>
+                <div class="form-text">Queda en Contactos como profe. Si ya hay alguien con ese email o teléfono, se usa esa ficha en lugar de crear otra.</div>
+            </div>
+        </div>
         <div class="col-md-6"><label class="form-label">Lugar / sala</label><input name="room" class="form-control" value="{{ old('room', $workshop->room) }}"></div>
         <div class="col-md-3"><label class="form-label">Cupo</label><input type="number" min="1" name="capacity" class="form-control" value="{{ old('capacity', $workshop->capacity) }}" placeholder="Sin límite"></div>
         <div class="col-md-3"><label class="form-label">Mínimo de alumnos</label><input type="number" min="1" name="min_students" class="form-control" value="{{ old('min_students', $workshop->min_students) }}" placeholder="Ej. 5"><div class="form-text">Por debajo de este número el docente no dicta.</div></div>
@@ -55,4 +71,18 @@
     </div>
     <button class="btn btn-primary">Guardar</button>
 </form>
+<script>
+(() => {
+    const sel = document.querySelector('[data-new-teacher-toggle]');
+    const box = document.getElementById('ws-new-teacher');
+    if (!sel || !box) return;
+    const sync = () => {
+        const nuevo = sel.value === 'new';
+        box.hidden = !nuevo;
+        box.querySelector('#ws-nt-name').required = nuevo;
+        if (nuevo) box.querySelector('#ws-nt-name').focus();
+    };
+    sel.addEventListener('change', sync);
+})();
+</script>
 @endsection

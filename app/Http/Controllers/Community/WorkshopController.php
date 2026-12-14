@@ -17,6 +17,8 @@ use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
+use App\Services\Community\ContactService;
+use App\Services\Community\TeacherDirectory;
 use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Finance\RentabilidadTallerService;
@@ -35,7 +37,7 @@ class WorkshopController extends Controller
 {
     use OrganizationContext;
 
-    public function __construct(private readonly WorkshopService $service) {}
+    public function __construct(private readonly WorkshopService $service, private readonly TeacherDirectory $teachers) {}
 
     public function index(Request $request): View
     {
@@ -234,8 +236,8 @@ class WorkshopController extends Controller
             $contact = Contact::query()->where('restaurant_id', $this->org())->findOrFail($data['contact_id']);
         } else {
             $request->validate(['new_name' => ['required']], ['new_name.required' => 'Elegí un contacto o escribí el nombre de la persona.']);
-            $contact = Contact::query()->create(['restaurant_id' => $this->org(), 'kind' => 'ALUMNO', 'name' => $data['new_name'],
-                'phone' => $data['new_phone'] ?? null, 'email' => $data['new_email'] ?? null]);
+            // Si ya existe (mismo email o teléfono; sin ninguno, mismo nombre) se inscribe a esa persona.
+            $contact = app(ContactService::class)->findOrCreate($this->org(), $data['new_name'], $data['new_email'] ?? null, $data['new_phone'] ?? null, 'ALUMNO');
         }
         $enrollment = $this->service->enroll($workshop, $contact, $data['note'] ?? null, null, 'cargada por '.$this->user()->name);
 
@@ -419,6 +421,10 @@ class WorkshopController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
             'teacher_contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $this->org())],
+            'teacher' => ['nullable', 'string', 'max:30'],
+            'new_teacher_name' => ['nullable', 'required_if:teacher,new', 'string', 'max:255'],
+            'new_teacher_email' => ['nullable', 'email', 'max:255'],
+            'new_teacher_phone' => ['nullable', 'string', 'max:40'],
             'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'min_students' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
@@ -429,9 +435,15 @@ class WorkshopController extends Controller
             'schedules.*.weekday' => ['nullable', 'integer', 'between:1,7'],
             'schedules.*.start_time' => ['nullable', 'date_format:H:i'],
             'schedules.*.end_time' => ['nullable', 'date_format:H:i'],
-        ]);
+        ], ['new_teacher_name.required_if' => 'Escribí el nombre del profe nuevo.']);
         $data['fee_cents'] = ActivityFinanceService::toCents($data['fee'] ?? 0);
-        unset($data['fee'], $data['schedules']);
+        if ($request->has('teacher')) {
+            $choice = (string) ($data['teacher'] ?? '');
+            $data['teacher_contact_id'] = $choice === 'new'
+                ? $this->teachers->createNew($this->org(), (string) $data['new_teacher_name'], $data['new_teacher_email'] ?? null, $data['new_teacher_phone'] ?? null)->id
+                : $this->teachers->resolve($this->org(), $choice);
+        }
+        unset($data['fee'], $data['schedules'], $data['teacher'], $data['new_teacher_name'], $data['new_teacher_email'], $data['new_teacher_phone']);
 
         return $data;
     }
@@ -467,8 +479,7 @@ class WorkshopController extends Controller
     {
         return [
             'workshop' => $workshop,
-            'teachers' => Contact::query()->where('restaurant_id', $this->org())->where('is_active', true)
-                ->orderByRaw("kind = 'PROFESOR' DESC")->orderBy('name')->get(['id', 'name', 'kind']),
+            'teachers' => $this->teachers->options($this->org(), $workshop->teacher_contact_id),
             'rules' => DistributionRule::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'categories' => \App\Models\ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'schedules' => $workshop->exists ? $workshop->schedules()->get() : collect(),
