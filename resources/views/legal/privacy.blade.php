@@ -6,7 +6,7 @@
     <meta name="robots" content="index,follow">
     <title>Política de Privacidad — {{ $appName }}</title>
     @include('partials.favicon')
-    <meta name="description" content="Política de privacidad de la aplicación {{ $appName }} ({{ $packageName }}). Uso responsable de datos del personal autorizado del restaurante.">
+    <meta name="description" content="Política de privacidad de la aplicación {{ $appName }} ({{ $packageName }}). Uso responsable de los datos del equipo y la comunidad de Patuka, espacio cultural.">
     <style>
         :root {
             --ink: #131a18;
@@ -133,10 +133,10 @@
 
             <div class="callout">
                 <strong>Compromiso con la privacidad.</strong>
-                {{ $appName }} es una aplicación de gestión interna para personal autorizado del restaurante.
-                No comercializamos datos personales, no incluimos publicidad de terceros y no utilizamos
-                los datos de los usuarios para perfiles publicitarios. El tratamiento se limita a la
-                operación segura del local (pedidos, mesas, caja, cocina y administración).
+                {{ $appName }} es la aplicación de gestión interna de Patuka, espacio cultural, para su equipo
+                y colaboradores autorizados. No comercializamos datos personales, no incluimos publicidad
+                de terceros y no utilizamos los datos para perfiles publicitarios. El tratamiento se limita
+                a la operación del espacio (agenda, talleres, comunidad, feria y barra).
             </div>
 
             <h2>1. Responsable del tratamiento</h2>
@@ -154,18 +154,20 @@
             <p>
                 Esta política aplica a la aplicación móvil <strong>{{ $appName }}</strong>
                 (Android package <strong>{{ $packageName }}</strong>), a la versión web asociada
-                y a la API de soporte operativa. Está dirigida a empleados y colaboradores
-                autorizados del restaurante (mozos, cocina, caja, gerencia y administración),
-                no a consumidores finales del público general.
+                y a la API de soporte operativa. Está dirigida al equipo y colaboradores autorizados
+                de Patuka (administración, coordinación, talleristas, barra, caja, cocina y emprendedores
+                de la feria), no al público general. Las cuentas las crea o aprueba la administración del espacio.
             </p>
 
             <h2>3. Datos que tratamos</h2>
             <p>Solo tratamos datos necesarios para el funcionamiento del servicio:</p>
             <ul>
                 <li><strong>Cuenta de acceso:</strong> nombre de usuario, nombre, rol y credenciales de autenticación (contraseña almacenada de forma segura / hasheada).</li>
-                <li><strong>Datos operativos del restaurante:</strong> mesas, pedidos, productos, caja, stock, reportes y configuración interna.</li>
-                <li><strong>Clientes del local (agenda opcional):</strong> nombre, teléfono, email o notas que el personal cargue para reservas o atención, cuando corresponda.</li>
-                <li><strong>Dispositivo (notificaciones push):</strong> token de notificaciones y plataforma (Android/iOS), únicamente para avisos operativos (por ejemplo, pedidos listos).</li>
+                <li><strong>Datos operativos del espacio:</strong> agenda, talleres, eventos, tareas, mesas, pedidos, productos, caja, stock, reportes y configuración interna.</li>
+                <li><strong>Comunidad:</strong> nombre, teléfono, email o notas de contactos, inscriptos a talleres y respuestas a formularios que el equipo cargue o que las personas envíen desde la web pública, y la asistencia a clases.</li>
+                <li><strong>Feria:</strong> datos de emprendedores (nombre del emprendimiento, contacto, productos, consignaciones y liquidaciones).</li>
+                <li><strong>Mensajes internos:</strong> mensajes y avisos entre miembros del equipo dentro del sistema.</li>
+                <li><strong>Dispositivo (notificaciones push):</strong> token de notificaciones y plataforma (Android/iOS), únicamente para avisos operativos (por ejemplo, pedidos listos o avisos del espacio).</li>
                 <li><strong>Registros técnicos mínimos:</strong> eventos de seguridad y diagnóstico necesarios para mantener el servicio (por ejemplo, fallos de autenticación).</li>
             </ul>
             <p>
@@ -177,7 +179,7 @@
             <h2>4. Finalidades del tratamiento</h2>
             <ul>
                 <li>Autenticar usuarios autorizados y aplicar permisos por rol.</li>
-                <li>Operar el flujo del restaurante (mesas, pedidos, cocina, caja y administración).</li>
+                <li>Operar el espacio cultural: agenda, talleres e inscripciones, comunidad, feria, barra, caja y administración.</li>
                 <li>Enviar notificaciones operativas al personal cuando corresponda.</li>
                 <li>Garantizar seguridad, integridad y continuidad del servicio.</li>
                 <li>Cumplir obligaciones legales aplicables al responsable.</li>
@@ -186,14 +188,14 @@
             <h2>5. Base de legitimación</h2>
             <p>
                 El tratamiento se realiza sobre la base de la relación laboral/comercial con el
-                personal autorizado, la ejecución del servicio de gestión contratado por el
-                restaurante y, cuando corresponda, el consentimiento para notificaciones en el dispositivo.
+                equipo y colaboradores autorizados, la gestión de las actividades del espacio
+                cultural y, cuando corresponda, el consentimiento para notificaciones en el dispositivo.
             </p>
 
             <h2>6. Conservación</h2>
             <p>
                 Conservamos los datos mientras la cuenta esté activa y sea necesaria para la
-                operación del restaurante, o durante los plazos legales de documentación comercial
+                operación del espacio, o durante los plazos legales de documentación comercial
                 y seguridad. Los tokens de dispositivo pueden eliminarse al cerrar sesión o
                 desactivar notificaciones / dar de baja el equipo.
             </p>
@@ -232,10 +234,19 @@
                 y conforme a la normativa aplicable.
             </p>
 
+            <h3 id="eliminar-cuenta">Eliminar tu cuenta y tus datos</h3>
+            <p>
+                Para pedir la eliminación de tu cuenta de {{ $appName }} escribí a <strong>{{ $contactEmail }}</strong>
+                desde el email de tu cuenta, con el asunto «Eliminar cuenta Patuka». Eliminamos la cuenta, sus
+                tokens de dispositivo y los datos personales asociados dentro de los 30 días. Los registros
+                contables o de caja que la ley obliga a conservar se guardan sin datos de contacto durante el
+                plazo legal.
+            </p>
+
             <h2>11. Menores de edad</h2>
             <p>
                 La aplicación no está dirigida a menores de 13 años ni está pensada para uso
-                por el público infantil. El acceso se limita a personal autorizado del restaurante.
+                por el público infantil. El acceso se limita al equipo y colaboradores autorizados de Patuka.
             </p>
 
             <h2>12. Cambios a esta política</h2>

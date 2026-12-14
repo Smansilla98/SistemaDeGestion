@@ -21,7 +21,7 @@ class PrivacyPolicyController extends Controller
         $pdf = Pdf::loadView('legal.privacy-pdf', $this->payload())
             ->setPaper('a4');
 
-        return $pdf->download('Al-Toque-Politica-de-Privacidad.pdf');
+        return $pdf->download('Patuka-Politica-de-Privacidad.pdf');
     }
 
     /** @return array<string, mixed> */
@@ -29,11 +29,11 @@ class PrivacyPolicyController extends Controller
     {
         return [
             'appName' => 'Patuka',
-            'packageName' => 'com.conurbania.app',
+            'packageName' => 'com.patuka.app',
             'developerName' => 'Santi Mansilla',
             'contactEmail' => 'samansilla.998@gmail.com',
             'effectiveDate' => '16 de septiembre de 2026',
-            'lastUpdated' => '16 de septiembre de 2026',
+            'lastUpdated' => '14 de diciembre de 2026',
             'webUrl' => rtrim((string) config('app.url'), '/').'/privacidad',
             'pdfUrl' => rtrim((string) config('app.url'), '/').'/privacidad.pdf',
         ];

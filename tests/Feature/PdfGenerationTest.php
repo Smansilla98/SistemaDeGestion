@@ -11,3 +11,12 @@ it('genera el PDF de la política de privacidad', function () {
     expect($res->headers->get('content-type'))->toContain('application/pdf');
     expect(substr((string) $res->getContent(), 0, 5))->toBe('%PDF-');
 });
+
+it('la política de privacidad pública nombra el paquete de Patuka y cómo eliminar la cuenta', function () {
+    $this->get('/privacidad')
+        ->assertOk()
+        ->assertSee('com.patuka.app')
+        ->assertSee('eliminar-cuenta', false)
+        ->assertDontSee('com.conurbania.app')
+        ->assertDontSee('restaurante');
+});

@@ -24,10 +24,10 @@
 
     <div class="callout">
         <strong>Compromiso con la privacidad.</strong>
-        {{ $appName }} es una aplicación de gestión interna para personal autorizado del restaurante.
-        No comercializamos datos personales, no incluimos publicidad de terceros y no utilizamos
-        los datos de los usuarios para perfiles publicitarios. El tratamiento se limita a la
-        operación segura del local (pedidos, mesas, caja, cocina y administración).
+        {{ $appName }} es la aplicación de gestión interna de Patuka, espacio cultural, para su equipo
+        y colaboradores autorizados. No comercializamos datos personales, no incluimos publicidad
+        de terceros y no utilizamos los datos para perfiles publicitarios. El tratamiento se limita
+        a la operación del espacio (agenda, talleres, comunidad, feria y barra).
     </div>
 
     <h2>1. Responsable del tratamiento</h2>
@@ -39,14 +39,16 @@
     <h2>2. Ámbito de aplicación</h2>
     <p>
         Aplica a la app móvil {{ $appName }} ({{ $packageName }}), la web asociada y la API operativa.
-        Destinada a personal autorizado del restaurante, no al público consumidor general.
+        Destinada al equipo y colaboradores autorizados de Patuka (incluidos talleristas y emprendedores de la feria), no al público general.
     </p>
 
     <h2>3. Datos que tratamos</h2>
     <ul>
         <li>Cuenta: usuario, nombre, rol y credenciales (hash).</li>
-        <li>Datos operativos: mesas, pedidos, productos, caja, stock, reportes y configuración.</li>
-        <li>Agenda de clientes del local (si el personal la carga): nombre, teléfono, email o notas.</li>
+        <li>Datos operativos: agenda, talleres, eventos, tareas, mesas, pedidos, productos, caja, stock, reportes y configuración.</li>
+        <li>Comunidad: contactos, inscriptos a talleres, respuestas a formularios y asistencia (nombre, teléfono, email o notas).</li>
+        <li>Feria: datos de emprendedores, productos, consignaciones y liquidaciones.</li>
+        <li>Mensajes internos entre miembros del equipo.</li>
         <li>Token de notificaciones push y plataforma del dispositivo (avisos operativos).</li>
         <li>Registros técnicos mínimos de seguridad y diagnóstico.</li>
     </ul>
@@ -58,7 +60,7 @@
     <h2>4. Finalidades</h2>
     <ul>
         <li>Autenticación y permisos por rol.</li>
-        <li>Operación del restaurante (mesas, pedidos, cocina, caja, administración).</li>
+        <li>Operación del espacio cultural (agenda, talleres, comunidad, feria, barra, caja, administración).</li>
         <li>Notificaciones operativas al personal.</li>
         <li>Seguridad, integridad y continuidad del servicio.</li>
         <li>Cumplimiento de obligaciones legales aplicables.</li>
@@ -99,7 +101,9 @@
     <h2>10. Derechos</h2>
     <p>
         Acceso, rectificación, actualización o baja de cuenta y eliminación de tokens:
-        contactar a {{ $contactEmail }}.
+        contactar a {{ $contactEmail }}. Para eliminar la cuenta, escribir desde el email de la cuenta con el
+        asunto «Eliminar cuenta Patuka»: se elimina con sus datos personales dentro de los 30 días
+        (los registros contables obligatorios se conservan sin datos de contacto).
     </p>
 
     <h2>11. Menores</h2>
