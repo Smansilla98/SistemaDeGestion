@@ -122,6 +122,8 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
     Route::prefix('notifications')->name('notifications.')->group(function () {
         Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('index');
         Route::get('/preferencias', [\App\Http\Controllers\Community\MessageController::class, 'preferences'])->name('preferences');
+        Route::get('/probar', [\App\Http\Controllers\NotificationTestController::class, 'index'])->name('test')->middleware('role:ADMIN,GERENTE');
+        Route::post('/probar', [\App\Http\Controllers\NotificationTestController::class, 'send'])->name('test.send')->middleware(['role:ADMIN,GERENTE', 'throttle:10,1']);
         Route::post('/preferencias', [\App\Http\Controllers\Community\MessageController::class, 'savePreferences'])->name('preferences.save');
         Route::get('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('read');
         Route::post('/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('read-all');

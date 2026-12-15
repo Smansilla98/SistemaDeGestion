@@ -98,6 +98,38 @@ final class Notifier
     }
 
     /**
+     * Aviso de prueba (probador de notificaciones): mismo camino que un aviso real, sin clave de
+     * duplicado, e informa qué salió por cada canal. Con $ignorePreferences llega por la app y
+     * push aunque la persona los tenga apagados; el mail solo si se pide ($email).
+     *
+     * @return array{in_app: bool, email: bool, push: int, skipped: ?string}
+     */
+    public function sendSample(User $user, string $category, string $title, string $message, ?string $url, bool $ignorePreferences = false, bool $email = false, ?int $restaurantId = null): array
+    {
+        $result = ['in_app' => false, 'email' => false, 'push' => 0, 'skipped' => null];
+        if (! $user->is_active) {
+            return ['skipped' => 'La cuenta está desactivada.'] + $result;
+        }
+
+        $pref = $this->preference($user, $category);
+        $inApp = $ignorePreferences || $pref['in_app'];
+        $mail = ($ignorePreferences ? $email : ($pref['email'] && $email)) && filled($user->email)
+            && ! str_ends_with((string) $user->email, '.local') && $user->email !== 'email@email.com';
+        $channels = array_values(array_filter([$inApp ? 'database' : null, $mail ? 'mail' : null]));
+        if ($channels === []) {
+            return ['skipped' => 'La persona tiene este aviso apagado en sus preferencias.'] + $result;
+        }
+
+        try {
+            $user->notify(new SystemNotification($category, $title, $message, $url, $restaurantId ?? $user->restaurant_id, $channels));
+        } catch (Throwable $e) {
+            return ['skipped' => 'No se pudo enviar: '.$e->getMessage()] + $result;
+        }
+
+        return ['in_app' => $inApp, 'email' => $mail, 'push' => $inApp ? $this->push($user, $category, $title, $message, $url) : 0, 'skipped' => null];
+    }
+
+    /**
      * @return array{in_app: bool, email: bool}
      */
     public function preference(User $user, string $category): array
@@ -110,16 +142,21 @@ final class Notifier
     /**
      * Push a la app (Expo) en los dispositivos de la persona, si tiene la app instalada.
      */
-    private function push(User $user, string $category, string $title, string $message, ?string $url): void
+    /** @return int dispositivos a los que se encoló el push */
+    private function push(User $user, string $category, string $title, string $message, ?string $url): int
     {
         $tokens = DeviceToken::query()->where('user_id', $user->id)->pluck('token')->filter()->unique()->values()->all();
         if ($tokens === []) {
-            return;
+            return 0;
         }
         try {
             SendExpoPushNotification::dispatch($tokens, $title, $message, ['type' => $category, 'url' => $url]);
+
+            return count($tokens);
         } catch (Throwable $e) {
             Log::warning('Notifier: falló el push', ['user_id' => $user->id, 'error' => $e->getMessage()]);
+
+            return 0;
         }
     }
 

@@ -20,6 +20,7 @@
         ['Nuevo producto', 'products.create', 'bi-box-seam', ($canProducts ?? false) && $csCan('products.create'), 'crear producto carta precio'],
         ['Notificaciones', 'notifications.index', 'bi-bell', true, 'avisos alertas'],
         ['Preferencias de avisos', 'notifications.preferences', 'bi-sliders', true, 'notificaciones configuracion'],
+        ['Probar notificaciones', 'notifications.test', 'bi-send', in_array(auth()->user()?->role, ['ADMIN', 'GERENTE', 'SUPERADMIN'], true), 'notificaciones prueba push avisos probar'],
     ];
     $csItems = [];
     foreach ($csAcciones as [$label, $ruta, $icono, $visible, $claves]) {
