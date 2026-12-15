@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\Notifier;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,6 +22,64 @@ use Illuminate\Validation\ValidationException;
 final class OrderCycleService
 {
     public function __construct(private readonly MarketStockService $stock, private readonly Notifier $notifier) {}
+
+    /** @return array<string, list<string>> */
+    public static function cycleRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'], 'opens_at' => ['required', 'date'], 'closes_at' => ['required', 'date', 'after:opens_at'],
+            'delivery_on' => ['required', 'date', 'after_or_equal:closes_at'], 'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+
+    /** @param  array<string, mixed>  $data  validado con cycleRules() */
+    public function createCycle(int $org, array $data): OrderCycle
+    {
+        return OrderCycle::query()->create($data + ['restaurant_id' => $org, 'status' => 'ABIERTO']);
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function statusRules(): array
+    {
+        return ['status' => ['required', Rule::in(array_keys(OrderCycle::STATUSES))]];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function orderRules(): array
+    {
+        return [
+            'contact_id' => ['nullable', 'integer'], 'new_name' => ['nullable', 'string', 'max:255'], 'new_phone' => ['nullable', 'string', 'max:40'],
+            'qty' => ['required', 'array'], 'qty.*' => ['nullable', 'numeric', 'min:0'], 'note' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function deliverRules(): array
+    {
+        return ['paid' => ['nullable', 'string', 'max:20']];
+    }
+
+    /**
+     * Contacto del pedido: uno de la organización o uno nuevo (CLIENTE) con nombre y teléfono.
+     *
+     * @param  array<string, mixed>  $data  validado con orderRules()
+     */
+    public function contactForOrder(OrderCycle $cycle, array $data): Contact
+    {
+        if (! empty($data['contact_id'])) {
+            $contact = Contact::query()->where('restaurant_id', $cycle->restaurant_id)->find((int) $data['contact_id']);
+            if (! $contact instanceof Contact) {
+                throw ValidationException::withMessages(['contact_id' => 'El contacto no es de esta organización.']);
+            }
+
+            return $contact;
+        }
+        if (blank($data['new_name'] ?? null)) {
+            throw ValidationException::withMessages(['new_name' => 'Elegí un contacto o escribí el nombre.']);
+        }
+
+        return Contact::query()->create(['restaurant_id' => $cycle->restaurant_id, 'kind' => 'CLIENTE', 'name' => $data['new_name'], 'phone' => $data['new_phone'] ?? null]);
+    }
 
     /**
      * @param  array<int|string, float|int|string|null>  $quantities  market_product_id => cantidad
@@ -71,6 +130,11 @@ final class OrderCycleService
         }
 
         DB::transaction(function () use ($order, $by, $paidCents) {
+            // Bloqueo de la fila: dos entregas simultáneas (doble toque, reintento) no descuentan stock dos veces.
+            $locked = CycleOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if ($locked->status !== 'PENDIENTE') {
+                throw ValidationException::withMessages(['order' => 'El pedido no está pendiente.']);
+            }
             foreach ($order->items()->with('product')->get() as $item) {
                 $this->stock->sell($item->product, (float) $item->quantity, $by, "Pedido ciclo #{$order->order_cycle_id}", $order->id);
             }

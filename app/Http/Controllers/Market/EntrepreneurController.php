@@ -10,6 +10,7 @@ use App\Models\Entrepreneur;
 use App\Models\EntrepreneurGroup;
 use App\Services\Documents\DocumentService;
 use App\Services\Market\ConsignmentService;
+use App\Services\Market\MarketCatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,8 @@ use Illuminate\View\View;
 class EntrepreneurController extends Controller
 {
     use OrganizationContext;
+
+    public function __construct(private readonly MarketCatalogService $catalog) {}
 
     public function index(Request $request): View
     {
@@ -47,13 +50,7 @@ class EntrepreneurController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('market.create');
-        $data = $this->validated($request);
-        if (empty($data['contact_id'])) {
-            $data['contact_id'] = Contact::query()->create(['restaurant_id' => $this->org(), 'kind' => 'EMPRENDEDOR', 'name' => $data['business_name']])->id;
-        }
-        $data['user_id'] = Contact::query()->whereKey($data['contact_id'])->value('user_id');
-        $entrepreneur = Entrepreneur::query()->create($data + ['restaurant_id' => $this->org()]);
-        $entrepreneur->groups()->sync($this->groupIds($request));
+        $entrepreneur = $this->catalog->createEntrepreneur($this->org(), $this->validated($request), $this->groupIds($request));
 
         return redirect()->route('market.entrepreneurs.show', $entrepreneur)->with('success', 'Emprendedor creado.');
     }
@@ -84,12 +81,7 @@ class EntrepreneurController extends Controller
     {
         $this->ensureOrg($entrepreneur);
         $this->requirePermission('market.update');
-        $data = $this->validated($request);
-        if (! empty($data['contact_id'])) {
-            $data['user_id'] = Contact::query()->whereKey($data['contact_id'])->value('user_id');
-        }
-        $entrepreneur->update($data);
-        $entrepreneur->groups()->sync($this->groupIds($request));
+        $this->catalog->updateEntrepreneur($entrepreneur, $this->validated($request), $this->groupIds($request));
 
         return redirect()->route('market.entrepreneurs.show', $entrepreneur)->with('success', 'Emprendedor actualizado.');
     }
@@ -123,29 +115,12 @@ class EntrepreneurController extends Controller
 
     private function validated(Request $request): array
     {
-        $data = $request->validate([
-            'business_name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
-            'contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $this->org())],
-            'payment_alias' => ['nullable', 'string', 'max:60'], 'is_active' => ['nullable', 'boolean'],
-            'brand_tagline' => ['nullable', 'string', 'max:255'], 'brand_colors' => ['nullable', 'string', 'max:255'],
-            'brand_font_primary' => ['nullable', 'string', 'max:80'], 'brand_font_secondary' => ['nullable', 'string', 'max:80'],
-            'brand_values' => ['nullable', 'string', 'max:2000'], 'brand_usage' => ['nullable', 'string', 'max:3000'],
-        ]);
-        $colors = collect(preg_split('/[\s,;]+/', (string) ($data['brand_colors'] ?? '')) ?: [])
-            ->map(fn ($c) => '#'.ltrim(trim($c), '#'))->filter(fn ($c) => preg_match('/^#[0-9a-fA-F]{6}$/', $c))->values()->all();
-
-        return [
-            'business_name' => $data['business_name'], 'description' => $data['description'] ?? null,
-            'contact_id' => $data['contact_id'] ?? null, 'payment_alias' => $data['payment_alias'] ?? null,
-            'is_active' => $request->boolean('is_active', true),
-            'brand' => ['tagline' => $data['brand_tagline'] ?? null, 'colors' => $colors, 'font_primary' => $data['brand_font_primary'] ?? null,
-                'font_secondary' => $data['brand_font_secondary'] ?? null, 'values' => $data['brand_values'] ?? null, 'usage' => $data['brand_usage'] ?? null],
-        ];
+        return $this->catalog->entrepreneurFields($request->validate(MarketCatalogService::entrepreneurRules($this->org())), $request->boolean('is_active', true));
     }
 
     private function groupIds(Request $request): array
     {
-        return EntrepreneurGroup::query()->where('restaurant_id', $this->org())->whereIn('id', (array) $request->input('group_ids', []))->pluck('id')->all();
+        return (array) $request->input('group_ids', []);
     }
 
     private function formData(Entrepreneur $entrepreneur): array

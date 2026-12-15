@@ -9,14 +9,14 @@ use App\Models\RadioOperator;
 use App\Models\RadioProgram;
 use App\Models\RadioSlot;
 use App\Services\Community\AgendaService;
+use App\Services\Radio\RadioGridService;
 use App\Services\Radio\RadioNotifier;
 use App\Services\Radio\RadioScheduleService;
 use App\Services\Radio\RadioSpaceOccupancy;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** Tablero semanal de Conur TV, alta de emisiones y generación de horarios. */
@@ -78,40 +78,22 @@ class RadioController extends Controller
         ]);
     }
 
-    public function storeSlot(Request $request, RadioScheduleService $horarios, RadioNotifier $avisos): RedirectResponse
+    public function storeSlot(Request $request, RadioGridService $grilla): RedirectResponse
     {
         $this->requirePermission('radio.create');
         $org = $this->org();
-        $data = $this->validarEmision($request, $org);
+        $slot = $grilla->crear($org, $request->validate(RadioGridService::emisionRules($org)), $this->user()->id);
+        $slot->loadMissing('program');
 
-        $programa = RadioProgram::query()->where('restaurant_id', $org)->findOrFail($data['radio_program_id']);
-        $inicio = CarbonImmutable::parse($data['date'].' '.$data['time']);
-        $fin = $inicio->addMinutes($programa->duration_minutes);
-        $operadores = array_map('intval', $data['operator_ids']);
-
-        $motivos = $horarios->conflictos($org, $inicio, $fin, $operadores, $programa->requires_studio);
-        if ($motivos !== []) {
-            return back()->withInput()->withErrors(['conflictos' => $motivos]);
-        }
-
-        $slot = RadioSlot::query()->create([
-            'restaurant_id' => $org, 'radio_program_id' => $programa->id, 'starts_at' => $inicio, 'ends_at' => $fin,
-            'requires_studio' => $programa->requires_studio, 'status' => RadioSlot::PROGRAMADO,
-            'notes' => $data['notes'] ?? null, 'created_by' => $this->user()->id,
-            'triggers' => $avisos->normalizarDisparadores((array) ($data['triggers'] ?? []), $org),
-        ]);
-        $slot->operators()->sync($operadores);
-        $avisos->asignacion($slot);
-
-        return redirect()->route('radio.index', ['desde' => $inicio->toDateString()])
-            ->with('success', "Emisión de «{$programa->name}» agendada el {$inicio->format('d/m')} a las {$inicio->format('H:i')}.");
+        return redirect()->route('radio.index', ['desde' => $slot->starts_at->toDateString()])
+            ->with('success', "Emisión de «{$slot->program->name}» agendada el {$slot->starts_at->format('d/m')} a las {$slot->starts_at->format('H:i')}.");
     }
 
     public function editSlot(RadioSlot $slot, RadioNotifier $avisos): View
     {
         $this->ensureOrg($slot);
         $this->requirePermission('radio.update');
-        abort_if($slot->status === RadioSlot::CANCELADO, 422, 'Una emisión cancelada no se edita.');
+        app(RadioGridService::class)->asegurarEditable($slot);
         $org = $this->org();
 
         return view('radio.emision-editar', [
@@ -122,75 +104,34 @@ class RadioController extends Controller
         ]);
     }
 
-    public function updateSlot(Request $request, RadioSlot $slot, RadioScheduleService $horarios, RadioNotifier $avisos): RedirectResponse
+    public function updateSlot(Request $request, RadioSlot $slot, RadioGridService $grilla): RedirectResponse
     {
         $this->ensureOrg($slot);
         $this->requirePermission('radio.update');
-        abort_if($slot->status === RadioSlot::CANCELADO, 422, 'Una emisión cancelada no se edita.');
-        $org = $this->org();
-        $data = $this->validarEmision($request, $org);
+        $grilla->asegurarEditable($slot);
+        $slot = $grilla->actualizar($slot, $request->validate(RadioGridService::emisionRules($this->org())));
 
-        $programa = RadioProgram::query()->where('restaurant_id', $org)->findOrFail($data['radio_program_id']);
-        $inicio = CarbonImmutable::parse($data['date'].' '.$data['time']);
-        $fin = $inicio->addMinutes($programa->duration_minutes);
-        $operadores = array_map('intval', $data['operator_ids']);
-
-        // Se excluye la propia emisión del chequeo de cruces: si no cambia el horario, no choca consigo misma.
-        $motivos = $horarios->conflictos($org, $inicio, $fin, $operadores, $programa->requires_studio, $slot->id);
-        if ($motivos !== []) {
-            return back()->withInput()->withErrors(['conflictos' => $motivos]);
-        }
-
-        $antesOperadores = $slot->operators->pluck('id')->map(fn ($id) => (int) $id)->all();
-        $antesInicio = $slot->starts_at->format('Y-m-d H:i:s');
-
-        $slot->update([
-            'radio_program_id' => $programa->id, 'starts_at' => $inicio, 'ends_at' => $fin,
-            'requires_studio' => $programa->requires_studio, 'notes' => $data['notes'] ?? null,
-            'triggers' => $avisos->normalizarDisparadores((array) ($data['triggers'] ?? []), $org),
-        ]);
-        $slot->operators()->sync($operadores);
-        $avisos->modificacion($slot->fresh(['program', 'operators']), $antesOperadores, $operadores, $antesInicio);
-
-        return redirect()->route('radio.index', ['desde' => $inicio->toDateString()])
-            ->with('success', "Emisión actualizada. Se avisó a los operadores que corresponde.");
+        return redirect()->route('radio.index', ['desde' => $slot->starts_at->toDateString()])
+            ->with('success', 'Emisión actualizada. Se avisó a los operadores que corresponde.');
     }
 
-    public function cancelSlot(RadioSlot $slot, RadioNotifier $avisos): RedirectResponse
+    public function cancelSlot(RadioSlot $slot, RadioGridService $grilla): RedirectResponse
     {
         $this->ensureOrg($slot);
         $this->requirePermission('radio.update');
-        $slot->update(['status' => RadioSlot::CANCELADO]);
-        $avisos->cancelacion($slot);
+        $grilla->cancelar($slot);
 
         return back()->with('success', 'Emisión cancelada. Su horario queda libre y se avisó a los operadores.');
     }
 
     /** El operador general marca como enviado un aviso de WhatsApp después de mandarlo desde el enlace. */
-    public function marcarWhatsappEnviado(RadioNotification $aviso): RedirectResponse
+    public function marcarWhatsappEnviado(RadioNotification $aviso, RadioGridService $grilla): RedirectResponse
     {
         abort_unless($aviso->restaurant_id === $this->org(), 404);
         $this->requirePermission('radio.update');
-        $aviso->update(['status' => RadioNotification::ENVIADA, 'sent_at' => now()]);
+        $grilla->marcarWhatsappEnviado($aviso);
 
         return back()->with('success', 'Aviso marcado como enviado.');
-    }
-
-    /** @return array<string, mixed> */
-    private function validarEmision(Request $request, int $org): array
-    {
-        return $request->validate([
-            'radio_program_id' => ['required', Rule::exists('radio_programs', 'id')->where('restaurant_id', $org)],
-            'date' => ['required', 'date'],
-            'time' => ['required', 'date_format:H:i'],
-            'operator_ids' => ['required', 'array', 'min:1'],
-            'operator_ids.*' => ['integer', Rule::exists('radio_operators', 'id')->where('restaurant_id', $org)],
-            'notes' => ['nullable', 'string', 'max:500'],
-            // Un campo por disparador (aunque esté vacío): así "desmarcado" se distingue de "no enviado".
-            'triggers' => ['nullable', 'array'],
-            'triggers.*' => ['array'],
-            'triggers.*.*' => ['nullable', 'in:app,whatsapp'],
-        ]);
     }
 
     public function generarForm(): View

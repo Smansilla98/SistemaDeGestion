@@ -103,6 +103,21 @@ final class MarketStockService
         });
     }
 
+    /**
+     * Movimiento cargado a mano (pantalla del producto): INGRESO, VENTA (FIFO de consignaciones),
+     * AJUSTE_MAS o AJUSTE_MENOS.
+     */
+    public function manual(MarketProduct $product, string $type, float $quantity, ?User $by, ?string $note = null): void
+    {
+        match ($type) {
+            'VENTA' => $this->sell($product, $quantity, $by, $note),
+            'INGRESO' => $this->move($product, 'INGRESO', $quantity, $by, $note),
+            'AJUSTE_MAS' => $this->move($product, 'AJUSTE', $quantity, $by, $note ?? 'Ajuste'),
+            'AJUSTE_MENOS' => $this->move($product, 'AJUSTE', -$quantity, $by, $note ?? 'Ajuste'),
+            default => throw ValidationException::withMessages(['type' => 'Tipo de movimiento inválido.']),
+        };
+    }
+
     /** Devuelve al emprendedor mercadería consignada que no se vendió. */
     public function returnToEntrepreneur(ConsignmentItem $item, float $quantity, ?User $by, ?string $note = null): MarketStockMovement
     {

@@ -123,6 +123,21 @@ final class Capabilities
         'organization.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
         'printers.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
         'tutorials.read' => ['todos' => true],
+
+        // Mercado (emprendedores, productos, consignaciones y ciclos): mismos permisos que la web.
+        // El rol EMPRENDEDOR tiene alcance personal (lo resuelve el controlador, como en la web).
+        'market.read' => ['perm' => 'market.view'],
+        'market.create' => ['perm' => 'market.create'],
+        'market.update' => ['perm' => 'market.update'],
+        'market.settle' => ['perm' => 'market.settle'],
+
+        // Administración de Conur TV (grilla, planilla, operadores, banco de horas y pagos).
+        'radio.create' => ['perm' => 'radio.create'],
+        'radio.update' => ['perm' => 'radio.update'],
+        'radio.delete' => ['perm' => 'radio.delete'],
+        'radio.horas' => ['perm' => 'radio.horas'],
+        'radio.pagos' => ['perm' => 'radio.pagos'],
+        'radio.cuentas' => ['perm' => 'radio.cuentas'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

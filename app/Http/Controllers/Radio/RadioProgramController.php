@@ -6,9 +6,9 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\RadioOperator;
 use App\Models\RadioProgram;
+use App\Services\Radio\RadioCatalogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Planilla de programas de Conur TV: qué se emite, quién lo conduce y qué necesita. */
@@ -37,8 +37,7 @@ class RadioProgramController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('radio.create');
-        $programa = RadioProgram::query()->create($this->datos($request) + ['restaurant_id' => $this->org()]);
-        $programa->operators()->sync($this->operadoresValidos($request));
+        $programa = $this->guardar($request, null);
 
         return redirect()->route('radio.programas.index')->with('success', "Programa «{$programa->name}» cargado en la planilla.");
     }
@@ -56,8 +55,7 @@ class RadioProgramController extends Controller
     {
         $this->ensureOrg($programa);
         $this->requirePermission('radio.update');
-        $programa->update($this->datos($request));
-        $programa->operators()->sync($this->operadoresValidos($request));
+        $this->guardar($request, $programa);
 
         return redirect()->route('radio.programas.index')->with('success', 'Programa actualizado.');
     }
@@ -76,36 +74,11 @@ class RadioProgramController extends Controller
         return RadioOperator::query()->where('restaurant_id', $this->org())->where('is_active', true)->orderBy('name')->get();
     }
 
-    private function datos(Request $request): array
+    private function guardar(Request $request, ?RadioProgram $programa): RadioProgram
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'host' => ['nullable', 'string', 'max:150'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'duration_minutes' => ['required', 'integer', 'min:15', 'max:360'],
-            'operators_needed' => ['required', 'integer', 'min:1', 'max:5'],
-            'weekday' => ['nullable', 'integer', 'between:1,7'],
-            'preferred_start' => ['nullable', 'date_format:H:i'],
-            'requires_studio' => ['nullable', 'boolean'],
-            'is_active' => ['nullable', 'boolean'],
-            'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
+        $data = $request->validate(RadioCatalogService::programRules($this->org()));
 
-        return [
-            'name' => $data['name'], 'host' => $data['host'] ?? null, 'description' => $data['description'] ?? null,
-            'duration_minutes' => (int) $data['duration_minutes'], 'operators_needed' => (int) $data['operators_needed'],
-            'weekday' => $data['weekday'] ?? null, 'preferred_start' => $data['preferred_start'] ?? null,
-            'requires_studio' => $request->boolean('requires_studio'), 'is_active' => $request->boolean('is_active'),
-            'color' => $data['color'] ?? null,
-        ];
-    }
-
-    /** @return list<int> */
-    private function operadoresValidos(Request $request): array
-    {
-        $ids = $request->validate(['operator_ids' => ['nullable', 'array'], 'operator_ids.*' => ['integer',
-            Rule::exists('radio_operators', 'id')->where('restaurant_id', $this->org())]])['operator_ids'] ?? [];
-
-        return array_map('intval', $ids);
+        return app(RadioCatalogService::class)->guardarPrograma($this->org(), $programa, $data,
+            $request->boolean('requires_studio'), $request->boolean('is_active'));
     }
 }

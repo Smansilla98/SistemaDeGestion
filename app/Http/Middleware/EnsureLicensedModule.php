@@ -19,16 +19,20 @@ class EnsureLicensedModule
         private readonly ModuleLicenseService $licenses,
     ) {}
 
-    public function handle(Request $request, Closure $next): Response
+    /**
+     * @param  string|null  $module  módulo forzado (module.license:radio) para rutas cuyo prefijo comparte
+     *                               camino con otras sin licencia; sin él se deduce de la ruta o del path.
+     */
+    public function handle(Request $request, Closure $next, ?string $module = null): Response
     {
         $user = $request->user();
         if ($user === null) {
             return $next($request);
         }
 
-        $key = $request->is('api/*')
+        $key = $module ?? ($request->is('api/*')
             ? $this->licenses->moduleForApiPath($request->path())
-            : $this->licenses->moduleForWebRoute($request->route()?->getName());
+            : $this->licenses->moduleForWebRoute($request->route()?->getName()));
 
         if ($key === null || $this->licenses->enabledForUser($user, $key)) {
             return $next($request);

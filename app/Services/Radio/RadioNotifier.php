@@ -10,7 +10,7 @@ use App\Models\RadioSetting;
 use App\Models\RadioSlot;
 use App\Services\Notifier;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 /**
  * Avisos a operadores de Conur TV.
@@ -209,6 +209,10 @@ final class RadioNotifier
         if ($canales === []) {
             return 0;
         }
+        // Cuentas de todos los operadores de una vez (con dos o más, la carga diferida rompe el modo estricto).
+        if ($operadores instanceof EloquentCollection) {
+            $operadores->loadMissing('user');
+        }
 
         foreach ($operadores as $operador) {
             foreach ($canales as $canal) {
@@ -226,6 +230,7 @@ final class RadioNotifier
                         + ['user_id' => $operador->user_id, 'status' => $enviado ? RadioNotification::ENVIADA : RadioNotification::FALLIDA,
                             'sent_at' => $enviado ? now() : null]);
                     $creados++;
+
                     continue;
                 }
 

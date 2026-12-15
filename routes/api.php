@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\ApiRouter;
+use App\Core\ApiRouterMercadoRadio;
 use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\ProductApiController as LegacyProductApiController;
 use App\Http\Controllers\Api\TableApiController;
@@ -60,6 +61,12 @@ $register(ApiRouter::authJwtRoutes());
 $register(ApiRouter::paridadComunidadRoutes());
 $register(ApiRouter::sharedRestRoutes());
 $register(ApiRouter::adminUserRestRoutes());
+
+/*
+| Mercado (emprendedores, productos, consignaciones, ciclos) y administración de Conur TV.
+| Bloque propio: ver App\Core\ApiRouterMercadoRadio.
+*/
+$register(ApiRouterMercadoRadio::routes());
 
 /*
 |--------------------------------------------------------------------------

@@ -7,11 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Models\RadioOperator;
 use App\Models\RadioOperatorAvailability;
 use App\Models\User;
+use App\Services\Radio\RadioCatalogService;
 use App\Services\Radio\RadioHoursService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Operadores de Conur TV y su disponibilidad semanal. */
@@ -61,7 +60,7 @@ class RadioOperatorController extends Controller
         $datos = $this->datos($request, $operador);
         // La tarifa propia sólo la toca quien maneja los pagos.
         if ($this->can('radio.pagos') && $request->has('hourly_rate')) {
-            $datos['hourly_rate'] = $request->validate(['hourly_rate' => ['nullable', 'numeric', 'min:0', 'max:9999999']])['hourly_rate'] ?? null;
+            $datos['hourly_rate'] = $request->validate(RadioCatalogService::hourlyRateRules())['hourly_rate'] ?? null;
         }
         $operador->update($datos);
 
@@ -74,18 +73,7 @@ class RadioOperatorController extends Controller
         $this->ensureOrg($operador);
         $this->requirePermission('radio.cuentas');
         abort_if($operador->user_id !== null, 422, 'El operador ya tiene una cuenta vinculada.');
-
-        $data = $request->validate([
-            'username' => ['required', 'string', 'max:255', 'alpha_dash', 'unique:users,username'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', Rule::in($this->rolesQuePuedeCrear())],
-        ]);
-
-        $user = User::query()->create([
-            'name' => $operador->name, 'username' => $data['username'], 'password' => Hash::make($data['password']),
-            'role' => $data['role'], 'restaurant_id' => $this->org(), 'is_active' => true,
-        ]);
-        $operador->update(['user_id' => $user->id]);
+        $user = $this->catalogo()->crearCuenta($operador, $request->validate($this->catalogo()->cuentaRules($this->user())));
 
         return back()->with('success', "Cuenta «{$user->username}» creada y vinculada a {$operador->name}.");
     }
@@ -95,12 +83,10 @@ class RadioOperatorController extends Controller
     {
         $this->ensureOrg($operador);
         $this->requirePermission('radio.cuentas');
-        $user = $operador->user;
-        abort_if($user === null, 404);
-        abort_unless($this->puedeGestionarCuenta($user), 403, 'Esa cuenta no es de Conur TV: cambiala desde Usuarios.');
-
-        $data = $request->validate(['password' => ['required', 'string', 'min:8', 'confirmed']]);
-        $user->update(['password' => Hash::make($data['password'])]);
+        abort_if($operador->user === null, 404);
+        abort_unless($this->catalogo()->puedeGestionarCuenta($this->user(), $operador->user, $this->org()), 403, 'Esa cuenta no es de Conur TV: cambiala desde Usuarios.');
+        $data = $request->validate(RadioCatalogService::claveRules());
+        $user = $this->catalogo()->cambiarClave($this->user(), $operador, $data['password']);
 
         return back()->with('success', "Contraseña de «{$user->username}» actualizada.");
     }
@@ -118,12 +104,7 @@ class RadioOperatorController extends Controller
     {
         $this->ensureOrg($operador);
         $this->requirePermission('radio.update');
-        $data = $request->validate([
-            'weekday' => ['required', 'integer', 'between:1,7'],
-            'starts_at' => ['required', 'date_format:H:i'],
-            'ends_at' => ['required', 'date_format:H:i', 'after:starts_at'],
-        ]);
-        $operador->availabilities()->create($data);
+        $operador->availabilities()->create($request->validate(RadioCatalogService::availabilityRules()));
 
         return back()->with('success', 'Ventana de disponibilidad agregada.');
     }
@@ -138,33 +119,20 @@ class RadioOperatorController extends Controller
         return back()->with('success', 'Ventana eliminada.');
     }
 
-    /** El jefe crea operadores; un administrador también puede crear jefes. @return list<string> */
+    /** @return list<string> */
     private function rolesQuePuedeCrear(): array
     {
-        return $this->user()->isAdminLevel() ? User::RADIO_ROLES : [User::ROLE_OPERADOR_RADIO];
+        return $this->catalogo()->rolesQuePuedeCrear($this->user());
     }
 
-    private function puedeGestionarCuenta(User $user): bool
+    private function catalogo(): RadioCatalogService
     {
-        return (int) $user->restaurant_id === $this->org()
-            && ($user->role === User::ROLE_OPERADOR_RADIO || ($user->role === User::ROLE_JEFE_OPERADORES && $this->user()->isAdminLevel())
-                || (int) $user->id === (int) $this->user()->id);
+        return app(RadioCatalogService::class);
     }
 
     private function datos(Request $request, ?RadioOperator $operador = null): array
     {
-        $org = $this->org();
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'is_active' => ['nullable', 'boolean'],
-            // Cuenta de la app (usuario del mismo local). Una cuenta sólo puede ser de un operador.
-            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('restaurant_id', $org),
-                Rule::unique('radio_operators', 'user_id')->ignore($operador?->id)],
-        ]);
-
-        return ['name' => $data['name'], 'phone' => $data['phone'] ?? null, 'notes' => $data['notes'] ?? null,
-            'user_id' => $data['user_id'] ?? null, 'is_active' => $request->boolean('is_active', true)];
+        return $this->catalogo()->operatorFields($request->validate(RadioCatalogService::operatorRules($this->org(), $operador)),
+            $request->boolean('is_active', true));
     }
 }
