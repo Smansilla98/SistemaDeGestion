@@ -104,7 +104,9 @@ return [
         'offered' => false,
         'default' => false,
         'web' => ['radio.'],
-        'api' => [],
+        // Sólo la administración: el panel del operador (radio/mi-agenda, radio/avisos) no lleva licencia.
+        // POST radio/avisos/{id}/sent la fuerza con el middleware module.license:radio.
+        'api' => ['radio/grid', 'radio/slots', 'radio/programs', 'radio/operators', 'radio/hours', 'radio/payments'],
     ],
     'contacts' => [
         'community' => true,

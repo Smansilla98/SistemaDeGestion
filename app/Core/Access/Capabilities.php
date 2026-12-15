@@ -104,6 +104,13 @@ final class Capabilities
         'market.update' => ['perm' => 'market.update'],
         'market.settle' => ['perm' => 'market.settle'],
 
+        // Administración de Conur TV (grilla, planilla, operadores, banco de horas y pagos).
+        'radio.create' => ['perm' => 'radio.create'],
+        'radio.update' => ['perm' => 'radio.update'],
+        'radio.delete' => ['perm' => 'radio.delete'],
+        'radio.horas' => ['perm' => 'radio.horas'],
+        'radio.pagos' => ['perm' => 'radio.pagos'],
+        'radio.cuentas' => ['perm' => 'radio.cuentas'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */
