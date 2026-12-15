@@ -27,4 +27,28 @@ export const notificationsApi = {
   list: () => http.get('/notifications', z.array(notificationSchema)),
   read: (id: string) => http.send('POST', `/notifications/${encodeURIComponent(id)}/read`, {}, z.unknown()),
   readAll: () => http.send('POST', '/notifications/read-all', {}, z.unknown()),
+  /**
+   * Push de prueba a los dispositivos del propio usuario (`DeviceController::testPush`).
+   * El backend lo permite solo a ADMIN, GERENTE y SUPERADMIN (ver `canTestPush`).
+   */
+  testPush: () =>
+    http.send(
+      'POST',
+      '/devices/test-push',
+      { title: 'Prueba de notificaciones', body: 'Si ves este aviso, las notificaciones llegan a este teléfono.' },
+      z.looseObject({ queued: z.number() }),
+    ),
 };
+
+/** Roles a los que `DeviceController::testPush` responde (el resto recibe 403). */
+const TEST_PUSH_ROLES = ['ADMIN', 'GERENTE', 'SUPERADMIN'];
+
+export function canTestPush(role: string): boolean {
+  return TEST_PUSH_ROLES.includes(role);
+}
+
+/** Mensaje del error de la prueba: el 422 NO_DEVICES llega en inglés desde la API. */
+export function testPushErrorMessage(code: string | undefined, fallback: string): string {
+  if (code === 'NO_DEVICES') return 'Este usuario no tiene teléfonos registrados. Aceptá los permisos de notificaciones y volvé a entrar.';
+  return fallback;
+}

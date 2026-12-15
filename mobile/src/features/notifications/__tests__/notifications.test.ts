@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { fixture } from '@/test/helpers';
 
-import { notificationSchema } from '../api';
+import { canTestPush, notificationSchema, testPushErrorMessage } from '../api';
 import { NOTIFICATIONS_ROUTE, pathOf, routeForNotification } from '../routes';
 
 describe('notificaciones (respuesta real)', () => {
@@ -10,6 +10,20 @@ describe('notificaciones (respuesta real)', () => {
     const [n] = z.array(notificationSchema).parse(fixture<{ data: unknown }>('notifications_mozo_200').data);
     expect(n).toMatchObject({ message: 'Pedido #ORD-2026-0001 LISTO - listo para entregar', read: false });
     expect(routeForNotification(n!.data)).toBe('/orders/1');
+  });
+});
+
+describe('push de prueba', () => {
+  it('solo los roles que el backend acepta', () => {
+    expect(canTestPush('ADMIN')).toBe(true);
+    expect(canTestPush('GERENTE')).toBe(true);
+    expect(canTestPush('SUPERADMIN')).toBe(true);
+    expect(canTestPush('COORDINADOR')).toBe(false);
+    expect(canTestPush('MOZO')).toBe(false);
+  });
+  it('traduce NO_DEVICES y deja pasar el resto', () => {
+    expect(testPushErrorMessage('NO_DEVICES', 'Sin devices registrados')).toMatch(/no tiene teléfonos registrados/);
+    expect(testPushErrorMessage('SERVER_ERROR', 'Error del servidor')).toBe('Error del servidor');
   });
 });
 

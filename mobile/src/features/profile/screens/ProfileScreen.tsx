@@ -3,9 +3,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { getEnv } from '@/core/config/env';
+import { isApiError } from '@/services/api/errors';
+import { errorMessage, useApiMutation } from '@/services/query/useApiMutation';
 import { Badge, Button, Card, ConfirmDialog, Screen, Text, useTheme, useToast } from '@/ui';
 
 import { useLogout } from '../../auth/hooks/useAuth';
+import { canTestPush, notificationsApi, testPushErrorMessage } from '../../notifications/api';
 import { roleLabel } from '../../auth/roles';
 import { useCurrentUser } from '../../auth/store/sessionStore';
 
@@ -28,6 +31,14 @@ export function ProfileScreen() {
   const logout = useLogout();
   const [confirm, setConfirm] = useState(false);
   const env = getEnv();
+  const testPush = useApiMutation(() => notificationsApi.testPush(), {
+    toastErrors: false,
+    success: (r) => `Aviso de prueba enviado a ${r.data.queued} ${r.data.queued === 1 ? 'dispositivo' : 'dispositivos'}. Puede tardar unos segundos.`,
+  });
+  const runTestPush = () =>
+    testPush.mutate(undefined, {
+      onError: (e) => toast.show(testPushErrorMessage(isApiError(e) ? e.code : undefined, errorMessage(e)), 'danger'),
+    });
 
   const activeModules = Object.entries(user.modules)
     .filter(([, on]) => on)
@@ -76,6 +87,17 @@ export function ProfileScreen() {
         <Text variant="subtitle">App</Text>
         <Row label="Versión" value={`${env.appVersion} (${env.appEnv})`} />
         <Row label="Servidor" value={env.apiUrl.replace(/^https?:\/\//, '')} />
+        {canTestPush(user.role) ? (
+          <Button
+            testID="profile-test-push"
+            label="Probar notificaciones"
+            icon="notifications-outline"
+            variant="secondary"
+            onPress={runTestPush}
+            loading={testPush.isPending}
+            fullWidth
+          />
+        ) : null}
       </Card>
 
       <Button
