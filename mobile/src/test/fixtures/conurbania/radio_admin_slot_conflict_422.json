@@ -1,0 +1,11 @@
+{
+ "success": false,
+ "message": "Ana ya tiene otra emisión en ese horario.",
+ "code": "VALIDATION_ERROR",
+ "errors": {
+  "conflictos": [
+   "Ana ya tiene otra emisión en ese horario.",
+   "El estudio está ocupado: Vinilos 18:00–19:00."
+  ]
+ }
+}

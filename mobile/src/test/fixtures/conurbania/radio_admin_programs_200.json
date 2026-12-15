@@ -1,0 +1,47 @@
+{
+ "success": true,
+ "data": {
+  "programs": [
+   {
+    "id": 2,
+    "name": "Vinilos",
+    "host": "Mara",
+    "description": null,
+    "duration_minutes": 60,
+    "operators_needed": 1,
+    "weekday": 3,
+    "weekday_label": "Miércoles",
+    "preferred_start": "18:00",
+    "requires_studio": true,
+    "is_active": true,
+    "color": "#1e8081",
+    "operators": [
+     {
+      "id": 1,
+      "name": "Ana"
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Charla",
+    "host": "Mara",
+    "description": null,
+    "duration_minutes": 60,
+    "operators_needed": 1,
+    "weekday": null,
+    "weekday_label": null,
+    "preferred_start": null,
+    "requires_studio": false,
+    "is_active": true,
+    "color": null,
+    "operators": []
+   }
+  ],
+  "can": {
+   "create": true,
+   "update": true,
+   "delete": true
+  }
+ }
+}

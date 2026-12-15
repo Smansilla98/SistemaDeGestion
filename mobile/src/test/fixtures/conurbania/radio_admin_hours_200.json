@@ -1,0 +1,80 @@
+{
+ "success": true,
+ "data": {
+  "month": "2026-03",
+  "month_label": "Marzo 2026",
+  "previous": "2026-02",
+  "next": "2026-04",
+  "summary": [
+   {
+    "operator": {
+     "id": 1,
+     "name": "Ana"
+    },
+    "minutes": 90,
+    "hours": "1:30",
+    "amount": 12000.0,
+    "paid": 0,
+    "pending": 12000.0,
+    "rows": 1
+   }
+  ],
+  "operator": {
+   "id": 1,
+   "name": "Ana",
+   "hourly_rate": 8000.0
+  },
+  "detail": [
+   {
+    "id": 30,
+    "radio_operator_id": 1,
+    "date": "2026-03-19",
+    "starts_at": "18:00",
+    "ends_at": "19:30",
+    "minutes": 90,
+    "hours": "1:30",
+    "task": "VIDEO",
+    "task_label": "Video (emisión)",
+    "program": {
+     "id": 2,
+     "name": "Vinilos"
+    },
+    "rate": 8000.0,
+    "amount": 12000,
+    "from_grid": true,
+    "paid": false,
+    "payment_id": null,
+    "notes": null
+   }
+  ],
+  "local_hourly_rate": 5000,
+  "tasks": {
+   "VIDEO": "Video (emisión)",
+   "HORA_INTERMEDIA": "Hora intermedia",
+   "FERIADO": "Feriado",
+   "OTRA": "Otra tarea"
+  },
+  "methods": [
+   "Efectivo",
+   "Transferencia",
+   "Mercado Pago",
+   "Otro"
+  ],
+  "operators": [
+   {
+    "id": 1,
+    "name": "Ana"
+   }
+  ],
+  "programs": [
+   {
+    "id": 2,
+    "name": "Vinilos"
+   }
+  ],
+  "can": {
+   "edit": true,
+   "payments": true
+  }
+ }
+}

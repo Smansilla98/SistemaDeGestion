@@ -1,0 +1,43 @@
+{
+ "success": true,
+ "data": {
+  "operators": [
+   {
+    "id": 1,
+    "name": "Ana",
+    "phone": "11 5555-0000",
+    "notes": null,
+    "is_active": true,
+    "user": {
+     "id": 50,
+     "name": "Ana",
+     "username": "ana_ra",
+     "role": "OPERADOR_RADIO"
+    },
+    "availability": [
+     {
+      "id": 7,
+      "weekday": 1,
+      "weekday_label": "Lunes",
+      "starts_at": "09:00",
+      "ends_at": "12:00"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Luis",
+    "phone": null,
+    "notes": null,
+    "is_active": true,
+    "user": null,
+    "availability": []
+   }
+  ],
+  "can": {
+   "create": true,
+   "update": true,
+   "delete": false
+  }
+ }
+}

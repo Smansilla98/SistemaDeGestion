@@ -1,0 +1,73 @@
+{
+ "success": true,
+ "data": {
+  "month": "2026-03",
+  "previous": "2026-02",
+  "next": "2026-04",
+  "payments": [
+   {
+    "id": 9,
+    "number": "000001",
+    "direction": "EGRESO",
+    "kind": "LIQUIDACION",
+    "concept": "Horas de marzo 2026",
+    "amount": 12000,
+    "minutes": 90,
+    "paid_at": "2026-03-31",
+    "period": "2026-03",
+    "method": "Transferencia",
+    "reference": null,
+    "notes": null,
+    "operator": {
+     "id": 1,
+     "name": "Ana"
+    },
+    "program": null,
+    "slot_id": null,
+    "has_receipt": true,
+    "receipt_name": "comprobante.pdf",
+    "receipt_url": "http://api.test/api/radio/payments/9/receipt"
+   },
+   {
+    "id": 10,
+    "number": "000002",
+    "direction": "INGRESO",
+    "kind": "OTRO",
+    "concept": "Auspicio",
+    "amount": 2500.5,
+    "minutes": null,
+    "paid_at": "2026-03-31",
+    "period": "2026-03",
+    "method": "Transferencia",
+    "reference": null,
+    "notes": null,
+    "operator": null,
+    "program": {
+     "id": 2,
+     "name": "Vinilos"
+    },
+    "slot_id": null,
+    "has_receipt": false,
+    "receipt_name": null,
+    "receipt_url": null
+   }
+  ],
+  "expenses": 12000,
+  "income": 2500.5,
+  "by_operator": [
+   {
+    "operator_id": 1,
+    "name": "Ana",
+    "payments": 1,
+    "minutes": 90,
+    "amount": 12000.0
+   }
+  ],
+  "methods": [
+   "Efectivo",
+   "Transferencia",
+   "Mercado Pago",
+   "Otro"
+  ]
+ }
+}
