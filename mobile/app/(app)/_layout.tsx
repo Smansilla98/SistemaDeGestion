@@ -106,6 +106,26 @@ export default function AppLayout() {
       <Stack.Screen name="forms/index" options={{ title: 'Formularios' }} />
       <Stack.Screen name="forms/new" options={{ title: 'Vincular formulario', presentation: 'modal' }} />
       <Stack.Screen name="forms/[id]" options={{ title: 'Formulario' }} />
+      <Stack.Screen name="market/index" options={{ title: 'Mercado' }} />
+      <Stack.Screen name="market/consignments/index" options={{ title: 'Consignaciones' }} />
+      <Stack.Screen name="market/consignments/new" options={{ title: 'Recibir consignación', presentation: 'modal' }} />
+      <Stack.Screen name="market/consignments/[id]" options={{ title: 'Consignación' }} />
+      <Stack.Screen name="market/products/index" options={{ title: 'Productos del mercado' }} />
+      <Stack.Screen name="market/products/[id]" options={{ title: 'Producto' }} />
+      <Stack.Screen name="market/cycles/index" options={{ title: 'Ciclos de pedido' }} />
+      <Stack.Screen name="market/cycles/[id]" options={{ title: 'Ciclo' }} />
+      <Stack.Screen name="market/entrepreneurs/index" options={{ title: 'Emprendedores' }} />
+      <Stack.Screen name="market/entrepreneurs/[id]/index" options={{ title: 'Emprendedor' }} />
+      <Stack.Screen name="market/entrepreneurs/[id]/edit" options={{ title: 'Ficha del emprendedor' }} />
+      <Stack.Screen name="conurtv/index" options={{ title: 'Conur TV' }} />
+      <Stack.Screen name="conurtv/slot" options={{ title: 'Emisión', presentation: 'modal' }} />
+      <Stack.Screen name="conurtv/programs/index" options={{ title: 'Programas' }} />
+      <Stack.Screen name="conurtv/programs/[id]" options={{ title: 'Programa' }} />
+      <Stack.Screen name="conurtv/operators/index" options={{ title: 'Operadores' }} />
+      <Stack.Screen name="conurtv/operators/[id]" options={{ title: 'Operador' }} />
+      <Stack.Screen name="conurtv/hours" options={{ title: 'Banco de horas' }} />
+      <Stack.Screen name="conurtv/payments/index" options={{ title: 'Pagos de Conur TV' }} />
+      <Stack.Screen name="conurtv/payments/[id]" options={{ title: 'Pago' }} />
     </Stack>
     <OfflineBanner />
     </View>

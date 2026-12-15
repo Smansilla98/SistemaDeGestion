@@ -50,8 +50,8 @@ describe('deep links desde push', () => {
     expect(routeForNotification({ url: '/products/12/edit' })).toBe('/products/12');
   });
   it('lo desconocido abre la bandeja; los módulos pueden resolver', () => {
-    expect(routeForNotification({ url: 'https://x.test/market/cycles/2' })).toBe(NOTIFICATIONS_ROUTE);
-    expect(routeForNotification({ url: 'https://x.test/market/cycles/2' }, [(p) => (p.startsWith('/market') ? '/market' : null)])).toBe('/market');
+    expect(routeForNotification({ url: 'https://x.test/documentos/2' })).toBe(NOTIFICATIONS_ROUTE);
+    expect(routeForNotification({ url: 'https://x.test/documentos/2' }, [(p) => (p.startsWith('/documentos') ? '/documents' : null)])).toBe('/documents');
     expect(routeForNotification(undefined)).toBe(NOTIFICATIONS_ROUTE);
     expect(routeForNotification({ order_id: 'abc' })).toBe(NOTIFICATIONS_ROUTE);
   });
@@ -60,5 +60,28 @@ describe('deep links desde push', () => {
     expect(pathOf('https://host')).toBe('/');
     expect(pathOf('orders/1#x')).toBe('/orders/1');
     expect(pathOf('  ')).toBeNull();
+  });
+});
+
+describe('deep links de Mercado y Conur TV', () => {
+  it('rutas web /mercado (y /market) → pantallas del mercado', () => {
+    expect(routeForNotification({ url: 'https://conurbania.test/mercado/consignaciones/5' })).toBe('/market/consignments/5');
+    expect(routeForNotification({ url: '/mercado/consignaciones/nueva' })).toBe('/market/consignments');
+    expect(routeForNotification({ url: '/mercado/productos/7' })).toBe('/market/products/7');
+    expect(routeForNotification({ url: '/mercado/productos' })).toBe('/market/products');
+    expect(routeForNotification({ url: '/mercado/ciclos/2' })).toBe('/market/cycles/2');
+    expect(routeForNotification({ url: '/mercado/emprendedores/3/editar' })).toBe('/market/entrepreneurs/3');
+    expect(routeForNotification({ url: '/market/consignments/9' })).toBe('/market/consignments/9');
+    expect(routeForNotification({ url: '/mercado' })).toBe('/market');
+  });
+  it('rutas web /radio/<sección> → administración; /radio y /radio/mi-panel → panel del operador', () => {
+    expect(routeForNotification({ url: '/radio/programas/3/editar' })).toBe('/conurtv/programs');
+    expect(routeForNotification({ url: '/radio/operadores' })).toBe('/conurtv/operators');
+    expect(routeForNotification({ url: '/radio/horas?mes=2026-03' })).toBe('/conurtv/hours');
+    expect(routeForNotification({ url: '/radio/pagos/12' })).toBe('/conurtv/payments/12');
+    expect(routeForNotification({ url: '/radio/pagos' })).toBe('/conurtv/payments');
+    expect(routeForNotification({ url: '/radio/emisiones/4/editar' })).toBe('/conurtv');
+    expect(routeForNotification({ url: 'https://conurbania.test/radio?desde=2026-03-18' })).toBe('/radio');
+    expect(routeForNotification({ url: '/radio/mi-panel' })).toBe('/radio');
   });
 });
