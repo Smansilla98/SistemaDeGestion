@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
 use App\Http\Controllers\Api\Paridad\AgendaOpsController;
+use App\Http\Controllers\Api\Paridad\CampaignOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
 use App\Http\Controllers\Api\Paridad\FinanceOpsController;
 use App\Http\Controllers\Api\Paridad\MessageOpsController;
@@ -311,6 +312,18 @@ final class ApiRouter
             $r(['POST'], 'finance/{type}/{id}/entries', FinanceOpsController::class, 'storeEntry', ['permission:finance.write', 'idempotent']),
             $r(['POST'], 'finance/{type}/{id}/payouts', FinanceOpsController::class, 'storePayout', ['permission:finance.settle', 'idempotent']),
             $r(['POST'], 'finance/{type}/{id}/rule', FinanceOpsController::class, 'setRule', ['permission:finance.write']),
+
+            // Comunicaciones y grupos de contactos (licencia «contacts»).
+            $r(['GET'], 'campaigns/options', CampaignOpsController::class, 'options', ['permission:contacts.campaign']),
+            $r(['GET'], 'campaigns', CampaignOpsController::class, 'index', ['permission:contacts.campaign']),
+            $r(['POST'], 'campaigns', CampaignOpsController::class, 'store', ['permission:contacts.campaign']),
+            $r(['GET'], 'campaigns/{id}', CampaignOpsController::class, 'show', ['permission:contacts.campaign']),
+            $r(['POST'], 'campaigns/{id}/send', CampaignOpsController::class, 'send', ['permission:contacts.campaign', 'idempotent']),
+            $r(['GET'], 'contact-groups', CampaignOpsController::class, 'groups', ['permission:contacts.read']),
+            $r(['POST'], 'contact-groups', CampaignOpsController::class, 'storeGroup', ['permission:contacts.update']),
+            $r(['POST'], 'contact-groups/add', CampaignOpsController::class, 'addToGroup', ['permission:contacts.update']),
+            $r(['PUT', 'PATCH'], 'forms/{id}', FormsOpsController::class, 'update', ['permission:contacts.write']),
+            $r(['POST'], 'forms/{id}/mapping', FormsOpsController::class, 'mapping', ['permission:contacts.write']),
         ];
     }
 }

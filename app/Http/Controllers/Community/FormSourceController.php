@@ -12,7 +12,6 @@ use App\Models\Workshop;
 use App\Services\Forms\FormImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -97,10 +96,7 @@ class FormSourceController extends Controller
     {
         $this->ensureOrg($form);
         $this->requirePermission('contacts.create');
-        $headers = (array) $form->headers;
-        $data = $request->validate(['mapping' => ['array'], 'mapping.*' => ['nullable', 'string', Rule::in($headers)]]);
-        $form->update(['mapping' => array_filter(array_intersect_key($data['mapping'] ?? [], FormSource::FIELDS))]);
-        $r = $this->service->import($form->fresh());
+        $r = $this->service->saveMapping($form, $request->all());
 
         return back()->with('success', $this->summary($r));
     }
@@ -152,24 +148,7 @@ class FormSourceController extends Controller
 
     private function validated(Request $request): array
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'target' => ['required', Rule::in(array_keys(FormSource::TARGETS))],
-            'sheet_url' => ['nullable', 'url', 'max:500'],
-            'workshop_id' => ['nullable', 'integer', Rule::exists('workshops', 'id')->where('restaurant_id', $this->org())],
-            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $this->org())],
-            'contact_kind' => ['nullable', 'string', 'max:20'],
-            'tags' => ['nullable', 'string', 'max:255'],
-            'auto_sync' => ['nullable', 'boolean'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-        if (! empty($data['sheet_url'])) {
-            FormImportService::csvUrl($data['sheet_url']); // valida que sea una planilla de Google
-        }
-        $data['auto_sync'] = $request->boolean('auto_sync') && ! empty($data['sheet_url']);
-        $data['is_active'] = $request->boolean('is_active', true);
-
-        return $data;
+        return $this->service->validatedSource($request->all(), $this->org());
     }
 
     private function formData(FormSource $source): array

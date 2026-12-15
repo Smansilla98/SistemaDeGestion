@@ -119,8 +119,7 @@ class ContactController extends Controller
     public function storeGroup(Request $request): RedirectResponse
     {
         $this->requirePermission('contacts.update');
-        $data = $request->validate(['name' => ['required', 'string', 'max:255', Rule::unique('contact_groups')->where('restaurant_id', $this->org())],
-            'description' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validate(ContactService::groupRules($this->org()));
         ContactGroup::query()->create($data + ['restaurant_id' => $this->org()]);
 
         return back()->with('success', 'Grupo creado.');
@@ -129,12 +128,12 @@ class ContactController extends Controller
     public function addToGroup(Request $request): RedirectResponse
     {
         $this->requirePermission('contacts.update');
-        $data = $request->validate(['group_id' => ['required', 'integer'], 'contact_ids' => ['required', 'array'], 'contact_ids.*' => ['integer']]);
-        $group = ContactGroup::query()->where('restaurant_id', $this->org())->findOrFail($data['group_id']);
-        $ids = Contact::query()->where('restaurant_id', $this->org())->whereIn('id', $data['contact_ids'])->pluck('id');
-        $group->contacts()->syncWithoutDetaching($ids->all());
+        $data = $request->validate(ContactService::addToGroupRules());
+        $result = $this->service->addToGroup($this->org(), (int) $data['group_id'], array_map('intval', $data['contact_ids']));
+        abort_if($result === null, 404);
+        [$group, $count] = $result;
 
-        return back()->with('success', $ids->count().' contactos agregados a «'.$group->name.'».');
+        return back()->with('success', $count.' contactos agregados a «'.$group->name.'».');
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

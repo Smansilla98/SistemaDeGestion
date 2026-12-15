@@ -48,6 +48,12 @@ final class FormsOpsController extends ApiController
 
         return ApiResponse::success([
             'source' => $this->sourceRow($source),
+            // Aditivo: datos para editar el mapeo de columnas desde la app.
+            'mapping' => [
+                'headers' => array_values((array) $source->headers),
+                'fields' => FormSource::FIELDS,
+                'current' => (array) ($source->mapping ?? []),
+            ],
             'counts' => $source->rows()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status')->all(),
             'rows' => collect($rows->items())->map(fn (FormSourceRow $r) => $this->rowData($r))->values()->all(),
             'rows_meta' => [
@@ -119,6 +125,37 @@ final class FormsOpsController extends ApiController
 
         return ApiResponse::success(['imported' => $r['imported'], 'errors' => $r['errors'], 'skipped' => $r['skipped'],
             'source' => $this->sourceRow($source->fresh())], 200, $summary);
+    }
+
+    /** Edita la fuente con la misma validación que la web (link de Google, taller/categoría de la organización). */
+    public function update(Request $request, int $id): JsonResponse
+    {
+        $source = $this->find($request->user(), $id);
+        if ($source === null) {
+            return ApiResponse::error('Formulario no encontrado', 404, 'NOT_FOUND');
+        }
+        $source->update($this->service->validatedSource($request->all(), (int) $source->restaurant_id));
+
+        return ApiResponse::success($this->sourceRow($this->find($request->user(), $id)) + [
+            'workshop_id' => $source->workshop_id,
+            'activity_category_id' => $source->activity_category_id,
+            'contact_kind' => $source->contact_kind,
+            'tags' => $source->tags,
+        ], 200, 'Formulario actualizado.');
+    }
+
+    /** Guarda qué columna va a cada campo e importa lo pendiente. */
+    public function mapping(Request $request, int $id): JsonResponse
+    {
+        $source = $this->find($request->user(), $id);
+        if ($source === null) {
+            return ApiResponse::error('Formulario no encontrado', 404, 'NOT_FOUND');
+        }
+        $r = $this->service->saveMapping($source, $request->all());
+
+        return ApiResponse::success(['imported' => $r['imported'], 'errors' => $r['errors'], 'skipped' => $r['skipped'],
+            'mapping' => $source->fresh()->mapping, 'source' => $this->sourceRow($this->find($request->user(), $id))], 200,
+            "Importadas: {$r['imported']} · para revisar: {$r['errors']} · omitidas: {$r['skipped']}.");
     }
 
     public function destroy(Request $request, int $id): JsonResponse

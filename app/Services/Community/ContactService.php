@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Community;
 
 use App\Models\Contact;
+use App\Models\ContactGroup;
 use App\Models\ContactTag;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 /**
  * Segmentación, importación y exportación de contactos de una organización.
@@ -16,6 +18,37 @@ use Illuminate\Support\Str;
 final class ContactService
 {
     public const CSV_COLUMNS = ['nombre', 'tipo', 'email', 'telefono', 'alias', 'etiquetas', 'acepta_difusion', 'notas'];
+
+    /** @return array<string, list<mixed>> */
+    public static function groupRules(int $restaurantId): array
+    {
+        return ['name' => ['required', 'string', 'max:255', Rule::unique('contact_groups')->where('restaurant_id', $restaurantId)],
+            'description' => ['nullable', 'string', 'max:255']];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function addToGroupRules(): array
+    {
+        return ['group_id' => ['required', 'integer'], 'contact_ids' => ['required', 'array'], 'contact_ids.*' => ['integer']];
+    }
+
+    /**
+     * Agrega contactos de la organización a un grupo (los ajenos se ignoran). Null si el grupo no es de la organización.
+     *
+     * @param  list<int>  $contactIds
+     * @return array{0: ContactGroup, 1: int}|null grupo y cantidad de contactos considerados
+     */
+    public function addToGroup(int $restaurantId, int $groupId, array $contactIds): ?array
+    {
+        $group = ContactGroup::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->find($groupId);
+        if ($group === null) {
+            return null;
+        }
+        $ids = Contact::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->whereIn('id', $contactIds)->pluck('id');
+        $group->contacts()->syncWithoutDetaching($ids->all());
+
+        return [$group, $ids->count()];
+    }
 
     /**
      * @param  array<string, mixed>  $f  q, kind, tag_id, group_id, workshop_id, marketing

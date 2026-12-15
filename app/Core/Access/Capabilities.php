@@ -110,6 +110,7 @@ final class Capabilities
         'finance.read' => ['perm' => 'finance.view'],
         'finance.write' => ['perm' => 'finance.create'],
         'finance.settle' => ['perm' => 'finance.settle'],
+        'contacts.campaign' => ['perm' => 'contacts.campaign'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */
