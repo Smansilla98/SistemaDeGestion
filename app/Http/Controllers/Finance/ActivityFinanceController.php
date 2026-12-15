@@ -12,7 +12,6 @@ use App\Models\Workshop;
 use App\Services\Finance\ActivityFinanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -42,10 +41,7 @@ class ActivityFinanceController extends Controller
     public function storeRule(Request $request): RedirectResponse
     {
         $this->requirePermission('finance.create');
-        $data = $request->validate(['name' => ['required', 'string', 'max:255'], 'base' => ['required', Rule::in(array_keys(DistributionRule::BASES))],
-            'parties' => ['required', 'array', 'max:6']]);
-        DistributionRule::query()->create(['restaurant_id' => $this->org(), 'name' => $data['name'], 'base' => $data['base'],
-            'parties' => ActivityFinanceService::normalizeParties($data['parties'])]);
+        $this->service->createRule($this->org(), $request->validate(ActivityFinanceService::ruleRules()));
 
         return back()->with('success', 'Regla de reparto creada.');
     }
@@ -73,7 +69,7 @@ class ActivityFinanceController extends Controller
     {
         $this->requirePermission('finance.create');
         $activity = $this->activity($type, $id);
-        $data = $request->validate(['distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $this->org())]]);
+        $data = $request->validate(ActivityFinanceService::setRuleRules($this->org()));
         $activity->update(['distribution_rule_id' => $data['distribution_rule_id'] ?? null]);
 
         return back()->with('success', 'Regla de reparto asignada.');
@@ -83,15 +79,8 @@ class ActivityFinanceController extends Controller
     {
         $this->requirePermission('finance.create');
         $activity = $this->activity($type, $id);
-        $data = $request->validate([
-            'type' => ['required', Rule::in(['INGRESO', 'GASTO'])], 'concept' => ['required', 'string', 'max:255'],
-            'amount' => ['required', 'string', 'max:20'], 'date' => ['required', 'date'], 'method' => ['nullable', 'string', 'max:30'],
-            'contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $this->org())],
-            'workshop_enrollment_id' => ['nullable', 'integer'], 'event_stage_id' => ['nullable', 'integer'],
-        ]);
-        $this->service->record($activity, $data['type'], $data['concept'], ActivityFinanceService::toCents($data['amount']), $data['date'], $this->user(),
-            array_filter(['contact_id' => $data['contact_id'] ?? null, 'workshop_enrollment_id' => $data['workshop_enrollment_id'] ?? null,
-                'event_stage_id' => $data['event_stage_id'] ?? null, 'method' => $data['method'] ?? null]));
+        $data = $request->validate(ActivityFinanceService::entryRules($this->org()));
+        $this->service->recordValidated($activity, $data, $this->user());
 
         return back()->with('success', ($data['type'] === 'INGRESO' ? 'Ingreso' : 'Gasto').' registrado.');
     }
@@ -100,7 +89,7 @@ class ActivityFinanceController extends Controller
     {
         $this->ensureOrg($entry);
         $this->requirePermission('finance.settle');
-        $data = $request->validate(['reason' => ['required', 'string', 'max:255']]);
+        $data = $request->validate(ActivityFinanceService::voidRules());
         $this->service->void($entry, $data['reason']);
 
         return back()->with('success', 'Movimiento anulado (queda en el historial).');
@@ -110,8 +99,7 @@ class ActivityFinanceController extends Controller
     {
         $this->requirePermission('finance.settle');
         $activity = $this->activity($type, $id);
-        $data = $request->validate(['party' => ['required', 'string', 'max:60'], 'amount' => ['required', 'string', 'max:20'],
-            'paid_on' => ['required', 'date'], 'note' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validate(ActivityFinanceService::payoutRules());
         $this->service->payout($activity, $data['party'], ActivityFinanceService::toCents($data['amount']), $data['paid_on'], $this->user(), $data['note'] ?? null);
 
         return back()->with('success', "Pago a «{$data['party']}» registrado.");

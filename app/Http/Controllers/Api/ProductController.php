@@ -68,6 +68,18 @@ final class ProductController extends ApiController
             ->map(fn ($m) => ['id' => (int) $m->id, 'name' => (string) $m->name, 'price' => (float) $m->price_modifier])
             ->values()->all();
 
+        // Aditivo: receta (insumos con cantidad fija o porcentaje del vaso), como la edición web.
+        $row['ingredients'] = $product === null ? [] : $product->ingredients()->orderBy('name')->get()
+            ->map(fn (Product $i) => [
+                'id' => (int) $i->id,
+                'name' => (string) $i->getAttribute('name'),
+                'quantity' => (float) $i->getRelation('pivot')->quantity,
+                'percentage' => $i->getRelation('pivot')->percentage !== null ? (float) $i->getRelation('pivot')->percentage : null,
+                'unit' => $i->getRelation('pivot')->unit ?? $i->unit,
+            ])
+            ->values()->all();
+        $row['serving_size'] = $product?->serving_size !== null ? (int) $product->serving_size : null;
+
         return ApiResponse::success($row);
     }
 

@@ -9,6 +9,20 @@ class Printer extends Model
 {
     use HasFactory;
 
+    /** Validación de alta y edición (web y API). */
+    public const RULES = [
+        'name' => 'required|string|max:255',
+        'type' => 'required|in:kitchen,bar,cashier,invoice',
+        'driver' => 'required|in:network,usb,file',
+        'connection_type' => 'required|in:network,usb,file',
+        'ip_address' => 'nullable|ip',
+        'port' => 'nullable|integer|min:1|max:65535',
+        'path' => 'nullable|string',
+        'paper_width' => 'required|in:58,80',
+        'auto_print' => 'boolean',
+        'is_active' => 'boolean',
+    ];
+
     protected $fillable = [
         'restaurant_id',
         'name',

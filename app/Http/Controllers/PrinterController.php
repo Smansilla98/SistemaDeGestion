@@ -47,18 +47,7 @@ class PrinterController extends Controller
     {
         Gate::authorize('create', Printer::class);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:kitchen,bar,cashier,invoice',
-            'driver' => 'required|in:network,usb,file',
-            'connection_type' => 'required|in:network,usb,file',
-            'ip_address' => 'nullable|ip',
-            'port' => 'nullable|integer|min:1|max:65535',
-            'path' => 'nullable|string',
-            'paper_width' => 'required|in:58,80',
-            'auto_print' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(Printer::RULES);
 
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated['auto_print'] = $request->has('auto_print');
@@ -87,18 +76,7 @@ class PrinterController extends Controller
     {
         Gate::authorize('update', $printer);
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:kitchen,bar,cashier,invoice',
-            'driver' => 'required|in:network,usb,file',
-            'connection_type' => 'required|in:network,usb,file',
-            'ip_address' => 'nullable|ip',
-            'port' => 'nullable|integer|min:1|max:65535',
-            'path' => 'nullable|string',
-            'paper_width' => 'required|in:58,80',
-            'auto_print' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate(Printer::RULES);
 
         $validated['auto_print'] = $request->has('auto_print');
         $validated['is_active'] = $request->has('is_active');

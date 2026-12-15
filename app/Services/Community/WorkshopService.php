@@ -12,11 +12,13 @@ use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
+use App\Services\Finance\ActivityFinanceService;
 use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,6 +33,94 @@ final class WorkshopService
         private readonly Notifier $notifier,
         private readonly OrganizationDirectory $directory,
     ) {}
+
+    // ── Alta, edición y baja (web y API) ─────────────────────────────────────
+
+    public const DELETE_BLOCKED = 'No se puede eliminar: tiene inscripciones o movimientos de finanzas. Cambiá el estado a Cerrado en su lugar.';
+
+    /** @return array<string, list<mixed>> */
+    public static function rules(int $restaurantId): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
+            'teacher_contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $restaurantId)],
+            'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
+            'status' => ['required', Rule::in(array_keys(Workshop::STATUSES))],
+            'distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $restaurantId)],
+            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $restaurantId)],
+            'schedules' => ['nullable', 'array', 'max:14'],
+            'schedules.*.weekday' => ['nullable', 'integer', 'between:1,7'],
+            'schedules.*.start_time' => ['nullable', 'date_format:H:i'],
+            'schedules.*.end_time' => ['nullable', 'date_format:H:i'],
+        ];
+    }
+
+    /**
+     * Crea (sin $workshop) o actualiza un taller con sus horarios y deja creadas las clases próximas.
+     *
+     * @param  array<string, mixed>  $data  validado con rules()
+     * @param  array<int, mixed>  $schedules  filas {weekday, start_time, end_time}; las incompletas se ignoran
+     * @return array{0: Workshop, 1: int} taller y cantidad de clases creadas
+     */
+    public function save(?Workshop $workshop, int $restaurantId, array $data, array $schedules): array
+    {
+        $data['fee_cents'] = ActivityFinanceService::toCents($data['fee'] ?? 0);
+        unset($data['fee'], $data['schedules']);
+
+        if ($workshop === null) {
+            $workshop = Workshop::query()->create($data + ['restaurant_id' => $restaurantId]);
+        } else {
+            $workshop->update($data);
+        }
+        $this->syncSchedules($workshop, $schedules);
+
+        return [$workshop, $this->syncUpcomingSessions($workshop)];
+    }
+
+    /**
+     * Se conservan los horarios que no cambiaron (las clases reprogramadas siguen ligadas
+     * a su horario original); los quitados se borran y las clases ya creadas quedan.
+     *
+     * @param  array<int, mixed>  $schedules
+     */
+    public function syncSchedules(Workshop $workshop, array $schedules): void
+    {
+        $rows = collect($schedules)
+            ->filter(fn ($r) => is_array($r) && ! empty($r['weekday']) && ! empty($r['start_time']) && ! empty($r['end_time']) && $r['end_time'] > $r['start_time']);
+        $keep = [];
+        foreach ($rows as $r) {
+            $keep[] = WorkshopSchedule::query()->firstOrCreate([
+                'workshop_id' => $workshop->id, 'weekday' => (int) $r['weekday'],
+                'start_time' => $r['start_time'].':00', 'end_time' => $r['end_time'].':00',
+            ])->id;
+        }
+        $workshop->schedules()->whereNotIn('id', $keep)->delete();
+    }
+
+    public function sessionsNote(Workshop $workshop, int $created): string
+    {
+        if ($created > 0) {
+            return " Se crearon {$created} clases de las próximas semanas.";
+        }
+
+        $waiting = ! in_array($workshop->status, self::ACTIVE_STATUSES, true) && $workshop->schedules()->exists();
+
+        return $waiting ? ' Cuando abra la inscripción se crean solas las clases de sus horarios.' : '';
+    }
+
+    /** Profes/responsables posibles: contactos activos de la organización, primero los PROFESOR. */
+    public function teacherOptions(int $restaurantId): Collection
+    {
+        return Contact::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->where('is_active', true)
+            ->orderByRaw("kind = 'PROFESOR' DESC")->orderBy('name')->get(['id', 'name', 'kind']);
+    }
+
+    /** Con inscripciones o movimientos de finanzas no se borra (se perdería historial de cobros). */
+    public function deleteBlocked(Workshop $workshop): bool
+    {
+        return $workshop->enrollments()->exists() || $workshop->entries()->exists() || $workshop->payouts()->exists();
+    }
 
     // ── Inscripciones ─────────────────────────────────────────────────────────
 

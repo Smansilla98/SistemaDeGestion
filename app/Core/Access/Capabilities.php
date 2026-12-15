@@ -104,6 +104,25 @@ final class Capabilities
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
         'workshops.write' => ['perm' => 'workshops.create'],
+
+        // Paridad web → app de los módulos de organización (mismo permiso que cada acción web).
+        'workshops.update' => ['perm' => 'workshops.update'],
+        'workshops.delete' => ['perm' => 'workshops.delete'],
+        'agenda.write' => ['perm' => 'agenda.create'],
+        'documents.read' => ['perm' => 'documents.view'],
+        'documents.write' => ['perm' => 'documents.create'],
+        'documents.update' => ['perm' => 'documents.update'],
+        // Bandeja propia: la web la muestra a cualquier usuario; enviar exige messages.send.
+        'messages.read' => ['todos' => true],
+        'messages.send' => ['perm' => 'messages.send'],
+        'finance.read' => ['perm' => 'finance.view'],
+        'finance.write' => ['perm' => 'finance.create'],
+        'finance.settle' => ['perm' => 'finance.settle'],
+        'contacts.campaign' => ['perm' => 'contacts.campaign'],
+        // Rutas web con middleware role:ADMIN (organización, sucursales, impresoras).
+        'organization.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'printers.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'tutorials.read' => ['todos' => true],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

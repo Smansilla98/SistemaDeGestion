@@ -65,26 +65,14 @@ class BranchController extends Controller
     public function index(Request $request): View
     {
         $current = Restaurant::findOrFail($request->user()->restaurant_id);
-        $rootId = $current->groupRootId();
-
-        $branches = Restaurant::query()
-            ->where(fn ($q) => $q->where('id', $rootId)->orWhere('parent_id', $rootId))
-            ->withCount('users')
-            ->orderByRaw('parent_id IS NOT NULL')
-            ->orderBy('name')
-            ->get();
+        $branches = app(BranchService::class)->groupBranches($current);
 
         return view('branches.index', compact('branches', 'current'));
     }
 
     public function create(Request $request, BranchService $service): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'copy_catalog' => ['sometimes', 'boolean'],
-        ]);
+        $validated = $request->validate(BranchService::createRules());
 
         $source = Restaurant::findOrFail($request->user()->restaurant_id);
         $branch = $service->createBranch($source, $validated, $request->boolean('copy_catalog'));
@@ -100,24 +88,14 @@ class BranchController extends Controller
             abort(403);
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
+        $validated = $request->validate(BranchService::updateRules());
 
         $isActive = $request->boolean('is_active');
         if (! $isActive && (int) $branch->id === (int) $request->user()->restaurant_id) {
-            return back()->with('error', 'No podés desactivar la sucursal en la que estás operando.');
+            return back()->with('error', BranchService::CANNOT_DEACTIVATE_CURRENT);
         }
 
-        $branch->update([
-            'name' => $validated['name'],
-            'address' => $validated['address'] ?? null,
-            'phone' => $validated['phone'] ?? null,
-            'is_active' => $isActive,
-        ]);
+        app(BranchService::class)->updateBranch($branch, $validated, $isActive);
 
         return redirect()->route('branches.index')->with('success', 'Sucursal actualizada.');
     }

@@ -12,7 +12,6 @@ use App\Services\Community\OrganizationDirectory;
 use App\Services\ModuleLicenseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -39,7 +38,7 @@ class OrganizationController extends Controller
 
     public function updateKind(Request $request): RedirectResponse
     {
-        $data = $request->validate(['kind' => ['required', Rule::in(array_keys(Restaurant::KINDS))]]);
+        $data = $request->validate(MembershipService::kindRules());
         Restaurant::query()->whereKey($this->org())->update(['kind' => $data['kind']]);
 
         return back()->with('success', 'Tipo de organización actualizado.');
@@ -47,10 +46,7 @@ class OrganizationController extends Controller
 
     public function storeMember(Request $request, MembershipService $service): RedirectResponse
     {
-        $data = $request->validate([
-            'identifier' => ['required', 'string', 'max:255'],
-            'role' => ['required', Rule::in(User::membershipRoles())],
-        ]);
+        $data = $request->validate(MembershipService::addRules());
         $service->add($this->org(), $data['identifier'], $data['role'], $this->user());
 
         return back()->with('success', 'La persona ya puede entrar a esta organización con su misma cuenta.');
@@ -59,10 +55,7 @@ class OrganizationController extends Controller
     public function updateMember(Request $request, OrganizationMembership $membership): RedirectResponse
     {
         $this->ensureOrg($membership);
-        $data = $request->validate([
-            'role' => ['required', Rule::in(User::membershipRoles())],
-            'is_active' => ['required', 'boolean'],
-        ]);
+        $data = $request->validate(MembershipService::updateRules());
         $membership->update($data);
 
         return back()->with('success', 'Membresía actualizada.');

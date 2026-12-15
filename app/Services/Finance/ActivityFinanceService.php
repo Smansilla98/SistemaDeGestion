@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -49,6 +50,70 @@ final class ActivityFinanceService
         }
 
         return $clean;
+    }
+
+    // ── Reglas de validación y altas compartidas por la web y la API ────────
+
+    /** @return array<string, list<mixed>> */
+    public static function ruleRules(): array
+    {
+        return ['name' => ['required', 'string', 'max:255'], 'base' => ['required', Rule::in(array_keys(DistributionRule::BASES))],
+            'parties' => ['required', 'array', 'max:6']];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function setRuleRules(int $restaurantId): array
+    {
+        return ['distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $restaurantId)]];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function entryRules(int $restaurantId): array
+    {
+        return [
+            'type' => ['required', Rule::in(['INGRESO', 'GASTO'])], 'concept' => ['required', 'string', 'max:255'],
+            'amount' => ['required', 'string', 'max:20'], 'date' => ['required', 'date'], 'method' => ['nullable', 'string', 'max:30'],
+            'contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $restaurantId)],
+            'workshop_enrollment_id' => ['nullable', 'integer'], 'event_stage_id' => ['nullable', 'integer'],
+        ];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function payoutRules(): array
+    {
+        return ['party' => ['required', 'string', 'max:60'], 'amount' => ['required', 'string', 'max:20'],
+            'paid_on' => ['required', 'date'], 'note' => ['nullable', 'string', 'max:255']];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function voidRules(): array
+    {
+        return ['reason' => ['required', 'string', 'max:255']];
+    }
+
+    /** Taller o evento de la organización; null si el tipo no existe o es de otra organización. */
+    public function findActivity(string $type, int $id, int $restaurantId): Workshop|Event|null
+    {
+        return match ($type) {
+            'workshop' => Workshop::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->find($id),
+            'event' => Event::query()->withoutGlobalScopes()->where('restaurant_id', $restaurantId)->find($id),
+            default => null,
+        };
+    }
+
+    /** @param  array<string, mixed>  $data  validado con ruleRules() */
+    public function createRule(int $restaurantId, array $data): DistributionRule
+    {
+        return DistributionRule::query()->create(['restaurant_id' => $restaurantId, 'name' => $data['name'], 'base' => $data['base'],
+            'parties' => self::normalizeParties($data['parties'])]);
+    }
+
+    /** @param  array<string, mixed>  $data  validado con entryRules() */
+    public function recordValidated(Workshop|Event $activity, array $data, User $by): ActivityEntry
+    {
+        return $this->record($activity, $data['type'], $data['concept'], self::toCents($data['amount']), $data['date'], $by,
+            array_filter(['contact_id' => $data['contact_id'] ?? null, 'workshop_enrollment_id' => $data['workshop_enrollment_id'] ?? null,
+                'event_stage_id' => $data['event_stage_id'] ?? null, 'method' => $data['method'] ?? null]));
     }
 
     public function record(Workshop|Event $activity, string $type, string $concept, int $amountCents, string $date, User $by, array $extra = []): ActivityEntry

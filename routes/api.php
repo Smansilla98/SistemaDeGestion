@@ -56,6 +56,8 @@ $register = static function (array $routes): void {
 };
 
 $register(ApiRouter::authJwtRoutes());
+// Antes de sharedRestRoutes: sus rutas fijas (workshops/teachers…) tienen que ganarle a {id}.
+$register(ApiRouter::paridadComunidadRoutes());
 $register(ApiRouter::sharedRestRoutes());
 $register(ApiRouter::adminUserRestRoutes());
 

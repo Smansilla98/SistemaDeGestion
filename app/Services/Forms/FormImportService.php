@@ -19,7 +19,9 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
@@ -275,6 +277,52 @@ final class FormImportService
             $source->update(['last_error' => mb_substr(collect($e->errors())->flatten()->first() ?? 'Error', 0, 500)]);
             throw $e;
         }
+
+        return $this->import($source->fresh());
+    }
+
+    /**
+     * Valida y normaliza la edición de una fuente (misma regla en web y API). Los booleanos se
+     * leen como Request::boolean(): auto_sync sólo con link; is_active por defecto true.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public function validatedSource(array $input, int $restaurantId): array
+    {
+        $data = Validator::make($input, [
+            'name' => ['required', 'string', 'max:255'],
+            'target' => ['required', Rule::in(array_keys(FormSource::TARGETS))],
+            'sheet_url' => ['nullable', 'url', 'max:500'],
+            'workshop_id' => ['nullable', 'integer', Rule::exists('workshops', 'id')->where('restaurant_id', $restaurantId)],
+            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $restaurantId)],
+            'contact_kind' => ['nullable', 'string', 'max:20'],
+            'tags' => ['nullable', 'string', 'max:255'],
+            'auto_sync' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+        ])->validate();
+        if (! empty($data['sheet_url'])) {
+            self::csvUrl($data['sheet_url']); // valida que sea una planilla de Google
+        }
+        $bool = fn (string $key, bool $default) => array_key_exists($key, $input) ? filter_var($input[$key], FILTER_VALIDATE_BOOLEAN) : $default;
+        $data['auto_sync'] = $bool('auto_sync', false) && ! empty($data['sheet_url']);
+        $data['is_active'] = $bool('is_active', true);
+
+        return $data;
+    }
+
+    /**
+     * Guarda el mapeo de columnas (sólo encabezados reales de la planilla y campos conocidos)
+     * e importa las respuestas pendientes.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{imported: int, errors: int, skipped: int}
+     */
+    public function saveMapping(FormSource $source, array $input): array
+    {
+        $headers = (array) $source->headers;
+        $data = Validator::make($input, ['mapping' => ['array'], 'mapping.*' => ['nullable', 'string', Rule::in($headers)]])->validate();
+        $source->update(['mapping' => array_filter(array_intersect_key($data['mapping'] ?? [], FormSource::FIELDS))]);
 
         return $this->import($source->fresh());
     }

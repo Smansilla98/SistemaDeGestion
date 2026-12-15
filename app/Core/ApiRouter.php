@@ -18,6 +18,13 @@ use App\Http\Controllers\Api\FormsOpsController;
 use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
+use App\Http\Controllers\Api\Paridad\AgendaOpsController;
+use App\Http\Controllers\Api\Paridad\CampaignOpsController;
+use App\Http\Controllers\Api\Paridad\DocumentOpsController;
+use App\Http\Controllers\Api\Paridad\FinanceOpsController;
+use App\Http\Controllers\Api\Paridad\MessageOpsController;
+use App\Http\Controllers\Api\Paridad\OrganizationOpsController;
+use App\Http\Controllers\Api\Paridad\WorkshopManageOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
 use App\Http\Controllers\Api\PermissionOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
@@ -246,6 +253,92 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'auth/logout', 'action' => [AuthJwtController::class, 'logout'], 'middleware' => ['throttle:auth-jwt']],
             ['methods' => ['GET'], 'uri' => 'auth/me', 'action' => [AuthJwtController::class, 'me'], 'middleware' => ['jwt.auth', 'throttle:jwt-api', 'api.etag', 'api.format', 'permission:auth.me']],
             ['methods' => ['POST'], 'uri' => 'auth/select-branch', 'action' => [AuthJwtController::class, 'selectBranch'], 'middleware' => ['jwt.auth', 'throttle:jwt-api', 'permission:auth.me']],
+        ];
+    }
+
+    /**
+     * Paridad web → app de los módulos de organización (documentos, mensajes, talleres, agenda,
+     * finanzas, comunicaciones, organización). Se registra ANTES de sharedRestRoutes para que
+     * las rutas fijas (workshops/teachers, campaigns/options…) ganen a las de {id}.
+     *
+     * @return list<RouteDef>
+     */
+    public static function paridadComunidadRoutes(): array
+    {
+        $jwt = ['jwt.auth', 'module.license', 'throttle:jwt-api', 'api.etag', 'api.format'];
+        $r = static fn (array $methods, string $uri, string $controller, string $action, array $extra) => [
+            'methods' => $methods, 'uri' => $uri, 'action' => [$controller, $action], 'middleware' => array_merge($jwt, $extra),
+        ];
+
+        return [
+            // Documentos (licencia «documents»).
+            $r(['GET'], 'documents', DocumentOpsController::class, 'index', ['permission:documents.read']),
+            $r(['POST'], 'documents', DocumentOpsController::class, 'store', ['permission:documents.write']),
+            $r(['GET'], 'documents/{id}', DocumentOpsController::class, 'show', ['permission:documents.read,documents.update']),
+            $r(['PUT', 'PATCH'], 'documents/{id}', DocumentOpsController::class, 'update', ['permission:documents.update']),
+            $r(['POST'], 'documents/{id}/versions', DocumentOpsController::class, 'storeVersion', ['permission:documents.update']),
+            // Binario: sin api.etag/api.format (no es JSON).
+            ['methods' => ['GET'], 'uri' => 'documents/{id}/versions/{version}/download', 'action' => [DocumentOpsController::class, 'download'],
+                'middleware' => ['jwt.auth', 'module.license', 'throttle:jwt-api', 'permission:documents.read,documents.update']],
+
+            // Mensajes internos y preferencias de avisos (sin licencia: como la web).
+            $r(['GET'], 'messages/recipients', MessageOpsController::class, 'recipients', ['permission:messages.send']),
+            $r(['GET'], 'messages', MessageOpsController::class, 'index', ['permission:messages.read']),
+            $r(['POST'], 'messages', MessageOpsController::class, 'store', ['permission:messages.send', 'throttle:30,1']),
+            $r(['GET'], 'messages/{id}', MessageOpsController::class, 'show', ['permission:messages.read']),
+            $r(['GET'], 'notifications/preferences', MessageOpsController::class, 'preferences', ['permission:auth.me']),
+            $r(['POST', 'PUT'], 'notifications/preferences', MessageOpsController::class, 'savePreferences', ['permission:auth.me']),
+
+            // Talleres: alta, edición y baja (licencia «workshops»).
+            $r(['GET'], 'workshops/teachers', WorkshopManageOpsController::class, 'teachers', ['permission:workshops.write,workshops.update']),
+            $r(['GET'], 'workshops/form-options', WorkshopManageOpsController::class, 'formOptions', ['permission:workshops.write,workshops.update']),
+            $r(['POST'], 'workshops', WorkshopManageOpsController::class, 'store', ['permission:workshops.write']),
+            $r(['PUT', 'PATCH'], 'workshops/{id}', WorkshopManageOpsController::class, 'update', ['permission:workshops.update']),
+            $r(['DELETE'], 'workshops/{id}', WorkshopManageOpsController::class, 'destroy', ['permission:workshops.delete']),
+
+            // Agenda: avisos y categorías (licencia «workshops», prefijo agenda).
+            $r(['GET'], 'agenda/notices', AgendaOpsController::class, 'notices', ['permission:agenda.write']),
+            $r(['POST'], 'agenda/notices', AgendaOpsController::class, 'storeNotice', ['permission:agenda.write']),
+            $r(['DELETE'], 'agenda/notices/{id}', AgendaOpsController::class, 'destroyNotice', ['permission:agenda.write']),
+            $r(['GET'], 'agenda/categories', AgendaOpsController::class, 'categories', ['permission:agenda.read']),
+            $r(['POST'], 'agenda/categories', AgendaOpsController::class, 'storeCategory', ['permission:agenda.write']),
+            $r(['PUT', 'PATCH'], 'agenda/categories/{id}', AgendaOpsController::class, 'updateCategory', ['permission:agenda.write']),
+            $r(['DELETE'], 'agenda/categories/{id}', AgendaOpsController::class, 'destroyCategory', ['permission:agenda.write']),
+
+            // Finanzas de actividades (licencia «finance»).
+            $r(['GET'], 'finance', FinanceOpsController::class, 'index', ['permission:finance.read']),
+            $r(['POST'], 'finance/rules', FinanceOpsController::class, 'storeRule', ['permission:finance.write']),
+            $r(['POST'], 'finance/entries/{id}/void', FinanceOpsController::class, 'voidEntry', ['permission:finance.settle']),
+            $r(['GET'], 'finance/{type}/{id}', FinanceOpsController::class, 'show', ['permission:finance.read']),
+            $r(['POST'], 'finance/{type}/{id}/entries', FinanceOpsController::class, 'storeEntry', ['permission:finance.write', 'idempotent']),
+            $r(['POST'], 'finance/{type}/{id}/payouts', FinanceOpsController::class, 'storePayout', ['permission:finance.settle', 'idempotent']),
+            $r(['POST'], 'finance/{type}/{id}/rule', FinanceOpsController::class, 'setRule', ['permission:finance.write']),
+
+            // Comunicaciones y grupos de contactos (licencia «contacts»).
+            $r(['GET'], 'campaigns/options', CampaignOpsController::class, 'options', ['permission:contacts.campaign']),
+            $r(['GET'], 'campaigns', CampaignOpsController::class, 'index', ['permission:contacts.campaign']),
+            $r(['POST'], 'campaigns', CampaignOpsController::class, 'store', ['permission:contacts.campaign']),
+            $r(['GET'], 'campaigns/{id}', CampaignOpsController::class, 'show', ['permission:contacts.campaign']),
+            $r(['POST'], 'campaigns/{id}/send', CampaignOpsController::class, 'send', ['permission:contacts.campaign', 'idempotent']),
+            $r(['GET'], 'contact-groups', CampaignOpsController::class, 'groups', ['permission:contacts.read']),
+            $r(['POST'], 'contact-groups', CampaignOpsController::class, 'storeGroup', ['permission:contacts.update']),
+            $r(['POST'], 'contact-groups/add', CampaignOpsController::class, 'addToGroup', ['permission:contacts.update']),
+            $r(['PUT', 'PATCH'], 'forms/{id}', FormsOpsController::class, 'update', ['permission:contacts.write']),
+            $r(['POST'], 'forms/{id}/mapping', FormsOpsController::class, 'mapping', ['permission:contacts.write']),
+
+            // Organización, sucursales, impresoras (sólo ADMIN, como la web) y tutoriales.
+            $r(['GET'], 'organization', OrganizationOpsController::class, 'show', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'organization', OrganizationOpsController::class, 'update', ['permission:organization.manage']),
+            $r(['POST'], 'organization/members', OrganizationOpsController::class, 'storeMember', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'organization/members/{id}', OrganizationOpsController::class, 'updateMember', ['permission:organization.manage']),
+            $r(['GET'], 'branches', OrganizationOpsController::class, 'branches', ['permission:organization.manage']),
+            $r(['POST'], 'branches', OrganizationOpsController::class, 'storeBranch', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'branches/{id}', OrganizationOpsController::class, 'updateBranch', ['permission:organization.manage']),
+            $r(['GET'], 'printers', OrganizationOpsController::class, 'printers', ['permission:printers.manage']),
+            $r(['POST'], 'printers', OrganizationOpsController::class, 'storePrinter', ['permission:printers.manage']),
+            $r(['PUT', 'PATCH'], 'printers/{id}', OrganizationOpsController::class, 'updatePrinter', ['permission:printers.manage']),
+            $r(['DELETE'], 'printers/{id}', OrganizationOpsController::class, 'destroyPrinter', ['permission:printers.manage']),
+            $r(['GET'], 'tutorials', OrganizationOpsController::class, 'tutorials', ['permission:tutorials.read']),
         ];
     }
 }

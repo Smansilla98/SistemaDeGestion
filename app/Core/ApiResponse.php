@@ -29,7 +29,7 @@ final class ApiResponse
     }
 
     /**
-     * @param  array<int, mixed>|null  $extra  metadatos adicionales junto a meta
+     * @param  array<string, mixed>|null  $extra  metadatos adicionales junto a meta
      */
     public static function paginated(LengthAwarePaginator $paginator, ?string $message = null, ?array $extra = null): JsonResponse
     {

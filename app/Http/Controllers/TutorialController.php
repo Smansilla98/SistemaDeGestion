@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TutorialLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -12,12 +13,7 @@ class TutorialController extends Controller
     /**
      * Subcarpeta en el disco público para los PDFs
      */
-    private const TUTORIALS_DIR = 'tutoriales';
-
-    /**
-     * Archivo JSON con títulos personalizados (nombre_archivo => título)
-     */
-    private const META_FILE = 'tutoriales/_meta.json';
+    private const TUTORIALS_DIR = TutorialLibrary::DIR;
 
     /**
      * Tamaño máximo en KB (10 MB). Ajustar si el servidor tiene límites menores.
@@ -26,19 +22,12 @@ class TutorialController extends Controller
 
     private function getTitlesMeta(): array
     {
-        $disk = Storage::disk('public');
-        if (! $disk->exists(self::META_FILE)) {
-            return [];
-        }
-        $json = $disk->get(self::META_FILE);
-        $data = json_decode($json, true);
-
-        return is_array($data) ? $data : [];
+        return app(TutorialLibrary::class)->titles();
     }
 
     private function saveTitlesMeta(array $meta): void
     {
-        Storage::disk('public')->put(self::META_FILE, json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        app(TutorialLibrary::class)->saveTitles($meta);
     }
 
     /**
@@ -46,32 +35,7 @@ class TutorialController extends Controller
      */
     public function index()
     {
-        $disk = Storage::disk('public');
-        $dir = self::TUTORIALS_DIR;
-
-        if (! $disk->exists($dir)) {
-            $disk->makeDirectory($dir);
-        }
-
-        $titles = $this->getTitlesMeta();
-        $pdfs = [];
-        $files = $disk->files($dir);
-
-        foreach ($files as $path) {
-            $name = basename($path);
-            if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'pdf') {
-                continue;
-            }
-            $defaultTitle = pathinfo($name, PATHINFO_FILENAME);
-            $pdfs[] = [
-                'name' => $name,
-                'title' => $titles[$name] ?? $defaultTitle,
-                'url' => asset('storage/'.$path),
-                'size' => $disk->size($path),
-            ];
-        }
-
-        usort($pdfs, fn ($a, $b) => strcasecmp($a['title'], $b['title']));
+        $pdfs = app(TutorialLibrary::class)->list();
 
         return view('tutorials.index', compact('pdfs'));
     }
