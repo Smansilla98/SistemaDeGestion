@@ -15,9 +15,14 @@ const ROLE_PRIORITY: Record<string, FeatureId[]> = {
   SUPERADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
   OPERADOR_RADIO: ['radio', 'agenda'],
   JEFE_OPERADORES: ['radio', 'agenda'],
-  COORDINADOR: ['workshops', 'agenda', 'contacts'],
+  COORDINADOR: ['workshops', 'agenda', 'contacts', 'events', 'dashboard'],
   PROFESOR: ['workshops', 'agenda'],
   ALUMNO: ['agenda', 'workshops'],
+  // Roles de comunidad (config/permissions.php): agenda primero; el resto lo filtran las capacidades.
+  EMPRENDEDOR: ['agenda', 'dashboard'],
+  ARTISTA: ['agenda', 'events', 'dashboard'],
+  MARKETING: ['contacts', 'agenda', 'events', 'dashboard'],
+  INVENTARIO: ['agenda', 'dashboard'],
 };
 
 export function orderFeaturesForRole(role: string, features: FeatureDefinition[]): FeatureDefinition[] {

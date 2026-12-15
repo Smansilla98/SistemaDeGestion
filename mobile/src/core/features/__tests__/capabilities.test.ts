@@ -42,6 +42,13 @@ describe('capacidades con usuarios reales de Conurbania', () => {
     expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(false);
   });
 
+  it('Eventos: permiso events.read y licencia events (la API corta por licencia)', () => {
+    const coord = { role: 'COORDINADOR', permissions: ['events.read', 'agenda.read'], modules: { events: true } };
+    expect(isFeatureEnabled(FEATURES.events, ctx(coord))).toBe(true);
+    expect(isFeatureEnabled(FEATURES.events, ctx({ ...coord, modules: { events: false } }))).toBe(false);
+    expect(isFeatureEnabled(FEATURES.events, ctx({ ...coord, permissions: ['agenda.read'] }))).toBe(false);
+  });
+
   it('SUPERADMIN pasa la licencia, como en el backend', () => {
     expect(hasModule({ role: 'SUPERADMIN', permissions: [], modules: {} }, 'kitchen')).toBe(true);
     expect(hasModule({ role: 'ADMIN', permissions: [], modules: {} }, 'kitchen')).toBe(false);

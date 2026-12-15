@@ -11,6 +11,13 @@ describe('orderFeaturesForRole', () => {
     const ids = orderFeaturesForRole('MOZO', all).map((f) => f.id);
     expect(ids.indexOf('tables')).toBeLessThan(ids.indexOf('cash'));
   });
+  it('roles de comunidad tienen prioridad propia', () => {
+    const comunidad = [FEATURES.dashboard, FEATURES.events, FEATURES.contacts, FEATURES.agenda];
+    expect(orderFeaturesForRole('MARKETING', comunidad)[0]?.id).toBe('contacts');
+    expect(orderFeaturesForRole('ARTISTA', comunidad)[0]?.id).toBe('agenda');
+    expect(orderFeaturesForRole('EMPRENDEDOR', comunidad)[0]?.id).toBe('agenda');
+    expect(orderFeaturesForRole('INVENTARIO', comunidad)[0]?.id).toBe('agenda');
+  });
   it('rol desconocido conserva todo', () => {
     expect(orderFeaturesForRole('X', all)).toHaveLength(4);
   });
