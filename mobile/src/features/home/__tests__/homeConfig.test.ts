@@ -18,6 +18,13 @@ describe('orderFeaturesForRole', () => {
     expect(orderFeaturesForRole('EMPRENDEDOR', comunidad)[0]?.id).toBe('agenda');
     expect(orderFeaturesForRole('INVENTARIO', comunidad)[0]?.id).toBe('agenda');
   });
+  it('Mercado y Conur TV primero para quienes los operan', () => {
+    const mix = [FEATURES.dashboard, FEATURES.agenda, FEATURES.market, FEATURES.radio, FEATURES.conurtv];
+    expect(orderFeaturesForRole('EMPRENDEDOR', mix)[0]?.id).toBe('market');
+    expect(orderFeaturesForRole('INVENTARIO', mix)[0]?.id).toBe('market');
+    expect(orderFeaturesForRole('JEFE_OPERADORES', mix)[0]?.id).toBe('conurtv');
+    expect(orderFeaturesForRole('OPERADOR_RADIO', mix).map((f) => f.id).slice(0, 2)).toEqual(['radio', 'conurtv']);
+  });
   it('rol desconocido conserva todo', () => {
     expect(orderFeaturesForRole('X', all)).toHaveLength(4);
   });

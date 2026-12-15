@@ -14,7 +14,7 @@ export const APP_ENVS = ['development', 'staging', 'production'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
 /** Módulos propios de un cliente (código en src/modules/<id>). */
-export type ClientModuleId = 'radio' | 'contacts';
+export type ClientModuleId = 'radio' | 'contacts' | 'market';
 
 /**
  * Contratos de backend que no existen en todas las ramas. Hasta que el backend los informe
@@ -102,7 +102,7 @@ export const BRANDS: Record<Variant, Brand> = {
       adaptiveIcon: './assets/brands/conurbania/android-icon-foreground.png',
       splash: './assets/brands/conurbania/splash-icon.png',
     },
-    modules: ['radio', 'contacts'],
+    modules: ['radio', 'contacts', 'market'],
     backendFeatures: [
       'idempotency.header',
       'orders.payments',

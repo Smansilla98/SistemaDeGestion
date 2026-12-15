@@ -11,18 +11,18 @@ const ROLE_PRIORITY: Record<string, FeatureId[]> = {
   ENCARGADO: ['tables', 'orders', 'kitchen', 'cash', 'stock'],
   SUPERVISOR: ['tables', 'orders', 'cash'],
   GERENTE: ['dashboard', 'cash', 'reports', 'tables', 'stock', 'users'],
-  ADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
-  SUPERADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin'],
-  OPERADOR_RADIO: ['radio', 'agenda'],
-  JEFE_OPERADORES: ['radio', 'agenda'],
-  COORDINADOR: ['workshops', 'agenda', 'contacts', 'events', 'dashboard'],
+  ADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin', 'market', 'conurtv'],
+  SUPERADMIN: ['dashboard', 'tables', 'orders', 'kitchen', 'cash', 'reports', 'stock', 'products', 'users', 'catalog', 'admin', 'market', 'conurtv'],
+  OPERADOR_RADIO: ['radio', 'conurtv', 'agenda'],
+  JEFE_OPERADORES: ['conurtv', 'radio', 'agenda'],
+  COORDINADOR: ['workshops', 'agenda', 'contacts', 'events', 'market', 'dashboard'],
   PROFESOR: ['workshops', 'agenda'],
   ALUMNO: ['agenda', 'workshops'],
-  // Roles de comunidad (config/permissions.php): agenda primero; el resto lo filtran las capacidades.
-  EMPRENDEDOR: ['agenda', 'dashboard'],
+  // Roles de comunidad (config/permissions.php): su módulo principal primero; el resto lo filtran las capacidades.
+  EMPRENDEDOR: ['market', 'agenda', 'dashboard'],
   ARTISTA: ['agenda', 'events', 'dashboard'],
   MARKETING: ['contacts', 'agenda', 'events', 'dashboard'],
-  INVENTARIO: ['agenda', 'dashboard'],
+  INVENTARIO: ['market', 'agenda', 'dashboard'],
 };
 
 export function orderFeaturesForRole(role: string, features: FeatureDefinition[]): FeatureDefinition[] {

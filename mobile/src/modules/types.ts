@@ -9,7 +9,7 @@ export type ClientModuleManifest = {
   /** Variantes donde se registra el módulo. */
   variants: readonly Variant[];
   /** Feature del registro de capacidades que lo representa en el menú. */
-  featureId: 'radio' | 'contacts';
+  featureId: 'radio' | 'contacts' | 'market';
   /** Ruta de entrada en expo-router; null mientras no tenga pantallas (se muestra como "próximamente"). */
   entryRoute: string | null;
   /** Prefijos de query keys propias (para invalidar al cambiar de sucursal). */

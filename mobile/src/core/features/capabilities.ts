@@ -51,7 +51,9 @@ export type FeatureId =
   | 'agenda'
   | 'events'
   | 'radio'
-  | 'contacts';
+  | 'conurtv'
+  | 'contacts'
+  | 'market';
 
 export type FeatureDefinition = {
   id: FeatureId;
@@ -109,6 +111,28 @@ export const FEATURES: Record<FeatureId, FeatureDefinition> = {
     route: '/admin/events',
   },
   radio: { id: 'radio', title: 'Radio', description: 'Tu agenda de emisiones y avisos de Conur TV.', icon: 'radio-outline', stage: 'Etapa C1', anyPermission: ['radio.panel'], clientModule: 'radio', route: '/radio' },
+  conurtv: {
+    id: 'conurtv',
+    title: 'Conur TV',
+    description: 'Grilla, programas, operadores, horas y pagos.',
+    icon: 'tv-outline',
+    stage: 'Etapa C3',
+    module: 'radio',
+    anyPermission: ['radio.view', 'radio.horas', 'radio.pagos'],
+    clientModule: 'radio',
+    route: '/conurtv',
+  },
+  market: {
+    id: 'market',
+    title: 'Mercado',
+    description: 'Consignaciones, productos, stock y ciclos de pedido.',
+    icon: 'basket-outline',
+    stage: 'Etapa C3',
+    module: 'market',
+    anyPermission: ['market.read'],
+    clientModule: 'market',
+    route: '/market',
+  },
   contacts: { id: 'contacts', title: 'Contactos', description: 'Contactos y formularios vinculados.', icon: 'person-circle-outline', stage: 'Etapa C2', module: 'contacts', anyPermission: ['contacts.read'], clientModule: 'contacts', route: '/contacts' },
 };
 
