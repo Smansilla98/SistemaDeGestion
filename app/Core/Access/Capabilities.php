@@ -96,6 +96,11 @@ final class Capabilities
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
         'workshops.write' => ['perm' => 'workshops.create'],
+
+        // Paridad web → app de los módulos de organización (mismo permiso que cada acción web).
+        'documents.read' => ['perm' => 'documents.view'],
+        'documents.write' => ['perm' => 'documents.create'],
+        'documents.update' => ['perm' => 'documents.update'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

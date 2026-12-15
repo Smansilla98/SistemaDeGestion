@@ -11,7 +11,6 @@ use App\Services\Documents\DocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -24,15 +23,8 @@ class DocumentController extends Controller
     public function index(Request $request): View
     {
         $this->requirePermission('documents.view');
-        $q = Document::query()->where('restaurant_id', $this->org())->with(['entrepreneur', 'versions'])->latest('updated_at');
-        if (! $this->service->canManage($this->user())) {
-            $own = Entrepreneur::query()->where('restaurant_id', $this->org())->where('user_id', $this->user()->id)->pluck('id');
-            $q->where(fn ($w) => $w->where(fn ($p) => $p->where('status', 'PUBLICADO')->where('visibility', 'MIEMBROS'))
-                ->orWhereIn('entrepreneur_id', $own));
-        }
-        if ($request->filled('category')) {
-            $q->where('category', $request->string('category')->toString());
-        }
+        $q = $this->service->listQuery($this->user(), $this->org(), $request->filled('category') ? $request->string('category')->toString() : null)
+            ->with(['entrepreneur', 'versions']);
 
         return view('documents.index', ['documents' => $q->paginate(30)->withQueryString(), 'canManage' => $this->service->canManage($this->user()),
             'canCreate' => $this->can('documents.create')]);
@@ -48,20 +40,8 @@ class DocumentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('documents.create');
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
-            'category' => ['required', Rule::in(array_keys(Document::CATEGORIES))], 'visibility' => ['required', Rule::in(array_keys(Document::VISIBILITIES))],
-            'entrepreneur_id' => ['nullable', 'integer', Rule::exists('entrepreneurs', 'id')->where('restaurant_id', $this->org())],
-            'file' => ['required', 'file', 'max:'.DocumentService::MAX_KB, 'mimes:'.DocumentService::MIMES],
-            'publish' => ['nullable', 'boolean'],
-        ]);
-        $document = Document::query()->create(collect($data)->except(['file', 'publish'])->all() + [
-            'restaurant_id' => $this->org(), 'status' => 'BORRADOR', 'created_by' => $this->user()->id,
-        ]);
-        $this->service->addVersion($document, $request->file('file'), $this->user());
-        if ($request->boolean('publish')) {
-            $this->service->publish($document);
-        }
+        $data = $request->validate(DocumentService::storeRules($this->org()));
+        $document = $this->service->create($this->org(), $this->user(), $data, $request->file('file'), $request->boolean('publish'));
 
         return redirect()->route('documents.show', $document)->with('success', 'Documento guardado.');
     }
@@ -78,14 +58,7 @@ class DocumentController extends Controller
     {
         $this->ensureOrg($document);
         abort_unless($this->service->canManage($this->user()), 403);
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
-            'category' => ['required', Rule::in(array_keys(Document::CATEGORIES))], 'visibility' => ['required', Rule::in(array_keys(Document::VISIBILITIES))],
-            'status' => ['required', Rule::in(['BORRADOR', 'PUBLICADO', 'ARCHIVADO'])],
-        ]);
-        $publish = $data['status'] === 'PUBLICADO' && $document->status !== 'PUBLICADO';
-        $document->update(collect($data)->except('status')->all() + ($publish ? [] : ['status' => $data['status']]));
-        $sent = $publish ? $this->service->publish($document->fresh()) : 0;
+        $sent = $this->service->updateDocument($document, $request->validate(DocumentService::updateRules()));
 
         return back()->with('success', 'Documento actualizado.'.($sent ? " Se avisó a {$sent} personas." : ''));
     }
@@ -94,7 +67,7 @@ class DocumentController extends Controller
     {
         $this->ensureOrg($document);
         abort_unless($this->service->canManage($this->user()), 403);
-        $request->validate(['file' => ['required', 'file', 'max:'.DocumentService::MAX_KB, 'mimes:'.DocumentService::MIMES], 'note' => ['nullable', 'string', 'max:255']]);
+        $request->validate(DocumentService::versionRules());
         $v = $this->service->addVersion($document, $request->file('file'), $this->user(), $request->input('note'));
 
         return back()->with('success', "Versión {$v->version} subida.");

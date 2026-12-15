@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\FormsOpsController;
 use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
+use App\Http\Controllers\Api\Paridad\DocumentOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
 use App\Http\Controllers\Api\PermissionOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
@@ -246,6 +247,33 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'auth/logout', 'action' => [AuthJwtController::class, 'logout'], 'middleware' => ['throttle:auth-jwt']],
             ['methods' => ['GET'], 'uri' => 'auth/me', 'action' => [AuthJwtController::class, 'me'], 'middleware' => ['jwt.auth', 'throttle:jwt-api', 'api.etag', 'api.format', 'permission:auth.me']],
             ['methods' => ['POST'], 'uri' => 'auth/select-branch', 'action' => [AuthJwtController::class, 'selectBranch'], 'middleware' => ['jwt.auth', 'throttle:jwt-api', 'permission:auth.me']],
+        ];
+    }
+
+    /**
+     * Paridad web → app de los módulos de organización (documentos, mensajes, talleres, agenda,
+     * finanzas, comunicaciones, organización). Se registra ANTES de sharedRestRoutes para que
+     * las rutas fijas (workshops/teachers, campaigns/options…) ganen a las de {id}.
+     *
+     * @return list<RouteDef>
+     */
+    public static function paridadComunidadRoutes(): array
+    {
+        $jwt = ['jwt.auth', 'module.license', 'throttle:jwt-api', 'api.etag', 'api.format'];
+        $r = static fn (array $methods, string $uri, string $controller, string $action, array $extra) => [
+            'methods' => $methods, 'uri' => $uri, 'action' => [$controller, $action], 'middleware' => array_merge($jwt, $extra),
+        ];
+
+        return [
+            // Documentos (licencia «documents»).
+            $r(['GET'], 'documents', DocumentOpsController::class, 'index', ['permission:documents.read']),
+            $r(['POST'], 'documents', DocumentOpsController::class, 'store', ['permission:documents.write']),
+            $r(['GET'], 'documents/{id}', DocumentOpsController::class, 'show', ['permission:documents.read,documents.update']),
+            $r(['PUT', 'PATCH'], 'documents/{id}', DocumentOpsController::class, 'update', ['permission:documents.update']),
+            $r(['POST'], 'documents/{id}/versions', DocumentOpsController::class, 'storeVersion', ['permission:documents.update']),
+            // Binario: sin api.etag/api.format (no es JSON).
+            ['methods' => ['GET'], 'uri' => 'documents/{id}/versions/{version}/download', 'action' => [DocumentOpsController::class, 'download'],
+                'middleware' => ['jwt.auth', 'module.license', 'throttle:jwt-api', 'permission:documents.read,documents.update']],
         ];
     }
 }

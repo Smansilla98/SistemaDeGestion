@@ -131,7 +131,7 @@ return [
         'offered' => false,
         'default' => false,
         'web' => ['documents.'],
-        'api' => [],
+        'api' => ['documents'],
     ],
     'finance' => [
         'community' => true,
