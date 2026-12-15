@@ -100,6 +100,7 @@ final class Capabilities
         // Paridad web → app de los módulos de organización (mismo permiso que cada acción web).
         'workshops.update' => ['perm' => 'workshops.update'],
         'workshops.delete' => ['perm' => 'workshops.delete'],
+        'agenda.write' => ['perm' => 'agenda.create'],
         'documents.read' => ['perm' => 'documents.view'],
         'documents.write' => ['perm' => 'documents.create'],
         'documents.update' => ['perm' => 'documents.update'],

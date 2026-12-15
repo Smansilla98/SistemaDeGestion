@@ -6,13 +6,11 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityCategory;
 use App\Models\AgendaNotice;
+use App\Services\Community\AgendaNoticeService;
 use App\Services\Community\AgendaService;
-use App\Services\Community\OrganizationDirectory;
-use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AgendaController extends Controller
@@ -61,23 +59,11 @@ class AgendaController extends Controller
         return app(\App\Services\ModuleLicenseService::class)->enabledForUser($this->user(), $key);
     }
 
-    public function storeNotice(Request $request, OrganizationDirectory $directory, Notifier $notifier): RedirectResponse
+    public function storeNotice(Request $request, AgendaNoticeService $notices): RedirectResponse
     {
         $this->requirePermission('agenda.create');
-        $data = $request->validate([
-            'kind' => ['required', Rule::in(array_keys(AgendaNotice::KINDS))], 'title' => ['required', 'string', 'max:255'],
-            'body' => ['nullable', 'string', 'max:2000'], 'date' => ['required', 'date'], 'end_date' => ['nullable', 'date', 'after_or_equal:date'],
-            'time' => ['nullable', 'date_format:H:i'], 'notify' => ['nullable', 'boolean'],
-            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $this->org())],
-        ]);
-        $notice = AgendaNotice::query()->create(collect($data)->except('notify')->all() + ['restaurant_id' => $this->org(), 'created_by' => $this->user()->id]);
-
-        $sent = 0;
-        if ($request->boolean('notify')) {
-            $sent = $notifier->sendMany($directory->members($this->org())->map(fn ($m) => $m['user']), 'agenda', $notice->title,
-                ($notice->body ?: AgendaNotice::KINDS[$notice->kind]).' — '.$notice->date->format('d/m/Y'), route('agenda.index', ['desde' => $notice->date->toDateString()]),
-                "notice-now:{$notice->id}", $this->org());
-        }
+        $data = $request->validate(AgendaNoticeService::noticeRules($this->org()));
+        [, $sent] = $notices->createNotice($this->org(), $this->user(), $data, $request->boolean('notify'));
 
         return back()->with('success', 'Aviso agregado a la agenda.'.($sent ? " Se avisó a {$sent} personas." : ''));
     }

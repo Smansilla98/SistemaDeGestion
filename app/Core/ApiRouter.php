@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\FormsOpsController;
 use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
+use App\Http\Controllers\Api\Paridad\AgendaOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
 use App\Http\Controllers\Api\Paridad\MessageOpsController;
 use App\Http\Controllers\Api\Paridad\WorkshopManageOpsController;
@@ -291,6 +292,15 @@ final class ApiRouter
             $r(['POST'], 'workshops', WorkshopManageOpsController::class, 'store', ['permission:workshops.write']),
             $r(['PUT', 'PATCH'], 'workshops/{id}', WorkshopManageOpsController::class, 'update', ['permission:workshops.update']),
             $r(['DELETE'], 'workshops/{id}', WorkshopManageOpsController::class, 'destroy', ['permission:workshops.delete']),
+
+            // Agenda: avisos y categorías (licencia «workshops», prefijo agenda).
+            $r(['GET'], 'agenda/notices', AgendaOpsController::class, 'notices', ['permission:agenda.write']),
+            $r(['POST'], 'agenda/notices', AgendaOpsController::class, 'storeNotice', ['permission:agenda.write']),
+            $r(['DELETE'], 'agenda/notices/{id}', AgendaOpsController::class, 'destroyNotice', ['permission:agenda.write']),
+            $r(['GET'], 'agenda/categories', AgendaOpsController::class, 'categories', ['permission:agenda.read']),
+            $r(['POST'], 'agenda/categories', AgendaOpsController::class, 'storeCategory', ['permission:agenda.write']),
+            $r(['PUT', 'PATCH'], 'agenda/categories/{id}', AgendaOpsController::class, 'updateCategory', ['permission:agenda.write']),
+            $r(['DELETE'], 'agenda/categories/{id}', AgendaOpsController::class, 'destroyCategory', ['permission:agenda.write']),
         ];
     }
 }
