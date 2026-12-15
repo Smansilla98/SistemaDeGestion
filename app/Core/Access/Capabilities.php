@@ -96,6 +96,14 @@ final class Capabilities
         'workshops.read' => ['perm' => 'workshops.view'],
         'workshops.attendance' => ['perm' => 'workshops.attendance'],
         'workshops.write' => ['perm' => 'workshops.create'],
+
+        // Mercado (emprendedores, productos, consignaciones y ciclos): mismos permisos que la web.
+        // El rol EMPRENDEDOR tiene alcance personal (lo resuelve el controlador, como en la web).
+        'market.read' => ['perm' => 'market.view'],
+        'market.create' => ['perm' => 'market.create'],
+        'market.update' => ['perm' => 'market.update'],
+        'market.settle' => ['perm' => 'market.settle'],
+
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

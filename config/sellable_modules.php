@@ -122,7 +122,7 @@ return [
         'offered' => false,
         'default' => false,
         'web' => ['market.'],
-        'api' => [],
+        'api' => ['market'],
     ],
     'documents' => [
         'community' => true,
