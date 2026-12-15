@@ -23,6 +23,14 @@ final class Capabilities
 
     public const PEDIDOS_CREAR = ['SUPERADMIN', 'ADMIN', 'ENCARGADO', 'MOZO'];
 
+    /**
+     * Operar pedidos desde la app (orders.write): quienes crean pedidos, más CAJERO (venta rápida,
+     * cierre y cobro) y COCINA (avanzar los pedidos que tiene en cocina). Mismo criterio que Patuka:
+     * la app puede lo mismo que el puesto. Cada acción vuelve a pasar por OrderPolicy, así que un
+     * cajero no abre pedidos de mesa ni la cocina toca pedidos fuera de su etapa.
+     */
+    public const PEDIDOS_OPERAR = [...self::PEDIDOS_CREAR, 'CAJERO', 'COCINA'];
+
     public const COCINA = ['SUPERADMIN', 'ADMIN', 'COCINA'];
 
     /** Caja: las rutas de cash-register admiten estos roles (la policy no se aplica en el controlador). */
@@ -46,7 +54,7 @@ final class Capabilities
         'products.write' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
 
         'orders.read' => ['roles' => self::PEDIDOS_VER],
-        'orders.write' => ['roles' => self::PEDIDOS_CREAR],
+        'orders.write' => ['roles' => self::PEDIDOS_OPERAR],
 
         'tables.read' => ['roles' => TablePolicy::VIEW_ROLES],
         'tables.write' => ['roles' => TablePolicy::UPDATE_ROLES],

@@ -37,9 +37,11 @@ describe('capacidades con usuarios reales de Conurbania', () => {
     const mozo = { role: 'MOZO', permissions: ['cash.write', 'cash.read', 'orders.write'], modules: { orders: true, cash: true } };
     expect(isFeatureEnabled(FEATURES.quickSale, ctx(mozo, 'conurbania'))).toBe(true);
     expect(isFeatureEnabled(FEATURES.quickSale, ctx(mozo, 'patuka'))).toBe(false);
-    // CAJERO no tiene orders.write: el backend le respondería 403 en quick-orders.
-    const cajero = { role: 'CAJERO', permissions: ['cash.write', 'cash.read'], modules: { orders: true, cash: true } };
-    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(false);
+    // La venta rápida se habilita por permisos, no por rol: el backend da orders.write al CAJERO
+    // (Capabilities::PEDIDOS_OPERAR); sin ese permiso no aparece.
+    const cajero = { role: 'CAJERO', permissions: ['cash.write', 'cash.read', 'orders.write'], modules: { orders: true, cash: true } };
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx(cajero, 'conurbania'))).toBe(true);
+    expect(isFeatureEnabled(FEATURES.quickSale, ctx({ ...cajero, permissions: ['cash.write', 'cash.read'] }, 'conurbania'))).toBe(false);
   });
 
   it('Eventos: permiso events.read y licencia events (la API corta por licencia)', () => {

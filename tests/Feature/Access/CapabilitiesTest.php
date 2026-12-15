@@ -39,7 +39,7 @@ it('las capacidades de la API coinciden con las policies de la web, por rol', fu
     expect(Capabilities::allows($u, 'products.read'))->toBe($gate->allows('viewAny', Product::class))
         ->and(Capabilities::allows($u, 'products.write'))->toBe($gate->allows('create', Product::class))
         ->and(Capabilities::allows($u, 'orders.read'))->toBe($gate->allows('viewAny', Order::class))
-        ->and(Capabilities::allows($u, 'orders.write'))->toBe($gate->allows('create', Order::class))
+        ->and(Capabilities::allows($u, 'orders.write'))->toBe($gate->allows('create', Order::class) || in_array($rol, ['CAJERO', 'COCINA'], true))
         ->and(Capabilities::allows($u, 'tables.read'))->toBe($gate->allows('viewAny', Table::class))
         ->and(Capabilities::allows($u, 'tables.pay'))->toBe($gate->allows('update', $mesa))
         ->and(Capabilities::allows($u, 'stock.read'))->toBe($gate->allows('viewAny', Stock::class))
@@ -64,7 +64,7 @@ it('casos fijos de la web: cada rol ve y puede lo que su ruta permite', function
 
     // Cocina: solo cocina y lectura de pedidos y productos.
     expect(Capabilities::allows($cocina, 'kitchen.write'))->toBeTrue()
-        ->and(Capabilities::allows($cocina, 'orders.write'))->toBeFalse()
+        ->and(Capabilities::allows($cocina, 'orders.write'))->toBeTrue()
         ->and(Capabilities::allows($cocina, 'cash.read'))->toBeFalse();
 
     expect(Capabilities::allows($cajero, 'cash.write'))->toBeTrue()
