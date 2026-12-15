@@ -6,11 +6,10 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\Entrepreneur;
 use App\Models\MarketProduct;
-use App\Services\Finance\ActivityFinanceService;
+use App\Services\Market\MarketCatalogService;
 use App\Services\Market\MarketStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -41,19 +40,10 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, MarketCatalogService $catalog): RedirectResponse
     {
         $this->requirePermission('market.create');
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'], 'category' => ['nullable', 'string', 'max:60'], 'unit' => ['required', 'string', 'max:20'],
-            'price' => ['required', 'string', 'max:20'], 'min_stock' => ['nullable', 'numeric', 'min:0'],
-            'entrepreneur_id' => ['nullable', 'integer', Rule::exists('entrepreneurs', 'id')->where('restaurant_id', $this->org())],
-        ]);
-        $product = MarketProduct::query()->create([
-            'restaurant_id' => $this->org(), 'entrepreneur_id' => $data['entrepreneur_id'] ?? null, 'name' => $data['name'],
-            'category' => $data['category'] ?? null, 'unit' => $data['unit'], 'price_cents' => ActivityFinanceService::toCents($data['price']),
-            'min_stock' => $data['min_stock'] ?? null, 'is_active' => true,
-        ]);
+        $product = $catalog->createProduct($this->org(), $request->validate(MarketCatalogService::productRules($this->org())));
 
         return redirect()->route('market.products.show', $product)->with('success', 'Producto creado. Cargá el stock con un ingreso o una consignación.');
     }
@@ -72,16 +62,11 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, MarketProduct $product): RedirectResponse
+    public function update(Request $request, MarketProduct $product, MarketCatalogService $catalog): RedirectResponse
     {
         $this->ensureOrg($product);
         $this->requirePermission('market.update');
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'], 'category' => ['nullable', 'string', 'max:60'], 'unit' => ['required', 'string', 'max:20'],
-            'price' => ['required', 'string', 'max:20'], 'min_stock' => ['nullable', 'numeric', 'min:0'], 'is_active' => ['nullable', 'boolean'],
-        ]);
-        $product->update(['name' => $data['name'], 'category' => $data['category'] ?? null, 'unit' => $data['unit'],
-            'price_cents' => ActivityFinanceService::toCents($data['price']), 'min_stock' => $data['min_stock'] ?? null, 'is_active' => $request->boolean('is_active')]);
+        $catalog->updateProduct($product, $request->validate(MarketCatalogService::productRules($this->org(), true)), $request->boolean('is_active'));
 
         return back()->with('success', 'Producto actualizado.');
     }
@@ -90,17 +75,8 @@ class ProductController extends Controller
     {
         $this->ensureOrg($product);
         $this->requirePermission('market.update');
-        $data = $request->validate([
-            'type' => ['required', Rule::in(['INGRESO', 'VENTA', 'AJUSTE_MAS', 'AJUSTE_MENOS'])],
-            'quantity' => ['required', 'numeric', 'gt:0', 'max:1000000'], 'note' => ['nullable', 'string', 'max:255'],
-        ]);
-        $qty = (float) $data['quantity'];
-        match ($data['type']) {
-            'VENTA' => $stock->sell($product, $qty, $this->user(), $data['note'] ?? null),
-            'INGRESO' => $stock->move($product, 'INGRESO', $qty, $this->user(), $data['note'] ?? null),
-            'AJUSTE_MAS' => $stock->move($product, 'AJUSTE', $qty, $this->user(), $data['note'] ?? 'Ajuste'),
-            default => $stock->move($product, 'AJUSTE', -$qty, $this->user(), $data['note'] ?? 'Ajuste'), // AJUSTE_MENOS
-        };
+        $data = $request->validate(MarketCatalogService::movementRules());
+        $stock->manual($product, $data['type'], (float) $data['quantity'], $this->user(), $data['note'] ?? null);
 
         return back()->with('success', 'Movimiento registrado.');
     }

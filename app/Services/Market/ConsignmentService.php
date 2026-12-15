@@ -10,8 +10,10 @@ use App\Models\ConsignmentSettlement;
 use App\Models\Entrepreneur;
 use App\Models\MarketProduct;
 use App\Models\User;
+use App\Services\Finance\ActivityFinanceService;
 use App\Services\Notifier;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,6 +25,53 @@ use Illuminate\Validation\ValidationException;
 final class ConsignmentService
 {
     public function __construct(private readonly MarketStockService $stock, private readonly Notifier $notifier) {}
+
+    /** @return array<string, list<mixed>> */
+    public static function receiveRules(int $org): array
+    {
+        return [
+            'entrepreneur_id' => ['required', 'integer', Rule::exists('entrepreneurs', 'id')->where('restaurant_id', $org)],
+            'received_on' => ['required', 'date'], 'commission_percent' => ['required', 'numeric', 'between:0,100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array'], 'items.*.market_product_id' => ['required', 'integer'],
+            'items.*.quantity' => ['nullable', 'numeric', 'min:0'], 'items.*.price' => ['nullable', 'string', 'max:20'],
+        ];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function settleRules(): array
+    {
+        return ['paid_on' => ['required', 'date'], 'method' => ['nullable', 'string', 'max:30'], 'note' => ['nullable', 'string', 'max:255']];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function returnRules(): array
+    {
+        return ['quantity' => ['required', 'numeric', 'gt:0'], 'note' => ['nullable', 'string', 'max:255']];
+    }
+
+    /**
+     * Consignación desde el formulario validado con receiveRules(): precio opcional por ítem en pesos.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function receiveFromInput(int $org, array $data, User $by): Consignment
+    {
+        $items = collect($data['items'])->map(fn ($i) => [
+            'market_product_id' => (int) $i['market_product_id'], 'quantity' => (float) ($i['quantity'] ?? 0),
+            'unit_price_cents' => filled($i['price'] ?? null) ? ActivityFinanceService::toCents($i['price']) : null,
+        ])->values()->all();
+
+        return $this->receive(Entrepreneur::query()->where('restaurant_id', $org)->findOrFail($data['entrepreneur_id']), $data['received_on'],
+            (float) $data['commission_percent'], $items, $by, $data['notes'] ?? null);
+    }
+
+    /** Devolución de un ítem y cierre automático si ya no queda nada pendiente. */
+    public function returnItem(Consignment $consignment, ConsignmentItem $item, float $quantity, User $by, ?string $note): void
+    {
+        $this->stock->returnToEntrepreneur($item, $quantity, $by, $note ?? 'Devolución');
+        $this->closeIfDone($consignment->fresh());
+    }
 
     /**
      * @param  list<array{market_product_id: int, quantity: float|int|string, unit_price_cents?: int|null}>  $items

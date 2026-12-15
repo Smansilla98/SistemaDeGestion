@@ -9,10 +9,8 @@ use App\Models\ConsignmentItem;
 use App\Models\Entrepreneur;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\ConsignmentService;
-use App\Services\Market\MarketStockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ConsignmentController extends Controller
@@ -50,19 +48,7 @@ class ConsignmentController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('market.create');
-        $data = $request->validate([
-            'entrepreneur_id' => ['required', 'integer', Rule::exists('entrepreneurs', 'id')->where('restaurant_id', $this->org())],
-            'received_on' => ['required', 'date'], 'commission_percent' => ['required', 'numeric', 'between:0,100'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-            'items' => ['required', 'array'], 'items.*.market_product_id' => ['required', 'integer'],
-            'items.*.quantity' => ['nullable', 'numeric', 'min:0'], 'items.*.price' => ['nullable', 'string', 'max:20'],
-        ]);
-        $items = collect($data['items'])->map(fn ($i) => [
-            'market_product_id' => (int) $i['market_product_id'], 'quantity' => (float) ($i['quantity'] ?? 0),
-            'unit_price_cents' => filled($i['price'] ?? null) ? ActivityFinanceService::toCents($i['price']) : null,
-        ])->all();
-        $consignment = $this->service->receive(Entrepreneur::query()->findOrFail($data['entrepreneur_id']), $data['received_on'],
-            (float) $data['commission_percent'], $items, $this->user(), $data['notes'] ?? null);
+        $consignment = $this->service->receiveFromInput($this->org(), $request->validate(ConsignmentService::receiveRules($this->org())), $this->user());
 
         return redirect()->route('market.consignments.show', $consignment)->with('success', 'Consignación registrada y stock actualizado.');
     }
@@ -82,14 +68,13 @@ class ConsignmentController extends Controller
         ]);
     }
 
-    public function returnItem(Request $request, Consignment $consignment, ConsignmentItem $item, MarketStockService $stock): RedirectResponse
+    public function returnItem(Request $request, Consignment $consignment, ConsignmentItem $item): RedirectResponse
     {
         $this->ensureOrg($consignment);
         $this->requirePermission('market.update');
         abort_unless($item->consignment_id === $consignment->id, 404);
-        $data = $request->validate(['quantity' => ['required', 'numeric', 'gt:0'], 'note' => ['nullable', 'string', 'max:255']]);
-        $stock->returnToEntrepreneur($item, (float) $data['quantity'], $this->user(), $data['note'] ?? 'Devolución');
-        $this->service->closeIfDone($consignment->fresh());
+        $data = $request->validate(ConsignmentService::returnRules());
+        $this->service->returnItem($consignment, $item, (float) $data['quantity'], $this->user(), $data['note'] ?? null);
 
         return back()->with('success', 'Devolución registrada.');
     }
@@ -98,7 +83,7 @@ class ConsignmentController extends Controller
     {
         $this->ensureOrg($consignment);
         $this->requirePermission('market.settle');
-        $data = $request->validate(['paid_on' => ['required', 'date'], 'method' => ['nullable', 'string', 'max:30'], 'note' => ['nullable', 'string', 'max:255']]);
+        $data = $request->validate(ConsignmentService::settleRules());
         $s = $this->service->settle($consignment, $data['paid_on'], $data['method'] ?? null, $data['note'] ?? null, $this->user());
 
         return back()->with('success', 'Liquidación registrada: '.ActivityFinanceService::money($s->paid_cents).'.');
