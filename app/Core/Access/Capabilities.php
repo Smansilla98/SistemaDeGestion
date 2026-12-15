@@ -111,6 +111,10 @@ final class Capabilities
         'finance.write' => ['perm' => 'finance.create'],
         'finance.settle' => ['perm' => 'finance.settle'],
         'contacts.campaign' => ['perm' => 'contacts.campaign'],
+        // Rutas web con middleware role:ADMIN (organización, sucursales, impresoras).
+        'organization.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'printers.manage' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'tutorials.read' => ['todos' => true],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

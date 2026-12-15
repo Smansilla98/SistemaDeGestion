@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -15,6 +16,52 @@ use Illuminate\Support\Facades\DB;
  */
 final class BranchService
 {
+    public const CANNOT_DEACTIVATE_CURRENT = 'No podés desactivar la sucursal en la que estás operando.';
+
+    /** @return array<string, list<string>> */
+    public static function createRules(): array
+    {
+        return ['name' => ['required', 'string', 'max:255'], 'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'], 'copy_catalog' => ['sometimes', 'boolean']];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function updateRules(): array
+    {
+        return ['name' => ['required', 'string', 'max:255'], 'address' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'], 'is_active' => ['sometimes', 'boolean']];
+    }
+
+    /**
+     * Casa matriz y sucursales del grupo del restaurante (activas o no), con cantidad de usuarios.
+     *
+     * @return Collection<int, Restaurant>
+     */
+    public function groupBranches(Restaurant $current): Collection
+    {
+        $rootId = $current->groupRootId();
+
+        return Restaurant::query()
+            ->where(fn ($q) => $q->where('id', $rootId)->orWhere('parent_id', $rootId))
+            ->withCount('users')
+            ->orderByRaw('parent_id IS NOT NULL')
+            ->orderBy('name')
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  validado con updateRules()
+     */
+    public function updateBranch(Restaurant $branch, array $data, bool $isActive): void
+    {
+        $branch->update([
+            'name' => $data['name'],
+            'address' => $data['address'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'is_active' => $isActive,
+        ]);
+    }
+
     /**
      * Crea una sucursal colgada de la casa matriz del restaurante de origen.
      * Opcionalmente copia la carta (categorías, productos, variantes y recetas).

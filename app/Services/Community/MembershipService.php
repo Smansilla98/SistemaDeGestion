@@ -6,7 +6,9 @@ namespace App\Services\Community;
 
 use App\Models\Contact;
 use App\Models\OrganizationMembership;
+use App\Models\Restaurant;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -19,6 +21,24 @@ final class MembershipService
         User::ROLE_PROFESOR => 'PROFESOR', User::ROLE_ALUMNO => 'ALUMNO', User::ROLE_EMPRENDEDOR => 'EMPRENDEDOR',
         User::ROLE_ARTISTA => 'ARTISTA',
     ];
+
+    /** @return array<string, list<mixed>> */
+    public static function kindRules(): array
+    {
+        return ['kind' => ['required', Rule::in(array_keys(Restaurant::KINDS))]];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function addRules(): array
+    {
+        return ['identifier' => ['required', 'string', 'max:255'], 'role' => ['required', Rule::in(User::membershipRoles())]];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function updateRules(): array
+    {
+        return ['role' => ['required', Rule::in(User::membershipRoles())], 'is_active' => ['required', 'boolean']];
+    }
 
     public function add(int $restaurantId, string $identifier, string $role, User $by): OrganizationMembership
     {

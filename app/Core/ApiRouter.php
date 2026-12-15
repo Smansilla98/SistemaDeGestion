@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\Paridad\CampaignOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
 use App\Http\Controllers\Api\Paridad\FinanceOpsController;
 use App\Http\Controllers\Api\Paridad\MessageOpsController;
+use App\Http\Controllers\Api\Paridad\OrganizationOpsController;
 use App\Http\Controllers\Api\Paridad\WorkshopManageOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
 use App\Http\Controllers\Api\PermissionOpsController;
@@ -324,6 +325,20 @@ final class ApiRouter
             $r(['POST'], 'contact-groups/add', CampaignOpsController::class, 'addToGroup', ['permission:contacts.update']),
             $r(['PUT', 'PATCH'], 'forms/{id}', FormsOpsController::class, 'update', ['permission:contacts.write']),
             $r(['POST'], 'forms/{id}/mapping', FormsOpsController::class, 'mapping', ['permission:contacts.write']),
+
+            // Organización, sucursales, impresoras (sólo ADMIN, como la web) y tutoriales.
+            $r(['GET'], 'organization', OrganizationOpsController::class, 'show', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'organization', OrganizationOpsController::class, 'update', ['permission:organization.manage']),
+            $r(['POST'], 'organization/members', OrganizationOpsController::class, 'storeMember', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'organization/members/{id}', OrganizationOpsController::class, 'updateMember', ['permission:organization.manage']),
+            $r(['GET'], 'branches', OrganizationOpsController::class, 'branches', ['permission:organization.manage']),
+            $r(['POST'], 'branches', OrganizationOpsController::class, 'storeBranch', ['permission:organization.manage']),
+            $r(['PUT', 'PATCH'], 'branches/{id}', OrganizationOpsController::class, 'updateBranch', ['permission:organization.manage']),
+            $r(['GET'], 'printers', OrganizationOpsController::class, 'printers', ['permission:printers.manage']),
+            $r(['POST'], 'printers', OrganizationOpsController::class, 'storePrinter', ['permission:printers.manage']),
+            $r(['PUT', 'PATCH'], 'printers/{id}', OrganizationOpsController::class, 'updatePrinter', ['permission:printers.manage']),
+            $r(['DELETE'], 'printers/{id}', OrganizationOpsController::class, 'destroyPrinter', ['permission:printers.manage']),
+            $r(['GET'], 'tutorials', OrganizationOpsController::class, 'tutorials', ['permission:tutorials.read']),
         ];
     }
 }
