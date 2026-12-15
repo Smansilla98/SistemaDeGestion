@@ -25,6 +25,16 @@ describe('deep links desde push', () => {
     expect(routeForNotification({ url: 'https://conurbania.test/cash-register' })).toBe('/cash');
     expect(routeForNotification({ url: '/stock' })).toBe('/stock');
   });
+  it('rutas de administración y de la web móvil (/m)', () => {
+    expect(routeForNotification({ url: 'https://conurbania.test/events/5' })).toBe('/admin/events');
+    expect(routeForNotification({ url: '/recurring-activities' })).toBe('/admin/recurring');
+    expect(routeForNotification({ url: '/fixed-expenses/2/edit' })).toBe('/admin/expenses');
+    expect(routeForNotification({ url: '/reports/sales' })).toBe('/reports');
+    expect(routeForNotification({ url: '/m/pedidos/9' })).toBe('/orders/9');
+    expect(routeForNotification({ url: '/m/caja' })).toBe('/cash');
+    expect(routeForNotification({ url: '/m/dashboard' })).toBe('/dashboard');
+    expect(routeForNotification({ url: '/products/12/edit' })).toBe('/products/12');
+  });
   it('lo desconocido abre la bandeja; los módulos pueden resolver', () => {
     expect(routeForNotification({ url: 'https://x.test/market/cycles/2' })).toBe(NOTIFICATIONS_ROUTE);
     expect(routeForNotification({ url: 'https://x.test/market/cycles/2' }, [(p) => (p.startsWith('/market') ? '/market' : null)])).toBe('/market');

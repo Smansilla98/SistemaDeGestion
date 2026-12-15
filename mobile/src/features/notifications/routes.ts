@@ -23,6 +23,17 @@ const RULES: Rule[] = [
   [/^\/formularios\/?$/, () => '/forms'],
   [/^\/(?:contacts|contactos)/, () => '/contacts'],
   [/^\/radio/, () => '/radio'],
+  [/^\/m\/pedidos\/(\d+)/, (m) => `/orders/${m[1]}`],
+  [/^\/m\/pedidos\/?$/, () => '/orders'],
+  [/^\/m\/caja/, () => '/cash'],
+  [/^\/(?:m\/)?dashboard/, () => '/dashboard'],
+  [/^\/events/, () => '/admin/events'],
+  [/^\/recurring-activities/, () => '/admin/recurring'],
+  [/^\/fixed-expenses/, () => '/admin/expenses'],
+  [/^\/reports/, () => '/reports'],
+  [/^\/products\/(\d+)/, (m) => `/products/${m[1]}`],
+  [/^\/products\/?$/, () => '/products'],
+  [/^\/users/, () => '/users'],
 ];
 
 /** Path de una URL absoluta o relativa ("https://x/orders/1?a=b" → "/orders/1"). */
