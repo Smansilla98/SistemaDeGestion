@@ -5,6 +5,10 @@
 @section('content')
 @include('community._head', ['icon' => 'bi-sliders', 'title' => 'Preferencias de avisos', 'back' => route('notifications.index'),
     'subtitle' => 'Elegí qué avisos querés recibir en la app y cuáles también por correo.'])
+@if(in_array(auth()->user()->role, ['ADMIN', 'GERENTE', 'SUPERADMIN'], true))
+<div class="mb-3"><a href="{{ route('notifications.test') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-send me-1" aria-hidden="true"></i> Probar notificaciones</a>
+    <span class="small text-muted ms-2">Genera un aviso de ejemplo de cada tipo para revisar campana, correo y push.</span></div>
+@endif
 <form method="POST" action="{{ route('notifications.preferences.save') }}" class="card" style="max-width: 720px">
     @csrf
     <table class="table mb-0 align-middle">

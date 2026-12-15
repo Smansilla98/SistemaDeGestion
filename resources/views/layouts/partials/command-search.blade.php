@@ -19,6 +19,7 @@
         ['Pagos y comprobantes (Conur TV)', 'radio.pagos.index', 'bi-receipt-cutoff', $csRadio && $csCan('radio.pagos'), 'radio pagos facturar comprobante'],
         ['Notificaciones', 'notifications.index', 'bi-bell', true, 'avisos alertas'],
         ['Preferencias de avisos', 'notifications.preferences', 'bi-sliders', true, 'notificaciones configuracion'],
+        ['Probar notificaciones', 'notifications.test', 'bi-send', in_array(auth()->user()?->role, ['ADMIN', 'GERENTE', 'SUPERADMIN'], true), 'notificaciones prueba push avisos probar'],
     ];
     $csItems = [];
     foreach ($csAcciones as [$label, $ruta, $icono, $visible, $claves]) {
