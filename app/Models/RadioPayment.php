@@ -57,7 +57,11 @@ class RadioPayment extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /** Horas del banco que cubre esta liquidación. @return HasMany<RadioHour, $this> */
+    /**
+     * Horas del banco que cubre esta liquidación.
+     *
+     * @return HasMany<RadioHour, $this>
+     */
     public function hours(): HasMany
     {
         return $this->hasMany(RadioHour::class)->orderBy('date')->orderBy('starts_at');

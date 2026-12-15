@@ -13,7 +13,11 @@ class RadioOperator extends Model
 
     protected $casts = ['is_active' => 'boolean', 'hourly_rate' => 'decimal:2'];
 
-    /** Cuenta de la app de este operador (opcional: sin cuenta, sólo recibe WhatsApp). @return BelongsTo<User, $this> */
+    /**
+     * Cuenta de la app de este operador (opcional: sin cuenta, sólo recibe WhatsApp).
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -31,7 +35,11 @@ class RadioOperator extends Model
         return $this->belongsToMany(RadioSlot::class, 'radio_slot_operator', 'radio_operator_id', 'radio_slot_id');
     }
 
-    /** Banco de horas. @return HasMany<RadioHour, $this> */
+    /**
+     * Banco de horas.
+     *
+     * @return HasMany<RadioHour, $this>
+     */
     public function hours(): HasMany
     {
         return $this->hasMany(RadioHour::class);

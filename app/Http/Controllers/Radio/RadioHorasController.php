@@ -14,7 +14,6 @@ use App\Services\Radio\RadioHoursService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** Banco de horas de los operadores de Conur TV: lo que se trabajó en el mes y cuánto hay que pagarle a cada uno. */
@@ -77,20 +76,10 @@ class RadioHorasController extends Controller
     {
         $this->requirePermission('radio.horas');
         $org = $this->org();
-        $data = $this->validar($request);
-        $operador = RadioOperator::query()->where('restaurant_id', $org)->findOrFail($data['radio_operator_id']);
-        $tarifa = isset($data['rate']) ? (float) $data['rate'] : $this->banco->tarifa($operador);
-        $min = RadioHoursService::minutos($data['starts_at'], $data['ends_at']);
+        $hora = $this->banco->cargar($org, $request->validate(RadioHoursService::horaRules($org)), $this->can('radio.pagos'), (int) $this->user()->id);
 
-        RadioHour::query()->create([
-            'restaurant_id' => $org, 'radio_operator_id' => $operador->id, 'radio_program_id' => $data['radio_program_id'] ?? null,
-            'date' => $data['date'], 'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'minutes' => $min,
-            'task' => $data['task'], 'rate' => $tarifa, 'amount' => RadioHoursService::monto($min, $tarifa),
-            'notes' => $data['notes'] ?? null, 'created_by' => $this->user()->id,
-        ]);
-
-        return redirect()->route('radio.horas.index', ['mes' => substr($data['date'], 0, 7), 'operador' => $operador->id])
-            ->with('success', 'Horas cargadas: '.RadioHoursService::horas($min).' de '.RadioHour::TAREAS[$data['task']].'.');
+        return redirect()->route('radio.horas.index', ['mes' => $hora->date->format('Y-m'), 'operador' => $hora->radio_operator_id])
+            ->with('success', 'Horas cargadas: '.RadioHoursService::horas($hora->minutes).' de '.RadioHour::TAREAS[$hora->task].'.');
     }
 
     public function update(Request $request, RadioHour $hora): RedirectResponse
@@ -98,17 +87,7 @@ class RadioHorasController extends Controller
         $this->ensureOrg($hora);
         $this->requirePermission('radio.horas');
         abort_if($hora->pagada(), 422, 'Esas horas ya están pagadas: anulá el pago para corregirlas.');
-        $data = $this->validar($request, $hora);
-        $tarifa = isset($data['rate']) ? (float) $data['rate'] : (float) $hora->rate;
-        $min = RadioHoursService::minutos($data['starts_at'], $data['ends_at']);
-
-        $hora->update([
-            'radio_program_id' => $data['radio_program_id'] ?? null, 'date' => $data['date'],
-            'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'minutes' => $min, 'task' => $data['task'],
-            'rate' => $tarifa, 'amount' => RadioHoursService::monto($min, $tarifa), 'notes' => $data['notes'] ?? null,
-            // Corregida a mano: la grilla ya no la pisa.
-            'from_grid' => false,
-        ]);
+        $this->banco->corregir($hora, $request->validate(RadioHoursService::horaRules($this->org(), true)), $this->can('radio.pagos'));
 
         return back()->with('success', 'Horas actualizadas.');
     }
@@ -117,8 +96,7 @@ class RadioHorasController extends Controller
     {
         $this->ensureOrg($hora);
         $this->requirePermission('radio.horas');
-        abort_if($hora->pagada(), 422, 'Esas horas ya están pagadas: anulá el pago para quitarlas.');
-        $hora->delete();
+        $this->banco->quitar($hora);
 
         return back()->with('success', 'Horas quitadas del banco.');
     }
@@ -138,13 +116,7 @@ class RadioHorasController extends Controller
         $this->ensureOrg($operador);
         $this->requirePermission('radio.pagos');
         [$desde, $hasta] = $this->mes($request);
-        $data = $request->validate([
-            'paid_at' => ['required', 'date'],
-            'method' => ['nullable', 'string', 'max:40'],
-            'reference' => ['nullable', 'string', 'max:120'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'receipt' => ['nullable', 'file', 'max:'.RadioHoursService::MAX_KB, 'mimes:'.RadioHoursService::MIMES],
-        ]);
+        $data = $request->validate(RadioHoursService::liquidacionRules());
 
         $pago = $this->banco->liquidar($operador, $desde, $hasta, [
             'paid_at' => $data['paid_at'], 'method' => $data['method'] ?? null,
@@ -158,31 +130,6 @@ class RadioHorasController extends Controller
     /** @return array{0: CarbonImmutable, 1: CarbonImmutable} */
     private function mes(Request $request): array
     {
-        $mes = (string) $request->input('mes', '');
-        $base = preg_match('/^\d{4}-\d{2}$/', $mes) ? CarbonImmutable::createFromFormat('!Y-m', $mes) : CarbonImmutable::now();
-
-        return [$base->startOfMonth(), $base->endOfMonth()];
-    }
-
-    private function validar(Request $request, ?RadioHour $hora = null): array
-    {
-        $org = $this->org();
-
-        $data = $request->validate([
-            'radio_operator_id' => [$hora ? 'nullable' : 'required', 'integer', Rule::exists('radio_operators', 'id')->where('restaurant_id', $org)],
-            'radio_program_id' => ['nullable', 'integer', Rule::exists('radio_programs', 'id')->where('restaurant_id', $org)],
-            'date' => ['required', 'date'],
-            'starts_at' => ['required', 'date_format:H:i'],
-            'ends_at' => ['required', 'date_format:H:i', 'different:starts_at'],
-            'task' => ['required', Rule::in(array_keys(RadioHour::TAREAS))],
-            'rate' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
-            'notes' => ['nullable', 'string', 'max:500'],
-        ]);
-        // Cambiar la tarifa de una fila es decidir cuánto se paga: sólo quien maneja los pagos.
-        if (! $this->can('radio.pagos') || ($data['rate'] ?? null) === null) {
-            unset($data['rate']);
-        }
-
-        return $data;
+        return RadioHoursService::mes((string) $request->input('mes', ''));
     }
 }

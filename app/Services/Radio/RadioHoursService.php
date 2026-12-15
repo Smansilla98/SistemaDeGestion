@@ -9,12 +9,15 @@ use App\Models\RadioOperator;
 use App\Models\RadioPayment;
 use App\Models\RadioSetting;
 use App\Models\RadioSlot;
+use App\Models\User;
+use App\Services\PermissionService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -31,6 +34,149 @@ final class RadioHoursService
     public const MIMES = 'pdf,jpg,jpeg,png,webp';
 
     public const MAX_KB = 10240;
+
+    /**
+     * Mes pedido como YYYY-MM (o el actual): primer y último día.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public static function mes(?string $mes): array
+    {
+        $mes = (string) $mes;
+        $base = preg_match('/^\d{4}-\d{2}$/', $mes) ? CarbonImmutable::createFromFormat('!Y-m', $mes) : CarbonImmutable::now();
+
+        return [$base->startOfMonth(), $base->endOfMonth()];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function horaRules(int $org, bool $correccion = false): array
+    {
+        return [
+            'radio_operator_id' => [$correccion ? 'nullable' : 'required', 'integer', Rule::exists('radio_operators', 'id')->where('restaurant_id', $org)],
+            'radio_program_id' => ['nullable', 'integer', Rule::exists('radio_programs', 'id')->where('restaurant_id', $org)],
+            'date' => ['required', 'date'],
+            'starts_at' => ['required', 'date_format:H:i'],
+            'ends_at' => ['required', 'date_format:H:i', 'different:starts_at'],
+            'task' => ['required', Rule::in(array_keys(RadioHour::TAREAS))],
+            'rate' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /**
+     * Carga horas a mano. Cambiar la tarifa de una fila es decidir cuánto se paga: sólo quien maneja los pagos.
+     *
+     * @param  array<string, mixed>  $data  validado con horaRules()
+     */
+    public function cargar(int $org, array $data, bool $puedeTarifa, ?int $userId): RadioHour
+    {
+        $operador = RadioOperator::query()->where('restaurant_id', $org)->findOrFail($data['radio_operator_id']);
+        $tarifa = $puedeTarifa && isset($data['rate']) ? (float) $data['rate'] : $this->tarifa($operador);
+        $min = self::minutos($data['starts_at'], $data['ends_at']);
+
+        return RadioHour::query()->create([
+            'restaurant_id' => $org, 'radio_operator_id' => $operador->id, 'radio_program_id' => $data['radio_program_id'] ?? null,
+            'date' => $data['date'], 'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'minutes' => $min,
+            'task' => $data['task'], 'rate' => $tarifa, 'amount' => self::monto($min, $tarifa),
+            'notes' => $data['notes'] ?? null, 'created_by' => $userId,
+        ]);
+    }
+
+    /**
+     * Corrige horas no pagadas; la grilla ya no las pisa.
+     *
+     * @param  array<string, mixed>  $data  validado con horaRules(…, true)
+     */
+    public function corregir(RadioHour $hora, array $data, bool $puedeTarifa): RadioHour
+    {
+        abort_if($hora->pagada(), 422, 'Esas horas ya están pagadas: anulá el pago para corregirlas.');
+        $tarifa = $puedeTarifa && isset($data['rate']) ? (float) $data['rate'] : (float) $hora->rate;
+        $min = self::minutos($data['starts_at'], $data['ends_at']);
+
+        $hora->update([
+            'radio_program_id' => $data['radio_program_id'] ?? null, 'date' => $data['date'],
+            'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'minutes' => $min, 'task' => $data['task'],
+            'rate' => $tarifa, 'amount' => self::monto($min, $tarifa), 'notes' => $data['notes'] ?? null,
+            'from_grid' => false,
+        ]);
+
+        return $hora;
+    }
+
+    public function quitar(RadioHour $hora): void
+    {
+        abort_if($hora->pagada(), 422, 'Esas horas ya están pagadas: anulá el pago para quitarlas.');
+        $hora->delete();
+    }
+
+    /** @return array<string, list<string>> */
+    public static function liquidacionRules(): array
+    {
+        return [
+            'paid_at' => ['required', 'date'],
+            'method' => ['nullable', 'string', 'max:40'],
+            'reference' => ['nullable', 'string', 'max:120'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'receipt' => ['nullable', 'file', 'max:'.self::MAX_KB, 'mimes:'.self::MIMES],
+        ];
+    }
+
+    /** @return array<string, list<string>> */
+    public static function comprobanteRules(bool $requerido = false): array
+    {
+        return ['receipt' => [$requerido ? 'required' : 'nullable', 'file', 'max:'.self::MAX_KB, 'mimes:'.self::MIMES]];
+    }
+
+    /** @return array<string, list<mixed>> */
+    public static function pagoRules(int $org): array
+    {
+        return [
+            'direction' => ['required', Rule::in([RadioPayment::EGRESO, RadioPayment::INGRESO])],
+            'concept' => ['required', 'string', 'max:200'],
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999'],
+            'paid_at' => ['required', 'date'],
+            'radio_operator_id' => ['nullable', 'integer', Rule::exists('radio_operators', 'id')->where('restaurant_id', $org)],
+            'radio_program_id' => ['nullable', 'integer', Rule::exists('radio_programs', 'id')->where('restaurant_id', $org)],
+            'radio_slot_id' => ['nullable', 'integer', Rule::exists('radio_slots', 'id')->where('restaurant_id', $org)],
+            'method' => ['nullable', 'string', 'max:40'],
+            'reference' => ['nullable', 'string', 'max:120'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ] + self::comprobanteRules();
+    }
+
+    /**
+     * Otro pago (o cobro): por un programa, una emisión o a un operador. Si se eligió una emisión
+     * sin programa, el pago queda también en su programa.
+     *
+     * @param  array<string, mixed>  $data  validado con pagoRules()
+     */
+    public function registrarOtro(int $org, array $data, ?UploadedFile $comprobante, ?int $userId): RadioPayment
+    {
+        if (! empty($data['radio_slot_id']) && empty($data['radio_program_id'])) {
+            $data['radio_program_id'] = RadioSlot::query()->where('restaurant_id', $org)->whereKey($data['radio_slot_id'])->value('radio_program_id');
+        }
+
+        return $this->registrar($org, [
+            'direction' => $data['direction'], 'kind' => RadioPayment::OTRO, 'concept' => $data['concept'],
+            'amount' => round((float) $data['amount'], 2), 'paid_at' => $data['paid_at'],
+            'radio_operator_id' => $data['radio_operator_id'] ?? null, 'radio_program_id' => $data['radio_program_id'] ?? null,
+            'radio_slot_id' => $data['radio_slot_id'] ?? null, 'method' => $data['method'] ?? null,
+            'reference' => $data['reference'] ?? null, 'notes' => $data['notes'] ?? null,
+            'period' => substr((string) $data['paid_at'], 0, 7),
+        ], $comprobante, $userId);
+    }
+
+    /** Un pago lo ve quien maneja los pagos, o el propio operador (con panel) si el pago es suyo. */
+    public function puedeVerPago(User $user, RadioPayment $pago): bool
+    {
+        $permisos = app(PermissionService::class);
+        if ($permisos->allowed($user, 'radio.pagos')) {
+            return true;
+        }
+
+        return $pago->radio_operator_id !== null && $permisos->allowed($user, 'radio.panel')
+            && (int) RadioOperator::query()->whereKey($pago->radio_operator_id)->value('user_id') === (int) $user->id;
+    }
 
     /** Tarifa por hora del local (la del operador, si tiene, manda sobre ésta). */
     public function tarifaLocal(int $org): float
