@@ -1,0 +1,25 @@
+{
+ "success": true,
+ "data": [
+  {
+   "id": 2,
+   "name": "Bolsón de diciembre",
+   "opens_at": "2026-12-01T09:00:00-03:00",
+   "closes_at": "2026-12-18T20:00:00-03:00",
+   "delivery_on": "2026-12-20",
+   "status": "ABIERTO",
+   "status_label": "Abierto",
+   "accepts_orders": true,
+   "notes": null,
+   "orders_count": 1
+  }
+ ],
+ "meta": {
+  "current_page": 1,
+  "per_page": 20,
+  "total": 1,
+  "last_page": 1,
+  "from": 1,
+  "to": 1
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "success": true,
+ "data": {
+  "entrepreneurs": [
+   {
+    "id": 3,
+    "business_name": "La Huerta",
+    "description": "Verduras agroecológicas",
+    "payment_alias": "la.huerta.mp",
+    "is_active": true,
+    "contact_id": 12,
+    "user_id": 40,
+    "groups": [
+     {
+      "id": 1,
+      "name": "Feria de los sábados"
+     }
+    ],
+    "products_count": 1
+   },
+   {
+    "id": 4,
+    "business_name": "Panadería",
+    "description": null,
+    "payment_alias": null,
+    "is_active": true,
+    "contact_id": 13,
+    "user_id": null,
+    "groups": [],
+    "products_count": 1
+   }
+  ],
+  "groups": [
+   {
+    "id": 1,
+    "name": "Feria de los sábados"
+   }
+  ],
+  "can": {
+   "create": true,
+   "update": true
+  }
+ }
+}

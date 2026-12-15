@@ -1,0 +1,48 @@
+{
+ "success": true,
+ "data": {
+  "id": 5,
+  "entrepreneur": {
+   "id": 3,
+   "business_name": "La Huerta"
+  },
+  "received_on": "2026-12-10",
+  "commission_percent": 10.0,
+  "status": "ABIERTA",
+  "notes": null,
+  "balance": {
+   "delivered": 2.0,
+   "sold": 1.0,
+   "returned": 0.0,
+   "pending_qty": 1.0,
+   "gross_cents": 500000,
+   "commission_cents": 50000,
+   "net_cents": 450000,
+   "settled_gross_cents": 0,
+   "settled_commission_cents": 0,
+   "paid_cents": 0,
+   "owed_cents": 450000
+  },
+  "items": [
+   {
+    "id": 9,
+    "product": {
+     "id": 7,
+     "name": "Miel",
+     "unit": "frasco"
+    },
+    "unit_price_cents": 500000,
+    "qty_delivered": 2.0,
+    "qty_sold": 1.0,
+    "qty_returned": 0.0,
+    "pending": 1.0,
+    "sold_cents": 500000
+   }
+  ],
+  "settlements": [],
+  "can": {
+   "update": true,
+   "settle": true
+  }
+ }
+}

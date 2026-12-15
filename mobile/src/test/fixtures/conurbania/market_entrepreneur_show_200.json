@@ -1,0 +1,81 @@
+{
+ "success": true,
+ "data": {
+  "id": 3,
+  "business_name": "La Huerta",
+  "description": "Verduras agroecológicas",
+  "payment_alias": "la.huerta.mp",
+  "is_active": true,
+  "contact_id": 12,
+  "user_id": 40,
+  "groups": [
+   {
+    "id": 1,
+    "name": "Feria de los sábados"
+   }
+  ],
+  "contact": {
+   "id": 12,
+   "name": "La Huerta",
+   "phone": "11 5555-0000",
+   "email": null
+  },
+  "brand": {
+   "tagline": "De la tierra a tu mesa",
+   "colors": [
+    "#1e8081",
+    "#c94a2d"
+   ],
+   "font_primary": "Fraunces",
+   "font_secondary": null,
+   "values": null,
+   "usage": null
+  },
+  "can": {
+   "update": true
+  },
+  "products": [
+   {
+    "id": 7,
+    "name": "Miel",
+    "category": "Almacén",
+    "unit": "frasco",
+    "price_cents": 500000,
+    "stock_quantity": 2.0,
+    "min_stock": 1.0,
+    "is_low": false,
+    "is_active": true,
+    "entrepreneur": {
+     "id": 3,
+     "business_name": "La Huerta"
+    }
+   }
+  ],
+  "consignments": [
+   {
+    "id": 5,
+    "entrepreneur": {
+     "id": 3,
+     "business_name": "La Huerta"
+    },
+    "received_on": "2026-12-10",
+    "commission_percent": 10.0,
+    "status": "ABIERTA",
+    "notes": null,
+    "balance": {
+     "delivered": 2.0,
+     "sold": 1.0,
+     "returned": 0.0,
+     "pending_qty": 1.0,
+     "gross_cents": 500000,
+     "commission_cents": 50000,
+     "net_cents": 450000,
+     "settled_gross_cents": 0,
+     "settled_commission_cents": 0,
+     "paid_cents": 0,
+     "owed_cents": 450000
+    }
+   }
+  ]
+ }
+}

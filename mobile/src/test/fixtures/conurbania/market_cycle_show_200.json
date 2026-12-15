@@ -1,0 +1,104 @@
+{
+ "success": true,
+ "data": {
+  "id": 2,
+  "name": "Bolsón de diciembre",
+  "opens_at": "2026-12-01T09:00:00-03:00",
+  "closes_at": "2026-12-18T20:00:00-03:00",
+  "delivery_on": "2026-12-20",
+  "status": "ABIERTO",
+  "status_label": "Abierto",
+  "accepts_orders": true,
+  "notes": null,
+  "orders": [
+   {
+    "id": 11,
+    "contact": {
+     "id": 30,
+     "name": "Marta",
+     "phone": "1155550001"
+    },
+    "status": "PENDIENTE",
+    "status_label": "Pendiente",
+    "total_cents": 1000000,
+    "paid_cents": null,
+    "delivered_at": null,
+    "note": null,
+    "items": [
+     {
+      "id": 1,
+      "market_product_id": 7,
+      "name": "Miel",
+      "unit": "frasco",
+      "quantity": 2.0,
+      "unit_price_cents": 500000,
+      "line_cents": 1000000
+     }
+    ]
+   }
+  ],
+  "consolidated": [
+   {
+    "product": {
+     "id": 7,
+     "name": "Miel",
+     "category": "Almacén",
+     "unit": "frasco",
+     "price_cents": 500000,
+     "stock_quantity": 2.0,
+     "min_stock": 1.0,
+     "is_low": false,
+     "is_active": true,
+     "entrepreneur": {
+      "id": 3,
+      "business_name": "La Huerta"
+     }
+    },
+    "quantity": 2.0,
+    "total_cents": 1000000,
+    "stock": 2.0
+   }
+  ],
+  "products": [
+   {
+    "id": 7,
+    "name": "Miel",
+    "category": "Almacén",
+    "unit": "frasco",
+    "price_cents": 500000,
+    "stock_quantity": 2.0,
+    "min_stock": 1.0,
+    "is_low": false,
+    "is_active": true,
+    "entrepreneur": {
+     "id": 3,
+     "business_name": "La Huerta"
+    }
+   },
+   {
+    "id": 8,
+    "name": "Pan",
+    "category": null,
+    "unit": "kg",
+    "price_cents": 200000,
+    "stock_quantity": 0.5,
+    "min_stock": null,
+    "is_low": false,
+    "is_active": true,
+    "entrepreneur": {
+     "id": 4,
+     "business_name": "Panadería"
+    }
+   }
+  ],
+  "contacts": [
+   {
+    "id": 30,
+    "name": "Marta"
+   }
+  ],
+  "can": {
+   "manage": true
+  }
+ }
+}

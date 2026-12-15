@@ -1,0 +1,43 @@
+{
+ "success": true,
+ "data": {
+  "id": 7,
+  "name": "Miel",
+  "category": "Almacén",
+  "unit": "frasco",
+  "price_cents": 500000,
+  "stock_quantity": 2.0,
+  "min_stock": 1.0,
+  "is_low": false,
+  "is_active": true,
+  "entrepreneur": {
+   "id": 3,
+   "business_name": "La Huerta"
+  },
+  "movements": [
+   {
+    "id": 21,
+    "type": "VENTA",
+    "type_label": "Venta",
+    "quantity": -1.0,
+    "balance_after": 2.0,
+    "note": null,
+    "user": "Admin",
+    "created_at": "2026-12-11T10:00:00-03:00"
+   },
+   {
+    "id": 20,
+    "type": "CONSIGNACION",
+    "type_label": "Entrada en consignación",
+    "quantity": 3.0,
+    "balance_after": 3.0,
+    "note": null,
+    "user": "Admin",
+    "created_at": "2026-12-10T09:00:00-03:00"
+   }
+  ],
+  "can": {
+   "update": true
+  }
+ }
+}
