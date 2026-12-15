@@ -107,6 +107,9 @@ final class Capabilities
         // Bandeja propia: la web la muestra a cualquier usuario; enviar exige messages.send.
         'messages.read' => ['todos' => true],
         'messages.send' => ['perm' => 'messages.send'],
+        'finance.read' => ['perm' => 'finance.view'],
+        'finance.write' => ['perm' => 'finance.create'],
+        'finance.settle' => ['perm' => 'finance.settle'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

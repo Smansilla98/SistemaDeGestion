@@ -140,6 +140,6 @@ return [
         'offered' => false,
         'default' => false,
         'web' => ['finance.'],
-        'api' => [],
+        'api' => ['finance'],
     ],
 ];

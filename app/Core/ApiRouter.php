@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
 use App\Http\Controllers\Api\Paridad\AgendaOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
+use App\Http\Controllers\Api\Paridad\FinanceOpsController;
 use App\Http\Controllers\Api\Paridad\MessageOpsController;
 use App\Http\Controllers\Api\Paridad\WorkshopManageOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
@@ -301,6 +302,15 @@ final class ApiRouter
             $r(['POST'], 'agenda/categories', AgendaOpsController::class, 'storeCategory', ['permission:agenda.write']),
             $r(['PUT', 'PATCH'], 'agenda/categories/{id}', AgendaOpsController::class, 'updateCategory', ['permission:agenda.write']),
             $r(['DELETE'], 'agenda/categories/{id}', AgendaOpsController::class, 'destroyCategory', ['permission:agenda.write']),
+
+            // Finanzas de actividades (licencia «finance»).
+            $r(['GET'], 'finance', FinanceOpsController::class, 'index', ['permission:finance.read']),
+            $r(['POST'], 'finance/rules', FinanceOpsController::class, 'storeRule', ['permission:finance.write']),
+            $r(['POST'], 'finance/entries/{id}/void', FinanceOpsController::class, 'voidEntry', ['permission:finance.settle']),
+            $r(['GET'], 'finance/{type}/{id}', FinanceOpsController::class, 'show', ['permission:finance.read']),
+            $r(['POST'], 'finance/{type}/{id}/entries', FinanceOpsController::class, 'storeEntry', ['permission:finance.write', 'idempotent']),
+            $r(['POST'], 'finance/{type}/{id}/payouts', FinanceOpsController::class, 'storePayout', ['permission:finance.settle', 'idempotent']),
+            $r(['POST'], 'finance/{type}/{id}/rule', FinanceOpsController::class, 'setRule', ['permission:finance.write']),
         ];
     }
 }
