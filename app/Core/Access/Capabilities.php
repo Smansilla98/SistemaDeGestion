@@ -101,6 +101,9 @@ final class Capabilities
         'documents.read' => ['perm' => 'documents.view'],
         'documents.write' => ['perm' => 'documents.create'],
         'documents.update' => ['perm' => 'documents.update'],
+        // Bandeja propia: la web la muestra a cualquier usuario; enviar exige messages.send.
+        'messages.read' => ['todos' => true],
+        'messages.send' => ['perm' => 'messages.send'],
     ];
 
     /** Claves que el usuario puede usar, para /auth/me. */

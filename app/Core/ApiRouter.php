@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\KitchenOpsController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
+use App\Http\Controllers\Api\Paridad\MessageOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
 use App\Http\Controllers\Api\PermissionOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
@@ -274,6 +275,14 @@ final class ApiRouter
             // Binario: sin api.etag/api.format (no es JSON).
             ['methods' => ['GET'], 'uri' => 'documents/{id}/versions/{version}/download', 'action' => [DocumentOpsController::class, 'download'],
                 'middleware' => ['jwt.auth', 'module.license', 'throttle:jwt-api', 'permission:documents.read,documents.update']],
+
+            // Mensajes internos y preferencias de avisos (sin licencia: como la web).
+            $r(['GET'], 'messages/recipients', MessageOpsController::class, 'recipients', ['permission:messages.send']),
+            $r(['GET'], 'messages', MessageOpsController::class, 'index', ['permission:messages.read']),
+            $r(['POST'], 'messages', MessageOpsController::class, 'store', ['permission:messages.send', 'throttle:30,1']),
+            $r(['GET'], 'messages/{id}', MessageOpsController::class, 'show', ['permission:messages.read']),
+            $r(['GET'], 'notifications/preferences', MessageOpsController::class, 'preferences', ['permission:auth.me']),
+            $r(['POST', 'PUT'], 'notifications/preferences', MessageOpsController::class, 'savePreferences', ['permission:auth.me']),
         ];
     }
 }
