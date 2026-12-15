@@ -10,7 +10,6 @@ use App\Models\Workshop;
 use App\Models\WorkshopAttendance;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
-use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
 use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
@@ -57,11 +56,9 @@ class WorkshopController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->requirePermission('workshops.create');
-        $workshop = Workshop::query()->create($this->validated($request) + ['restaurant_id' => $this->org()]);
-        $this->syncSchedules($workshop, $request);
-        $n = $this->service->syncUpcomingSessions($workshop);
+        [$workshop, $n] = $this->service->save(null, $this->org(), $request->validate(WorkshopService::rules($this->org())), (array) $request->input('schedules', []));
 
-        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller creado.'.$this->sessionsNote($workshop, $n));
+        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller creado.'.$this->service->sessionsNote($workshop, $n));
     }
 
     public function edit(Workshop $workshop): View
@@ -76,11 +73,9 @@ class WorkshopController extends Controller
     {
         $this->ensureOrg($workshop);
         $this->requirePermission('workshops.update');
-        $workshop->update($this->validated($request));
-        $this->syncSchedules($workshop, $request);
-        $n = $this->service->syncUpcomingSessions($workshop);
+        [$workshop, $n] = $this->service->save($workshop, $this->org(), $request->validate(WorkshopService::rules($this->org())), (array) $request->input('schedules', []));
 
-        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller actualizado.'.$this->sessionsNote($workshop, $n));
+        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller actualizado.'.$this->service->sessionsNote($workshop, $n));
     }
 
     public function show(Workshop $workshop, ActivityFinanceService $finance): View
@@ -115,8 +110,8 @@ class WorkshopController extends Controller
         $this->ensureOrg($workshop);
         $this->requirePermission('workshops.delete');
 
-        if ($workshop->enrollments()->exists() || $workshop->entries()->exists() || $workshop->payouts()->exists()) {
-            return back()->with('error', 'No se puede eliminar: tiene inscripciones o movimientos de finanzas. Cambiá el estado a Cerrado en su lugar.');
+        if ($this->service->deleteBlocked($workshop)) {
+            return back()->with('error', WorkshopService::DELETE_BLOCKED);
         }
 
         $nombre = $workshop->name;
@@ -299,60 +294,11 @@ class WorkshopController extends Controller
         abort_if($session !== null && $session->workshop_id !== $workshop->id, 404);
     }
 
-    private function validated(Request $request): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
-            'teacher_contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $this->org())],
-            'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
-            'status' => ['required', Rule::in(array_keys(Workshop::STATUSES))],
-            'distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $this->org())],
-            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $this->org())],
-            'schedules' => ['nullable', 'array', 'max:14'],
-            'schedules.*.weekday' => ['nullable', 'integer', 'between:1,7'],
-            'schedules.*.start_time' => ['nullable', 'date_format:H:i'],
-            'schedules.*.end_time' => ['nullable', 'date_format:H:i'],
-        ]);
-        $data['fee_cents'] = ActivityFinanceService::toCents($data['fee'] ?? 0);
-        unset($data['fee'], $data['schedules']);
-
-        return $data;
-    }
-
-    private function sessionsNote(Workshop $workshop, int $created): string
-    {
-        if ($created > 0) {
-            return " Se crearon {$created} clases de las próximas semanas.";
-        }
-
-        $waiting = ! in_array($workshop->status, WorkshopService::ACTIVE_STATUSES, true) && $workshop->schedules()->exists();
-
-        return $waiting ? ' Cuando abra la inscripción se crean solas las clases de sus horarios.' : '';
-    }
-
-    private function syncSchedules(Workshop $workshop, Request $request): void
-    {
-        $rows = collect($request->input('schedules', []))
-            ->filter(fn ($r) => ! empty($r['weekday']) && ! empty($r['start_time']) && ! empty($r['end_time']) && $r['end_time'] > $r['start_time']);
-        // Se conservan los horarios que no cambiaron (las clases reprogramadas siguen ligadas
-        // a su horario original); los quitados se borran y las clases ya creadas quedan.
-        $keep = [];
-        foreach ($rows as $r) {
-            $keep[] = WorkshopSchedule::query()->firstOrCreate([
-                'workshop_id' => $workshop->id, 'weekday' => (int) $r['weekday'],
-                'start_time' => $r['start_time'].':00', 'end_time' => $r['end_time'].':00',
-            ])->id;
-        }
-        $workshop->schedules()->whereNotIn('id', $keep)->delete();
-    }
-
     private function formData(Workshop $workshop): array
     {
         return [
             'workshop' => $workshop,
-            'teachers' => Contact::query()->where('restaurant_id', $this->org())->where('is_active', true)
-                ->orderByRaw("kind = 'PROFESOR' DESC")->orderBy('name')->get(['id', 'name', 'kind']),
+            'teachers' => $this->service->teacherOptions($this->org()),
             'rules' => DistributionRule::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'categories' => \App\Models\ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'schedules' => $workshop->exists ? $workshop->schedules()->get() : collect(),

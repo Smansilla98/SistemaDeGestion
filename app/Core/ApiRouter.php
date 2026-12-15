@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderOpsController;
 use App\Http\Controllers\Api\Paridad\DocumentOpsController;
 use App\Http\Controllers\Api\Paridad\MessageOpsController;
+use App\Http\Controllers\Api\Paridad\WorkshopManageOpsController;
 use App\Http\Controllers\Api\PaymentMethodOpsController;
 use App\Http\Controllers\Api\PermissionOpsController;
 use App\Http\Controllers\Api\PrintOpsController;
@@ -283,6 +284,13 @@ final class ApiRouter
             $r(['GET'], 'messages/{id}', MessageOpsController::class, 'show', ['permission:messages.read']),
             $r(['GET'], 'notifications/preferences', MessageOpsController::class, 'preferences', ['permission:auth.me']),
             $r(['POST', 'PUT'], 'notifications/preferences', MessageOpsController::class, 'savePreferences', ['permission:auth.me']),
+
+            // Talleres: alta, edición y baja (licencia «workshops»).
+            $r(['GET'], 'workshops/teachers', WorkshopManageOpsController::class, 'teachers', ['permission:workshops.write,workshops.update']),
+            $r(['GET'], 'workshops/form-options', WorkshopManageOpsController::class, 'formOptions', ['permission:workshops.write,workshops.update']),
+            $r(['POST'], 'workshops', WorkshopManageOpsController::class, 'store', ['permission:workshops.write']),
+            $r(['PUT', 'PATCH'], 'workshops/{id}', WorkshopManageOpsController::class, 'update', ['permission:workshops.update']),
+            $r(['DELETE'], 'workshops/{id}', WorkshopManageOpsController::class, 'destroy', ['permission:workshops.delete']),
         ];
     }
 }
