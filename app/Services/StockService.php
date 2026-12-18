@@ -188,6 +188,23 @@ class StockService
     }
 
     /**
+     * ¿Esta línea del plan mueve stock? Los productos con «Controla stock» siempre. Un insumo de receta,
+     * si tiene «Controla stock» tildado o si ya tiene stock cargado en el local: el insumo que nunca se
+     * cargó ni se marcó para controlar no bloquea la venta (antes frenaba el pedido con «Disponible: 0»).
+     *
+     * @param  array{product: Product, quantity: int, unit: string, from_recipe: bool}  $line
+     */
+    private function seControla(array $line, int $restaurantId): bool
+    {
+        $target = $line['product'];
+        if (! $line['from_recipe'] || $target->has_stock) {
+            return true;
+        }
+
+        return Stock::where('restaurant_id', $restaurantId)->where('product_id', $target->id)->exists();
+    }
+
+    /**
      * Verificar que haya stock suficiente para vender (producto con has_stock o receta con insumos).
      * Lanza \Exception con mensaje claro si no alcanza.
      *
@@ -198,6 +215,9 @@ class StockService
         $product = Product::with('ingredients')->findOrFail($productId);
 
         foreach ($this->consumptionPlan($product, $quantity, $modifierIds) as $line) {
+            if (! $this->seControla($line, $restaurantId)) {
+                continue;
+            }
             $target = $line['product'];
             $required = $line['quantity'];
             $current = $target->getCurrentStock($restaurantId);
@@ -231,6 +251,9 @@ class StockService
         $product = Product::with('ingredients')->findOrFail($productId);
 
         foreach ($this->consumptionPlan($product, $quantity, $modifierIds) as $line) {
+            if (! $this->seControla($line, $restaurantId)) {
+                continue;
+            }
             $this->recordMovement([
                 'restaurant_id' => $restaurantId,
                 'product_id' => $line['product']->id,
@@ -254,6 +277,9 @@ class StockService
         $product = Product::with('ingredients')->findOrFail($productId);
 
         foreach ($this->consumptionPlan($product, $quantity, $modifierIds) as $line) {
+            if (! $this->seControla($line, $restaurantId)) {
+                continue;
+            }
             $this->recordMovement([
                 'restaurant_id' => $restaurantId,
                 'product_id' => $line['product']->id,
