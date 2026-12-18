@@ -83,3 +83,18 @@ it('toma de pedido mobile: exige variante y la manda al pedido', function () {
     expect((float) $item->unit_price)->toBe(20000.0)
         ->and($item->product_name_snapshot)->toBe('Pizza · Napolitana');
 });
+
+it('nuevo pedido avisa si falta la mesa y elige sola la única mesa ocupada', function () {
+    $this->table->update(['status' => 'OCUPADA']);
+
+    $this->get(route('orders.create'))
+        ->assertOk()
+        ->assertSee('Falta la mesa')
+        ->assertSee('opciones.length === 1', false);
+});
+
+it('crear pedido sin mesa devuelve el error en table_id', function () {
+    $this->postJson(route('orders.store'), ['items' => [['product_id' => $this->pizza->id, 'quantity' => 1]]])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['table_id']);
+});

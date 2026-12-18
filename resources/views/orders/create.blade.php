@@ -95,6 +95,13 @@
         btn.addEventListener('click', () => selectTable(btn));
     });
 
+    // Una sola mesa ocupada y ninguna elegida: se elige sola (antes el pedido salía sin mesa).
+    const opciones = root.querySelectorAll('[data-pick-table]');
+    const activa = getActiveTableInput();
+    if (opciones.length === 1 && activa && !activa.value) {
+        selectTable(opciones[0]);
+    }
+
     changeBtn?.addEventListener('click', () => {
         if (!chipBlock || !mapBlock) return;
         chipBlock.classList.add('d-none');
@@ -252,6 +259,18 @@ function updateItemsList() {
 // Interceptar envío del formulario: AJAX + ventana de impresión en el clic
 document.getElementById('orderForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+    var mesaInput = document.getElementById('table_id');
+    if (!mesaInput || !mesaInput.value) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Falta la mesa',
+            text: 'Tocá en el mapa la mesa ocupada a la que va el pedido.',
+            confirmButtonColor: '#1e8081'
+        });
+        document.querySelector('[data-order-table-picker]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+
     if (orderItems.length === 0) {
         Swal.fire({
             icon: 'warning',
@@ -295,7 +314,11 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
         });
         var data = await res.json().catch(function() { return {}; });
         if (!data.success) {
-            throw new Error(data.message || 'No se pudo crear el pedido');
+            var detalle = data.errors ? Object.values(data.errors).flat().filter(Boolean) : [];
+            if (data.errors && data.errors.table_id) {
+                detalle = ['Elegí la mesa ocupada a la que va el pedido.'];
+            }
+            throw new Error(detalle.length ? detalle.join(' ') : (data.message || 'No se pudo crear el pedido'));
         }
         // Abrir ticket de cocina en ventana nueva; el usuario solo acepta en el diálogo de impresión
         var printBlocked = false;
