@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Core\ApiResponse;
 use App\Core\Access\Capabilities;
+use App\Core\ApiResponse;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\StockMovement;
@@ -192,6 +192,11 @@ final class StockOpsController extends ApiController
         if ((int) $product->restaurant_id !== $restaurantId) {
             return ApiResponse::error('Producto de otro restaurante', 403, 'FORBIDDEN');
         }
+        if (! $product->is_active) {
+            throw ValidationException::withMessages([
+                'product_id' => [Product::MENSAJE_INACTIVO_STOCK],
+            ]);
+        }
 
         $role = $request->user()?->role;
         $canMozoInsumo = (Capabilities::allows($request->user(), 'stock_mozo.create') || Capabilities::allows($request->user(), 'stock.write'));
@@ -315,6 +320,9 @@ final class StockOpsController extends ApiController
         }
         if (! $product->isInsumo()) {
             return ApiResponse::error('Solo podés registrar ingresos de insumos', 422, 'NOT_INSUMO');
+        }
+        if (! $product->is_active) {
+            return ApiResponse::error(Product::MENSAJE_INACTIVO_STOCK, 422, 'PRODUCT_INACTIVE');
         }
         if (! $product->has_stock) {
             return ApiResponse::error('Este insumo no tiene control de stock activado', 422, 'NO_STOCK');
