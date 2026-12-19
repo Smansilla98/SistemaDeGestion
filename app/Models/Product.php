@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\ProductPricingService;
 use App\Support\NombreProducto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -247,6 +248,21 @@ class Product extends Model
     public function scopeInsumos($query)
     {
         return $query->where('type', 'INSUMO');
+    }
+
+    /**
+     * Productos configurados para controlar stock o que ya tienen una fila de stock cargada.
+     *
+     * Un insumo puede conservar una fila de stock aunque el checkbox «Maneja stock»
+     * esté desactivado. En ese caso sigue descontándose en las recetas y debe
+     * aparecer en los listados de stock para poder cargarle movimientos.
+     */
+    public function scopeStockTrackedOrLoaded(Builder $query, int $restaurantId): Builder
+    {
+        return $query->where(function (Builder $query) use ($restaurantId) {
+            $query->where('has_stock', true)
+                ->orWhereHas('stock', fn (Builder $stockQuery) => $stockQuery->where('restaurant_id', $restaurantId));
+        });
     }
 
     /**

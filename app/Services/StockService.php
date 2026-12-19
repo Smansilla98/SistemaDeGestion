@@ -298,7 +298,7 @@ class StockService
     public function checkLowStock(int $restaurantId, bool $onlySellableProducts = false): array
     {
         $productsQuery = Product::where('restaurant_id', $restaurantId)
-            ->where('has_stock', true)
+            ->stockTrackedOrLoaded($restaurantId)
             ->where('is_active', true);
         if ($onlySellableProducts) {
             $productsQuery->products();

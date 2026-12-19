@@ -86,4 +86,35 @@ class StockTest extends TestCase
             'new_stock' => 7,
         ]);
     }
+
+    public function test_stock_index_shows_loaded_stock_without_control_flag(): void
+    {
+        $category = Category::create([
+            'restaurant_id' => $this->restaurant->id,
+            'name' => 'Insumos',
+            'is_active' => true,
+        ]);
+        $pizza = Product::create([
+            'restaurant_id' => $this->restaurant->id,
+            'category_id' => $category->id,
+            'name' => 'pizza',
+            'price' => 0,
+            'type' => 'INSUMO',
+            'is_active' => true,
+            'has_stock' => false,
+            'stock_minimum' => 0,
+            'unit' => 'unidad',
+        ]);
+        Stock::create([
+            'restaurant_id' => $this->restaurant->id,
+            'product_id' => $pizza->id,
+            'quantity' => 0,
+        ]);
+
+        $this->actingAs($this->user)
+            ->withSession(['entry_mode' => 'demo'])
+            ->get(route('stock.index', ['search' => 'pizza']))
+            ->assertOk()
+            ->assertSee('pizza');
+    }
 }

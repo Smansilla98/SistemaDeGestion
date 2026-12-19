@@ -105,7 +105,7 @@ class StockController extends Controller
         $restaurantId = auth()->user()->restaurant_id;
 
         $query = Product::where('restaurant_id', $restaurantId)
-            ->where('has_stock', true)
+            ->stockTrackedOrLoaded($restaurantId)
             ->with(['category']);
 
         if (auth()->user()->role === User::ROLE_MOZO) {
@@ -166,7 +166,7 @@ class StockController extends Controller
         $movements = $query->orderBy('created_at', 'desc')->paginate(50);
 
         $productsQuery = Product::where('restaurant_id', $restaurantId)
-            ->where('has_stock', true);
+            ->stockTrackedOrLoaded($restaurantId);
         if (auth()->user()->role === User::ROLE_MOZO) {
             $productsQuery->products();
         }
@@ -188,7 +188,7 @@ class StockController extends Controller
         $restaurantId = auth()->user()->restaurant_id;
 
         $products = Product::where('restaurant_id', $restaurantId)
-            ->where('has_stock', true)
+            ->stockTrackedOrLoaded($restaurantId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
