@@ -26,6 +26,7 @@
         $secondaryFont = str_replace(' ', '+', $fonts['secondary']);
     @endphp
     <meta charset="UTF-8">
+    @include('partials.theme-mode')
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="restaurant-id" content="{{ auth()->check() ? auth()->user()->restaurant_id : '' }}">
@@ -441,6 +442,10 @@
                 <i class="bi bi-arrow-left-right small"></i>
             </a>
             @endisset
+            <button type="button" class="btn btn-g btn-sm" onclick="patukaTema()" title="Cambiar a modo día / noche" aria-label="Cambiar a modo día o noche">
+                <i class="bi bi-moon-stars tema-ico-noche" aria-hidden="true"></i>
+                <i class="bi bi-sun tema-ico-dia" aria-hidden="true"></i>
+            </button>
             <span class="tb-badge">{{ strtoupper(auth()->user()->role) }}</span>
             <div class="dropdown flex-shrink-0">
                 <a href="#" class="tb-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -453,6 +458,12 @@
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2"></i> Notificaciones</a></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.preferences') }}"><i class="bi bi-sliders me-2"></i> Preferencias de avisos</a></li>
+                    <li>
+                        <button type="button" class="dropdown-item" onclick="patukaTema()">
+                            <span class="tema-ico-noche"><i class="bi bi-moon-stars me-2"></i> Modo noche</span>
+                            <span class="tema-ico-dia"><i class="bi bi-sun me-2"></i> Modo día</span>
+                        </button>
+                    </li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST">

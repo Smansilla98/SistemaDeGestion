@@ -91,6 +91,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/sucursal', [\App\Http\Controllers\Branch\BranchController::class, 'select'])->name('branch.select');
     Route::post('/sucursal', [\App\Http\Controllers\Branch\BranchController::class, 'store'])->name('branch.store');
+    // Modo día/noche de cada usuario (invierte blanco y negro en todo el panel).
+    Route::post('/preferencias/tema', \App\Http\Controllers\Web\ThemeController::class)->name('preferences.theme');
 });
 
 /*

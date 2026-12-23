@@ -28,6 +28,7 @@
         $roleLabel = $roleLabels[$role ?? ''] ?? ($role ?? 'Usuario');
     @endphp
     <meta charset="UTF-8">
+    @include('partials.theme-mode')
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="restaurant-id" content="{{ $user?->restaurant_id }}">
@@ -59,6 +60,10 @@
                         <i class="bi bi-bell" aria-hidden="true"></i>
                     </a>
                 @endif
+                <button type="button" class="m-icon-btn" onclick="patukaTema()" aria-label="Cambiar a modo día o noche">
+                    <i class="bi bi-moon-stars tema-ico-noche" aria-hidden="true"></i>
+                    <i class="bi bi-sun tema-ico-dia" aria-hidden="true"></i>
+                </button>
                 <form action="{{ route('logout') }}" method="POST" class="m-0">
                     @csrf
                     <button type="submit" class="m-icon-btn" aria-label="Cerrar sesión">

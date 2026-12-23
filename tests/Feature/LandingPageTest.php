@@ -10,11 +10,11 @@ class LandingPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_invitado_ve_la_web_de_patuka_en_papel_y_tinta_con_acceso_al_equipo(): void
+    public function test_invitado_ve_la_web_de_patuka_en_fondo_oscuro_con_acceso_al_equipo(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('brand/patuka-logo-negro.png', false)
+            ->assertSee('brand/patuka-logo-blanco.png', false)
             ->assertSee('Talleres')
             ->assertSee('Próximas fechas')
             ->assertSee(route('login'), false);
