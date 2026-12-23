@@ -42,12 +42,7 @@ class ConfigurationController extends Controller
 
         $validated = $request->validate([
             'about' => 'nullable|string|max:400',
-            'hours' => 'nullable|string|max:150',
-            'instagram' => ['nullable', 'string', 'max:60', 'regex:/^@?[A-Za-z0-9._]+$/'],
-            'whatsapp' => 'nullable|string|max:30',
-            'address' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:40',
-            'email' => 'nullable|email|max:150',
+            ...\App\Support\PublicSite::contactRules(),
         ], [], ['about' => 'presentación', 'hours' => 'horarios']);
 
         $settings = $restaurant->settings ?? [];

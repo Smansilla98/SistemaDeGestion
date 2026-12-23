@@ -6,6 +6,34 @@
     $val = $useOld ? old($key, $value) : $value;
 @endphp
 @switch($f['type'])
+    @case('contact_info')
+        @php
+            $c = $useOld ? (array) old('contact', []) : [
+                'address' => $info['address'], 'hours' => $info['hours'], 'whatsapp' => $info['whatsapp'],
+                'instagram' => $info['instagram'], 'phone' => $info['phone'], 'email' => $info['email'],
+            ];
+            $contactFields = [
+                'address' => ['Dirección', 'Ej.: Av. Siempreviva 742, Lanús', 'geo-alt', 'text'],
+                'hours' => ['Horarios', 'Ej.: Mar a dom de 17 a 23 h', 'clock', 'text'],
+                'whatsapp' => ['WhatsApp', 'Ej.: 54 9 11 2233 4455 (con código de país)', 'whatsapp', 'tel'],
+                'instagram' => ['Instagram', 'Ej.: patuka.ec', 'instagram', 'text'],
+                'phone' => ['Teléfono', 'Solo se muestra si no hay WhatsApp', 'telephone', 'tel'],
+                'email' => ['Email', 'Ej.: hola@patuka.com.ar', 'envelope', 'email'],
+            ];
+        @endphp
+        <fieldset class="mb-3 p-3 border rounded-3">
+            <legend class="form-label fs-6 mb-2 float-none w-auto px-1">{{ $f['label'] }}</legend>
+            <div class="form-text mt-0 mb-2">Completá los que quieras; la web muestra solo los que tengan algo. Son los mismos de Configuración → Web pública.</div>
+            @foreach($contactFields as $ck => [$clabel, $cph, $cicon, $ctype])
+                <div class="mb-2">
+                    <label class="form-label small mb-1" for="{{ $id }}-{{ $ck }}"><i class="bi bi-{{ $cicon }}"></i> {{ $clabel }}</label>
+                    <input type="{{ $ctype }}" class="form-control" id="{{ $id }}-{{ $ck }}" name="contact[{{ $ck }}]" value="{{ $c[$ck] ?? '' }}" placeholder="{{ $cph }}" maxlength="255">
+                    @if($useOld)@error("contact.$ck")<div class="text-danger small">{{ $message }}</div>@enderror @endif
+                </div>
+            @endforeach
+        </fieldset>
+        @break
+
     @case('bool')
         <div class="form-check form-switch mb-3">
             <input type="hidden" name="{{ $key }}" value="0">

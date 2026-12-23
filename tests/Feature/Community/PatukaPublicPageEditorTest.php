@@ -180,3 +180,25 @@ it('otra organización no ve ni toca la página ajena', function () {
 
     $this->actingAs($otherAdmin)->post(route('configuration.public-page.toggle', 'noexiste'))->assertNotFound();
 });
+
+it('los datos de contacto se editan desde la sección Contacto', function () {
+    $this->actingAs($this->admin);
+    $this->get(route('configuration.public-page.edit'))->assertOk()->assertSee('name="contact[whatsapp]"', false);
+
+    $base = ['kicker' => 'Contacto', 'title' => 'Vení', 'anchor' => 'contacto', 'background' => 'negro', 'empty' => 'Pronto, datos'];
+    $this->put(route('configuration.public-page.update', 'contacto'), $base + ['contact' => ['email' => 'no-es-mail']])
+        ->assertSessionHasErrors('contact.email');
+
+    $this->put(route('configuration.public-page.update', 'contacto'), $base + ['contact' => [
+        'address' => 'Calle Falsa 123', 'hours' => 'Mar a dom 17 a 23 h', 'whatsapp' => '+54 9 11 2233-4455',
+        'instagram' => '@patuka.ec', 'phone' => '', 'email' => 'hola@patuka.test',
+    ]])->assertSessionHasNoErrors();
+
+    $org = $this->org->fresh();
+    expect($org->address)->toBe('Calle Falsa 123')
+        ->and($org->settings['public']['instagram'])->toBe('@patuka.ec');
+
+    auth()->logout();
+    $this->get('/')->assertSee('Calle Falsa 123')->assertSee('https://wa.me/5491122334455', false)
+        ->assertSee('hola@patuka.test')->assertDontSee('Pronto, datos');
+});

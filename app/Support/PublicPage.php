@@ -142,8 +142,12 @@ final class PublicPage
             ],
             'contact' => [
                 'label' => 'Contacto', 'icon' => 'geo-alt', 'dynamic' => true,
-                'help' => 'Dirección, horarios, WhatsApp, Instagram y email, tomados de Configuración → Web pública.',
-                'fields' => $heading,
+                'help' => 'Dirección, horarios, WhatsApp, Instagram, teléfono y email. Son los mismos datos de Configuración → Web pública: cambiarlos acá los cambia allá.',
+                'fields' => [
+                    ...$heading,
+                    ['key' => 'contact_info', 'label' => 'Datos de contacto', 'type' => 'contact_info'],
+                    ['key' => 'empty', 'label' => 'Texto cuando no hay ningún dato cargado', 'type' => 'text', 'max' => 200],
+                ],
             ],
         ];
     }
@@ -234,7 +238,8 @@ final class PublicPage
             'gallery' => ['kicker' => 'Fotos', 'title' => 'Así se vive '.$brand, 'images' => [], 'background' => 'grafito'],
             'video' => ['kicker' => '', 'title' => 'Video', 'url' => '', 'body' => '', 'background' => 'negro'],
             'cta' => ['title' => '¿Te sumás?', 'text' => 'Escribinos y armamos algo juntos.', 'button_label' => 'Escribinos', 'button_url' => '#contacto', 'background' => 'claro'],
-            'contact' => ['kicker' => 'Contacto', 'title' => 'Vení a '.$brand, 'anchor' => 'contacto', 'background' => 'negro'],
+            'contact' => ['kicker' => 'Contacto', 'title' => 'Vení a '.$brand, 'anchor' => 'contacto', 'background' => 'negro',
+                'empty' => 'Muy pronto vas a encontrar acá cómo llegar y cómo escribirnos.'],
             'header' => ['show_logo' => true, 'brand_text' => '', 'show_team' => true, 'team_label' => 'Equipo', 'links' => [
                 ['label' => 'Talleres', 'url' => '#talleres'], ['label' => 'Agenda', 'url' => '#agenda'],
                 ['label' => 'El espacio', 'url' => '#espacio'], ['label' => 'Contacto', 'url' => '#contacto'],
@@ -371,6 +376,9 @@ final class PublicPage
     {
         $shape = [];
         foreach (self::fieldsFor($type) as $f) {
+            if ($f['type'] === 'contact_info') {
+                continue; // no se guarda en la sección: vive en los datos de la organización
+            }
             $shape[$f['key']] = match ($f['type']) {
                 'bool' => false,
                 'repeater', 'images' => [],

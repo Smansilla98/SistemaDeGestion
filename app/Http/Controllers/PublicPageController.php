@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Restaurant;
 use App\Support\PublicPage;
+use App\Support\PublicSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -28,6 +29,9 @@ class PublicPageController extends Controller
     /** Fotos subidas durante el pedido actual. */
     private array $uploaded = [];
 
+    /** Datos de contacto que llegaron en el formulario de la sección Contacto. */
+    private ?array $contact = null;
+
     public function edit(): View
     {
         $org = $this->org();
@@ -37,6 +41,7 @@ class PublicPageController extends Controller
             'types' => PublicPage::types(),
             'frames' => PublicPage::frameTypes(),
             'open' => session('open'),
+            'info' => PublicSite::info($org),
         ]);
     }
 
@@ -96,6 +101,9 @@ class PublicPageController extends Controller
             $page[$section] = $data;
         }
         PublicPage::save($org, $page);
+        if ($this->contact !== null) {
+            PublicSite::saveContact($org, $this->contact);
+        }
 
         return $this->back($section, 'Cambios guardados.');
     }
@@ -225,6 +233,16 @@ class PublicPageController extends Controller
             $raw = $request->input($key);
 
             switch ($f['type']) {
+                case 'contact_info':
+                    $v = validator((array) $request->input('contact', []), PublicSite::contactRules(), [], [
+                        'hours' => 'horarios', 'address' => 'dirección', 'phone' => 'teléfono',
+                    ]);
+                    foreach ($v->errors()->messages() as $k => $msgs) {
+                        $errors["contact.{$k}"] = $msgs[0];
+                    }
+                    $this->contact = $v->errors()->isEmpty() ? $v->validated() : null;
+                    break;
+
                 case 'bool':
                     $out[$key] = $request->boolean($key);
                     break;

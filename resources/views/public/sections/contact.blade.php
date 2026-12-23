@@ -20,7 +20,7 @@
                 <a href="mailto:{{ $info['email'] }}"><i class="bi bi-envelope"></i><span>{{ $info['email'] }}<small>Email</small></span></a>
             @endif
             @if(! $info['address'] && ! $info['hours'] && ! $info['whatsapp_url'] && ! $info['phone'] && ! $info['instagram_url'] && ! $info['email'])
-                <div><i class="bi bi-chat-heart"></i><span>Muy pronto vas a encontrar acá cómo llegar y cómo escribirnos.<small>Mientras tanto, acercate a cualquier actividad.</small></span></div>
+                <div><i class="bi bi-chat-heart"></i><span>{{ ($s['empty'] ?? '') !== '' ? $s['empty'] : 'Muy pronto vas a encontrar acá cómo llegar y cómo escribirnos.' }}<small>Mientras tanto, acercate a cualquier actividad.</small></span></div>
             @endif
         </div>
     </div>
