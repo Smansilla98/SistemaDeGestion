@@ -11,6 +11,7 @@ use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Services\Community\ContactService;
 use App\Services\Community\WorkshopService;
+use App\Support\PublicPage;
 use App\Support\PublicSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,13 +27,14 @@ class PublicSiteController extends Controller
     /** Avisos de la agenda que se muestran al público (el resto es interno). */
     private const PUBLIC_NOTICE_KINDS = ['FECHA_ESPECIAL', 'FERIA'];
 
-    public function home(): View
+    public function home(?Restaurant $org = null): View
     {
-        $org = PublicSite::organization();
+        $org ??= PublicSite::organization();
 
         return view('public.home', [
             'org' => $org,
             'info' => PublicSite::info($org),
+            'page' => PublicPage::load($org),
             'workshops' => $org ? $this->openWorkshops($org) : collect(),
             'upcoming' => $org ? $this->upcoming($org) : collect(),
             'cycles' => $org ? $this->openCycles($org) : collect(),

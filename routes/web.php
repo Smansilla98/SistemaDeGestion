@@ -523,6 +523,19 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/', [\App\Http\Controllers\ConfigurationController::class, 'index'])->name('index');
         Route::post('/visual', [\App\Http\Controllers\ConfigurationController::class, 'updateVisual'])->name('update-visual');
         Route::post('/web-publica', [\App\Http\Controllers\ConfigurationController::class, 'updatePublic'])->name('update-public');
+
+        // Editor de la página principal por secciones (encabezado, contenido y pie).
+        Route::prefix('web-publica')->name('public-page.')->controller(\App\Http\Controllers\PublicPageController::class)->group(function () {
+            Route::get('/editor', 'edit')->name('edit');
+            Route::get('/vista-previa', 'preview')->name('preview');
+            Route::post('/secciones', 'store')->name('store');
+            Route::post('/restablecer', 'reset')->name('reset');
+            Route::put('/secciones/{section}', 'update')->name('update')->where('section', '[a-z0-9]+');
+            Route::post('/secciones/{section}/mover', 'move')->name('move')->where('section', '[a-z0-9]+');
+            Route::post('/secciones/{section}/visibilidad', 'toggle')->name('toggle')->where('section', '[a-z0-9]+');
+            Route::post('/secciones/{section}/duplicar', 'duplicate')->name('duplicate')->where('section', '[a-z0-9]+');
+            Route::delete('/secciones/{section}', 'destroy')->name('destroy')->where('section', '[a-z0-9]+');
+        });
         Route::post('/reset-database', [\App\Http\Controllers\ConfigurationController::class, 'resetDatabase'])->name('reset-database');
         Route::post('/backups', [\App\Http\Controllers\BackupController::class, 'store'])->name('backups.store')->middleware('throttle:3,10');
         Route::get('/backups/{file}', [\App\Http\Controllers\BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9._-]+');

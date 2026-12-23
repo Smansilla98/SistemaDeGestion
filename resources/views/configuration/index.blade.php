@@ -144,12 +144,15 @@
 </div>
 
 <!-- Web pública -->
-<div class="row">
+<div class="row" id="web-publica">
     <div class="col-12 mb-4">
         <div class="card">
             <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0"><i class="bi bi-globe"></i> Web pública</h5>
-                <a href="{{ route('home') }}" target="_blank" rel="noopener" class="btn btn-sm btn-light"><i class="bi bi-box-arrow-up-right"></i> Ver la web</a>
+                <div class="d-flex gap-2">
+                    <a href="{{ route('configuration.public-page.edit') }}" class="btn btn-sm btn-dark"><i class="bi bi-layout-text-window"></i> Editar la página principal</a>
+                    <a href="{{ route('configuration.public-page.preview') }}" target="_blank" rel="noopener" class="btn btn-sm btn-light"><i class="bi bi-box-arrow-up-right"></i> Ver la web</a>
+                </div>
             </div>
             <div class="card-body">
                 <p class="text-muted">Lo que ve el público en la portada. Los talleres con inscripción abierta o en curso aparecen solos, con su formulario de inscripción; la agenda muestra eventos, ferias y fechas especiales de los próximos 90 días.</p>
