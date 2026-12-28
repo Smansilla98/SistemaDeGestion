@@ -18,8 +18,8 @@
             Mozo: {{ $order->user->name }} | 
             @php
                 $displayStatus = $order->status === 'CERRADO'
-                    ? 'Se cierra la mesa'
-                    : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                    ? 'Cerrado'
+                    : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                 $badgeClass = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
             @endphp
             Estado: <span class="badge bg-{{ $badgeClass }}">{{ $displayStatus }}</span>
@@ -180,8 +180,8 @@
                             @method('PUT')
                             <input type="hidden" name="status" value="ENTREGADO">
                             <input type="hidden" name="lock_version" value="{{ $order->lock_version ?? 0 }}">
-                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Se entrega el producto?')">
-                                <i class="bi bi-check-circle"></i> Se entrega el producto
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Marcar el pedido como entregado?')">
+                                <i class="bi bi-check-circle"></i> Marcar entregado
                             </button>
                         </form>
                     @endif
@@ -192,7 +192,7 @@
                 <form action="{{ route('orders.close', $order) }}" method="POST" class="mb-2">
                     @csrf
                     <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-check-circle"></i> Se cierra la mesa
+                        <i class="bi bi-check-circle"></i> Cerrar mesa
                     </button>
                 </form>
                 @endcan

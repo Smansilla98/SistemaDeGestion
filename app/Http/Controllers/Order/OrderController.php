@@ -94,7 +94,7 @@ class OrderController extends Controller
         if ($request->has('status') && $request->status !== '') {
             $statusFilter = $request->status;
             $statusMap = [
-                // "Se toma el pedido" (incluye intermedios para que el usuario no vea más estados)
+                // "En curso" (incluye intermedios para que el usuario no vea más estados)
                 'ABIERTO' => ['ABIERTO', 'ENVIADO', 'EN_PREPARACION', 'LISTO'],
                 'ENTREGADO' => ['ENTREGADO'],
                 'CERRADO' => ['CERRADO'],

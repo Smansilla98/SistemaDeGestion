@@ -46,9 +46,9 @@
             <div class="col-md-2">
                 <select name="status" class="form-select" aria-label="Filtrar por estado" data-tutorial="orders-status-filter">
                     <option value="">Todos los estados</option>
-                    <option value="ABIERTO" {{ request('status') === 'ABIERTO' ? 'selected' : '' }}>Se toma el pedido</option>
-                    <option value="ENTREGADO" {{ request('status') === 'ENTREGADO' ? 'selected' : '' }}>Se entrega el producto</option>
-                    <option value="CERRADO" {{ request('status') === 'CERRADO' ? 'selected' : '' }}>Se cierra la mesa</option>
+                    <option value="ABIERTO" {{ request('status') === 'ABIERTO' ? 'selected' : '' }}>En curso</option>
+                    <option value="ENTREGADO" {{ request('status') === 'ENTREGADO' ? 'selected' : '' }}>Entregado</option>
+                    <option value="CERRADO" {{ request('status') === 'CERRADO' ? 'selected' : '' }}>Cerrado</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -96,8 +96,8 @@
                         <td data-label="Estado">
                             @php
                                 $displayStatus = $order->status === 'CERRADO'
-                                    ? 'Se cierra la mesa'
-                                    : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                                    ? 'Cerrado'
+                                    : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                                 $badgeTone = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'green' : 'gray';
                             @endphp
                             <x-badge :tone="$badgeTone">{{ $displayStatus }}</x-badge>

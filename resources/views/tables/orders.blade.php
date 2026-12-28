@@ -69,8 +69,8 @@
                                 <td data-label="Estado">
                                     @php
                                         $displayStatus = $order->status === 'CERRADO'
-                                            ? 'Se cierra la mesa'
-                                            : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                                            ? 'Cerrado'
+                                            : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                                         $badgeClass = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
                                     @endphp
                                     <span class="badge bg-{{ $badgeClass }}">{{ $displayStatus }}</span>
@@ -102,8 +102,8 @@
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="hidden" name="status" value="ENTREGADO">
-                                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Se entrega el producto?')">
-                                                        <i class="bi bi-check-circle"></i> Se entrega el producto
+                                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Marcar el pedido como entregado?')">
+                                                        <i class="bi bi-check-circle"></i> Marcar entregado
                                                     </button>
                                                 </form>
                                             @endif

@@ -697,17 +697,17 @@ function confirmDeleteQuickOrder(orderId, orderNumber) {
 
 // Función para obtener el badge de estado
 function getStatusBadge(status) {
-    // Vista simplificada: colapsamos todos los estados intermedios a "Se toma el pedido"
+    // Vista simplificada: colapsamos todos los estados intermedios a "En curso"
     if (status === 'CERRADO') {
         return `<span class="badge bg-success">Se cierra el pedido</span>`;
     }
     if (status === 'ENTREGADO') {
-        return `<span class="badge bg-success">Se entrega el producto</span>`;
+        return `<span class="badge bg-success">Entregado</span>`;
     }
     if (status === 'CANCELADO') {
         return `<span class="badge bg-danger">Cancelado</span>`;
     }
-    return `<span class="badge bg-secondary">Se toma el pedido</span>`;
+    return `<span class="badge bg-secondary">En curso</span>`;
 }
 
 // Inicializar carga de pedidos

@@ -24,7 +24,7 @@ class UserManual
                     'Entrá con tu usuario y abrí Mesas.',
                     'Cuando se sienta gente, tocá «Tomar pedido» en la mesa: se ocupa sola y queda a tu nombre.',
                     'Cargá los productos, confirmá y el ticket sale en cocina.',
-                    'Cuando la cocina termina te llega el aviso «Pedido listo»: llevalo y marcá «Se entrega el producto».',
+                    'Cuando la cocina termina te llega el aviso «Pedido listo»: llevalo y marcá «Marcar entregado».',
                     'Si piden algo más, «Agregar al pedido». Al final, «Cobrar» o avisá a la caja.',
                 ],
                 'sections' => ['ingreso', 'mesas_ver', 'tomar_pedido', 'agregar', 'entregar', 'plano', 'ocupar_reservar', 'cobrar_mesa', 'pedido_rapido', 'insumos_mozo', 'notificaciones', 'estados'],
@@ -308,7 +308,7 @@ class UserManual
                 'steps' => [
                     'Cuando la cocina marca el pedido como listo, te llega el aviso «Pedido listo» y la mesa muestra «Listo para servir».',
                     'Tocá «Ver pedidos» en el aviso o «Pedidos» en la mesa y abrí el pedido.',
-                    'Después de llevarlo, tocá «Se entrega el producto».',
+                    'Después de llevarlo, tocá «Marcar entregado».',
                 ],
                 'tips' => [
                     'El aviso de pedido listo aparece mientras tenés abierta la pantalla de Mesas.',
