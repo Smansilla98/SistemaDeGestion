@@ -81,6 +81,24 @@ if [ "$DB_READY" -ne 1 ]; then
     exit 1
 fi
 
+# Assets del front (Vite: CSS, JS y la fuente Lato) → public/build.
+# Si hay npm, siempre se compila: npm ci && npm run build.
+# Sin npm (imagen de producción), se usan los assets que ya compiló la etapa «vite» del Dockerfile.
+echo "=== Assets: npm ci && npm run build ==="
+if command -v npm >/dev/null 2>&1 && [ -f package-lock.json ]; then
+    if npm ci --no-audit --no-fund && npm run build; then
+        echo "✓ Assets compilados"
+    elif [ -f public/build/manifest.json ]; then
+        echo "⚠️  Falló la compilación: sigo con los assets que ya estaban en public/build."
+    else
+        echo "✗ Falló la compilación y no hay public/build/manifest.json: las páginas no van a tener estilos."
+    fi
+elif [ -f public/build/manifest.json ]; then
+    echo "✓ Sin npm en este contenedor: uso los assets ya compilados en la imagen."
+else
+    echo "✗ Falta public/build/manifest.json y no hay npm para compilarlo (correr: npm ci && npm run build)."
+fi
+
 # Autoload fresco (Domain/, Jobs/, Support/, Controllers/Api)
 echo "=== Composer dump-autoload ==="
 composer dump-autoload --no-interaction --optimize || true
