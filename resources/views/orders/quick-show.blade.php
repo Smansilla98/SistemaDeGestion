@@ -85,7 +85,7 @@
                                 <td>
                                     <strong>{{ $item->product->name }}</strong>
                                     @if($item->product->category)
-                                        <br><small class="text-muted">{{ $item->product->category->name }}</small>
+                                        <br><small class="text-muted">{{ $item->product->category?->name ?? 'Sin categoría' }}</small>
                                     @endif
                                     @if($item->modifiers->count() > 0)
                                         <br><small class="text-info">
