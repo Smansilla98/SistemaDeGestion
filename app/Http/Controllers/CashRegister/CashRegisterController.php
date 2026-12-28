@@ -180,6 +180,7 @@ class CashRegisterController extends Controller
      */
     public function session(CashRegisterSession $session, PaymentMethodConfigurationService $paymentMethods)
     {
+        $this->mismaSucursal($session);
         $session->load([
             'cashRegister',
             'user',
@@ -221,6 +222,7 @@ class CashRegisterController extends Controller
      */
     public function closeSession(Request $request, CashRegisterSession $session)
     {
+        $this->mismaSucursal($session);
         $validated = $request->validate([
             'final_amount' => 'nullable|numeric|min:0',
             'counts' => 'nullable|array',
@@ -242,7 +244,7 @@ class CashRegisterController extends Controller
     public function processPayment(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'cash_register_session_id' => 'required|exists:cash_register_sessions,id',
+            'cash_register_session_id' => ['required', Rule::exists('cash_register_sessions', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
             'payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA,MERCADOPAGO',
             'amount' => 'required|numeric|min:0',
             'reference' => 'nullable|string',
@@ -349,6 +351,14 @@ class CashRegisterController extends Controller
             return back()->with('success', 'Movimiento eliminado exitosamente');
         } catch (\Exception $e) {
             return back()->with('error', 'Error al eliminar el movimiento: '.MensajeError::seguro($e));
+        }
+    }
+
+    /** Las sesiones de caja no tienen alcance global por sucursal: se controla acá. */
+    private function mismaSucursal(CashRegisterSession $session): void
+    {
+        if ($session->restaurant_id !== auth()->user()->restaurant_id) {
+            abort(403, 'No tienes acceso a esta sesión');
         }
     }
 }
