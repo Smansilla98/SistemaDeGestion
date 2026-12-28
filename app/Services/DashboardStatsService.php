@@ -14,6 +14,57 @@ use Illuminate\Support\Facades\DB;
 class DashboardStatsService
 {
     /**
+     * Ventas de hoy hasta esta hora contra el mismo día de la semana pasada a la misma hora,
+     * para que la comparación sea justa a cualquier hora del día.
+     *
+     * @return array{
+     *     hoy: array{total: float, tickets: int, promedio: float},
+     *     semana_pasada: array{total: float, tickets: int, promedio: float},
+     *     variacion_total: float|null,
+     *     variacion_promedio: float|null,
+     *     dia_comparado: string
+     * }
+     */
+    public function ventasComparadas(int $restaurantId, ?Carbon $ahora = null): array
+    {
+        $ahora = ($ahora ?? now())->copy();
+        $haceUnaSemana = $ahora->copy()->subWeek();
+
+        $hoy = $this->ventasEntre($restaurantId, $ahora->copy()->startOfDay(), $ahora);
+        $antes = $this->ventasEntre($restaurantId, $haceUnaSemana->copy()->startOfDay(), $haceUnaSemana);
+
+        return [
+            'hoy' => $hoy,
+            'semana_pasada' => $antes,
+            'variacion_total' => self::variacion($hoy['total'], $antes['total']),
+            'variacion_promedio' => self::variacion($hoy['promedio'], $antes['promedio']),
+            'dia_comparado' => $haceUnaSemana->translatedFormat('l'),
+        ];
+    }
+
+    /** @return array{total: float, tickets: int, promedio: float} */
+    private function ventasEntre(int $restaurantId, Carbon $desde, Carbon $hasta): array
+    {
+        $fila = Order::where('restaurant_id', $restaurantId)
+            ->where('status', 'CERRADO')
+            ->whereRaw('COALESCE(closed_at, created_at) BETWEEN ? AND ?', [$desde->toDateTimeString(), $hasta->toDateTimeString()])
+            ->selectRaw('COALESCE(SUM(total), 0) AS total, COUNT(*) AS tickets')
+            ->toBase()
+            ->first();
+
+        $total = round((float) ($fila->total ?? 0), 2);
+        $tickets = (int) ($fila->tickets ?? 0);
+
+        return ['total' => $total, 'tickets' => $tickets, 'promedio' => $tickets > 0 ? round($total / $tickets, 2) : 0.0];
+    }
+
+    /** Variación porcentual; null cuando no hay base para comparar. */
+    private static function variacion(float $actual, float $base): ?float
+    {
+        return $base > 0 ? round(($actual - $base) / $base * 100, 1) : null;
+    }
+
+    /**
      * Stats operativos compartidos entre dashboard web y mobile (mozo/cajero).
      *
      * @return array{

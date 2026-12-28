@@ -53,6 +53,10 @@
         @vite('resources/js/react/index.tsx')
     @endpush
 
+    @if($ventasComparadas)
+        @include('dashboard._ventas-comparadas')
+    @endif
+
     @if(isset($stats['low_stock_products']) && $stats['low_stock_products'] > 0)
     <div class="sg mt4">
         <x-card icon="bi-exclamation-triangle" label="Productos bajo stock" :value="$stats['low_stock_products']">

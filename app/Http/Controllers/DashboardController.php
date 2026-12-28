@@ -125,8 +125,14 @@ class DashboardController extends Controller
 
         $recentEnrollments = $this->recentEnrollments();
 
+        // Ticket promedio y comparación semanal: sólo para quien puede ver reportes (son números del negocio).
+        $ventasComparadas = $restaurantId && app(PermissionService::class)->allowed($user, 'reports.view')
+            ? $this->dashboardStats->ventasComparadas((int) $restaurantId)
+            : null;
+
         return view('dashboard', compact(
             'recentEnrollments',
+            'ventasComparadas',
             'stats',
             'recentOrders',
             'topProducts',
