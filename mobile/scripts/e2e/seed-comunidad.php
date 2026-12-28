@@ -1,4 +1,5 @@
 <?php
+
 // Datos de comunidad para las pruebas e2e (se corre con `php artisan tinker` sobre la base de test).
 use App\Models\Contact;
 use App\Models\Restaurant;

@@ -58,7 +58,7 @@ class CycleController extends Controller
 
         return view('market.cycles.show', [
             'cycle' => $cycle,
-            'orders' => $cycle->orders()->with(['contact', 'items.product'])->orderByRaw("FIELD(status, 'PENDIENTE', 'ENTREGADO', 'CANCELADO')")->get(),
+            'orders' => $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get(),
             'consolidated' => $this->service->consolidated($cycle),
             'offer' => $cycle->offer()->with('product.entrepreneur')->get()->sortBy(fn ($o) => ($o->product->category ?? '').$o->product?->name)->values(),
             'taken' => $this->service->takenQuantities($cycle),

@@ -275,7 +275,8 @@ final class WorkshopService
         $before = $session->date->format('d/m').' '.substr((string) $session->start_time, 0, 5);
         $session->update([
             'original_date' => $session->original_date ?? $session->date,
-            'date' => $date, 'start_time' => $start, 'end_time' => $end,
+            // HH:MM:SS siempre (MySQL TIME lo devuelve así; mismo formato en cualquier base).
+            'date' => $date, 'start_time' => $this->hora($start), 'end_time' => $this->hora($end),
             'status' => WorkshopSession::REPROGRAMADA, 'note' => $note,
         ]);
         $session->refresh();
@@ -284,6 +285,11 @@ final class WorkshopService
             "La clase del {$before} pasa al {$after}.".($note ? " {$note}" : ''), "session-moved:{$session->id}:{$session->updated_at?->timestamp}");
 
         return $session;
+    }
+
+    private function hora(string $hora): string
+    {
+        return strlen($hora) === 5 ? $hora.':00' : $hora;
     }
 
     public function cancelSession(WorkshopSession $session, ?string $note): WorkshopSession

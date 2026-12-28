@@ -18,8 +18,7 @@ return new class extends Migration
         }
 
         // Verificar y agregar columnas solo si no existen
-        $columns = DB::select('SHOW COLUMNS FROM table_sessions');
-        $columnNames = array_column($columns, 'Field');
+        $columnNames = Schema::getColumnListing('table_sessions');
 
         // Agregar total_amount si no existe
         if (! in_array('total_amount', $columnNames)) {
@@ -52,6 +51,17 @@ return new class extends Migration
                     $table->unsignedBigInteger('cash_register_id')->nullable()->after('payment_method');
                 }
             });
+        }
+
+        if (DB::getDriverName() !== 'mysql') {
+            // SQLite (tests locales): índices y estado se crean ya con el esquema final.
+            Schema::table('table_sessions', function (Blueprint $table) {
+                $table->index('paid_at');
+                $table->index('cash_register_id');
+                $table->string('status')->default('ABIERTA')->change();
+            });
+
+            return;
         }
 
         // Agregar índices solo si no existen

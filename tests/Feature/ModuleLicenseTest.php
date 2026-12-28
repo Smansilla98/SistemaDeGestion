@@ -6,10 +6,13 @@ use App\Models\User;
 use App\Services\ModuleLicenseService;
 use App\Support\CommercialQuote;
 use App\Support\DemoEntry;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ModuleLicenseTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_mapea_rutas_web_y_api_al_modulo_vendible(): void
     {
         $licenses = app(ModuleLicenseService::class);

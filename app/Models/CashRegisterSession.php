@@ -87,16 +87,20 @@ class CashRegisterSession extends Model
     }
 
     /**
-     * Relación: Una sesión tiene muchos movimientos de caja
+     * Relación: Conteos de cierre por medio de pago
      *
-     * @return HasMany<CashMovement, $this>
+     * @return HasMany<\App\Models\CashSessionCount, $this>
      */
-    /** @return HasMany<\App\Models\CashSessionCount, $this> */
     public function conteos(): HasMany
     {
         return $this->hasMany(\App\Models\CashSessionCount::class, 'cash_register_session_id');
     }
 
+    /**
+     * Relación: Una sesión tiene muchos movimientos de caja
+     *
+     * @return HasMany<CashMovement, $this>
+     */
     public function cashMovements(): HasMany
     {
         return $this->hasMany(CashMovement::class);

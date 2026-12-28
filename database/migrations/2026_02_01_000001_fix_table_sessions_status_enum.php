@@ -16,6 +16,10 @@ return new class extends Migration
             return;
         }
 
+        if (DB::getDriverName() !== 'mysql') {
+            return; // SQLite: ya quedó como texto en la migración anterior.
+        }
+
         // Verificar si la columna existe
         $columnExists = DB::select("SHOW COLUMNS FROM table_sessions LIKE 'status'");
         if (empty($columnExists)) {

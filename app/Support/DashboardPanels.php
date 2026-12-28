@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Collection;
-
 /**
  * Datos de los paneles del dashboard (pedidos, top productos, mozos, métodos de pago, mesas y stock)
  * ya formateados para la isla React `dashboard-paneles`. Los formatos de dinero, fecha y las clases

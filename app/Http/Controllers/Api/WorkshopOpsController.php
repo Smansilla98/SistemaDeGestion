@@ -43,7 +43,7 @@ final class WorkshopOpsController extends ApiController
             return $this->notFound('Taller no encontrado');
         }
         $rows = $workshop->enrollments()->with('contact')
-            ->orderByRaw("FIELD(status, 'ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA')")
+            ->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA']))
             ->orderBy('waitlist_position')->get();
 
         return ApiResponse::success([
