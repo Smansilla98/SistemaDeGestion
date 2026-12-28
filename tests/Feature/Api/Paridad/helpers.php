@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Restaurant;
+use App\Services\ModuleLicenseService;
+
 require_once __DIR__.'/../../Community/helpers.php';
 
 /** Headers con el JWT del usuario (contraseña de orgUser). Nombre único: las funciones de Pest son globales. */
@@ -11,10 +14,10 @@ function paridadAuth(string $username): array
 }
 
 /** Organización sin el módulo indicado (el resto habilitado). */
-function paridadOrgSin(string $module): \App\Models\Restaurant
+function paridadOrgSin(string $module): Restaurant
 {
     $org = communityOrg();
-    $licenses = app(\App\Services\ModuleLicenseService::class);
+    $licenses = app(ModuleLicenseService::class);
     $licenses->save($org, array_merge(array_fill_keys(array_keys($licenses->catalog()), true), [$module => false]));
 
     return $org->fresh();

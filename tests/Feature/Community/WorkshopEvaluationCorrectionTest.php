@@ -1,13 +1,15 @@
 <?php
 
 use App\Models\Contact;
+use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -44,5 +46,5 @@ it('no se toca una evaluación de otro taller ni sin permiso', function () {
 it('la matriz de permisos y el alta de usuarios ofrecen los roles del espacio cultural', function () {
     $alumna = orgUser($this->org, 'ALUMNO');
     expect($alumna->fresh()->role)->toBe('ALUMNO')
-        ->and(\App\Models\User::getAssignableRoles($this->admin))->toContain('COORDINADOR', 'PROFESOR', 'ALUMNO', 'EMPRENDEDOR', 'MARKETING');
+        ->and(User::getAssignableRoles($this->admin))->toContain('COORDINADOR', 'PROFESOR', 'ALUMNO', 'EMPRENDEDOR', 'MARKETING');
 });

@@ -10,6 +10,7 @@ use App\Models\MarketProduct;
 use App\Models\OrderCycle;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\OrderCycleService;
+use App\Support\OrdenPorLista;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,7 +47,7 @@ class CycleController extends Controller
 
         return view('market.cycles.show', [
             'cycle' => $cycle,
-            'orders' => $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get(),
+            'orders' => $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get(),
             'consolidated' => $this->service->consolidated($cycle),
             'products' => MarketProduct::query()->where('restaurant_id', $this->org())->where('is_active', true)->with('entrepreneur')->orderBy('category')->orderBy('name')->get(),
             'contacts' => Contact::query()->where('restaurant_id', $this->org())->where('is_active', true)->orderBy('name')->get(['id', 'name']),

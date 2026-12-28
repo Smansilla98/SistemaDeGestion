@@ -5,13 +5,14 @@ use App\Models\CampaignRecipient;
 use App\Models\Contact;
 use App\Models\ContactGroup;
 use App\Models\FormSource;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 const COMU_SHEET = 'https://docs.google.com/spreadsheets/d/ComuX_1/edit#gid=1';
 

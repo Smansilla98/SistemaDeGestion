@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -23,7 +24,7 @@ class StaffExport implements FromCollection, WithHeadings
             ->where('orders.status', 'CERRADO')
             ->whereBetween('orders.created_at', [
                 $this->dateFrom.' 00:00:00',
-                \Carbon\Carbon::parse($this->dateTo)->endOfDay()->format('Y-m-d H:i:s'),
+                Carbon::parse($this->dateTo)->endOfDay()->format('Y-m-d H:i:s'),
             ])
             ->select(
                 'users.name',

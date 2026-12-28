@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api;
 use App\Core\ApiResponse;
 use App\DTO\Pagination\PaginationQueryDto;
 use App\Models\Product;
+use App\Models\ProductModifier;
 use App\Requests\Api\StoreProductRequest;
 use App\Requests\Api\UpdateProductRequest;
 use App\Services\ProductService;
@@ -59,9 +60,9 @@ final class ProductController extends ApiController
 
         // Aditivo: los extras activos (se suman al precio) para administrarlos desde la app.
         // `variants` sigue trayendo sólo variantes, como espera la app vieja.
-        $row['extras'] = \App\Models\ProductModifier::query()
+        $row['extras'] = ProductModifier::query()
             ->where('product_id', $id)
-            ->where('kind', \App\Models\ProductModifier::KIND_EXTRA)
+            ->where('kind', ProductModifier::KIND_EXTRA)
             ->where('is_active', true)
             ->orderBy('sort_order')->orderBy('name')
             ->get(['id', 'name', 'price_modifier'])

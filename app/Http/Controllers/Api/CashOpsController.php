@@ -15,6 +15,7 @@ use App\Services\CashRegisterService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 final class CashOpsController extends ApiController
 {
@@ -266,7 +267,7 @@ final class CashOpsController extends ApiController
 
         try {
             $closed = $cash->closeSession($session, $validated);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
             return ApiResponse::fromException($e, 422, 'CLOSE_CASH_ERROR');

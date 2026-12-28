@@ -12,10 +12,11 @@ use App\Models\OrderCycle;
 use App\Services\Market\ConsignmentService;
 use App\Services\Market\MarketStockService;
 use App\Services\ModuleLicenseService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);

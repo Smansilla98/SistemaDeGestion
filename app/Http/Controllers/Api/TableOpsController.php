@@ -69,9 +69,9 @@ final class TableOpsController extends ApiController
 
         $sectorId = $request->filled('sector_id') ? $request->integer('sector_id') : null;
 
-        $sectors = \App\Models\Sector::query()
+        $sectors = Sector::query()
             ->where('restaurant_id', $restaurantId)
-            ->where('type', \App\Models\Sector::TYPE_SECTOR)
+            ->where('type', Sector::TYPE_SECTOR)
             ->where('is_active', true)
             ->orderBy('name')
             ->get(['id', 'name', 'layout_config']);
@@ -326,7 +326,7 @@ final class TableOpsController extends ApiController
             'position_y' => 'nullable|integer|min:0',
         ]);
 
-        $sectorOk = \App\Models\Sector::query()
+        $sectorOk = Sector::query()
             ->where('restaurant_id', $restaurantId)
             ->where('id', $validated['sector_id'])
             ->exists();
@@ -369,7 +369,7 @@ final class TableOpsController extends ApiController
         ]);
 
         if (isset($validated['sector_id'])) {
-            $sectorOk = \App\Models\Sector::query()
+            $sectorOk = Sector::query()
                 ->where('restaurant_id', $restaurantId)
                 ->where('id', $validated['sector_id'])
                 ->exists();
@@ -471,7 +471,7 @@ final class TableOpsController extends ApiController
             'fixtures.*.position_y' => 'required_with:fixtures|integer|min:0',
         ]);
 
-        $sector = \App\Models\Sector::query()
+        $sector = Sector::query()
             ->where('restaurant_id', $restaurantId)
             ->find($validated['sector_id']);
         if ($sector === null) {

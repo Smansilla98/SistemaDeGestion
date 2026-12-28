@@ -3,13 +3,20 @@
 namespace App\Http\Controllers\Event;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityCategory;
 use App\Models\Event;
 use App\Models\Product;
 use App\Models\RecurringActivity;
 use App\Models\Stock;
+use App\Models\User;
+use App\Services\Community\AgendaService;
+use App\Services\Events\EventStockAlerts;
+use App\Services\ModuleLicenseService;
+use App\Services\PermissionService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class EventController extends Controller
 {
@@ -84,9 +91,9 @@ class EventController extends Controller
 
         // Clases de los talleres: el calendario muestra también lo que ya está cargado en Talleres.
         $user = auth()->user();
-        if (app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'workshops')
-            && app(\App\Services\PermissionService::class)->allowed($user, 'workshops.view')) {
-            $classes = app(\App\Services\Community\AgendaService::class)->between(
+        if (app(ModuleLicenseService::class)->enabledForUser($user, 'workshops')
+            && app(PermissionService::class)->allowed($user, 'workshops.view')) {
+            $classes = app(AgendaService::class)->between(
                 $user, (int) $restaurantId, $startDate->toImmutable(), $endDate->toImmutable(), ['types' => ['Clase']]
             );
             foreach ($classes as $day => $items) {
@@ -108,7 +115,7 @@ class EventController extends Controller
         $nextMonth = $startDate->copy()->addMonth();
 
         // Verificar alertas de stock para eventos futuros
-        $stockAlerts = app(\App\Services\Events\EventStockAlerts::class)->forEvents((int) $restaurantId, $events->where('status', Event::STATUS_PROGRAMADO));
+        $stockAlerts = app(EventStockAlerts::class)->forEvents((int) $restaurantId, $events->where('status', Event::STATUS_PROGRAMADO));
 
         return view('events.index', compact(
             'events',
@@ -161,7 +168,7 @@ class EventController extends Controller
         // Fecha preseleccionada si viene por query
         $selectedDate = $request->get('date');
 
-        $categories = \App\Models\ActivityCategory::query()->where('restaurant_id', $restaurantId)->orderBy('name')->get();
+        $categories = ActivityCategory::query()->where('restaurant_id', $restaurantId)->orderBy('name')->get();
 
         return view('events.create', compact('products', 'selectedDate', 'categories'));
     }
@@ -179,7 +186,7 @@ class EventController extends Controller
             'date' => 'required|date',
             'time' => 'nullable|date_format:H:i',
             'expected_attendance' => 'nullable|integer|min:0',
-            'activity_category_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('activity_categories', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
+            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
             'time_slot' => 'nullable|string|max:20',
             'responsible' => 'nullable|string|max:150',
             'sound_tech' => 'nullable|string|max:80',
@@ -279,7 +286,7 @@ class EventController extends Controller
 
         $event->load('products');
 
-        $categories = \App\Models\ActivityCategory::query()->where('restaurant_id', $restaurantId)->orderBy('name')->get();
+        $categories = ActivityCategory::query()->where('restaurant_id', $restaurantId)->orderBy('name')->get();
 
         return view('events.edit', compact('event', 'products', 'categories'));
     }
@@ -298,7 +305,7 @@ class EventController extends Controller
             'time' => 'nullable|date_format:H:i',
             'expected_attendance' => 'nullable|integer|min:0',
             'status' => 'required|in:PROGRAMADO,EN_CURSO,FINALIZADO,CANCELADO',
-            'activity_category_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('activity_categories', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
+            'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
             'time_slot' => 'nullable|string|max:20',
             'responsible' => 'nullable|string|max:150',
             'sound_tech' => 'nullable|string|max:80',
@@ -364,12 +371,12 @@ class EventController extends Controller
     }
 
     /** La persona ve la Agenda (permiso y módulo contratado): ahí se muestran los eventos. */
-    public static function agendaAvailable(?\App\Models\User $user): bool
+    public static function agendaAvailable(?User $user): bool
     {
-        if ($user === null || ! app(\App\Services\PermissionService::class)->allowed($user, 'agenda.view')) {
+        if ($user === null || ! app(PermissionService::class)->allowed($user, 'agenda.view')) {
             return false;
         }
-        $licenses = app(\App\Services\ModuleLicenseService::class);
+        $licenses = app(ModuleLicenseService::class);
         $module = $licenses->moduleForWebRoute('agenda.index');
 
         return $module === null || $licenses->enabledForUser($user, $module);

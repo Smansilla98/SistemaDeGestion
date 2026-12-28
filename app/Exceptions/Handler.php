@@ -3,6 +3,8 @@
 namespace App\Exceptions;
 
 use App\Core\ApiResponse;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Validation\ValidationException;
@@ -126,7 +128,7 @@ class Handler extends ExceptionHandler
 
         // Gate::authorize() lanza AuthorizationException: sin esto, en pedidos JSON
         // caía en el genérico de abajo y respondía 500 en vez de 403.
-        if ($exception instanceof \Illuminate\Auth\Access\AuthorizationException) {
+        if ($exception instanceof AuthorizationException) {
             $exception = new AccessDeniedHttpException($exception->getMessage() ?: 'No tenés permiso para hacer esto.', $exception);
         }
 
@@ -139,7 +141,7 @@ class Handler extends ExceptionHandler
         }
 
         // Sin sesión en una petición JSON: 401 (no el 500 genérico de abajo).
-        if ($exception instanceof \Illuminate\Auth\AuthenticationException
+        if ($exception instanceof AuthenticationException
             && ($request->is('api/*') || $request->expectsJson() || $request->wantsJson() || $request->ajax())) {
             return ApiResponse::error('No autenticado', 401, 'UNAUTHENTICATED');
         }

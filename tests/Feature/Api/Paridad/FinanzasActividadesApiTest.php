@@ -3,11 +3,14 @@
 use App\Models\ActivityEntry;
 use App\Models\DistributionPayout;
 use App\Models\DistributionRule;
+use App\Models\User;
 use App\Models\Workshop;
+use App\Services\Finance\ActivityFinanceService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -62,7 +65,7 @@ it('valida movimientos y responde 404 a tipos o actividades ajenas', function ()
 });
 
 it('liquidar exige finance.settle; el pago no supera lo pendiente', function () {
-    app(\App\Services\Finance\ActivityFinanceService::class)->record($this->taller, 'INGRESO', 'Cuotas', 1000000, '2027-03-01', \App\Models\User::query()->where('username', 'fin_admin')->first());
+    app(ActivityFinanceService::class)->record($this->taller, 'INGRESO', 'Cuotas', 1000000, '2027-03-01', User::query()->where('username', 'fin_admin')->first());
     $payload = ['party' => 'Profe', 'amount' => '7000', 'paid_on' => '2027-03-31'];
 
     $this->withHeaders(paridadAuth('fin_coord'))->postJson("/api/finance/workshop/{$this->taller->id}/payouts", $payload)->assertForbidden();
@@ -76,7 +79,7 @@ it('liquidar exige finance.settle; el pago no supera lo pendiente', function () 
 });
 
 it('el pago es idempotente: el reintento con la misma clave no paga dos veces', function () {
-    app(\App\Services\Finance\ActivityFinanceService::class)->record($this->taller, 'INGRESO', 'Cuotas', 1000000, '2027-03-01', \App\Models\User::query()->where('username', 'fin_admin')->first());
+    app(ActivityFinanceService::class)->record($this->taller, 'INGRESO', 'Cuotas', 1000000, '2027-03-01', User::query()->where('username', 'fin_admin')->first());
     $h = paridadAuth('fin_admin') + ['Idempotency-Key' => 'payout-profe-marzo'];
     $payload = ['party' => 'Profe', 'amount' => '7000', 'paid_on' => '2027-03-31'];
 
@@ -88,7 +91,7 @@ it('el pago es idempotente: el reintento con la misma clave no paga dos veces', 
 });
 
 it('anula un movimiento sin borrarlo; uno ajeno es 404 y anular dos veces es 422', function () {
-    $entry = app(\App\Services\Finance\ActivityFinanceService::class)->record($this->taller, 'GASTO', 'Parches', 20000, '2027-03-01', \App\Models\User::query()->where('username', 'fin_admin')->first());
+    $entry = app(ActivityFinanceService::class)->record($this->taller, 'GASTO', 'Parches', 20000, '2027-03-01', User::query()->where('username', 'fin_admin')->first());
     $this->withHeaders(paridadAuth('fin_coord'))->postJson("/api/finance/entries/{$entry->id}/void", ['reason' => 'error'])->assertForbidden();
     $this->withHeaders(paridadAuth('fin_ajeno'))->postJson("/api/finance/entries/{$entry->id}/void", ['reason' => 'error'])->assertNotFound();
 

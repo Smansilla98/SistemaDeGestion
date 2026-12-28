@@ -5,10 +5,12 @@ use App\Models\Product;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Support\NombreProducto;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create(['is_active' => true]);
@@ -40,7 +42,7 @@ function producto(object $test, string $nombre, string $tipo = 'PRODUCT'): Produ
     return Product::withoutGlobalScopes()->find($id);
 }
 
-function altaProducto(object $test, array $extra = []): \Illuminate\Testing\TestResponse
+function altaProducto(object $test, array $extra = []): TestResponse
 {
     return $test->post(route('products.store'), array_merge([
         'type' => 'PRODUCT',

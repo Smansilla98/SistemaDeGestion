@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +14,7 @@ class CheckRole
      * Handle an incoming request.
      * Mejora: Validación robusta de roles y restaurante
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -38,7 +39,7 @@ class CheckRole
         }
 
         // SUPERADMIN: acceso a todas las rutas con middleware de rol (incl. las reservadas a ADMIN).
-        if ($user->role === \App\Models\User::ROLE_SUPERADMIN) {
+        if ($user->role === User::ROLE_SUPERADMIN) {
             return $next($request);
         }
 

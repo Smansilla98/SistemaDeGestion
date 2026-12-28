@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Order;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -16,7 +17,7 @@ class OrdersExport implements FromQuery, WithHeadings, WithMapping
         protected ?string $status = null
     ) {}
 
-    /** @return \Illuminate\Database\Eloquent\Builder<\App\Models\Order> */
+    /** @return Builder<Order> */
     public function query()
     {
         $query = Order::where('restaurant_id', $this->restaurantId)

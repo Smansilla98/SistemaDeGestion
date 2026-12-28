@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Events\Internal\UserRegisteredViaJwt;
+use App\Events\Internal\UserSignedInViaJwt;
+use App\Listeners\LogUserRegisteredViaJwt;
+use App\Listeners\LogUserSignedInViaJwt;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -12,11 +16,11 @@ class EventServiceProvider extends ServiceProvider
      * @var array<class-string, array<int, class-string>>
      */
     protected $listen = [
-        \App\Events\Internal\UserSignedInViaJwt::class => [
-            \App\Listeners\LogUserSignedInViaJwt::class,
+        UserSignedInViaJwt::class => [
+            LogUserSignedInViaJwt::class,
         ],
-        \App\Events\Internal\UserRegisteredViaJwt::class => [
-            \App\Listeners\LogUserRegisteredViaJwt::class,
+        UserRegisteredViaJwt::class => [
+            LogUserRegisteredViaJwt::class,
         ],
     ];
 

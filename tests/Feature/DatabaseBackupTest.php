@@ -1,12 +1,15 @@
 <?php
 
+use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\Restaurant;
 use App\Services\DatabaseBackupService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -26,7 +29,7 @@ it('el comando vuelca la base comprimida, deja la marca y conserva sólo los úl
     expect($files)->toHaveCount(2)
         ->and(DatabaseBackupService::last())->toMatchArray(['ok' => true]);
     $sql = gzdecode(Storage::disk(DatabaseBackupService::DISK)->get($files[0]));
-    $tabla = \Illuminate\Support\Facades\DB::getDriverName() === 'mysql' ? '`restaurants`' : '"restaurants"';
+    $tabla = DB::getDriverName() === 'mysql' ? '`restaurants`' : '"restaurants"';
     expect($sql)->toContain('CREATE TABLE')->toContain("INSERT INTO {$tabla}");
 });
 
@@ -49,7 +52,7 @@ it('con varias organizaciones sólo el superadmin ve y baja los backups', functi
     $this->actingAs($admin)->post(route('configuration.backups.store'))->assertForbidden();
     $this->actingAs($admin)->get(route('configuration.index'))->assertOk()->assertDontSee('Copias de seguridad');
 
-    $branch = [\App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $org->id];
+    $branch = [ResolveActiveRestaurant::SESSION_KEY => $org->id];
     $this->actingAs($super)->withSession($branch)->post(route('configuration.backups.store'))->assertSessionHas('success');
     $file = basename(DatabaseBackupService::files()[0]);
     $this->actingAs($admin)->get(route('configuration.backups.download', $file))->assertForbidden();

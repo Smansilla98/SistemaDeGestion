@@ -5,13 +5,14 @@ namespace App\Livewire\Mobile;
 use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 /**
- * @property-read \Illuminate\Support\Collection<int, \App\Models\Table> $mesas
- * @property-read \Illuminate\Support\Collection<int, \App\Models\Product> $productos
+ * @property-read Collection<int, Table> $mesas
+ * @property-read Collection<int, Product> $productos
  */
 class TomaPedido extends Component
 {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Restaurant;
 use App\Models\User;
 use App\Services\ModuleLicenseService;
 use App\Support\CommercialQuote;
@@ -102,7 +103,7 @@ class ModuleLicenseTest extends TestCase
     public function test_el_superadmin_ve_tambien_los_modulos_opt_in_apagados(): void
     {
         $licenses = app(ModuleLicenseService::class);
-        $restaurant = \App\Models\Restaurant::factory()->create(['is_active' => true]);
+        $restaurant = Restaurant::factory()->create(['is_active' => true]);
         $licenses->save($restaurant, array_fill_keys(array_keys($licenses->catalog()), false));
         $superadmin = new User(['role' => User::ROLE_SUPERADMIN, 'restaurant_id' => $restaurant->id]);
         $admin = new User(['role' => User::ROLE_ADMIN, 'restaurant_id' => $restaurant->id]);

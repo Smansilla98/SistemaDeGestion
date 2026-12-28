@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Community;
 
 use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityCategory;
 use App\Models\Contact;
 use App\Models\DistributionRule;
 use App\Models\Workshop;
@@ -13,6 +14,7 @@ use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSession;
 use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
+use App\Support\OrdenPorLista;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,7 +33,7 @@ class WorkshopController extends Controller
             ->withCount([
                 'enrollments as active_count' => fn ($e) => $e->where('status', WorkshopEnrollment::ACTIVA),
                 'enrollments as waiting_count' => fn ($e) => $e->where('status', WorkshopEnrollment::EN_ESPERA),
-            ])->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['ABIERTO', 'EN_CURSO', 'PROPUESTA', 'CERRADO', 'FINALIZADO']))->orderBy('name');
+            ])->orderByRaw(OrdenPorLista::sql('status', ['ABIERTO', 'EN_CURSO', 'PROPUESTA', 'CERRADO', 'FINALIZADO']))->orderBy('name');
         if ($this->isTeacherOnly()) {
             $q->whereHas('teacher', fn ($t) => $t->where('user_id', $this->user()->id));
         }
@@ -43,7 +45,7 @@ class WorkshopController extends Controller
         }
 
         return view('workshops.index', ['workshops' => $q->with('category')->get(), 'canCreate' => $this->can('workshops.create'),
-            'categories' => \App\Models\ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get()]);
+            'categories' => ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get()]);
     }
 
     public function create(): View
@@ -85,7 +87,7 @@ class WorkshopController extends Controller
 
         return view('workshops.show', [
             'workshop' => $workshop,
-            'enrollments' => $workshop->enrollments()->with('contact')->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA']))
+            'enrollments' => $workshop->enrollments()->with('contact')->orderByRaw(OrdenPorLista::sql('status', ['ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA']))
                 ->orderBy('waitlist_position')->get(),
             'sessions' => $workshop->sessions()->withCount(['attendances as present_count' => fn ($q) => $q->whereIn('status', ['PRESENTE', 'TARDE'])])
                 ->whereBetween('date', [today()->subDays(21), today()->addDays(35)])->get(),
@@ -300,7 +302,7 @@ class WorkshopController extends Controller
             'workshop' => $workshop,
             'teachers' => $this->service->teacherOptions($this->org()),
             'rules' => DistributionRule::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
-            'categories' => \App\Models\ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
+            'categories' => ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get(),
             'schedules' => $workshop->exists ? $workshop->schedules()->get() : collect(),
         ];
     }

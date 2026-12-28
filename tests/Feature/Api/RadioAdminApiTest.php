@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Access\Capabilities;
 use App\Models\RadioHour;
 use App\Models\RadioNotification;
 use App\Models\RadioOperator;
@@ -7,19 +8,22 @@ use App\Models\RadioPayment;
 use App\Models\RadioProgram;
 use App\Models\RadioSlot;
 use App\Models\User;
+use App\Models\UserPermission;
 use App\Services\ModuleLicenseService;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false, 'radio.tarifa_hora' => 6000]);
     CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-03-18 12:00'));
-    \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-03-18 12:00'));
+    Carbon::setTestNow(Carbon::parse('2026-03-18 12:00'));
     Storage::fake('local');
 
     $this->org = communityOrg();
@@ -48,7 +52,7 @@ beforeEach(function () {
 
 afterEach(function () {
     CarbonImmutable::setTestNow();
-    \Illuminate\Support\Carbon::setTestNow();
+    Carbon::setTestNow();
 });
 
 /** Token JWT del usuario (los nombres de función son globales: no reusar los de otros tests). */
@@ -81,9 +85,9 @@ it('sin la capacidad responde 403: fuera de radio nada, el operador no maneja ho
 });
 
 it('las capacidades nuevas salen de los permisos web de radio', function () {
-    expect(\App\Core\Access\Capabilities::keysFor($this->jefe))
+    expect(Capabilities::keysFor($this->jefe))
         ->toContain('radio.view', 'radio.create', 'radio.update', 'radio.delete', 'radio.horas', 'radio.pagos', 'radio.cuentas', 'radio.panel');
-    expect(\App\Core\Access\Capabilities::keysFor($this->opUser))
+    expect(Capabilities::keysFor($this->opUser))
         ->toContain('radio.create', 'radio.update', 'radio.panel')->not->toContain('radio.horas')->not->toContain('radio.pagos');
 });
 
@@ -248,7 +252,7 @@ it('banco de horas: carga, tarifa sólo con pagos, corrección e importación de
         ->assertOk()->assertJsonPath('data.amount', 8000);
 
     // Con radio.horas sin radio.pagos, la tarifa enviada se ignora (igual que la web).
-    \App\Models\UserPermission::create(['user_id' => $this->jefe->id, 'permission_key' => 'radio.pagos', 'allowed' => false]);
+    UserPermission::create(['user_id' => $this->jefe->id, 'permission_key' => 'radio.pagos', 'allowed' => false]);
     $otra = $this->withHeaders($h)->postJson('/api/radio/hours', ['radio_operator_id' => $this->luis->id, 'date' => '2026-03-11', 'starts_at' => '10:00',
         'ends_at' => '11:00', 'task' => 'OTRA', 'rate' => 99999])->assertCreated();
     expect($otra->json('data.rate'))->toEqual(6000);

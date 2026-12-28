@@ -2,11 +2,12 @@
 
 use App\Models\Workshop;
 use App\Models\WorkshopSession;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Carbon::setTestNow('2026-11-03 10:00'); // martes

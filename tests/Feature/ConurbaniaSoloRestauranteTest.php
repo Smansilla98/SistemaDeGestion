@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\Event;
 use App\Models\User;
 use App\Models\Workshop;
@@ -43,7 +44,7 @@ class ConurbaniaSoloRestauranteTest extends TestCase
         $superadmin = User::factory()->create(['role' => User::ROLE_SUPERADMIN]);
         // El superadmin ve varias sucursales: como en la web, elige una antes de entrar.
         $ruta = fn (string $name) => $this->actingAs($superadmin)
-            ->withSession([\App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $superadmin->restaurant_id])
+            ->withSession([ResolveActiveRestaurant::SESSION_KEY => $superadmin->restaurant_id])
             ->get(route($name));
 
         $ruta('workshops.index')->assertOk();

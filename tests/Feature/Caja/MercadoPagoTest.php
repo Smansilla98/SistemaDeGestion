@@ -10,6 +10,7 @@ use App\Models\Table;
 use App\Models\User;
 use App\Services\CashRegisterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
@@ -66,7 +67,7 @@ it('el cierre pide motivo si Mercado Pago no cuadra', function () {
 
     expect(fn () => app(CashRegisterService::class)->closeSession($this->sesion, [
         'counts' => ['EFECTIVO' => 0, 'MERCADOPAGO' => 180],
-    ]))->toThrow(\Illuminate\Validation\ValidationException::class);
+    ]))->toThrow(ValidationException::class);
 
     app(CashRegisterService::class)->closeSession($this->sesion, [
         'counts' => ['EFECTIVO' => 0, 'MERCADOPAGO' => 180],

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Printer;
 use App\Services\PrintService;
+use App\Support\MensajeError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -135,7 +136,7 @@ class PrinterController extends Controller
 
             return back()->with('info', 'Prueba guardada en archivo. Configuración verificada.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al probar impresora: '.\App\Support\MensajeError::seguro($e));
+            return back()->with('error', 'Error al probar impresora: '.MensajeError::seguro($e));
         }
     }
 }

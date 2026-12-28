@@ -6,8 +6,13 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Table;
+use App\Models\User;
+use App\Models\WorkshopEnrollment;
 use App\Services\DashboardStatsService;
+use App\Services\ModuleLicenseService;
+use App\Services\PermissionService;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -24,8 +29,8 @@ class DashboardController extends Controller
         // El operador de radio nunca ve el dashboard operativo (mesas, pedidos, ventas: son de otros módulos).
         // Con Conur TV habilitado va a su panel; si no, al manual (el panel lo rebotaría acá y se armaría un bucle).
         $user = auth()->user();
-        if (in_array($user->role, \App\Models\User::RADIO_ROLES, true)) {
-            return app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'radio')
+        if (in_array($user->role, User::RADIO_ROLES, true)) {
+            return app(ModuleLicenseService::class)->enabledForUser($user, 'radio')
                 ? redirect()->route('radio.panel')
                 : redirect()->route('manual');
         }
@@ -137,22 +142,22 @@ class DashboardController extends Controller
      * Últimas inscripciones a talleres (quién, qué taller, cuándo) para el inicio de un centro cultural.
      * El profe ve sólo las de sus talleres.
      */
-    private function recentEnrollments(): \Illuminate\Support\Collection
+    private function recentEnrollments(): Collection
     {
         $user = auth()->user();
         $orgId = $user?->restaurant_id;
         if ($orgId === null
-            || ! app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'workshops')
-            || ! app(\App\Services\PermissionService::class)->allowed($user, 'workshops.view')) {
+            || ! app(ModuleLicenseService::class)->enabledForUser($user, 'workshops')
+            || ! app(PermissionService::class)->allowed($user, 'workshops.view')) {
             return collect();
         }
 
-        return \App\Models\WorkshopEnrollment::query()
+        return WorkshopEnrollment::query()
             ->with(['contact', 'workshop'])
-            ->whereIn('status', [\App\Models\WorkshopEnrollment::ACTIVA, \App\Models\WorkshopEnrollment::EN_ESPERA])
+            ->whereIn('status', [WorkshopEnrollment::ACTIVA, WorkshopEnrollment::EN_ESPERA])
             ->whereHas('workshop', function ($q) use ($orgId, $user) {
                 $q->where('restaurant_id', $orgId);
-                if ($user->role === \App\Models\User::ROLE_PROFESOR) {
+                if ($user->role === User::ROLE_PROFESOR) {
                     $q->whereHas('teacher', fn ($t) => $t->where('user_id', $user->id));
                 }
             })

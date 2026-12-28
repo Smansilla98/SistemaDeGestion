@@ -6,8 +6,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create();

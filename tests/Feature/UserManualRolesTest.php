@@ -1,14 +1,16 @@
 <?php
 
+use App\Models\User;
 use App\Support\UserManual;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 
 require_once __DIR__.'/Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 it('cada rol asignable tiene su manual y no cae en el de mozo', function () {
-    foreach (\App\Models\User::getAssignableRoles() as $role) {
+    foreach (User::getAssignableRoles() as $role) {
         expect(UserManual::normalizeRole($role))->toBe($role, "Falta el manual de {$role}");
     }
 });

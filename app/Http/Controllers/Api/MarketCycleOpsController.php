@@ -13,6 +13,7 @@ use App\Models\MarketProduct;
 use App\Models\OrderCycle;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\OrderCycleService;
+use App\Support\OrdenPorLista;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -134,7 +135,7 @@ final class MarketCycleOpsController extends ApiController
     /** @return array<string, mixed> */
     private function detail(OrderCycle $cycle): array
     {
-        $orders = $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get();
+        $orders = $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get();
 
         return $this->cycleRow($cycle) + [
             'orders' => $orders->map(fn (CycleOrder $o) => $this->orderRow($o))->values()->all(),

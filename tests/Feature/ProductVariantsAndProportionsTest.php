@@ -8,9 +8,11 @@ use App\Models\Stock;
 use App\Models\Table;
 use App\Models\User;
 use App\Services\OrderService;
+use App\Services\ProductService;
 use App\Services\RecipeService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create();
@@ -194,6 +196,6 @@ it('web: el ABM de producto carga variantes y la API las expone', function () {
         ->assertOk()
         ->assertSee('Fugazzeta');
 
-    $variants = app(\App\Services\ProductService::class)->getById($pizza->id, $this->restaurant->id)['variants'];
+    $variants = app(ProductService::class)->getById($pizza->id, $this->restaurant->id)['variants'];
     expect(collect($variants)->pluck('name')->all())->toContain('Fugazzeta', 'Napolitana');
 });

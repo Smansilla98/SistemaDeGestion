@@ -21,6 +21,7 @@ use App\Services\Cash\PaymentChange;
 use App\Services\OrderService;
 use App\Services\PrintService;
 use App\Services\StockService;
+use App\Support\MensajeError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -245,7 +246,7 @@ class OrderController extends Controller
                 ->with('kitchen_ticket_url', route('orders.print.kitchen.auto', $order));
         } catch (\Exception $e) {
             if ($wantsJson) {
-                return response()->json(['success' => false, 'message' => \App\Support\MensajeError::seguro($e)], 422);
+                return response()->json(['success' => false, 'message' => MensajeError::seguro($e)], 422);
             }
 
             return back()->with('error', $e->getMessage())->withInput();
@@ -364,7 +365,7 @@ class OrderController extends Controller
                 $this->orderService->addItem($order, $itemData);
             });
         } catch (\Exception $e) {
-            return redirect()->route('orders.show', $order)->with('error', \App\Support\MensajeError::seguro($e));
+            return redirect()->route('orders.show', $order)->with('error', MensajeError::seguro($e));
         }
 
         return redirect()->route('orders.show', $order)->with('success', 'Item(s) reemplazado(s) correctamente.');
@@ -1303,7 +1304,7 @@ class OrderController extends Controller
                         Log::error('Error al registrar pago', [
                             'order_id' => $order->id,
                             'payment_index' => $index,
-                            'error' => \App\Support\MensajeError::seguro($e),
+                            'error' => MensajeError::seguro($e),
                         ]);
                         throw new \Exception('Error al registrar pago: '.$e->getMessage());
                     }
@@ -1354,7 +1355,7 @@ class OrderController extends Controller
             Log::error('Error al procesar pedido rápido', [
                 'user_id' => auth()->id(),
                 'restaurant_id' => auth()->user()->restaurant_id ?? null,
-                'error' => \App\Support\MensajeError::seguro($e),
+                'error' => MensajeError::seguro($e),
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -1441,7 +1442,7 @@ class OrderController extends Controller
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al actualizar el estado: '.\App\Support\MensajeError::seguro($e),
+                    'message' => 'Error al actualizar el estado: '.MensajeError::seguro($e),
                 ], 500);
             }
 

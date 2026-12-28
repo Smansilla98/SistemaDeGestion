@@ -2,13 +2,14 @@
 
 use App\Models\Table;
 use App\Models\TableSession;
+use Carbon\CarbonInterface;
 
 function mesa(string $numero, string $estado = Table::STATUS_LIBRE, int $capacidad = 2): Table
 {
     return new Table(['number' => $numero, 'status' => $estado, 'capacity' => $capacidad]);
 }
 
-function ocupadaDesde(Table $mesa, \Carbon\CarbonInterface $desde): Table
+function ocupadaDesde(Table $mesa, CarbonInterface $desde): Table
 {
     $sesion = new TableSession;
     $sesion->started_at = $desde;

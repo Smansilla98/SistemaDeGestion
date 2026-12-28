@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\ApiResponse;
 use App\Core\ApiRouter;
 use App\Core\ApiRouterMercadoRadio;
 use App\Http\Controllers\Api\OrderApiController;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Route;
 
 /** Health / discovery — evita 404 al abrir /api en el navegador o healthchecks. */
 Route::get('/', function () {
-    return \App\Core\ApiResponse::success([
+    return ApiResponse::success([
         'name' => config('app.name', 'Conurbania'),
         'api' => 'jwt',
         'version' => '1.0',
@@ -37,7 +38,7 @@ Route::get('/', function () {
 })->name('api.health');
 
 Route::get('/health', function () {
-    return \App\Core\ApiResponse::success([
+    return ApiResponse::success([
         'status' => 'ok',
         'time' => now()->toIso8601String(),
         // Aditivo (B12): versión mínima de la app móvil. Si la instalada es menor, la app pide actualizar.

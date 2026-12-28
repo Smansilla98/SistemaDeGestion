@@ -51,13 +51,70 @@ Route::options('/docs/openapi.yaml', function (Request $request) {
     ]);
 })->name('docs.openapi.options');
 
+use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\BackupController;
+use App\Http\Controllers\Branch\BranchController;
 use App\Http\Controllers\CashRegister\CashRegisterController;
+use App\Http\Controllers\Category\CategoryController;
+use App\Http\Controllers\Community\ActivityCategoryController;
+use App\Http\Controllers\Community\AgendaController;
+use App\Http\Controllers\Community\CampaignController;
+use App\Http\Controllers\Community\ContactController;
+use App\Http\Controllers\Community\FormSourceController;
+use App\Http\Controllers\Community\MessageController;
+use App\Http\Controllers\Community\OrganizationController;
+use App\Http\Controllers\Community\WorkshopController;
+use App\Http\Controllers\ConfigurationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscountType\DiscountTypeController;
+use App\Http\Controllers\Documents\DocumentController;
+use App\Http\Controllers\Entry\EntryController;
+use App\Http\Controllers\Event\EventController;
+use App\Http\Controllers\Event\EventPlanillaController;
+use App\Http\Controllers\Event\EventStageController;
+use App\Http\Controllers\Finance\ActivityFinanceController;
+use App\Http\Controllers\FixedExpense\FixedExpenseController;
 use App\Http\Controllers\InteractiveTutorialController;
 use App\Http\Controllers\Kitchen\KitchenController;
+use App\Http\Controllers\Manual\ManualController;
+use App\Http\Controllers\Market\ConsignmentController;
+use App\Http\Controllers\Market\CycleController;
+use App\Http\Controllers\Market\EntrepreneurController;
+use App\Http\Controllers\Mobile\MobileCajaController;
+use App\Http\Controllers\Mobile\MobileDashboardController;
+use App\Http\Controllers\Mobile\MobilePedidosController;
+use App\Http\Controllers\ModuleUsage\ModuleUsageController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationTestController;
 use App\Http\Controllers\Order\OrderController;
+use App\Http\Controllers\Order\OrderPrintController;
+use App\Http\Controllers\PaymentMethodConfigurationController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\Print\PrintJobController;
+use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\PrivacyPolicyController;
+use App\Http\Controllers\Product\ProductController;
+use App\Http\Controllers\Radio\RadioConfigController;
+use App\Http\Controllers\Radio\RadioController;
+use App\Http\Controllers\Radio\RadioHorasController;
+use App\Http\Controllers\Radio\RadioOperatorController;
+use App\Http\Controllers\Radio\RadioOperatorPanelController;
+use App\Http\Controllers\Radio\RadioPagosController;
+use App\Http\Controllers\Radio\RadioProgramController;
+use App\Http\Controllers\Recuperacion\RecuperacionPedidosController;
+use App\Http\Controllers\RecurringActivity\RecurringActivityController;
+use App\Http\Controllers\Report\ReportController;
+use App\Http\Controllers\RespaldoExcelController;
+use App\Http\Controllers\Sector\SectorController;
+use App\Http\Controllers\Stock\ConteoStockController;
+use App\Http\Controllers\Stock\StockController;
+use App\Http\Controllers\Stock\StockResetController;
 use App\Http\Controllers\Table\TableController;
+use App\Http\Controllers\TableReservationController;
+use App\Http\Controllers\TutorialController;
+use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\Web\SessionJsonController;
 
 /*
 |--------------------------------------------------------------------------
@@ -81,8 +138,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Elección de sucursal: paso posterior al login para quien opera más de una.
 Route::middleware('auth')->group(function () {
-    Route::get('/sucursal', [\App\Http\Controllers\Branch\BranchController::class, 'select'])->name('branch.select');
-    Route::post('/sucursal', [\App\Http\Controllers\Branch\BranchController::class, 'store'])->name('branch.store');
+    Route::get('/sucursal', [BranchController::class, 'select'])->name('branch.select');
+    Route::post('/sucursal', [BranchController::class, 'store'])->name('branch.store');
 });
 
 /*
@@ -92,40 +149,40 @@ Route::middleware('auth')->group(function () {
 */
 
 // Sesión en JSON para las islas React: sólo `auth` (sin entry.choice, que redirige a HTML).
-Route::middleware('auth')->get('/json/sesion', \App\Http\Controllers\Web\SessionJsonController::class)->name('json.session');
+Route::middleware('auth')->get('/json/sesion', SessionJsonController::class)->name('json.session');
 
 Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->group(function () {
 
     // Puente de impresión: la app pide, la web del equipo con la impresora imprime.
     Route::prefix('print-jobs')->name('print-jobs.')->group(function () {
-        Route::get('/pending', [\App\Http\Controllers\Print\PrintJobController::class, 'pendientes'])->name('pending');
-        Route::post('/{job}/claim', [\App\Http\Controllers\Print\PrintJobController::class, 'reclamar'])->name('claim');
-        Route::post('/{job}/printed', [\App\Http\Controllers\Print\PrintJobController::class, 'impresa'])->name('printed');
+        Route::get('/pending', [PrintJobController::class, 'pendientes'])->name('pending');
+        Route::post('/{job}/claim', [PrintJobController::class, 'reclamar'])->name('claim');
+        Route::post('/{job}/printed', [PrintJobController::class, 'impresa'])->name('printed');
     });
 
-    Route::get('/entrada', [\App\Http\Controllers\Entry\EntryController::class, 'choose'])->name('entry.choose');
-    Route::post('/entrada/demo', [\App\Http\Controllers\Entry\EntryController::class, 'demo'])->name('entry.demo');
-    Route::post('/entrada/centro-cultural', [\App\Http\Controllers\Entry\EntryController::class, 'culture'])->name('entry.culture');
-    Route::get('/entrada/modulos', [\App\Http\Controllers\Entry\EntryController::class, 'modules'])->name('entry.modules');
-    Route::post('/entrada/modulos', [\App\Http\Controllers\Entry\EntryController::class, 'storeModules'])->name('entry.modules.store');
-    Route::get('/entrada/presupuesto', [\App\Http\Controllers\Entry\EntryController::class, 'quote'])->name('entry.quote');
-    Route::get('/entrada/presupuesto.pdf', [\App\Http\Controllers\Entry\EntryController::class, 'quotePdf'])->name('entry.quote.pdf');
+    Route::get('/entrada', [EntryController::class, 'choose'])->name('entry.choose');
+    Route::post('/entrada/demo', [EntryController::class, 'demo'])->name('entry.demo');
+    Route::post('/entrada/centro-cultural', [EntryController::class, 'culture'])->name('entry.culture');
+    Route::get('/entrada/modulos', [EntryController::class, 'modules'])->name('entry.modules');
+    Route::post('/entrada/modulos', [EntryController::class, 'storeModules'])->name('entry.modules.store');
+    Route::get('/entrada/presupuesto', [EntryController::class, 'quote'])->name('entry.quote');
+    Route::get('/entrada/presupuesto.pdf', [EntryController::class, 'quotePdf'])->name('entry.quote.pdf');
 
     // Dashboard
-    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Manual de uso: cada rol ve primero el suyo y puede consultar los demás.
-    Route::get('/manual/{rol?}', \App\Http\Controllers\Manual\ManualController::class)->name('manual');
+    Route::get('/manual/{rol?}', ManualController::class)->name('manual');
 
     // Notificaciones (campana y listado)
     Route::prefix('notifications')->name('notifications.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\NotificationController::class, 'index'])->name('index');
-        Route::get('/preferencias', [\App\Http\Controllers\Community\MessageController::class, 'preferences'])->name('preferences');
-        Route::get('/probar', [\App\Http\Controllers\NotificationTestController::class, 'index'])->name('test')->middleware('role:ADMIN,GERENTE');
-        Route::post('/probar', [\App\Http\Controllers\NotificationTestController::class, 'send'])->name('test.send')->middleware(['role:ADMIN,GERENTE', 'throttle:10,1']);
-        Route::post('/preferencias', [\App\Http\Controllers\Community\MessageController::class, 'savePreferences'])->name('preferences.save');
-        Route::get('/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('read');
-        Route::post('/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('read-all');
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::get('/preferencias', [MessageController::class, 'preferences'])->name('preferences');
+        Route::get('/probar', [NotificationTestController::class, 'index'])->name('test')->middleware('role:ADMIN,GERENTE');
+        Route::post('/probar', [NotificationTestController::class, 'send'])->name('test.send')->middleware(['role:ADMIN,GERENTE', 'throttle:10,1']);
+        Route::post('/preferencias', [MessageController::class, 'savePreferences'])->name('preferences.save');
+        Route::get('/{id}/read', [NotificationController::class, 'markAsRead'])->name('read');
+        Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
     });
 
     /*
@@ -134,9 +191,9 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('tutorials')->name('tutorials.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\TutorialController::class, 'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\TutorialController::class, 'store'])->name('store')->middleware('role:ADMIN,GERENTE');
-        Route::delete('/{filename}', [\App\Http\Controllers\TutorialController::class, 'destroy'])->name('destroy')->middleware('role:ADMIN,GERENTE')->where('filename', '[^/]+');
+        Route::get('/', [TutorialController::class, 'index'])->name('index');
+        Route::post('/', [TutorialController::class, 'store'])->name('store')->middleware('role:ADMIN,GERENTE');
+        Route::delete('/{filename}', [TutorialController::class, 'destroy'])->name('destroy')->middleware('role:ADMIN,GERENTE')->where('filename', '[^/]+');
     });
 
     /*
@@ -159,7 +216,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/mozo', [TableController::class, 'mozo'])->name('mozo');
         Route::post('/{table}/bill-request', [TableController::class, 'billRequest'])->name('bill-request');
         Route::get('/{table}/edit', [TableController::class, 'edit'])->name('edit');
-        Route::get('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'create'])->name('reserve');
+        Route::get('/{table}/reserve', [TableReservationController::class, 'create'])->name('reserve');
         Route::get('/{table}/orders', [TableController::class, 'tableOrders'])->name('orders');
         Route::post('/{table}/orders', [TableController::class, 'storeOrder'])->name('orders.store');
         Route::post('/subsector-items/{item}/orders', [TableController::class, 'storeOrderFromSubsectorItem'])->name('subsector-items.orders.store');
@@ -172,7 +229,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/{table}/process-payment', [TableController::class, 'processPayment'])->name('process-payment');
         Route::post('/', [TableController::class, 'store'])->name('store');
         Route::post('/layout', [TableController::class, 'updateLayout'])->name('update-layout');
-        Route::post('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'store'])->name('reserve.store');
+        Route::post('/{table}/reserve', [TableReservationController::class, 'store'])->name('reserve.store');
         Route::put('/{table}/status', [TableController::class, 'updateStatus'])->name('update-status');
         Route::put('/{table}', [TableController::class, 'update'])->name('update');
         Route::delete('/{table}', [TableController::class, 'destroy'])->name('destroy');
@@ -220,13 +277,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
 
         // Rutas de impresión
         Route::prefix('{order}/print')->name('print.')->group(function () {
-            Route::get('/kitchen', [\App\Http\Controllers\Order\OrderPrintController::class, 'kitchenTicket'])->name('kitchen');
-            Route::get('/kitchen/auto', [\App\Http\Controllers\Order\OrderPrintController::class, 'kitchenTicketAuto'])->name('kitchen.auto');
-            Route::get('/comanda', [\App\Http\Controllers\Order\OrderPrintController::class, 'comanda'])->name('comanda');
-            Route::get('/invoice', [\App\Http\Controllers\Order\OrderPrintController::class, 'invoice'])->name('invoice');
-            Route::get('/ticket', [\App\Http\Controllers\Order\OrderPrintController::class, 'ticket'])->name('ticket');
-            Route::get('/item/{item}/ticket', [\App\Http\Controllers\Order\OrderPrintController::class, 'itemTicket'])->name('item-ticket');
-            Route::get('/item/{item}/ticket/auto', [\App\Http\Controllers\Order\OrderPrintController::class, 'itemTicketAuto'])->name('item-ticket.auto');
+            Route::get('/kitchen', [OrderPrintController::class, 'kitchenTicket'])->name('kitchen');
+            Route::get('/kitchen/auto', [OrderPrintController::class, 'kitchenTicketAuto'])->name('kitchen.auto');
+            Route::get('/comanda', [OrderPrintController::class, 'comanda'])->name('comanda');
+            Route::get('/invoice', [OrderPrintController::class, 'invoice'])->name('invoice');
+            Route::get('/ticket', [OrderPrintController::class, 'ticket'])->name('ticket');
+            Route::get('/item/{item}/ticket', [OrderPrintController::class, 'itemTicket'])->name('item-ticket');
+            Route::get('/item/{item}/ticket/auto', [OrderPrintController::class, 'itemTicketAuto'])->name('item-ticket.auto');
         });
     });
 
@@ -250,7 +307,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     */
     Route::prefix('api')->name('api.')->group(function () {
         Route::get('/notifications/ready-orders', [KitchenController::class, 'getReadyOrdersNotifications'])->name('ready-orders');
-        Route::get('/orders/{order}/print-comanda-data', [\App\Http\Controllers\Api\OrderApiController::class, 'printComandaData'])->name('orders.print-comanda-data');
+        Route::get('/orders/{order}/print-comanda-data', [OrderApiController::class, 'printComandaData'])->name('orders.print-comanda-data');
     });
 
     /*
@@ -259,9 +316,9 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('events')->name('events.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Event\EventController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Event\EventController::class, 'create'])->name('create');
-        $pl = \App\Http\Controllers\Event\EventPlanillaController::class;
+        Route::get('/', [EventController::class, 'index'])->name('index');
+        Route::get('/create', [EventController::class, 'create'])->name('create');
+        $pl = EventPlanillaController::class;
         Route::get('/planilla', [$pl, 'semana'])->name('planilla');
         Route::post('/planilla', [$pl, 'guardarSemana'])->name('planilla.guardar');
         Route::get('/planilla/importar', [$pl, 'importarForm'])->name('planilla.importar');
@@ -269,14 +326,14 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/planilla/importar/aplicar', [$pl, 'aplicarImportacion'])->name('planilla.aplicar');
         Route::post('/planilla/importar/descartar', [$pl, 'descartarImportacion'])->name('planilla.descartar');
         Route::get('/planilla/exportar', [$pl, 'exportar'])->name('planilla.exportar');
-        Route::post('/', [\App\Http\Controllers\Event\EventController::class, 'store'])->name('store');
-        Route::get('/{event}', [\App\Http\Controllers\Event\EventController::class, 'show'])->name('show');
-        Route::get('/{event}/edit', [\App\Http\Controllers\Event\EventController::class, 'edit'])->name('edit');
-        Route::put('/{event}', [\App\Http\Controllers\Event\EventController::class, 'update'])->name('update');
-        Route::delete('/{event}', [\App\Http\Controllers\Event\EventController::class, 'destroy'])->name('destroy');
-        Route::post('/{event}/etapas', [\App\Http\Controllers\Event\EventStageController::class, 'store'])->name('stages.store');
-        Route::put('/{event}/etapas/{stage}', [\App\Http\Controllers\Event\EventStageController::class, 'update'])->name('stages.update');
-        Route::delete('/{event}/etapas/{stage}', [\App\Http\Controllers\Event\EventStageController::class, 'destroy'])->name('stages.destroy');
+        Route::post('/', [EventController::class, 'store'])->name('store');
+        Route::get('/{event}', [EventController::class, 'show'])->name('show');
+        Route::get('/{event}/edit', [EventController::class, 'edit'])->name('edit');
+        Route::put('/{event}', [EventController::class, 'update'])->name('update');
+        Route::delete('/{event}', [EventController::class, 'destroy'])->name('destroy');
+        Route::post('/{event}/etapas', [EventStageController::class, 'store'])->name('stages.store');
+        Route::put('/{event}/etapas/{stage}', [EventStageController::class, 'update'])->name('stages.update');
+        Route::delete('/{event}/etapas/{stage}', [EventStageController::class, 'destroy'])->name('stages.destroy');
     });
 
     /*
@@ -285,12 +342,12 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('discount-types')->name('discount-types.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'store'])->name('store');
-        Route::get('/{discountType}/edit', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'edit'])->name('edit');
-        Route::put('/{discountType}', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'update'])->name('update');
-        Route::delete('/{discountType}', [\App\Http\Controllers\DiscountType\DiscountTypeController::class, 'destroy'])->name('destroy');
+        Route::get('/', [DiscountTypeController::class, 'index'])->name('index');
+        Route::get('/create', [DiscountTypeController::class, 'create'])->name('create');
+        Route::post('/', [DiscountTypeController::class, 'store'])->name('store');
+        Route::get('/{discountType}/edit', [DiscountTypeController::class, 'edit'])->name('edit');
+        Route::put('/{discountType}', [DiscountTypeController::class, 'update'])->name('update');
+        Route::delete('/{discountType}', [DiscountTypeController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -323,13 +380,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('categories')->name('categories.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Category\CategoryController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Category\CategoryController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\Category\CategoryController::class, 'store'])->name('store');
-        Route::get('/{category}', [\App\Http\Controllers\Category\CategoryController::class, 'show'])->name('show');
-        Route::get('/{category}/edit', [\App\Http\Controllers\Category\CategoryController::class, 'edit'])->name('edit');
-        Route::put('/{category}', [\App\Http\Controllers\Category\CategoryController::class, 'update'])->name('update');
-        Route::delete('/{category}', [\App\Http\Controllers\Category\CategoryController::class, 'destroy'])->name('destroy');
+        Route::get('/', [CategoryController::class, 'index'])->name('index');
+        Route::get('/create', [CategoryController::class, 'create'])->name('create');
+        Route::post('/', [CategoryController::class, 'store'])->name('store');
+        Route::get('/{category}', [CategoryController::class, 'show'])->name('show');
+        Route::get('/{category}/edit', [CategoryController::class, 'edit'])->name('edit');
+        Route::put('/{category}', [CategoryController::class, 'update'])->name('update');
+        Route::delete('/{category}', [CategoryController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -338,41 +395,41 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('sectors')->name('sectors.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Sector\SectorController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Sector\SectorController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\Sector\SectorController::class, 'store'])->name('store');
-        Route::get('/{sector}', [\App\Http\Controllers\Sector\SectorController::class, 'show'])->name('show');
-        Route::get('/{sector}/edit', [\App\Http\Controllers\Sector\SectorController::class, 'edit'])->name('edit');
-        Route::put('/{sector}', [\App\Http\Controllers\Sector\SectorController::class, 'update'])->name('update');
-        Route::delete('/{sector}', [\App\Http\Controllers\Sector\SectorController::class, 'destroy'])->name('destroy');
+        Route::get('/', [SectorController::class, 'index'])->name('index');
+        Route::get('/create', [SectorController::class, 'create'])->name('create');
+        Route::post('/', [SectorController::class, 'store'])->name('store');
+        Route::get('/{sector}', [SectorController::class, 'show'])->name('show');
+        Route::get('/{sector}/edit', [SectorController::class, 'edit'])->name('edit');
+        Route::put('/{sector}', [SectorController::class, 'update'])->name('update');
+        Route::delete('/{sector}', [SectorController::class, 'destroy'])->name('destroy');
 
         // Rutas para items de subsectores
-        Route::post('/{sector}/items', [\App\Http\Controllers\Sector\SectorController::class, 'storeItem'])->name('items.store');
-        Route::delete('/{sector}/items/{item}', [\App\Http\Controllers\Sector\SectorController::class, 'destroyItem'])->name('items.destroy');
+        Route::post('/{sector}/items', [SectorController::class, 'storeItem'])->name('items.store');
+        Route::delete('/{sector}/items/{item}', [SectorController::class, 'destroyItem'])->name('items.destroy');
     });
 
     Route::prefix('products')->name('products.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Product\ProductController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\Product\ProductController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\Product\ProductController::class, 'store'])->name('store');
+        Route::get('/', [ProductController::class, 'index'])->name('index');
+        Route::get('/create', [ProductController::class, 'create'])->name('create');
+        Route::post('/', [ProductController::class, 'store'])->name('store');
         // Matriz de precios (antes de /{product} para no colisionar)
-        Route::get('/bulk-pricing', [\App\Http\Controllers\Product\ProductController::class, 'bulkPricing'])->name('bulk-pricing');
-        Route::get('/exportar-revision', [\App\Http\Controllers\Product\ProductController::class, 'exportRevision'])->name('export-revision');
-        Route::get('/exportar-json', [\App\Http\Controllers\Product\ProductController::class, 'exportJson'])->name('export-json');
-        Route::put('/bulk-pricing', [\App\Http\Controllers\Product\ProductController::class, 'bulkPricingUpdate'])->name('bulk-pricing.update');
-        Route::get('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'show'])->name('show');
-        Route::get('/{product}/edit', [\App\Http\Controllers\Product\ProductController::class, 'edit'])->name('edit');
-        Route::put('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'update'])->name('update');
-        Route::post('/{product}/duplicar', [\App\Http\Controllers\Product\ProductController::class, 'duplicate'])->name('duplicate');
-        Route::post('/{product}/ingredients', [\App\Http\Controllers\Product\ProductController::class, 'storeIngredient'])->name('ingredients.store');
-        Route::delete('/{product}/ingredients/{ingredient}', [\App\Http\Controllers\Product\ProductController::class, 'destroyIngredient'])->name('ingredients.destroy');
-        Route::put('/{product}/serving', [\App\Http\Controllers\Product\ProductController::class, 'updateServing'])->name('serving.update');
-        Route::post('/{product}/variants', [\App\Http\Controllers\Product\ProductController::class, 'storeVariant'])->name('variants.store');
-        Route::put('/{product}/variants/{modifier}', [\App\Http\Controllers\Product\ProductController::class, 'updateVariant'])->name('variants.update');
-        Route::delete('/{product}/variants/{modifier}', [\App\Http\Controllers\Product\ProductController::class, 'destroyVariant'])->name('variants.destroy');
-        Route::post('/{product}/variants/{modifier}/ingredients', [\App\Http\Controllers\Product\ProductController::class, 'storeVariantIngredient'])->name('variants.ingredients.store');
-        Route::delete('/{product}/variants/{modifier}/ingredients/{ingredient}', [\App\Http\Controllers\Product\ProductController::class, 'destroyVariantIngredient'])->name('variants.ingredients.destroy');
-        Route::delete('/{product}', [\App\Http\Controllers\Product\ProductController::class, 'destroy'])->name('destroy');
+        Route::get('/bulk-pricing', [ProductController::class, 'bulkPricing'])->name('bulk-pricing');
+        Route::get('/exportar-revision', [ProductController::class, 'exportRevision'])->name('export-revision');
+        Route::get('/exportar-json', [ProductController::class, 'exportJson'])->name('export-json');
+        Route::put('/bulk-pricing', [ProductController::class, 'bulkPricingUpdate'])->name('bulk-pricing.update');
+        Route::get('/{product}', [ProductController::class, 'show'])->name('show');
+        Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('edit');
+        Route::put('/{product}', [ProductController::class, 'update'])->name('update');
+        Route::post('/{product}/duplicar', [ProductController::class, 'duplicate'])->name('duplicate');
+        Route::post('/{product}/ingredients', [ProductController::class, 'storeIngredient'])->name('ingredients.store');
+        Route::delete('/{product}/ingredients/{ingredient}', [ProductController::class, 'destroyIngredient'])->name('ingredients.destroy');
+        Route::put('/{product}/serving', [ProductController::class, 'updateServing'])->name('serving.update');
+        Route::post('/{product}/variants', [ProductController::class, 'storeVariant'])->name('variants.store');
+        Route::put('/{product}/variants/{modifier}', [ProductController::class, 'updateVariant'])->name('variants.update');
+        Route::delete('/{product}/variants/{modifier}', [ProductController::class, 'destroyVariant'])->name('variants.destroy');
+        Route::post('/{product}/variants/{modifier}/ingredients', [ProductController::class, 'storeVariantIngredient'])->name('variants.ingredients.store');
+        Route::delete('/{product}/variants/{modifier}/ingredients/{ingredient}', [ProductController::class, 'destroyVariantIngredient'])->name('variants.ingredients.destroy');
+        Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -381,27 +438,27 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('stock')->name('stock.')->middleware('role:ADMIN,GERENTE,ENCARGADO,CAJERO,MOZO')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Stock\StockController::class, 'index'])->name('index');
-        Route::get('/movements', [\App\Http\Controllers\Stock\StockController::class, 'movements'])->name('movements');
-        Route::get('/movements/create', [\App\Http\Controllers\Stock\StockController::class, 'createMovement'])->name('create-movement');
-        Route::post('/movements', [\App\Http\Controllers\Stock\StockController::class, 'storeMovement'])->name('store-movement');
+        Route::get('/', [StockController::class, 'index'])->name('index');
+        Route::get('/movements', [StockController::class, 'movements'])->name('movements');
+        Route::get('/movements/create', [StockController::class, 'createMovement'])->name('create-movement');
+        Route::post('/movements', [StockController::class, 'storeMovement'])->name('store-movement');
     });
 
     // Conteo de inventario: solo ajusta las diferencias contra el stock del sistema.
     Route::prefix('stock/conteo')->name('stock.conteo.')->middleware('role:ADMIN,GERENTE,ENCARGADO')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Stock\ConteoStockController::class, 'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\Stock\ConteoStockController::class, 'store'])->name('store');
+        Route::get('/', [ConteoStockController::class, 'index'])->name('index');
+        Route::post('/', [ConteoStockController::class, 'store'])->name('store');
     });
 
     // Puesta a punto: frena pedidos, baja lo activo y fija el stock real contado.
     Route::prefix('stock/puesta-a-punto')->name('stock.reset.')->middleware('role:ADMIN,GERENTE,ENCARGADO')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Stock\StockResetController::class, 'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\Stock\StockResetController::class, 'store'])->name('store');
+        Route::get('/', [StockResetController::class, 'index'])->name('index');
+        Route::post('/', [StockResetController::class, 'store'])->name('store');
     });
 
     Route::prefix('stock')->name('stock.')->middleware('role:MOZO,ADMIN,GERENTE,SUPERADMIN')->group(function () {
-        Route::get('/mozo/ingreso-insumos', [\App\Http\Controllers\Stock\StockController::class, 'mozoInsumoCreate'])->name('mozo-insumos.create');
-        Route::post('/mozo/ingreso-insumos', [\App\Http\Controllers\Stock\StockController::class, 'mozoInsumoStore'])->name('mozo-insumos.store');
+        Route::get('/mozo/ingreso-insumos', [StockController::class, 'mozoInsumoCreate'])->name('mozo-insumos.create');
+        Route::post('/mozo/ingreso-insumos', [StockController::class, 'mozoInsumoStore'])->name('mozo-insumos.store');
     });
 
     /*
@@ -410,16 +467,16 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('m')->name('m.')->group(function () {
-        Route::get('/dashboard', [\App\Http\Controllers\Mobile\MobileDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [MobileDashboardController::class, 'index'])->name('dashboard');
 
         Route::prefix('pedidos')->name('pedidos.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Mobile\MobilePedidosController::class, 'index'])->name('index');
-            Route::post('/', [\App\Http\Controllers\Mobile\MobilePedidosController::class, 'store'])->name('store');
-            Route::get('/{id}', [\App\Http\Controllers\Mobile\MobilePedidosController::class, 'show'])->name('show');
+            Route::get('/', [MobilePedidosController::class, 'index'])->name('index');
+            Route::post('/', [MobilePedidosController::class, 'store'])->name('store');
+            Route::get('/{id}', [MobilePedidosController::class, 'show'])->name('show');
         });
 
         Route::prefix('caja')->name('caja.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Mobile\MobileCajaController::class, 'resumen'])->name('resumen');
+            Route::get('/', [MobileCajaController::class, 'resumen'])->name('resumen');
         });
     });
 
@@ -429,16 +486,16 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('printers')->name('printers.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\PrinterController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\PrinterController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\PrinterController::class, 'store'])->name('store');
-        Route::get('/{printer}/edit', [\App\Http\Controllers\PrinterController::class, 'edit'])->name('edit');
-        Route::put('/{printer}', [\App\Http\Controllers\PrinterController::class, 'update'])->name('update');
-        Route::delete('/{printer}', [\App\Http\Controllers\PrinterController::class, 'destroy'])->name('destroy');
-        Route::post('/{printer}/test', [\App\Http\Controllers\PrinterController::class, 'test'])->name('test');
+        Route::get('/', [PrinterController::class, 'index'])->name('index');
+        Route::get('/create', [PrinterController::class, 'create'])->name('create');
+        Route::post('/', [PrinterController::class, 'store'])->name('store');
+        Route::get('/{printer}/edit', [PrinterController::class, 'edit'])->name('edit');
+        Route::put('/{printer}', [PrinterController::class, 'update'])->name('update');
+        Route::delete('/{printer}', [PrinterController::class, 'destroy'])->name('destroy');
+        Route::post('/{printer}/test', [PrinterController::class, 'test'])->name('test');
     });
 
-    Route::delete('/reports/sales/cash-sessions/{session}', [\App\Http\Controllers\Report\ReportController::class, 'destroyCashSession'])
+    Route::delete('/reports/sales/cash-sessions/{session}', [ReportController::class, 'destroyCashSession'])
         ->name('reports.sales.destroy-cash-session')
         ->middleware('role:SUPERADMIN');
 
@@ -448,8 +505,8 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('module-usage')->name('module-usage.')->middleware('role:SUPERADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\ModuleUsage\ModuleUsageController::class, 'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\ModuleUsage\ModuleUsageController::class, 'updateLicenses'])->name('update');
+        Route::get('/', [ModuleUsageController::class, 'index'])->name('index');
+        Route::post('/', [ModuleUsageController::class, 'updateLicenses'])->name('update');
     });
 
     /*
@@ -458,19 +515,19 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('recuperacion')->name('recuperacion.')->middleware('role:SUPERADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Recuperacion\RecuperacionPedidosController::class, 'index'])->name('index');
-        Route::post('/restaurar', [\App\Http\Controllers\Recuperacion\RecuperacionPedidosController::class, 'restore'])->name('restore');
+        Route::get('/', [RecuperacionPedidosController::class, 'index'])->name('index');
+        Route::post('/restaurar', [RecuperacionPedidosController::class, 'restore'])->name('restore');
     });
 
     Route::prefix('reports')->name('reports.')->middleware('role:ADMIN,GERENTE,CAJERO')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Report\ReportController::class, 'index'])->name('index');
-        Route::get('/sales', [\App\Http\Controllers\Report\ReportController::class, 'sales'])->name('sales');
-        Route::get('/sales/export', [\App\Http\Controllers\Report\ReportController::class, 'exportSales'])->name('sales.export');
-        Route::get('/sales/export-pdf', [\App\Http\Controllers\Report\ReportController::class, 'exportSalesPdf'])->name('sales.export-pdf');
-        Route::get('/products', [\App\Http\Controllers\Report\ReportController::class, 'products'])->name('products');
-        Route::get('/products/export', [\App\Http\Controllers\Report\ReportController::class, 'exportProducts'])->name('products.export');
-        Route::get('/orders/export', [\App\Http\Controllers\Report\ReportController::class, 'exportOrders'])->name('orders.export');
-        Route::get('/staff', [\App\Http\Controllers\Report\ReportController::class, 'staff'])->name('staff');
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
+        Route::get('/sales/export', [ReportController::class, 'exportSales'])->name('sales.export');
+        Route::get('/sales/export-pdf', [ReportController::class, 'exportSalesPdf'])->name('sales.export-pdf');
+        Route::get('/products', [ReportController::class, 'products'])->name('products');
+        Route::get('/products/export', [ReportController::class, 'exportProducts'])->name('products.export');
+        Route::get('/orders/export', [ReportController::class, 'exportOrders'])->name('orders.export');
+        Route::get('/staff', [ReportController::class, 'staff'])->name('staff');
     });
 
     /*
@@ -479,14 +536,14 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('users')->name('users.')->middleware('role:ADMIN,GERENTE')->group(function () {
-        Route::get('/', [\App\Http\Controllers\User\UserController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\User\UserController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\User\UserController::class, 'store'])->name('store');
-        Route::get('/{user}', [\App\Http\Controllers\User\UserController::class, 'show'])->name('show');
-        Route::post('/{user}/reset-password', [\App\Http\Controllers\User\UserController::class, 'resetTemporaryPassword'])->name('reset-password');
-        Route::get('/{user}/edit', [\App\Http\Controllers\User\UserController::class, 'edit'])->name('edit');
-        Route::put('/{user}', [\App\Http\Controllers\User\UserController::class, 'update'])->name('update');
-        Route::delete('/{user}', [\App\Http\Controllers\User\UserController::class, 'destroy'])->name('destroy');
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('/{user}', [UserController::class, 'show'])->name('show');
+        Route::post('/{user}/reset-password', [UserController::class, 'resetTemporaryPassword'])->name('reset-password');
+        Route::get('/{user}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{user}', [UserController::class, 'update'])->name('update');
+        Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -495,13 +552,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('fixed-expenses')->name('fixed-expenses.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'store'])->name('store');
-        Route::get('/{fixedExpense}', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'show'])->name('show');
-        Route::get('/{fixedExpense}/edit', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'edit'])->name('edit');
-        Route::put('/{fixedExpense}', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'update'])->name('update');
-        Route::delete('/{fixedExpense}', [\App\Http\Controllers\FixedExpense\FixedExpenseController::class, 'destroy'])->name('destroy');
+        Route::get('/', [FixedExpenseController::class, 'index'])->name('index');
+        Route::get('/create', [FixedExpenseController::class, 'create'])->name('create');
+        Route::post('/', [FixedExpenseController::class, 'store'])->name('store');
+        Route::get('/{fixedExpense}', [FixedExpenseController::class, 'show'])->name('show');
+        Route::get('/{fixedExpense}/edit', [FixedExpenseController::class, 'edit'])->name('edit');
+        Route::put('/{fixedExpense}', [FixedExpenseController::class, 'update'])->name('update');
+        Route::delete('/{fixedExpense}', [FixedExpenseController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -510,13 +567,13 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('recurring-activities')->name('recurring-activities.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'index'])->name('index');
-        Route::get('/create', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'store'])->name('store');
-        Route::get('/{recurringActivity}', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'show'])->name('show');
-        Route::get('/{recurringActivity}/edit', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'edit'])->name('edit');
-        Route::put('/{recurringActivity}', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'update'])->name('update');
-        Route::delete('/{recurringActivity}', [\App\Http\Controllers\RecurringActivity\RecurringActivityController::class, 'destroy'])->name('destroy');
+        Route::get('/', [RecurringActivityController::class, 'index'])->name('index');
+        Route::get('/create', [RecurringActivityController::class, 'create'])->name('create');
+        Route::post('/', [RecurringActivityController::class, 'store'])->name('store');
+        Route::get('/{recurringActivity}', [RecurringActivityController::class, 'show'])->name('show');
+        Route::get('/{recurringActivity}/edit', [RecurringActivityController::class, 'edit'])->name('edit');
+        Route::put('/{recurringActivity}', [RecurringActivityController::class, 'update'])->name('update');
+        Route::delete('/{recurringActivity}', [RecurringActivityController::class, 'destroy'])->name('destroy');
     });
 
     /*
@@ -525,17 +582,17 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('configuration')->name('configuration.')->middleware('role:ADMIN,GERENTE')->group(function () {
-        Route::get('/', [\App\Http\Controllers\ConfigurationController::class, 'index'])->name('index');
-        Route::post('/visual', [\App\Http\Controllers\ConfigurationController::class, 'updateVisual'])->name('update-visual');
-        Route::post('/reset-database', [\App\Http\Controllers\ConfigurationController::class, 'resetDatabase'])->name('reset-database');
-        Route::get('/respaldo-excel', [\App\Http\Controllers\RespaldoExcelController::class, 'download'])->name('respaldo-excel')->middleware('role:ADMIN');
-        Route::post('/backups', [\App\Http\Controllers\BackupController::class, 'store'])->name('backups.store')->middleware('throttle:3,10');
-        Route::get('/backups/{file}', [\App\Http\Controllers\BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9._-]+');
+        Route::get('/', [ConfigurationController::class, 'index'])->name('index');
+        Route::post('/visual', [ConfigurationController::class, 'updateVisual'])->name('update-visual');
+        Route::post('/reset-database', [ConfigurationController::class, 'resetDatabase'])->name('reset-database');
+        Route::get('/respaldo-excel', [RespaldoExcelController::class, 'download'])->name('respaldo-excel')->middleware('role:ADMIN');
+        Route::post('/backups', [BackupController::class, 'store'])->name('backups.store')->middleware('throttle:3,10');
+        Route::get('/backups/{file}', [BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9._-]+');
 
         Route::prefix('payment-methods')->name('payment-methods.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\PaymentMethodConfigurationController::class, 'index'])->name('index');
-            Route::post('/{type}', [\App\Http\Controllers\PaymentMethodConfigurationController::class, 'update'])->name('update');
-            Route::post('/{config}/disable', [\App\Http\Controllers\PaymentMethodConfigurationController::class, 'disable'])->name('disable');
+            Route::get('/', [PaymentMethodConfigurationController::class, 'index'])->name('index');
+            Route::post('/{type}', [PaymentMethodConfigurationController::class, 'update'])->name('update');
+            Route::post('/{config}/disable', [PaymentMethodConfigurationController::class, 'disable'])->name('disable');
         });
     });
 
@@ -545,9 +602,9 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('branches')->name('branches.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Branch\BranchController::class, 'index'])->name('index');
-        Route::post('/', [\App\Http\Controllers\Branch\BranchController::class, 'create'])->name('create');
-        Route::put('/{branch}', [\App\Http\Controllers\Branch\BranchController::class, 'update'])->name('update');
+        Route::get('/', [BranchController::class, 'index'])->name('index');
+        Route::post('/', [BranchController::class, 'create'])->name('create');
+        Route::put('/{branch}', [BranchController::class, 'update'])->name('update');
     });
 
     /*
@@ -556,10 +613,10 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     |--------------------------------------------------------------------------
     */
     Route::prefix('permissions')->name('permissions.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\PermissionController::class, 'index'])->name('index');
-        Route::post('/role', [\App\Http\Controllers\PermissionController::class, 'updateRole'])->name('update-role');
-        Route::post('/user', [\App\Http\Controllers\PermissionController::class, 'updateUser'])->name('update-user');
-        Route::get('/user/{user}/matrix', [\App\Http\Controllers\PermissionController::class, 'userMatrix'])->name('user-matrix');
+        Route::get('/', [PermissionController::class, 'index'])->name('index');
+        Route::post('/role', [PermissionController::class, 'updateRole'])->name('update-role');
+        Route::post('/user', [PermissionController::class, 'updateUser'])->name('update-user');
+        Route::get('/user/{user}/matrix', [PermissionController::class, 'userMatrix'])->name('user-matrix');
     });
 
     /*
@@ -571,21 +628,21 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     | acción exige su permiso (config/permissions.php) en el controlador.
     */
     Route::prefix('organizacion')->name('organization.')->middleware('role:ADMIN')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Community\OrganizationController::class, 'show'])->name('show');
-        Route::post('/tipo', [\App\Http\Controllers\Community\OrganizationController::class, 'updateKind'])->name('kind');
-        Route::post('/miembros', [\App\Http\Controllers\Community\OrganizationController::class, 'storeMember'])->name('members.store');
-        Route::patch('/miembros/{membership}', [\App\Http\Controllers\Community\OrganizationController::class, 'updateMember'])->name('members.update');
+        Route::get('/', [OrganizationController::class, 'show'])->name('show');
+        Route::post('/tipo', [OrganizationController::class, 'updateKind'])->name('kind');
+        Route::post('/miembros', [OrganizationController::class, 'storeMember'])->name('members.store');
+        Route::patch('/miembros/{membership}', [OrganizationController::class, 'updateMember'])->name('members.update');
     });
 
     Route::prefix('mensajes')->name('messages.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Community\MessageController::class, 'index'])->name('index');
-        Route::get('/nuevo', [\App\Http\Controllers\Community\MessageController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\Community\MessageController::class, 'store'])->name('store')->middleware('throttle:30,1');
-        Route::get('/{message}', [\App\Http\Controllers\Community\MessageController::class, 'show'])->name('show');
+        Route::get('/', [MessageController::class, 'index'])->name('index');
+        Route::get('/nuevo', [MessageController::class, 'create'])->name('create');
+        Route::post('/', [MessageController::class, 'store'])->name('store')->middleware('throttle:30,1');
+        Route::get('/{message}', [MessageController::class, 'show'])->name('show');
     });
 
     Route::prefix('talleres')->name('workshops.')->group(function () {
-        $c = \App\Http\Controllers\Community\WorkshopController::class;
+        $c = WorkshopController::class;
         Route::get('/', [$c, 'index'])->name('index')->middleware('perm:workshops.view');
         Route::get('/nuevo', [$c, 'create'])->name('create');
         Route::post('/', [$c, 'store'])->name('store');
@@ -607,29 +664,29 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('agenda')->name('agenda.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Community\AgendaController::class, 'index'])->name('index');
-        Route::get('/categorias', [\App\Http\Controllers\Community\ActivityCategoryController::class, 'index'])->name('categories.index');
-        Route::post('/categorias', [\App\Http\Controllers\Community\ActivityCategoryController::class, 'store'])->name('categories.store');
-        Route::put('/categorias/{category}', [\App\Http\Controllers\Community\ActivityCategoryController::class, 'update'])->name('categories.update');
-        Route::delete('/categorias/{category}', [\App\Http\Controllers\Community\ActivityCategoryController::class, 'destroy'])->name('categories.destroy');
-        Route::post('/avisos', [\App\Http\Controllers\Community\AgendaController::class, 'storeNotice'])->name('notices.store');
-        Route::delete('/avisos/{notice}', [\App\Http\Controllers\Community\AgendaController::class, 'destroyNotice'])->name('notices.destroy');
+        Route::get('/', [AgendaController::class, 'index'])->name('index');
+        Route::get('/categorias', [ActivityCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/categorias', [ActivityCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categorias/{category}', [ActivityCategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categorias/{category}', [ActivityCategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::post('/avisos', [AgendaController::class, 'storeNotice'])->name('notices.store');
+        Route::delete('/avisos/{notice}', [AgendaController::class, 'destroyNotice'])->name('notices.destroy');
     });
 
     Route::prefix('radio')->name('radio.')->group(function () {
-        $r = \App\Http\Controllers\Radio\RadioController::class;
-        $p = \App\Http\Controllers\Radio\RadioProgramController::class;
-        $o = \App\Http\Controllers\Radio\RadioOperatorController::class;
+        $r = RadioController::class;
+        $p = RadioProgramController::class;
+        $o = RadioOperatorController::class;
         Route::get('/', [$r, 'index'])->name('index');
-        Route::get('/mi-panel', [\App\Http\Controllers\Radio\RadioOperatorPanelController::class, 'index'])->name('panel');
-        Route::post('/mi-panel/avisos/{aviso}/leer', [\App\Http\Controllers\Radio\RadioOperatorPanelController::class, 'leerAviso'])->name('panel.avisos.leer');
+        Route::get('/mi-panel', [RadioOperatorPanelController::class, 'index'])->name('panel');
+        Route::post('/mi-panel/avisos/{aviso}/leer', [RadioOperatorPanelController::class, 'leerAviso'])->name('panel.avisos.leer');
         Route::post('/emisiones', [$r, 'storeSlot'])->name('slots.store');
         Route::post('/emisiones/{slot}/cancelar', [$r, 'cancelSlot'])->name('slots.cancel');
         Route::get('/emisiones/{slot}/editar', [$r, 'editSlot'])->name('slots.edit');
         Route::put('/emisiones/{slot}', [$r, 'updateSlot'])->name('slots.update');
         Route::post('/avisos/{aviso}/enviado', [$r, 'marcarWhatsappEnviado'])->name('avisos.enviado');
-        Route::get('/configuracion', [\App\Http\Controllers\Radio\RadioConfigController::class, 'edit'])->name('configuracion');
-        Route::put('/configuracion', [\App\Http\Controllers\Radio\RadioConfigController::class, 'update'])->name('configuracion.update');
+        Route::get('/configuracion', [RadioConfigController::class, 'edit'])->name('configuracion');
+        Route::put('/configuracion', [RadioConfigController::class, 'update'])->name('configuracion.update');
         Route::get('/generar', [$r, 'generarForm'])->name('generar');
         Route::post('/generar/previsualizar', [$r, 'previsualizar'])->name('generar.previsualizar');
         Route::post('/generar', [$r, 'aplicarGeneracion'])->name('generar.aplicar');
@@ -651,7 +708,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/operadores/{operador}/cuenta', [$o, 'storeCuenta'])->name('operadores.cuenta.store');
         Route::put('/operadores/{operador}/cuenta', [$o, 'updateCuenta'])->name('operadores.cuenta.update');
 
-        $h = \App\Http\Controllers\Radio\RadioHorasController::class;
+        $h = RadioHorasController::class;
         Route::get('/horas', [$h, 'index'])->name('horas.index');
         Route::post('/horas', [$h, 'store'])->name('horas.store');
         Route::post('/horas/importar', [$h, 'importar'])->name('horas.importar');
@@ -660,7 +717,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::put('/horas/{hora}', [$h, 'update'])->name('horas.update');
         Route::delete('/horas/{hora}', [$h, 'destroy'])->name('horas.destroy');
 
-        $pg = \App\Http\Controllers\Radio\RadioPagosController::class;
+        $pg = RadioPagosController::class;
         Route::get('/pagos', [$pg, 'index'])->name('pagos.index');
         Route::post('/pagos', [$pg, 'store'])->name('pagos.store');
         Route::get('/pagos/{pago}', [$pg, 'show'])->name('pagos.show');
@@ -670,7 +727,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('contactos')->name('contacts.')->group(function () {
-        $c = \App\Http\Controllers\Community\ContactController::class;
+        $c = ContactController::class;
         Route::get('/', [$c, 'index'])->name('index');
         Route::get('/nuevo', [$c, 'create'])->name('create');
         Route::post('/', [$c, 'store'])->name('store');
@@ -685,7 +742,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('formularios')->name('forms.')->group(function () {
-        $c = \App\Http\Controllers\Community\FormSourceController::class;
+        $c = FormSourceController::class;
         Route::get('/', [$c, 'index'])->name('index');
         Route::get('/nuevo', [$c, 'create'])->name('create');
         Route::post('/', [$c, 'store'])->name('store')->middleware('throttle:20,1');
@@ -698,7 +755,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('comunicaciones')->name('campaigns.')->group(function () {
-        $c = \App\Http\Controllers\Community\CampaignController::class;
+        $c = CampaignController::class;
         Route::get('/', [$c, 'index'])->name('index');
         Route::get('/nueva', [$c, 'create'])->name('create');
         Route::post('/', [$c, 'store'])->name('store');
@@ -707,7 +764,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('mercado')->name('market.')->group(function () {
-        $e = \App\Http\Controllers\Market\EntrepreneurController::class;
+        $e = EntrepreneurController::class;
         Route::get('/emprendedores', [$e, 'index'])->name('entrepreneurs.index');
         Route::get('/emprendedores/nuevo', [$e, 'create'])->name('entrepreneurs.create');
         Route::post('/emprendedores', [$e, 'store'])->name('entrepreneurs.store');
@@ -717,14 +774,14 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::put('/emprendedores/{entrepreneur}', [$e, 'update'])->name('entrepreneurs.update');
         Route::post('/emprendedores/{entrepreneur}/manual-de-marca', [$e, 'brandManual'])->name('entrepreneurs.brand-manual');
 
-        $p = \App\Http\Controllers\Market\ProductController::class;
+        $p = App\Http\Controllers\Market\ProductController::class;
         Route::get('/productos', [$p, 'index'])->name('products.index');
         Route::post('/productos', [$p, 'store'])->name('products.store');
         Route::get('/productos/{product}', [$p, 'show'])->name('products.show');
         Route::put('/productos/{product}', [$p, 'update'])->name('products.update');
         Route::post('/productos/{product}/movimientos', [$p, 'move'])->name('products.move');
 
-        $k = \App\Http\Controllers\Market\ConsignmentController::class;
+        $k = ConsignmentController::class;
         Route::get('/consignaciones', [$k, 'index'])->name('consignments.index');
         Route::get('/consignaciones/nueva', [$k, 'create'])->name('consignments.create');
         Route::post('/consignaciones', [$k, 'store'])->name('consignments.store');
@@ -732,7 +789,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/consignaciones/{consignment}/items/{item}/devolver', [$k, 'returnItem'])->name('consignments.return');
         Route::post('/consignaciones/{consignment}/liquidar', [$k, 'settle'])->name('consignments.settle');
 
-        $y = \App\Http\Controllers\Market\CycleController::class;
+        $y = CycleController::class;
         Route::get('/ciclos', [$y, 'index'])->name('cycles.index');
         Route::post('/ciclos', [$y, 'store'])->name('cycles.store');
         Route::get('/ciclos/{cycle}', [$y, 'show'])->name('cycles.show');
@@ -743,7 +800,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('documentos')->name('documents.')->group(function () {
-        $d = \App\Http\Controllers\Documents\DocumentController::class;
+        $d = DocumentController::class;
         Route::get('/', [$d, 'index'])->name('index');
         Route::get('/nuevo', [$d, 'create'])->name('create');
         Route::post('/', [$d, 'store'])->name('store');
@@ -754,7 +811,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     });
 
     Route::prefix('finanzas-actividades')->name('finance.')->group(function () {
-        $f = \App\Http\Controllers\Finance\ActivityFinanceController::class;
+        $f = ActivityFinanceController::class;
         Route::get('/', [$f, 'index'])->name('index');
         Route::post('/reglas', [$f, 'storeRule'])->name('rules.store');
         Route::post('/movimientos/{entry}/anular', [$f, 'voidEntry'])->name('entries.void');

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
  * Atributos que algunas pantallas calculan y le asignan al vuelo (no son columnas).
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name nombre normalizado al guardar (ver el mutador name())
  * @property float|null $current_stock
  * @property bool|null $is_low_stock
- * @property-read (\Illuminate\Database\Eloquent\Relations\Pivot&object{quantity: float|int|string, unit: string|null, expected_quantity: float|int|string|null})|null $pivot cantidad y unidad en la receta, o lo esperado en un evento
+ * @property-read (Pivot&object{quantity: float|int|string, unit: string|null, expected_quantity: float|int|string|null})|null $pivot cantidad y unidad en la receta, o lo esperado en un evento
  */
 class Product extends Model
 {

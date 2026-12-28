@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Sector;
 use App\Http\Controllers\Controller;
 use App\Models\Sector;
 use App\Models\SubsectorItem;
+use App\Models\Table;
 use App\Traits\Auditable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -152,7 +153,7 @@ class SectorController extends Controller
                 $query->orderBy('position');
             },
         ]);
-        $sector->setRelation('tables', \App\Models\Table::sortByNumericGroup($sector->tables));
+        $sector->setRelation('tables', Table::sortByNumericGroup($sector->tables));
 
         return view('sectors.show', compact('sector'));
     }

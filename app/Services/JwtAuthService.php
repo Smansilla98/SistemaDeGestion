@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Access\Capabilities;
 use App\Core\InternalEvents;
 use App\Core\JwtTokenService;
 use App\DTO\Auth\AuthTokenPayloadDto;
@@ -226,8 +227,8 @@ final class JwtAuthService
             'branches' => BranchAccess::toPublicArray($branches),
             'requires_branch_selection' => $branches->count() > 1 && ! $branchSelected,
             'is_active' => (bool) $user->is_active,
-            'permissions' => \App\Core\Access\Capabilities::keysFor($user),
-            'modules' => app(\App\Services\ModuleLicenseService::class)->mapFor($user->restaurant_id),
+            'permissions' => Capabilities::keysFor($user),
+            'modules' => app(ModuleLicenseService::class)->mapFor($user->restaurant_id),
         ];
     }
 }

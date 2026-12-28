@@ -6,13 +6,16 @@ use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
+use App\Services\Community\MembershipService;
 use App\Services\Community\WorkshopService;
 use App\Services\Notifier;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -48,7 +51,7 @@ it('respeta el cupo, arma la lista de espera y promueve al cancelar avisando', f
 
     // No se duplica una inscripción vigente.
     $svc->enroll($this->workshop, $beto);
-})->throws(Illuminate\Validation\ValidationException::class);
+})->throws(ValidationException::class);
 
 it('inscribe desde la pantalla creando el contacto si es nuevo', function () {
     $this->post(route('workshops.enroll', $this->workshop), ['new_name' => 'Persona Nueva', 'new_phone' => '11 5555-0000'])->assertSessionHasNoErrors();
@@ -98,7 +101,7 @@ it('alerta faltas seguidas sin contar justificadas y una presencia corta la rach
 
 it('el profesor (por membresía) toma asistencia desde la pantalla', function () {
     $profe = orgUser(communityOrg(), 'MOZO', ['username' => 'profe1']);
-    app(\App\Services\Community\MembershipService::class)->add($this->org->id, 'profe1', 'PROFESOR', $this->admin);
+    app(MembershipService::class)->add($this->org->id, 'profe1', 'PROFESOR', $this->admin);
     $this->workshop->update(['teacher_contact_id' => Contact::query()->where('user_id', $profe->id)->value('id')]);
     $ana = contactFor($this->org, 'Ana');
     app(WorkshopService::class)->enroll($this->workshop, $ana);
@@ -131,7 +134,7 @@ it('respeta las preferencias y no repite avisos con la misma clave', function ()
 
 it('la agenda del alumno muestra sólo sus clases', function () {
     $alumnoUser = orgUser(communityOrg(), 'MOZO', ['username' => 'alu']);
-    app(\App\Services\Community\MembershipService::class)->add($this->org->id, 'alu', 'ALUMNO', $this->admin);
+    app(MembershipService::class)->add($this->org->id, 'alu', 'ALUMNO', $this->admin);
     $contact = Contact::query()->where('user_id', $alumnoUser->id)->first();
     app(WorkshopService::class)->enroll($this->workshop, $contact);
     $otro = Workshop::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Teatro', 'status' => 'ABIERTO']);

@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\OrderStatusChange;
 use App\Models\Payment;
 use App\Models\Restaurant;
+use App\Models\Table;
 use App\Models\User;
 use App\Services\Recuperacion\RecuperacionPedidosService;
 use Carbon\Carbon;
@@ -88,7 +90,7 @@ it('no restaura un pedido con pagos registrados', function () {
 });
 
 it('no pisa una mesa que ya tiene otro pedido abierto', function () {
-    $mesa = \App\Models\Table::factory()->create(['restaurant_id' => $this->restaurant->id]);
+    $mesa = Table::factory()->create(['restaurant_id' => $this->restaurant->id]);
     $p = pedidoCanceladoPorPuesta($this, ['table_id' => $mesa->id]);
     Order::factory()->create(['restaurant_id' => $this->restaurant->id, 'table_id' => $mesa->id, 'status' => 'ABIERTO']);
 
@@ -110,7 +112,7 @@ it('sólo el superadmin ve la pantalla de recuperación', function () {
     $this->actingAs($admin)->get(route('recuperacion.index'))->assertForbidden();
     // El superadmin ve varias sucursales: como en la web, elige una antes de entrar.
     $this->actingAs($this->superadmin)
-        ->withSession([\App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
+        ->withSession([ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('recuperacion.index', ['restaurant_id' => $this->restaurant->id, 'at' => '2026-12-07T11:00']))
         ->assertOk()->assertSee('Recuperar pedidos a un momento');
 });

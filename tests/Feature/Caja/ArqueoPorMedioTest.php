@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Order;
@@ -92,7 +93,7 @@ it('sin arqueo, cierra solo con el efectivo como antes', function () {
 });
 
 it('la pantalla de la sesión muestra el arqueo abierto y el resultado al cerrar', function () {
-    $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
+    $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('cash-register.session', $this->sesion))
         ->assertOk()
         ->assertSee('Arqueo y cierre de caja')
@@ -103,7 +104,7 @@ it('la pantalla de la sesión muestra el arqueo abierto y el resultado al cerrar
         'reasons' => ['TRANSFERENCIA' => 'Diferencia de prueba'],
     ]);
 
-    $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', App\Http\Middleware\ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
+    $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('cash-register.session', $this->sesion->fresh()))
         ->assertOk()
         ->assertSee('Arqueo al cierre')

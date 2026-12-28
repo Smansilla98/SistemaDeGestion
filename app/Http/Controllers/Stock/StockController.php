@@ -10,8 +10,10 @@ use App\Models\Supplier;
 use App\Models\User;
 use App\Services\PermissionService;
 use App\Services\StockService;
+use App\Support\MensajeError;
 use App\Traits\Auditable;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class StockController extends Controller
 {
@@ -93,7 +95,7 @@ class StockController extends Controller
             return redirect()->route('stock.mozo-insumos.create')
                 ->with('success', 'Ingreso registrado: '.$product->name.' (+'.(int) $validated['quantity'].').');
         } catch (\Exception $e) {
-            return back()->withInput()->with('error', 'No se pudo registrar el ingreso: '.\App\Support\MensajeError::seguro($e));
+            return back()->withInput()->with('error', 'No se pudo registrar el ingreso: '.MensajeError::seguro($e));
         }
     }
 
@@ -221,18 +223,18 @@ class StockController extends Controller
                 abort(403);
             }
             if (! $product->is_active) {
-                throw \Illuminate\Validation\ValidationException::withMessages([
+                throw ValidationException::withMessages([
                     'product_id' => [Product::MENSAJE_INACTIVO_STOCK],
                 ]);
             }
             if (auth()->user()->role === User::ROLE_MOZO) {
                 if (! $product->isProduct()) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'product_id' => ['Los mozos solo pueden mover stock de productos a la venta (no insumos).'],
                     ]);
                 }
                 if ($validated['type'] === 'AJUSTE') {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
+                    throw ValidationException::withMessages([
                         'type' => ['Los mozos solo pueden registrar entradas o salidas.'],
                     ]);
                 }
@@ -312,7 +314,7 @@ class StockController extends Controller
                     ? 'Entrada registrada correctamente. Stock actualizado.'
                     : 'Movimiento de stock registrado exitosamente'
             );
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             // Si es una petición AJAX, devolver errores de validación en JSON
             if ($request->expectsJson() || $request->wantsJson() || $request->ajax()) {
                 return response()->json([

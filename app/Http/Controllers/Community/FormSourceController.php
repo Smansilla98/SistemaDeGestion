@@ -12,6 +12,7 @@ use App\Models\Workshop;
 use App\Services\Forms\FormImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -136,7 +137,7 @@ class FormSourceController extends Controller
             $table = $this->service->fetchSheet((string) $source->sheet_url);
         }
         if ($table['headers'] === []) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['file' => 'La planilla está vacía.']);
+            throw ValidationException::withMessages(['file' => 'La planilla está vacía.']);
         }
         $this->service->storeDataset($source, $table);
     }

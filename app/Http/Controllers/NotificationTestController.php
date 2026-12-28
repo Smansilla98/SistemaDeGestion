@@ -8,6 +8,7 @@ use App\Services\Community\OrganizationDirectory;
 use App\Services\NotificationSamples;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -56,7 +57,7 @@ class NotificationTestController extends Controller
             ->with('success', "Se generaron {$sent} de ".count($results)." avisos para {$to->name}.");
     }
 
-    /** @return \Illuminate\Support\Collection<int, User> personas activas de la organización, por id */
+    /** @return Collection<int, User> personas activas de la organización, por id */
     private function people()
     {
         return $this->directory->members($this->org())->map(fn ($m) => $m['user'])

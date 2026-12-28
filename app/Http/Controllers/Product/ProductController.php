@@ -5,13 +5,18 @@ namespace App\Http\Controllers\Product;
 use App\Exports\ProductosRevisionExport;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\OrderItemModifier;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Models\Sector;
+use App\Models\Supplier;
+use App\Services\ProductoDuplicador;
+use App\Services\ProductosExportJson;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
 use App\Support\NombreProducto;
 use App\Traits\Auditable;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
@@ -136,7 +141,7 @@ class ProductController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $suppliers = \App\Models\Supplier::where('restaurant_id', $restaurantId)
+        $suppliers = Supplier::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -150,7 +155,7 @@ class ProductController extends Controller
     /**
      * Duplica un producto o insumo (receta, variantes y extras incluidos) y abre la copia para revisarla.
      */
-    public function duplicate(Product $product, \App\Services\ProductoDuplicador $duplicador)
+    public function duplicate(Product $product, ProductoDuplicador $duplicador)
     {
         Gate::authorize('create', Product::class);
         abort_unless((int) $product->restaurant_id === (int) auth()->user()->restaurant_id, 404);
@@ -220,7 +225,7 @@ class ProductController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $suppliers = \App\Models\Supplier::where('restaurant_id', $restaurantId)
+        $suppliers = Supplier::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -340,7 +345,7 @@ class ProductController extends Controller
         Gate::authorize('update', $product);
         abort_unless((int) $modifier->product_id === (int) $product->id, 404);
 
-        if (\App\Models\OrderItemModifier::where('product_modifier_id', $modifier->id)->exists()) {
+        if (OrderItemModifier::where('product_modifier_id', $modifier->id)->exists()) {
             $modifier->update(['is_active' => false]);
 
             return back()->with('success', 'La variante ya tiene ventas: quedó desactivada y no se ofrece más.');
@@ -420,7 +425,7 @@ class ProductController extends Controller
     /**
      * Listado completo de productos e insumos en JSON (stock actual, categoría y sabores).
      */
-    public function exportJson(\App\Services\ProductosExportJson $exportador)
+    public function exportJson(ProductosExportJson $exportador)
     {
         Gate::authorize('viewAny', Product::class);
 
@@ -596,7 +601,7 @@ class ProductController extends Controller
      * Si ya hay productos de nombre parecido, vuelve al formulario con la lista para confirmar.
      * Con «Crear igual» (confirmar_similar) sigue sin preguntar.
      */
-    private function avisarSimilares(Request $request, array $validated, ?Product $product = null): ?\Illuminate\Http\RedirectResponse
+    private function avisarSimilares(Request $request, array $validated, ?Product $product = null): ?RedirectResponse
     {
         if ($request->boolean('confirmar_similar')) {
             return null;

@@ -3,20 +3,31 @@
 namespace App\Http\Controllers\Table;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\PrintKitchenTicket;
+use App\Models\DiscountType;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sector;
+use App\Models\SubsectorItem;
 use App\Models\Table;
 use App\Models\TableSession;
+use App\Models\User;
 use App\Services\OrderService;
+use App\Services\PaymentMethodConfigurationService;
 use App\Services\PrintService;
+use App\Services\Tables\MozoFloorService;
 use App\Services\TableService;
+use App\Support\MensajeError;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 
 class TableController extends Controller
 {
@@ -24,7 +35,7 @@ class TableController extends Controller
         private OrderService $orderService,
         private PrintService $printService,
         private TableService $tableService,
-        private \App\Services\PaymentMethodConfigurationService $paymentMethods,
+        private PaymentMethodConfigurationService $paymentMethods,
     ) {}
 
     /**
@@ -76,7 +87,7 @@ class TableController extends Controller
         }
 
         // Usuarios disponibles para asignación en mesa (sin SUPERADMIN)
-        $waiters = \App\Models\User::where('restaurant_id', $restaurantId)
+        $waiters = User::where('restaurant_id', $restaurantId)
             ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
             ->where('name', '!=', 'prueba')
             ->where('is_active', true)
@@ -116,7 +127,7 @@ class TableController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => \App\Support\MensajeError::seguro($e) ?: 'No se pudo preparar la mesa.',
+                'message' => MensajeError::seguro($e) ?: 'No se pudo preparar la mesa.',
             ], 422);
         }
 
@@ -217,7 +228,7 @@ class TableController extends Controller
                 } catch (\Exception $e) {
                     $printOk = false;
                     Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                    DB::afterCommit(fn () => \App\Jobs\PrintKitchenTicket::dispatch($order->id)->onQueue('printing'));
+                    DB::afterCommit(fn () => PrintKitchenTicket::dispatch($order->id)->onQueue('printing'));
                 }
             }
 
@@ -247,14 +258,14 @@ class TableController extends Controller
      * Mostrar layout visual de mesas
      */
     /** Vista del mozo: todas las mesas, las urgentes primero, pensada para el celular. */
-    public function mozo(Request $request, \App\Services\Tables\MozoFloorService $floor)
+    public function mozo(Request $request, MozoFloorService $floor)
     {
         $user = $request->user();
         $mesas = $floor->mesas((int) $user->restaurant_id, (int) $user->id);
         $resumen = $mesas->countBy('estado');
 
         // Mismo catálogo que el plano: el modal de pedido lo necesita.
-        $products = \App\Models\Product::where('restaurant_id', $user->restaurant_id)
+        $products = Product::where('restaurant_id', $user->restaurant_id)
             ->where('is_active', true)
             ->with(['category'])
             ->orderBy('name')
@@ -323,7 +334,7 @@ class TableController extends Controller
         }
 
         // Usuarios disponibles para asignación en mesa (sin SUPERADMIN)
-        $waiters = \App\Models\User::where('restaurant_id', $restaurantId)
+        $waiters = User::where('restaurant_id', $restaurantId)
             ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
             ->where('name', '!=', 'prueba')
             ->where('is_active', true)
@@ -331,7 +342,7 @@ class TableController extends Controller
             ->get();
 
         // Obtener productos para el modal de pedidos
-        $products = \App\Models\Product::where('restaurant_id', $restaurantId)
+        $products = Product::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
             ->with(['category'])
             ->orderBy('name')
@@ -344,7 +355,7 @@ class TableController extends Controller
     /**
      * Crear pedido desde un item de subsector
      */
-    public function storeOrderFromSubsectorItem(Request $request, \App\Models\SubsectorItem $item)
+    public function storeOrderFromSubsectorItem(Request $request, SubsectorItem $item)
     {
         if (! in_array(auth()->user()->role, Table::ORDER_TAKER_ROLES, true)) {
             abort(403, 'No tienes permisos para crear pedidos');
@@ -355,7 +366,7 @@ class TableController extends Controller
             abort(403, 'No tienes acceso a este elemento');
         }
 
-        if ($item->status !== \App\Models\SubsectorItem::STATUS_OCUPADA && $item->status !== \App\Models\SubsectorItem::STATUS_LIBRE) {
+        if ($item->status !== SubsectorItem::STATUS_OCUPADA && $item->status !== SubsectorItem::STATUS_LIBRE) {
             return response()->json([
                 'success' => false,
                 'message' => 'Solo se pueden tomar pedidos en elementos libres u ocupados.',
@@ -456,7 +467,7 @@ class TableController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Error al crear pedido desde mesa', [
-                'error' => \App\Support\MensajeError::seguro($e),
+                'error' => MensajeError::seguro($e),
                 'exception' => $e::class,
                 'user_id' => auth()->id(),
             ]);
@@ -672,7 +683,7 @@ class TableController extends Controller
                 }
 
                 // Verificar que el waiter_id sea un usuario asignable (sin SUPERADMIN) del mismo restaurante
-                $waiter = \App\Models\User::where('id', $validated['waiter_id'])
+                $waiter = User::where('id', $validated['waiter_id'])
                     ->where('restaurant_id', $table->restaurant_id)
                     ->whereIn('role', ['MOZO', 'ENCARGADO', 'ADMIN'])
                     ->where('is_active', true)
@@ -752,7 +763,7 @@ class TableController extends Controller
      * Vuelve a la pantalla de mesas desde la que se operó (lista o plano).
      * Solo acepta rutas internas de /tables para no abrir redirecciones a otros sitios.
      */
-    private function backToTables(Request $request): \Illuminate\Http\RedirectResponse
+    private function backToTables(Request $request): RedirectResponse
     {
         $to = (string) $request->input('return_to', '');
 
@@ -841,7 +852,7 @@ class TableController extends Controller
         $table->load('currentSession.waiter', 'sector');
 
         // Obtener tipos de descuentos activos
-        $discountTypes = \App\Models\DiscountType::where('restaurant_id', $table->restaurant_id)
+        $discountTypes = DiscountType::where('restaurant_id', $table->restaurant_id)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -893,7 +904,7 @@ class TableController extends Controller
                 'payments.*.notes' => 'nullable|string|max:500',
                 'discount_type_id' => 'nullable|exists:discount_types,id',
             ]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
@@ -1024,8 +1035,8 @@ class TableController extends Controller
                 $sessionId = $recentPayment->table_session_id;
             } else {
                 // Si no hay pagos, obtener la última sesión cerrada de la mesa
-                $lastSession = \App\Models\TableSession::where('table_id', $table->id)
-                    ->where('status', \App\Models\TableSession::STATUS_CERRADA)
+                $lastSession = TableSession::where('table_id', $table->id)
+                    ->where('status', TableSession::STATUS_CERRADA)
                     ->orderBy('ended_at', 'desc')
                     ->first();
 
@@ -1185,7 +1196,7 @@ class TableController extends Controller
         $perLinePt = 22;  // altura por línea de ítem/texto
         $heightPt = max($widthPt, min($basePt + (int) $contentLines * $perLinePt, 1700)); // máx ~600mm
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('tables.print-consolidated-receipt', $data)
+        $pdf = Pdf::loadView('tables.print-consolidated-receipt', $data)
             ->setPaper([0, 0, $widthPt, $heightPt], 'portrait')
             ->setOption('enable-local-file-access', true);
 
@@ -1244,7 +1255,7 @@ class TableController extends Controller
      */
     private function safeErrorMessage(\Throwable $e, string $fallback): string
     {
-        $isSafeToShow = ! ($e instanceof \Illuminate\Database\QueryException) && $e instanceof \RuntimeException;
+        $isSafeToShow = ! ($e instanceof QueryException) && $e instanceof \RuntimeException;
 
         return $isSafeToShow ? $e->getMessage() : $fallback;
     }

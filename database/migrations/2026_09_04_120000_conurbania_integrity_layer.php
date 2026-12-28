@@ -43,7 +43,7 @@ return new class extends Migration
             Schema::table('orders', function (Blueprint $table) {
                 $table->unique(['restaurant_id', 'idempotency_key'], 'orders_idempotency_unique');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // ya existe
         }
 
@@ -52,33 +52,33 @@ return new class extends Migration
             Schema::table('orders', function (Blueprint $table) {
                 $table->dropUnique('orders_number_unique');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
         }
         try {
             Schema::table('orders', function (Blueprint $table) {
                 $sm = Schema::getConnection()->getDoctrineSchemaManager();
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
         }
         try {
             Schema::table('orders', function (Blueprint $table) {
                 $table->unique(['restaurant_id', 'number'], 'orders_restaurant_number_unique');
             });
-        } catch (\Throwable) {
+        } catch (Throwable) {
         }
 
         Schema::table('orders', function (Blueprint $table) {
             try {
                 $table->index(['restaurant_id', 'status', 'created_at'], 'orders_board_index');
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
             try {
                 $table->index(['table_session_id', 'status'], 'orders_session_index');
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
             try {
                 $table->index(['restaurant_id', 'created_at'], 'orders_reports_index');
-            } catch (\Throwable) {
+            } catch (Throwable) {
             }
         });
 
@@ -152,7 +152,7 @@ return new class extends Migration
             foreach (['orders_board_index', 'orders_session_index', 'orders_reports_index', 'orders_idempotency_unique'] as $idx) {
                 try {
                     $table->dropIndex($idx);
-                } catch (\Throwable) {
+                } catch (Throwable) {
                 }
             }
             foreach (['idempotency_key', 'lock_version', 'kitchen_printed_at'] as $col) {
@@ -220,7 +220,7 @@ return new class extends Migration
                     ADD COLUMN open_flag TINYINT
                         GENERATED ALWAYS AS (CASE WHEN status = 'ABIERTA' THEN 1 ELSE NULL END) STORED
                 ");
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 return;
             }
         }
@@ -230,7 +230,7 @@ return new class extends Migration
                 ALTER TABLE table_sessions
                 ADD UNIQUE KEY table_sessions_one_open_per_table (table_id, open_flag)
             ');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // puede fallar si ya hay dos abiertas: se documenta como deuda operativa
         }
     }

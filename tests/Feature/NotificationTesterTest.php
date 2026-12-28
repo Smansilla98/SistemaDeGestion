@@ -9,11 +9,12 @@ use App\Models\Product;
 use App\Models\Table;
 use App\Services\NotificationSamples;
 use App\Services\Notifier;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 
 require_once __DIR__.'/Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);

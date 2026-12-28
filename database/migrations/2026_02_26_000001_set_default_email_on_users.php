@@ -16,7 +16,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'mysql') {
             try {
                 DB::statement('ALTER TABLE users DROP INDEX users_email_unique');
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Puede no existir si ya se eliminó
             }
             DB::statement("ALTER TABLE users MODIFY email VARCHAR(255) NOT NULL DEFAULT 'email@email.com'");

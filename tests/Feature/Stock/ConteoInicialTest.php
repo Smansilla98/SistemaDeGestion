@@ -5,6 +5,7 @@ use App\Models\Product;
 use App\Models\Restaurant;
 use App\Models\Stock;
 use App\Models\User;
+use App\Services\StockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -106,7 +107,7 @@ it('desactiva el control sin conteo, vincula recetas y es idempotente al repetir
 
     // Vender una empanada descuenta el insumo, no el producto.
     $this->actingAs($this->admin);
-    app(\App\Services\StockService::class)->deductStockForSale($this->restaurant->id, $empanada->id, 2);
+    app(StockService::class)->deductStockForSale($this->restaurant->id, $empanada->id, 2);
     expect(Stock::where('product_id', $insumo->first()->id)->value('quantity'))->toBe(55);
 });
 

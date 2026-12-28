@@ -3,6 +3,8 @@
 use App\Models\ActivityCategory;
 use App\Models\Event;
 use App\Services\Events\AgendaPlanillaService;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -10,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -91,7 +93,7 @@ it('exporta en el mismo formato y vuelve a leerse igual (ida y vuelta)', functio
     Event::query()->create(['restaurant_id' => $this->org->id, 'created_by' => $this->admin->id, 'name' => 'Suspendido',
         'date' => '2026-12-06', 'status' => Event::STATUS_CANCELADO]);
 
-    $libro = $svc->exportar($this->org->id, \Carbon\CarbonImmutable::create(2026, 12, 1), 1);
+    $libro = $svc->exportar($this->org->id, CarbonImmutable::create(2026, 12, 1), 1);
     $hoja = $libro->getSheetByName('DICIEMBRE');
     expect($hoja->getCell('A1')->getValue())->toBe('DÍA')
         ->and($hoja->getCell('O1')->getValue())->toBe('DETALLES')
@@ -115,7 +117,7 @@ it('exporta en el mismo formato y vuelve a leerse igual (ida y vuelta)', functio
         ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 
     // Temporada mayo 2026 a abril 2027: 12 hojas en orden, de MAYO a ABRIL.
-    $temporada = $svc->exportar($this->org->id, \Carbon\CarbonImmutable::create(2026, 5, 1), 12);
+    $temporada = $svc->exportar($this->org->id, CarbonImmutable::create(2026, 5, 1), 12);
     expect($temporada->getSheetNames())->toHaveCount(12)
         ->and($temporada->getSheetNames()[0])->toBe('MAYO')
         ->and($temporada->getSheetNames()[11])->toBe('ABRIL');

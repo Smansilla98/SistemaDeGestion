@@ -11,6 +11,7 @@ use App\Models\PaymentMethodConfiguration;
 use App\Models\User;
 use App\Services\CashRegisterService;
 use App\Services\PaymentMethodConfigurationService;
+use App\Support\MensajeError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
@@ -307,7 +308,7 @@ class CashRegisterController extends Controller
         } catch (\Exception $e) {
             Log::warning('Error al registrar movimiento de caja: '.$e->getMessage());
 
-            return back()->with('error', \App\Support\MensajeError::seguro($e));
+            return back()->with('error', MensajeError::seguro($e));
         }
     }
 
@@ -347,7 +348,7 @@ class CashRegisterController extends Controller
 
             return back()->with('success', 'Movimiento eliminado exitosamente');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al eliminar el movimiento: '.\App\Support\MensajeError::seguro($e));
+            return back()->with('error', 'Error al eliminar el movimiento: '.MensajeError::seguro($e));
         }
     }
 }

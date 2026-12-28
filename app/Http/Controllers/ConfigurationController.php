@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Restaurant;
 use App\Services\DatabaseResetService;
+use App\Support\Branding;
+use App\Support\MensajeError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -30,7 +32,7 @@ class ConfigurationController extends Controller
             'secondary' => '#22565e',
             'accent' => '#c94a2d',
         ];
-        $fonts = \App\Support\Branding::fonts();
+        $fonts = Branding::fonts();
 
         return view('configuration.index', compact('restaurant', 'logo', 'colors', 'fonts'));
     }
@@ -102,7 +104,7 @@ class ConfigurationController extends Controller
             return redirect()->route('configuration.index')
                 ->with('success', 'Base de datos reseteada exitosamente. Todos los datos han sido eliminados excepto los usuarios.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al resetear la base de datos: '.\App\Support\MensajeError::seguro($e));
+            return back()->with('error', 'Error al resetear la base de datos: '.MensajeError::seguro($e));
         }
     }
 }

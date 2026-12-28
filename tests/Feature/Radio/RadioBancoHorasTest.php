@@ -9,17 +9,19 @@ use App\Models\User;
 use App\Services\PermissionService;
 use App\Services\Radio\RadioHoursService;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false, 'radio.tarifa_hora' => 5000]);
     CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-03-28 12:00'));
-    \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::parse('2026-03-28 12:00'));
+    Carbon::setTestNow(Carbon::parse('2026-03-28 12:00'));
 
     $this->org = communityOrg();
     $this->admin = orgUser($this->org);
@@ -41,7 +43,7 @@ beforeEach(function () {
 
 afterEach(function () {
     CarbonImmutable::setTestNow();
-    \Illuminate\Support\Carbon::setTestNow();
+    Carbon::setTestNow();
 });
 
 it('el jefe de operadores tiene banco de horas, pagos y cuentas; el operador no', function () {

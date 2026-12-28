@@ -5,13 +5,16 @@ use App\Models\RadioOperator;
 use App\Models\RadioProgram;
 use App\Models\RadioSetting;
 use App\Models\RadioSlot;
+use App\Models\User;
 use App\Services\Community\AgendaService;
 use App\Services\Radio\RadioNotifier;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -40,7 +43,7 @@ afterEach(function () {
     CarbonImmutable::setTestNow();
 });
 
-function avisosDe(string $disparador): Illuminate\Database\Eloquent\Collection
+function avisosDe(string $disparador): Collection
 {
     return RadioNotification::query()->where('trigger', $disparador)->get();
 }
@@ -252,12 +255,12 @@ it('un operador no puede vincular una cuenta de otro local', function () {
 });
 
 it('el administrador puede crear una cuenta con rol de operador de radio', function () {
-    expect(\App\Models\User::getAssignableRoles($this->admin))->toContain('OPERADOR_RADIO');
+    expect(User::getAssignableRoles($this->admin))->toContain('OPERADOR_RADIO');
 
     $this->actingAs($this->admin)->post(route('users.store'), [
         'name' => 'Nueva operadora', 'username' => 'nueva_radio', 'email' => 'nueva@radio.test',
         'role' => 'OPERADOR_RADIO', 'password' => 'password123', 'password_confirmation' => 'password123',
     ])->assertRedirect();
 
-    expect(\App\Models\User::query()->where('username', 'nueva_radio')->value('role'))->toBe('OPERADOR_RADIO');
+    expect(User::query()->where('username', 'nueva_radio')->value('role'))->toBe('OPERADOR_RADIO');
 });
