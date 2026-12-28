@@ -114,4 +114,10 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    | Alta pública de cuentas (/register). Cerrada por defecto: las cuentas las crea la
+    | administración. Si se abre, cada alta entra como MOZO activo en la primera sucursal.
+    */
+    'registro_publico' => (bool) env('REGISTRO_PUBLICO', false),
+
 ];

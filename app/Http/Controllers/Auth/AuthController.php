@@ -29,6 +29,8 @@ class AuthController extends Controller
      */
     public function showRegisterForm()
     {
+        abort_unless(config('auth.registro_publico'), 404);
+
         return view('auth.register');
     }
 
@@ -37,6 +39,7 @@ class AuthController extends Controller
      */
     public function register(RegisterRequest $request)
     {
+        abort_unless(config('auth.registro_publico'), 404);
         $validated = $request->validated();
 
         $restaurant = Restaurant::where('is_active', true)->first();

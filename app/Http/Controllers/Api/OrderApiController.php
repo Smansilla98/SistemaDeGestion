@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class OrderApiController extends Controller
 {
@@ -118,11 +120,15 @@ class OrderApiController extends Controller
      */
     public function store(Request $request)
     {
+        // Mismo permiso que la web y la API nueva; mesa y productos de la sucursal del usuario.
+        Gate::authorize('create', Order::class);
+        $restaurantId = (int) auth()->user()->restaurant_id;
+
         $validated = $request->validate([
-            'table_id' => 'required|exists:tables,id',
+            'table_id' => ['required', Rule::exists('tables', 'id')->where('restaurant_id', $restaurantId)],
             'observations' => 'nullable|string',
             'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.product_id' => ['required', Rule::exists('products', 'id')->where('restaurant_id', $restaurantId)],
             'items.*.variant_id' => 'nullable|integer',
             'items.*.quantity' => 'required|integer|min:1',
         ]);
@@ -157,8 +163,10 @@ class OrderApiController extends Controller
             ], 403);
         }
 
+        Gate::authorize('update', $order);
+
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->where('restaurant_id', $order->restaurant_id)],
             'variant_id' => 'nullable|integer',
             'quantity' => 'required|integer|min:1',
             'observations' => 'nullable|string',

@@ -51,7 +51,7 @@
     </button>
 </form>
 
-@if(\Illuminate\Support\Facades\Route::has('register'))
+@if(config('auth.registro_publico'))
 <div class="text-center mt-2">
     <a href="{{ route('register') }}" class="text-decoration-none" style="color: var(--conurbania-primary);">
         <i class="bi bi-person-plus"></i> Crear cuenta
