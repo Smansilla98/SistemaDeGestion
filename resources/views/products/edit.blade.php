@@ -19,7 +19,7 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-body">
-                <form action="{{ route('products.update', $product) }}" method="POST" id="productForm">
+                <form action="{{ route('products.update', $product) }}" method="POST" id="productForm" enctype="multipart/form-data">
                     @csrf
                     @include('products._similares')
                     @method('PUT')
@@ -54,6 +54,24 @@
                         <label for="description" class="form-label">Descripción</label>
                         <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3">{{ old('description', $product->description) }}</textarea>
                         @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Foto (opcional)</label>
+                        @if($product->imageUrl())
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <img src="{{ $product->imageUrl() }}" alt="Foto actual de {{ $product->name }}" width="96" height="96" style="object-fit:cover;border-radius:12px">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="1" id="remove_image" name="remove_image">
+                                    <label class="form-check-label" for="remove_image">Quitar la foto</label>
+                                </div>
+                            </div>
+                        @endif
+                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text">JPG, PNG o WebP de hasta 4 MB. Se ve en el pedido rápido.</div>
+                        @error('image')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>

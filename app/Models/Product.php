@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Atributos que algunas pantallas calculan y le asignan al vuelo (no son columnas).
@@ -273,5 +274,11 @@ class Product extends Model
     public function hasRecipe(): bool
     {
         return $this->ingredients()->exists();
+    }
+
+    /** URL pública de la foto del producto, o null si no tiene. */
+    public function imageUrl(): ?string
+    {
+        return $this->image ? Storage::disk('public')->url($this->image) : null;
     }
 }

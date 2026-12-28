@@ -19,7 +19,7 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-body">
-                <form action="{{ route('products.store') }}" method="POST" id="productForm">
+                <form action="{{ route('products.store') }}" method="POST" id="productForm" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="type" value="{{ $type }}">
                     @include('products._similares')
@@ -53,6 +53,15 @@
                         <label for="description" class="form-label">Descripción</label>
                         <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="3">{{ old('description') }}</textarea>
                         @error('description')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Foto (opcional)</label>
+                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+                        <div class="form-text">JPG, PNG o WebP de hasta 4 MB. Se ve en el pedido rápido.</div>
+                        @error('image')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>

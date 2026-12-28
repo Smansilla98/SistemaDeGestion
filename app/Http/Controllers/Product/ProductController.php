@@ -18,7 +18,9 @@ use App\Support\NombreProducto;
 use App\Traits\Auditable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
@@ -185,7 +187,9 @@ class ProductController extends Controller
             return $redireccion;
         }
 
+        [$validated, $foto, $quitarFoto] = $this->separarFoto($validated);
         $product = Product::create($validated);
+        $this->guardarFoto($product, $foto, $quitarFoto);
 
         // Auditoría
         $this->auditCreate($product, $validated);
@@ -559,8 +563,10 @@ class ProductController extends Controller
             return $redireccion;
         }
 
+        [$validated, $foto, $quitarFoto] = $this->separarFoto($validated);
         $oldAttributes = $product->getAttributes();
         $product->update($validated);
+        $this->guardarFoto($product, $foto, $quitarFoto);
 
         // Auditoría
         $this->auditUpdate($product, $oldAttributes, $validated);
@@ -621,6 +627,32 @@ class ProductController extends Controller
         return back()->withInput()->with('similares', $similares->all());
     }
 
+    /**
+     * La foto no va por asignación masiva: se guarda aparte en el disco público.
+     *
+     * @return array{0: array<string, mixed>, 1: UploadedFile|null, 2: bool}
+     */
+    private function separarFoto(array $validated): array
+    {
+        $foto = $validated['image'] ?? null;
+        $quitar = (bool) ($validated['remove_image'] ?? false);
+        unset($validated['image'], $validated['remove_image']);
+
+        return [$validated, $foto instanceof UploadedFile ? $foto : null, $quitar];
+    }
+
+    private function guardarFoto(Product $product, ?UploadedFile $foto, bool $quitar): void
+    {
+        if (! $foto && ! $quitar) {
+            return;
+        }
+        // Un duplicado comparte el archivo con el original: sólo se borra si nadie más lo usa.
+        if ($product->image && ! Product::withoutGlobalScopes()->where('image', $product->image)->whereKeyNot($product->id)->exists()) {
+            Storage::disk('public')->delete($product->image);
+        }
+        $product->forceFill(['image' => $foto ? $foto->store('productos/'.$product->restaurant_id, 'public') : null])->save();
+    }
+
     private function productValidationRules(): array
     {
         $rules = [
@@ -635,6 +667,8 @@ class ProductController extends Controller
             'unit' => 'required_if:type,INSUMO|nullable|string|max:50',
             'unit_cost' => 'required_if:type,INSUMO|nullable|numeric|min:0',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'remove_image' => 'nullable|boolean',
         ];
 
         if (Gate::allows('managePricing', Product::class)) {

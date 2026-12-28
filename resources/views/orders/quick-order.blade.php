@@ -94,7 +94,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="row g-4">
-                        <div class="col-lg-8">
+                        <div class="col-md-7 col-lg-8">
                             <div class="card border-0 shadow-sm">
                                 <div class="card-header bg-primary text-white">
                                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
@@ -111,12 +111,13 @@
                                         'colClass' => 'col-12 col-md-6 mb-2',
                                         'sectionClass' => 'category-section-modal',
                                         'showSearch' => false,
+                                        'layout' => 'mosaico',
                                     ])
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-lg-4">
+                        <div class="col-md-5 col-lg-4">
                             <div class="card border-0 shadow-sm sticky-top quick-order-summary" style="top: 20px;">
                                 <div class="card-header bg-success text-white">
                                     <h5 class="mb-0"><i class="bi bi-receipt" aria-hidden="true"></i> Tu pedido</h5>
@@ -132,6 +133,7 @@
                                         <label class="form-check-label ms-2 fw-bold" for="quickOrderSendToKitchen">Enviar a cocina al confirmar</label>
                                     </div>
 
+                                    <div id="quickOrderAviso" class="quick-order-aviso" role="status" aria-live="polite"></div>
                                     <div id="quickOrderItemsEmpty" class="text-muted text-center py-4">
                                         <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
                                         <p class="mt-2">Tocá un producto para sumarlo.</p>
@@ -253,6 +255,18 @@ async function quickOrderAddProduct(productId, productName, productPrice) {
     }
 
     renderQuickOrderItems();
+    avisarAgregado(choice.name, existingItem ? existingItem.quantity : 1);
+}
+
+// Confirmación visible y para lectores de pantalla de cada producto sumado.
+let avisoTimer = null;
+function avisarAgregado(nombre, cantidad) {
+    const aviso = document.getElementById('quickOrderAviso');
+    if (!aviso) return;
+    aviso.textContent = `Agregado: ${nombre}${cantidad > 1 ? ' (x' + cantidad + ')' : ''}`;
+    aviso.classList.add('is-visible');
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => aviso.classList.remove('is-visible'), 1800);
 }
 
 // Renderizar items del pedido

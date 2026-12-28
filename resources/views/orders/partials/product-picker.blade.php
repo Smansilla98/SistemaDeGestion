@@ -6,6 +6,7 @@
     $addFn — nombre de función global JS: addFn(productId, name, price)
     $colClass — clases de columna Bootstrap
     $sectionClass — clase de sección de categoría
+    $layout — 'lista' (tarjetas con botón) o 'mosaico' (fotos grandes para tablet: se toca toda la tarjeta)
 --}}
 @php
     $searchId = $searchId ?? 'productSearch';
@@ -13,6 +14,7 @@
     $colClass = $colClass ?? 'col-md-4 mb-3';
     $sectionClass = $sectionClass ?? 'category-section';
     $showSearch = $showSearch ?? true;
+    $layout = $layout ?? 'lista';
     $restaurantId = auth()->user()->restaurant_id;
 @endphp
 
@@ -31,6 +33,50 @@
     </div>
     @endif
 
+    @if($layout === 'mosaico')
+    <div class="pp-cats" role="toolbar" aria-label="Filtrar por categoría">
+        <button type="button" class="pp-cat is-activa" data-pp-cat="" aria-pressed="true">Todo</button>
+        @foreach($products as $categoryName => $categoryProducts)
+            <button type="button" class="pp-cat" data-pp-cat="{{ strtolower($categoryName) }}" aria-pressed="false">{{ $categoryName }}</button>
+        @endforeach
+    </div>
+    @foreach($products as $categoryName => $categoryProducts)
+    <section class="mb-4 {{ $sectionClass }}" data-category-name="{{ strtolower($categoryName) }}" aria-label="{{ $categoryName }}">
+        <h3 class="pp-cat-titulo">{{ $categoryName }}</h3>
+        <div class="pp-grid">
+            @foreach($categoryProducts as $product)
+                @php
+                    $currentStock = $product->has_stock ? $product->getCurrentStock($restaurantId) : null;
+                    $isOutOfStock = $currentStock !== null && $currentStock <= 0;
+                    $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
+                    $foto = $product->imageUrl();
+                @endphp
+                <div class="product-item" data-product-name="{{ strtolower($product->name) }}" data-name="{{ strtolower($product->name) }}" data-category-name="{{ strtolower($categoryName) }}">
+                    <button type="button" class="pp-tile {{ $isOutOfStock ? 'is-agotado' : '' }}"
+                            onclick="{{ $addFn }}({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"
+                            {{ $isOutOfStock ? 'disabled' : '' }}
+                            aria-label="Agregar {{ $product->name }}, ${{ number_format($product->price, 2, ',', '.') }}{{ $isOutOfStock ? ', sin stock' : '' }}">
+                        <span class="pp-tile__img" aria-hidden="true">
+                            @if($foto)
+                                <img src="{{ $foto }}" alt="" loading="lazy" decoding="async">
+                            @else
+                                <span class="pp-tile__inicial">{{ mb_strtoupper(mb_substr($product->name, 0, 1)) }}</span>
+                            @endif
+                            @if($isOutOfStock)
+                                <span class="pp-tile__badge bg-danger">Sin stock</span>
+                            @elseif($isLowStock)
+                                <span class="pp-tile__badge bg-amber">Quedan {{ $currentStock }}</span>
+                            @endif
+                        </span>
+                        <span class="pp-tile__nombre">{{ $product->name }}</span>
+                        <span class="pp-tile__precio">${{ number_format($product->price, 0, ',', '.') }}</span>
+                    </button>
+                </div>
+            @endforeach
+        </div>
+    </section>
+    @endforeach
+    @else
     @foreach($products as $categoryName => $categoryProducts)
     <div class="mb-4 {{ $sectionClass }}" data-category-name="{{ strtolower($categoryName) }}">
         <div class="d-flex align-items-center mb-2 border-bottom pb-2">
@@ -76,6 +122,7 @@
         </div>
     </div>
     @endforeach
+    @endif
 </div>
 
 @once
@@ -85,6 +132,23 @@
     document.querySelectorAll('[data-product-picker]').forEach(function (picker) {
         const searchId = picker.getAttribute('data-search-id');
         const input = searchId ? document.getElementById(searchId) : null;
+
+        // Mosaico: chips de categoría (muestran una sola categoría o todas).
+        picker.querySelectorAll('[data-pp-cat]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                const cat = chip.getAttribute('data-pp-cat');
+                picker.querySelectorAll('[data-pp-cat]').forEach(function (c) {
+                    c.classList.toggle('is-activa', c === chip);
+                    c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+                });
+                if (input) input.value = '';
+                picker.querySelectorAll('.category-section, .category-section-modal').forEach(function (section) {
+                    section.querySelectorAll('.product-item').forEach(function (item) { item.style.display = ''; });
+                    section.style.display = !cat || section.dataset.categoryName === cat ? '' : 'none';
+                });
+            });
+        });
+
         if (!input) return;
 
         input.addEventListener('input', function () {
