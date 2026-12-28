@@ -34,7 +34,7 @@ it('no deja ver ni cerrar la caja de otra sucursal', function () {
 it('la caja propia se sigue viendo y cerrando', function () {
     $this->actingAs($this->cajeroA)->get(route('cash-register.session', $this->sesionA))->assertOk();
     $this->actingAs($this->cajeroA)->post(route('cash-register.close-session', $this->sesionA), ['final_amount' => 1000])
-        ->assertRedirect(route('cash-register.index'));
+        ->assertRedirect(route('cash-register.session', $this->sesionA));
 
     expect($this->sesionA->fresh()->status)->toBe('CERRADA');
 });

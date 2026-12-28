@@ -1,0 +1,21 @@
+/* Funciones nuevas: cierre de caja guiado, impresión del cierre. */
+
+/* Cierre de caja en 3 pasos */
+.cierre-pasos { list-style: none; display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0 0; padding: 0; }
+.cierre-pasos li { display: flex; align-items: center; gap: .45rem; font-size: 14px; font-weight: 700; color: var(--g500, #5f726d); padding: .35rem .75rem .35rem .4rem; border-radius: 999px; background: var(--g50, #f4f7f6); }
+.cierre-pasos li span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid currentColor; font-size: 13px; }
+.cierre-pasos li[aria-current="step"] { color: #fff; background: #198092; }
+.cierre-pasos li[aria-current="step"] span { color: #198092; border-color: #fff; }
+.cierre-pasos li.is-hecho { color: #1d7a3e; }
+.cierre-ayuda { font-size: 15px; color: var(--g700, #2d3d39); margin-bottom: 1rem; }
+.cierre-a-ciegas .col-revision { display: none; }
+.cierre-resumen { border: 1px solid var(--g200, #d1ddd9); border-radius: 12px; padding: 1rem; }
+.cierre-resumen .sv { font-size: 26px; font-weight: 900; }
+
+/* Imprimir el cierre: sólo el contenido, sin menú ni botones. */
+@media print {
+    .sidebar, .topbar, .no-print, .btn, .alert, .modal, nav, footer, #movementModal { display: none !important; }
+    body, .main, .content, .page { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
+    h1, .text-white, .text-white-50 { color: #000 !important; }
+}

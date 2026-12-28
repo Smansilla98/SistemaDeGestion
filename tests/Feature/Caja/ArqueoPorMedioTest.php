@@ -96,7 +96,8 @@ it('la pantalla de la sesión muestra el arqueo abierto y el resultado al cerrar
     $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('cash-register.session', $this->sesion))
         ->assertOk()
-        ->assertSee('Arqueo y cierre de caja')
+        ->assertSee('Cerrar la caja')
+        ->assertSee('Revisar diferencias')
         ->assertSee('name="counts[TRANSFERENCIA]"', false);
 
     $this->servicio->closeSession($this->sesion, [
@@ -107,6 +108,7 @@ it('la pantalla de la sesión muestra el arqueo abierto y el resultado al cerrar
     $this->actingAs($this->cajero)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('cash-register.session', $this->sesion->fresh()))
         ->assertOk()
-        ->assertSee('Arqueo al cierre')
+        ->assertSee('Cierre de caja')
+        ->assertSee('Imprimir cierre')
         ->assertSee('Diferencia de prueba');
 });

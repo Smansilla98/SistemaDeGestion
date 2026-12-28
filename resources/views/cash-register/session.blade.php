@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Sesión de Caja')
+@section('title', 'Caja')
 
 @section('content')
 @if(session('success'))
@@ -20,7 +20,7 @@
         <a href="{{ route('cash-register.index') }}" class="btn btn-secondary mb-2">
             <i class="bi bi-arrow-left"></i> Volver
         </a>
-        <h1 class="text-white mb-2"><i class="bi bi-cash-coin"></i> Sesión de Caja: {{ $session->cashRegister->name }}</h1>
+        <h1 class="text-white mb-2"><i class="bi bi-cash-coin" aria-hidden="true"></i> Caja: {{ $session->cashRegister->name }}</h1>
         <p class="text-muted">
             Abierta por {{ $session->user->name }} - 
             {{ $session->opened_at->format('d/m/Y H:i') }}
@@ -100,20 +100,26 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Arqueo y cierre de caja</h5>
-                <small class="text-muted">Contá cada medio de pago. Si un medio no cuadra, explicá la diferencia.</small>
+                <h5 class="mb-0">Cerrar la caja</h5>
+                <ol class="cierre-pasos" aria-label="Pasos del cierre">
+                    <li data-paso-ind="1" aria-current="step"><span>1</span> Contar</li>
+                    <li data-paso-ind="2"><span>2</span> Revisar diferencias</li>
+                    <li data-paso-ind="3"><span>3</span> Cerrar e imprimir</li>
+                </ol>
             </div>
             <div class="card-body">
-                <form action="{{ route('cash-register.close-session', $session) }}" method="POST" id="closeSessionForm">
+                <form action="{{ route('cash-register.close-session', $session) }}" method="POST" id="closeSessionForm" data-cierre-paso="1">
                     @csrf
-                    <div class="table-responsive">
+                    <p class="cierre-ayuda" data-solo-paso="1">Contá lo que hay en la caja y lo cobrado por cada medio. Lo esperado aparece en el paso siguiente.</p>
+                    <p class="cierre-ayuda" data-solo-paso="2" hidden>Compará lo contado con lo esperado. Si algo no cuadra, escribí el motivo.</p>
+                    <div class="table-responsive" data-solo-paso="1 2">
                         <table class="table align-middle mb-3" id="arqueoTabla">
                             <thead>
                                 <tr>
                                     <th>Medio de pago</th>
-                                    <th class="text-end">Esperado</th>
-                                    <th style="width: 170px;">Contado</th>
-                                    <th class="text-end">Diferencia</th>
+                                    <th class="text-end col-revision">Esperado</th>
+                                    <th style="width: 190px;">Contado</th>
+                                    <th class="text-end col-revision">Diferencia</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -122,36 +128,50 @@
                                 <tr data-medio="{{ $medio }}">
                                     <td>
                                         <strong>{{ $etiqueta }}</strong>
-                                        @if($medio === 'EFECTIVO')<br><small class="text-muted">incluye fondo inicial y movimientos en efectivo</small>@endif
+                                        @if($medio === 'EFECTIVO')<br><small class="text-muted">billetes y monedas, con el fondo inicial</small>@endif
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end col-revision">
                                         ${{ number_format($esperadoMedio, 2) }}
                                         <input type="hidden" class="arqueo-esperado" value="{{ number_format($esperadoMedio, 2, '.', '') }}">
                                     </td>
                                     <td>
-                                        <input type="number" step="0.01" min="0" class="form-control form-control-sm arqueo-contado"
-                                               name="counts[{{ $medio }}]" value="{{ number_format($esperadoMedio, 2, '.', '') }}"
+                                        <input type="number" step="0.01" min="0" inputmode="decimal" class="form-control arqueo-contado"
+                                               name="counts[{{ $medio }}]" value="" placeholder="0,00"
                                                aria-label="Contado en {{ $etiqueta }}" required>
                                     </td>
-                                    <td class="text-end arqueo-diferencia">—</td>
+                                    <td class="text-end arqueo-diferencia col-revision">—</td>
                                 </tr>
                                 <tr class="arqueo-motivo d-none" data-motivo-para="{{ $medio }}">
                                     <td colspan="4">
-                                        <input type="text" class="form-control form-control-sm" name="reasons[{{ $medio }}]" maxlength="255"
-                                               placeholder="Motivo de la diferencia en {{ $etiqueta }} (obligatorio)" aria-label="Motivo de la diferencia en {{ $etiqueta }}">
+                                        <input type="text" class="form-control" name="reasons[{{ $medio }}]" maxlength="255"
+                                               placeholder="¿Por qué no cuadra {{ $etiqueta }}? (obligatorio)" aria-label="Motivo de la diferencia en {{ $etiqueta }}">
                                     </td>
                                 </tr>
                             @endforeach
                             </tbody>
                         </table>
                     </div>
-                    <div class="mb-3">
-                        <label for="notes" class="form-label">Notas (opcional)</label>
-                        <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Observaciones sobre el cierre..."></textarea>
+
+                    <div data-solo-paso="3" hidden>
+                        <div class="row g-3 mb-3 text-center">
+                            <div class="col-sm-4"><div class="cierre-resumen"><div class="sl">Esperado</div><div class="sv" id="cierreEsperado">$0</div></div></div>
+                            <div class="col-sm-4"><div class="cierre-resumen"><div class="sl">Contado</div><div class="sv" id="cierreContado">$0</div></div></div>
+                            <div class="col-sm-4"><div class="cierre-resumen"><div class="sl">Diferencia</div><div class="sv" id="cierreDiferencia">Cuadra</div></div></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="notes" class="form-label">Notas para el próximo turno (opcional)</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Ej.: quedó cambio chico, falta cargar una factura"></textarea>
+                        </div>
+                        <p class="cierre-ayuda">Al cerrar vas a ver el resumen del cierre listo para imprimir.</p>
                     </div>
-                    <button type="button" class="btn btn-danger w-100" onclick="confirmCloseSession()">
-                        <i class="bi bi-lock"></i> Cerrar Sesión
-                    </button>
+
+                    <div class="d-flex gap-2 justify-content-between flex-wrap">
+                        <button type="button" class="btn btn-outline-secondary" id="cierreAtras" hidden><i class="bi bi-arrow-left" aria-hidden="true"></i> Atrás</button>
+                        <button type="button" class="btn btn-primary ms-auto" id="cierreSiguiente">Siguiente: revisar diferencias <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-danger ms-auto" id="cierreConfirmar" hidden onclick="confirmCloseSession()">
+                            <i class="bi bi-lock" aria-hidden="true"></i> Cerrar caja
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -161,7 +181,12 @@
 <div class="row mb-4">
     <div class="col-12">
         <div class="card">
-            <div class="card-header"><h5 class="mb-0">Arqueo al cierre</h5></div>
+            <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <h5 class="mb-0">Cierre de caja{{ $session->closed_at ? ' · '.$session->closed_at->format('d/m/Y H:i') : '' }}</h5>
+                <button type="button" class="btn btn-primary no-print" onclick="window.print()" data-imprimir-cierre>
+                    <i class="bi bi-printer" aria-hidden="true"></i> Imprimir cierre
+                </button>
+            </div>
             <div class="card-body">
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
@@ -345,6 +370,79 @@ function actualizarArqueo() {
 document.querySelectorAll('.arqueo-contado').forEach((input) => input.addEventListener('input', actualizarArqueo));
 actualizarArqueo();
 
+// Cierre guiado: 1 contar (a ciegas) → 2 revisar diferencias → 3 confirmar.
+(function () {
+    const form = document.getElementById('closeSessionForm');
+    if (!form) return;
+    const atras = document.getElementById('cierreAtras');
+    const siguiente = document.getElementById('cierreSiguiente');
+    const confirmar = document.getElementById('cierreConfirmar');
+    const plata = (n) => '$' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function totales() {
+        let esperado = 0, contado = 0;
+        form.querySelectorAll('tr[data-medio]').forEach((fila) => {
+            esperado += parseFloat(fila.querySelector('.arqueo-esperado').value) || 0;
+            contado += parseFloat(fila.querySelector('.arqueo-contado').value) || 0;
+        });
+        return { esperado, contado, diferencia: Math.round((contado - esperado) * 100) / 100 };
+    }
+
+    function ir(paso) {
+        form.dataset.cierrePaso = String(paso);
+        form.querySelectorAll('[data-solo-paso]').forEach((el) => {
+            el.hidden = !el.dataset.soloPaso.split(' ').includes(String(paso));
+        });
+        document.querySelectorAll('[data-paso-ind]').forEach((li) => {
+            const n = Number(li.dataset.pasoInd);
+            li.toggleAttribute('aria-current', n === paso);
+            if (n === paso) li.setAttribute('aria-current', 'step');
+            li.classList.toggle('is-hecho', n < paso);
+        });
+        // En el paso 1 no se ve lo esperado ni la diferencia (conteo a ciegas).
+        form.classList.toggle('cierre-a-ciegas', paso === 1);
+        atras.hidden = paso === 1;
+        siguiente.hidden = paso === 3;
+        confirmar.hidden = paso !== 3;
+        siguiente.innerHTML = paso === 1
+            ? 'Siguiente: revisar diferencias <i class="bi bi-arrow-right" aria-hidden="true"></i>'
+            : 'Siguiente: confirmar <i class="bi bi-arrow-right" aria-hidden="true"></i>';
+        if (paso === 3) {
+            const t = totales();
+            document.getElementById('cierreEsperado').textContent = plata(t.esperado);
+            document.getElementById('cierreContado').textContent = plata(t.contado);
+            const dif = document.getElementById('cierreDiferencia');
+            dif.textContent = Math.abs(t.diferencia) > TOLERANCIA ? (t.diferencia > 0 ? '+' : '−') + plata(Math.abs(t.diferencia)) : 'Cuadra';
+            dif.className = 'sv ' + (Math.abs(t.diferencia) > TOLERANCIA ? (t.diferencia > 0 ? 'text-warning' : 'text-danger') : 'text-success');
+        }
+        form.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    siguiente.addEventListener('click', () => {
+        const paso = Number(form.dataset.cierrePaso);
+        if (paso === 1) {
+            const vacio = [...form.querySelectorAll('.arqueo-contado')].find((i) => i.value.trim() === '');
+            if (vacio) {
+                vacio.focus();
+                Swal.fire({ icon: 'info', title: 'Falta contar', text: 'Completá cada medio. Si no hubo, poné 0.' });
+                return;
+            }
+            actualizarArqueo();
+            ir(2);
+            return;
+        }
+        const sinMotivo = [...form.querySelectorAll('tr.arqueo-motivo:not(.d-none) input')].find((i) => !i.value.trim());
+        if (sinMotivo) {
+            sinMotivo.focus();
+            Swal.fire({ icon: 'warning', title: 'Falta el motivo', text: 'Explicá cada diferencia antes de seguir.' });
+            return;
+        }
+        ir(3);
+    });
+    atras.addEventListener('click', () => ir(Number(form.dataset.cierrePaso) - 1));
+    ir(1);
+})();
+
 function confirmCloseSession() {
     const form = document.getElementById('closeSessionForm');
     let faltaMotivo = false;
@@ -358,7 +456,7 @@ function confirmCloseSession() {
         const motivo = form.querySelector(`input[name="reasons[${medio}]"]`);
         if (Math.abs(diferencia) > TOLERANCIA && !motivo.value.trim()) faltaMotivo = true;
         const textoDif = Math.abs(diferencia) > TOLERANCIA ? (diferencia > 0 ? '+' : '−') + '$' + Math.abs(diferencia).toFixed(2) : 'Cuadra';
-        filas += `<tr><td>${nombre}</td><td class="text-end">$${esperado.toFixed(2)}</td><td class="text-end">$${contado.toFixed(2)}</td><td class="text-end">${textoDif}</td></tr>`;
+        filas += `<tr><td>${escHtml(nombre)}</td><td class="text-end">$${esperado.toFixed(2)}</td><td class="text-end">$${contado.toFixed(2)}</td><td class="text-end">${textoDif}</td></tr>`;
     });
 
     if (faltaMotivo) {
@@ -368,7 +466,7 @@ function confirmCloseSession() {
 
     Swal.fire({
         icon: 'question',
-        title: 'Cerrar Sesión',
+        title: '¿Cerrar la caja?',
         html: `<table class="table table-sm"><thead><tr><th>Medio</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th></tr></thead><tbody>${filas}</tbody></table>`,
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
@@ -389,7 +487,7 @@ function confirmDeleteMovement(movementId, description) {
         title: '¿Eliminar Movimiento?',
         html: `
             <p>¿Estás seguro de eliminar el movimiento:</p>
-            <p><strong>${description}</strong>?</p>
+            <p><strong>${escHtml(description)}</strong>?</p>
             <div class="alert alert-warning mt-3">
                 <small><i class="bi bi-info-circle"></i> Solo administradores. Si la sesión ya está cerrada, el cierre registrado no se recalcula automáticamente.</small>
             </div>

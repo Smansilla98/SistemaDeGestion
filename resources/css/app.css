@@ -18,6 +18,7 @@
 @import 'components/brand-palette.css';
 @import 'components/polish.css';
 @import 'components/ui-system.css';
+@import 'components/features.css';
 
 :root {
     --primary-color: var(--conurbania-primary, #1e8081);

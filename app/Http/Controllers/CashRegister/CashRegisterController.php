@@ -234,8 +234,9 @@ class CashRegisterController extends Controller
 
         $this->cashRegisterService->closeSession($session, $validated);
 
-        return redirect()->route('cash-register.index')
-            ->with('success', 'Sesión de caja cerrada');
+        // Paso 3 del cierre guiado: se vuelve a la caja para ver e imprimir el resumen.
+        return redirect()->route('cash-register.session', $session)
+            ->with('success', 'Caja cerrada. Ya podés imprimir el cierre.');
     }
 
     /**
