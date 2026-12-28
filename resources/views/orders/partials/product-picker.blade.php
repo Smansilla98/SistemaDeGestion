@@ -50,12 +50,14 @@
                     $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                     $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
                     $foto = $product->imageUrl();
+                    $precioTexto = \App\Support\PreciosVariantes::etiqueta($product, (int) $restaurantId);
+                    $nVariantes = \App\Support\PreciosVariantes::cantidad($product, (int) $restaurantId);
                 @endphp
                 <div class="product-item" data-product-name="{{ strtolower($product->name) }}" data-name="{{ strtolower($product->name) }}" data-category-name="{{ strtolower($categoryName) }}">
                     <button type="button" class="pp-tile {{ $isOutOfStock ? 'is-agotado' : '' }}"
                             onclick="{{ $addFn }}({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"
                             {{ $isOutOfStock ? 'disabled' : '' }}
-                            aria-label="Agregar {{ $product->name }}, ${{ number_format($product->price, 2, ',', '.') }}{{ $isOutOfStock ? ', sin stock' : '' }}">
+                            aria-label="Agregar {{ $product->name }}, {{ $nVariantes ? $nVariantes.' opciones, '.$precioTexto : $precioTexto }}{{ $isOutOfStock ? ', sin stock' : '' }}">
                         <span class="pp-tile__img" aria-hidden="true">
                             @if($foto)
                                 <img src="{{ $foto }}" alt="" loading="lazy" decoding="async">
@@ -69,7 +71,8 @@
                             @endif
                         </span>
                         <span class="pp-tile__nombre">{{ $product->name }}</span>
-                        <span class="pp-tile__precio">${{ number_format($product->price, 0, ',', '.') }}</span>
+                        <span class="pp-tile__precio">{{ $precioTexto }}</span>
+                        @if($nVariantes)<span class="pp-tile__opciones">{{ $nVariantes }} opciones</span>@endif
                     </button>
                 </div>
             @endforeach
@@ -81,7 +84,7 @@
     <div class="mb-4 {{ $sectionClass }}" data-category-name="{{ strtolower($categoryName) }}">
         <div class="d-flex align-items-center mb-2 border-bottom pb-2">
             <h6 class="mb-0">{{ $categoryName }}</h6>
-            <span class="badge bg-light text-dark ms-2">{{ $categoryProducts->count() }}</span>
+            <span class="badge pp-contador ms-2">{{ $categoryProducts->count() }}</span>
         </div>
         <div class="row g-2">
             @foreach($categoryProducts as $product)
@@ -89,6 +92,8 @@
                     $currentStock = $product->has_stock ? $product->getCurrentStock($restaurantId) : null;
                     $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                     $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
+                    $precioTexto = \App\Support\PreciosVariantes::etiqueta($product, (int) $restaurantId);
+                    $nVariantes = \App\Support\PreciosVariantes::cantidad($product, (int) $restaurantId);
                 @endphp
                 <div class="{{ $colClass }} product-item"
                      data-product-name="{{ strtolower($product->name) }}"
@@ -107,9 +112,9 @@
                             @if($product->description)
                                 <p class="card-text text-muted small mb-2">{{ \Illuminate\Support\Str::limit($product->description, 60) }}</p>
                             @endif
-                            <p class="card-text mb-2"><strong>${{ number_format($product->price, 2) }}</strong></p>
+                            <p class="card-text mb-2 pp-precio"><strong>{{ $precioTexto }}</strong>@if($nVariantes) <span class="pp-opciones">· {{ $nVariantes }} opciones</span>@endif</p>
                             <button type="button"
-                                    class="btn btn-sm btn-primary"
+                                    class="btn btn-sm btn-primary pp-agregar"
                                     onclick="{{ $addFn }}({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"
                                     {{ $isOutOfStock ? 'disabled' : '' }}
                                     aria-label="Agregar {{ $product->name }}">

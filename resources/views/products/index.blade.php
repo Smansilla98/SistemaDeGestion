@@ -23,12 +23,29 @@
             @can('managePricing', App\Models\Product::class)
             <x-button href="{{ route('products.bulk-pricing') }}" variant="outline" icon="bi-grid-3x3">Editar precios</x-button>
             @endcan
+            <x-button href="{{ route('products.agrupar-variantes') }}" variant="outline" icon="bi-diagram-3">Agrupar en variantes</x-button>
             <x-button href="{{ route('products.create', ['type' => 'PRODUCT']) }}" icon="bi-plus-lg">Nuevo producto</x-button>
             <x-button href="{{ route('products.create', ['type' => 'INSUMO']) }}" variant="success" icon="bi-plus-lg">Nuevo insumo</x-button>
         </div>
         @endcan
     </div>
 </div>
+
+@can('create', App\Models\Product::class)
+    @if($selectedType !== 'INSUMO')
+        @php $sugerenciaVariantes = app(\App\Services\AgrupadorVariantes::class)->sugerencias((int) auth()->user()->restaurant_id)->first(); @endphp
+        @if($sugerenciaVariantes)
+            <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="status" data-sugerencia-variantes>
+                <span>
+                    <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                    <strong>{{ count($sugerenciaVariantes['productos']) }} productos parecen sabores de «{{ $sugerenciaVariantes['base'] }}».</strong>
+                    Agrupalos en uno solo para que la carta quede más limpia.
+                </span>
+                <a href="{{ route('products.agrupar-variantes') }}" class="btn btn-primary btn-sm">Ver y agrupar</a>
+            </div>
+        @endif
+    @endif
+@endcan
 
 <div class="card mb-4">
     <div class="card-header">

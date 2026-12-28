@@ -500,6 +500,7 @@
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2"></i> Notificaciones</a></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.preferences') }}"><i class="bi bi-sliders me-2"></i> Preferencias de avisos</a></li>
+                    <li><a class="dropdown-item" href="#" data-abrir-novedades><i class="bi bi-stars me-2" aria-hidden="true"></i> Novedades</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form action="{{ route('logout') }}" method="POST">
@@ -961,5 +962,8 @@
     </button>
     @endauth
     @stack('scripts')
+    @auth
+        @include('layouts.partials.novedades')
+    @endauth
 </body>
 </html>

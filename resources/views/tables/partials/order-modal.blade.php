@@ -16,6 +16,8 @@
                     'id' => (int) $product->id,
                     'name' => $product->name,
                     'price' => (float) $product->price,
+                    'priceLabel' => \App\Support\PreciosVariantes::etiqueta($product, (int) $poRestaurantId),
+                    'variants' => \App\Support\PreciosVariantes::cantidad($product, (int) $poRestaurantId),
                     'stock' => $stock,
                     'low' => $stock !== null && $stock > 0 && $stock <= (int) $product->stock_minimum,
                 ];
@@ -174,7 +176,7 @@ window.TakeOrder = (function () {
                 return `<button type="button" class="po-prod ${qty ? 'in-cart' : ''}" data-product="${p.id}" ${out ? 'disabled' : ''} aria-label="Sumar ${esc(p.name)}">
                     <span class="po-qty">${qty}</span>
                     <strong>${esc(p.name)}</strong>
-                    <span class="d-flex justify-content-between align-items-end gap-1"><span class="po-price">${money(p.price)}</span>${stockTxt ? `<span class="po-stock">${stockTxt}</span>` : ''}</span>
+                    <span class="d-flex justify-content-between align-items-end gap-1"><span class="po-price">${esc(p.priceLabel || money(p.price))}${p.variants ? ` <small class="po-opciones">· ${p.variants} opciones</small>` : ''}</span>${stockTxt ? `<span class="po-stock">${stockTxt}</span>` : ''}</span>
                 </button>`;
             }).join('')}</div>`;
         }).join('');
@@ -215,8 +217,9 @@ window.TakeOrder = (function () {
         if (!choice) return;
         const variantId = choice.variantId || null;
         const line = cart.find((l) => l.product_id === p.id && l.variant_id === variantId);
-        if (line) line.quantity++;
-        else cart.push({ id: ++lineSeq, product_id: p.id, variant_id: variantId, name: choice.name, price: Number(choice.price), quantity: 1, observations: '' });
+        const cant = choice.quantity || 1;
+        if (line) line.quantity += cant;
+        else cart.push({ id: ++lineSeq, product_id: p.id, variant_id: variantId, name: choice.name, price: Number(choice.price), quantity: cant, observations: '' });
         renderCart();
     }
 

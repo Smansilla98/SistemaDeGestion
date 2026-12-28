@@ -21,50 +21,68 @@
 <script>
 window.AlToqueVariants = (function () {
     const map = @json($variantMap);
-    const money = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
     function has(productId) {
         return Array.isArray(map[productId]) && map[productId].length > 0;
     }
 
     /**
-     * Devuelve {variantId, name, price} listo para el carrito, o null si se canceló.
-     * Sin variantes, resuelve de inmediato con el nombre y precio del producto.
+     * Devuelve {variantId, name, price, quantity} listo para el carrito, o null si se canceló.
+     * Sin variantes, resuelve de inmediato con el nombre y precio del producto (cantidad 1).
+     * Con variantes: se elige la cantidad (opcional) y un toque en el sabor lo agrega.
      */
     async function resolve(productId, productName, productPrice) {
         if (!has(productId)) {
-            return { variantId: null, name: productName, price: productPrice };
+            return { variantId: null, name: productName, price: productPrice, quantity: 1 };
         }
 
-        const options = {};
-        map[productId].forEach((v) => { options[v.id] = `${v.name} — ${money(v.price)}`; });
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const botones = map[productId].map((v) => `
+            <button type="button" class="vp-opcion" data-variante="${v.id}">
+                <span class="vp-opcion__nombre">${esc(v.name)}</span>
+                <span class="vp-opcion__precio">${money(v.price)}</span>
+            </button>`).join('');
+        let elegida = null;
+        let cantidad = 1;
 
-        const result = await Swal.fire({
-            title: productName,
-            text: 'Elegí la variante',
-            input: 'radio',
-            inputOptions: options,
-            inputValidator: (value) => (value ? undefined : 'Elegí una variante para continuar'),
+        await Swal.fire({
+            title: esc(productName),
+            html: `
+                <p class="vp-ayuda">Tocá el sabor para sumarlo al pedido.</p>
+                <div class="vp-cantidad" role="group" aria-label="Cantidad">
+                    <button type="button" class="vp-paso" data-paso="-1" aria-label="Una menos">−</button>
+                    <output class="vp-num" aria-live="polite">1</output>
+                    <button type="button" class="vp-paso" data-paso="1" aria-label="Una más">+</button>
+                </div>
+                <div class="vp-opciones">${botones}</div>`,
+            showConfirmButton: false,
             showCancelButton: true,
-            confirmButtonText: 'Agregar',
             cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#1e8081',
-            customClass: { input: 'at-variant-options' },
+            customClass: { popup: 'vp-popup' },
+            didOpen: (popup) => {
+                const num = popup.querySelector('.vp-num');
+                popup.querySelectorAll('.vp-paso').forEach((b) => b.addEventListener('click', () => {
+                    cantidad = Math.max(1, Math.min(99, cantidad + Number(b.dataset.paso)));
+                    num.textContent = String(cantidad);
+                }));
+                popup.querySelectorAll('.vp-opcion').forEach((b) => b.addEventListener('click', () => {
+                    elegida = map[productId].find((v) => String(v.id) === b.dataset.variante);
+                    Swal.close();
+                }));
+                const primera = popup.querySelector('.vp-opcion');
+                if (primera) primera.focus();
+            },
         });
 
-        if (!result.isConfirmed) {
+        if (!elegida) {
             return null;
         }
 
-        const variant = map[productId].find((v) => String(v.id) === String(result.value));
-
-        return { variantId: variant.id, name: `${productName} · ${variant.name}`, price: variant.price };
+        return { variantId: elegida.id, name: `${productName} - ${elegida.name}`, price: elegida.price, quantity: cantidad };
     }
 
     return { has, resolve, options: (productId) => map[productId] || [], money };
 })();
 </script>
-<style>
-    .at-variant-options { flex-direction: column; align-items: flex-start !important; gap: 10px; }
-    .at-variant-options label { font-size: 1.05rem; }
-</style>
+

@@ -136,7 +136,7 @@ async function addProduct(productId, productName, productPrice) {
         variant_id: choice.variantId,
         name: choice.name,
         price: choice.price,
-        quantity: 1
+        quantity: choice.quantity || 1
     };
     orderItems.push(item);
     updateItemsList();

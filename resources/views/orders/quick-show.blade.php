@@ -726,14 +726,14 @@ document.querySelectorAll('.add-product-to-order-btn').forEach(btn => {
         const existingItem = addItemsList.find(item => item.product_id === productId && item.variant_id === choice.variantId);
         
         if (existingItem) {
-            existingItem.quantity++;
+            existingItem.quantity += (choice.quantity || 1);
         } else {
             addItemsList.push({
                 product_id: productId,
                 variant_id: choice.variantId,
                 name: choice.name,
                 price: choice.price,
-                quantity: 1,
+                quantity: choice.quantity || 1,
                 observations: ''
             });
         }

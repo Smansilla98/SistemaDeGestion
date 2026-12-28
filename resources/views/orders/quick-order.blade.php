@@ -242,20 +242,20 @@ async function quickOrderAddProduct(productId, productName, productPrice) {
     const existingItem = quickOrderItems.find(item => item.product_id === productId && item.variant_id === choice.variantId);
 
     if (existingItem) {
-        existingItem.quantity++;
+        existingItem.quantity += (choice.quantity || 1);
     } else {
         quickOrderItems.push({
             product_id: productId,
             variant_id: choice.variantId,
             name: choice.name,
             price: choice.price,
-            quantity: 1,
+            quantity: choice.quantity || 1,
             observations: ''
         });
     }
 
     renderQuickOrderItems();
-    avisarAgregado(choice.name, existingItem ? existingItem.quantity : 1);
+    avisarAgregado(choice.name, existingItem ? existingItem.quantity : (choice.quantity || 1));
 }
 
 // Confirmación visible y para lectores de pantalla de cada producto sumado.
