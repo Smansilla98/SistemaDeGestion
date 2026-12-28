@@ -224,3 +224,5 @@ html[data-tema="oscuro"] .novedades__icono { background: #10303a; color: var(--o
 html[data-tema="oscuro"] .novedades__lista p { color: var(--osc-muted); }
 html[data-tema="oscuro"] .novedades__link { color: var(--osc-acento); }
 .vp-popup .swal2-cancel, .swal2-popup .swal2-confirm, .swal2-popup .swal2-cancel { border-radius: 999px !important; padding-inline: 1.4rem !important; }
+.vp-opcion:disabled { opacity: .55; cursor: not-allowed; background: var(--g50, #f4f7f6); box-shadow: none; }
+.vp-opcion:disabled .vp-opcion__precio { color: var(--g600, #4a5e59); font-size: 14px; }

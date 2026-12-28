@@ -161,7 +161,7 @@
             @if($canDashboard)
             <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-grid-3x3-gap sb-ico"></i>
-                <span>Inicio</span>
+                <span>Página Principal</span>
             </a>
             @endif
             @if($canTables)

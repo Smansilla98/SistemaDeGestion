@@ -40,6 +40,20 @@ describe('DashboardKpis', () => {
         expect(screen.getByText('Caja abierta')).toBeInTheDocument();
     });
 
+    it('muestra el stock bajo como cuarta tarjeta con su aviso', () => {
+        render(<DashboardKpis {...props} bajoStock={3} urls={{ ...props.urls, stock: '/stock' }} />);
+
+        expect(screen.getByText('Productos bajo stock')).toBeInTheDocument();
+        expect(screen.getByText('Requiere atención')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Productos bajo stock' })).toHaveAttribute('href', '/stock');
+    });
+
+    it('sin stock bajo avisa que está todo en orden', () => {
+        render(<DashboardKpis {...props} bajoStock={0} />);
+
+        expect(screen.getByText('Todo en orden')).toBeInTheDocument();
+    });
+
     it('enlaza cada tarjeta a su ruta', () => {
         render(<DashboardKpis {...props} />);
 

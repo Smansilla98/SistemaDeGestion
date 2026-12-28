@@ -7,10 +7,24 @@
 */
 return [
     [
-        'id' => '2026-12-28',
+        'id' => '2026-12-28-b',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-grid', 'titulo' => 'Página Principal renovada',
+                'texto' => 'Cuatro tarjetas claras (mesas, pedidos, ventas de la caja y stock bajo) y menú con botones redondeados, más fáciles de tocar.',
+                'ruta' => 'dashboard', 'accion' => 'Ver la Página Principal',
+            ],
+            [
+                'icono' => 'bi-hand-index', 'titulo' => 'Detalle de pedidos en un toque',
+                'texto' => 'En «Pedidos recientes» tocá cualquier fila para ver mozo, estado, hora y total sin salir de la pantalla.',
+            ],
+            [
+                'icono' => 'bi-slash-circle', 'titulo' => 'Sabores no disponibles',
+                'texto' => 'Si desactivás un sabor, sigue apareciendo al elegir pero como «No disponible», así nadie lo vende por error.',
+                'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
             [
                 'icono' => 'bi-diagram-3', 'titulo' => 'Sabores agrupados',
                 'texto' => 'Una sola tarjeta «Pizza» o «Empanadas» con su rango de precios. Al tocarla elegís el sabor y la cantidad.',

@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 /**
  * Paneles del dashboard: pedidos recientes, top productos, ventas por mozo, ingresos por método,
  * mesas activas y alertas de stock. Los datos llegan ya formateados desde App\Support\DashboardPanels.
@@ -11,9 +13,12 @@ export interface PedidoReciente {
     cliente: string | null;
     mozo: string;
     estado: string;
+    /** Estado en palabras («En curso», «Entregado»…). */
+    estadoTexto?: string;
     estadoClase: string;
     total: string;
     fecha: string;
+    hora?: string;
 }
 
 export interface TopProducto {
@@ -64,39 +69,86 @@ export interface DashboardPanelesProps {
     stockBajo: ProductoStockBajo[];
 }
 
-function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; urlPedidos: string }) {
+function DetallePedido({ pedido, alCerrar }: { pedido: PedidoReciente; alCerrar: () => void }) {
+    const cerrarRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        const anterior = document.activeElement as HTMLElement | null;
+        cerrarRef.current?.focus();
+        const alTeclear = (e: KeyboardEvent) => { if (e.key === 'Escape') alCerrar(); };
+        document.addEventListener('keydown', alTeclear);
+        return () => {
+            document.removeEventListener('keydown', alTeclear);
+            anterior?.focus();
+        };
+    }, [alCerrar]);
+
+    const lugar = pedido.mesa ?? pedido.cliente ?? 'Pedido rápido';
+
     return (
-        <div className="card">
+        <div className="pos-modal" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) alCerrar(); }}>
+            <div className="pos-modal__caja" role="dialog" aria-modal="true" aria-labelledby="posModalTitulo">
+                <div className="pos-modal__cabeza">
+                    <div>
+                        <span className="pos-modal__numero">{pedido.numero}</span>
+                        <h2 id="posModalTitulo" className="pos-modal__titulo">{lugar}</h2>
+                    </div>
+                    <button ref={cerrarRef} type="button" className="pos-modal__x" onClick={alCerrar} aria-label="Cerrar detalle">
+                        <i className="bi bi-x-lg" aria-hidden="true" />
+                    </button>
+                </div>
+                <dl className="pos-modal__datos">
+                    <div><dt>Mozo</dt><dd>{pedido.mozo}</dd></div>
+                    <div><dt>Estado</dt><dd><span className={`badge ${pedido.estadoClase}`}>{pedido.estadoTexto ?? pedido.estado}</span></dd></div>
+                    <div><dt>Fecha y hora</dt><dd>{pedido.fecha}</dd></div>
+                    <div className="pos-modal__total"><dt>Total</dt><dd>${pedido.total}</dd></div>
+                </dl>
+                <div className="pos-modal__acciones">
+                    <button type="button" className="btn pos-btn-suave" onClick={alCerrar}>Cerrar</button>
+                    <a href={pedido.url} className="btn btn-primary">Abrir pedido</a>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; urlPedidos: string }) {
+    const [abierto, setAbierto] = useState<PedidoReciente | null>(null);
+
+    return (
+        <div className="card pos-panel">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-receipt" aria-hidden="true" /> Últimos pedidos</div>
+                <div className="ch-t"><span className="pos-panel__icono" aria-hidden="true"><i className="bi bi-clipboard-check" /></span> Pedidos recientes</div>
                 <a href={urlPedidos} className="btn btn-o btn-sm">Ver todos</a>
             </div>
             {pedidos.length > 0 ? (
                 <div className="tw">
-                    <table className="table">
+                    <table className="table pos-tabla">
                         <thead>
                             <tr>
                                 <th>Número</th>
                                 <th>Mesa o cliente</th>
-                                <th>Mozo</th>
+                                <th className="pos-col-mozo">Mozo</th>
                                 <th>Estado</th>
                                 <th>Total</th>
-                                <th>Fecha</th>
+                                <th className="text-end">Hora</th>
                             </tr>
                         </thead>
                         <tbody>
                             {pedidos.map((p) => (
-                                <tr key={p.numero}>
-                                    <td className="td-mono td-b">
-                                        <a href={p.url} className="ds-link">{p.numero}</a>
+                                <tr key={p.numero} className="pos-tabla__fila" onClick={() => setAbierto(p)}>
+                                    <td className="td-b">
+                                        <button type="button" className="pos-tabla__numero" onClick={(e) => { e.stopPropagation(); setAbierto(p); }} aria-label={`Ver detalle del pedido ${p.numero}`}>
+                                            {p.numero}
+                                        </button>
                                     </td>
                                     <td>
-                                        {p.mesa ? p.mesa : p.cliente ? <span className="text-muted">{p.cliente}</span> : <span className="text-muted">—</span>}
+                                        {p.mesa ? p.mesa : p.cliente ? p.cliente : <span className="text-muted">Pedido rápido</span>}
                                     </td>
-                                    <td>{p.mozo}</td>
-                                    <td><span className={`badge ${p.estadoClase}`}>{p.estado}</span></td>
-                                    <td className="td-amt">${p.total}</td>
-                                    <td className="td-mono text-sm">{p.fecha}</td>
+                                    <td className="pos-col-mozo">{p.mozo}</td>
+                                    <td><span className={`badge ${p.estadoClase}`}>{p.estadoTexto ?? p.estado}</span></td>
+                                    <td className="td-amt text-nowrap">${p.total}</td>
+                                    <td className="td-mono text-sm text-end text-nowrap">{p.hora ?? p.fecha}</td>
                                 </tr>
                             ))}
                         </tbody>
@@ -109,15 +161,16 @@ function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; 
                     <div className="empty-s">Aparecen acá apenas se toma el primero.</div>
                 </div>
             )}
+            {abierto ? <DetallePedido pedido={abierto} alCerrar={() => setAbierto(null)} /> : null}
         </div>
     );
 }
 
 function TopProductos({ productos }: { productos: TopProducto[] }) {
     return (
-        <div className="card">
+        <div className="card pos-panel">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-star" aria-hidden="true" /> Más vendidos hoy</div>
+                <div className="ch-t"><span className="pos-panel__icono pos-panel__icono--amber" aria-hidden="true"><i className="bi bi-star" /></span> Top productos hoy</div>
             </div>
             <div className="cb ds-dash-cuerpo-compacto">
                 {productos.length > 0 ? (

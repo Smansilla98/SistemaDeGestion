@@ -1,15 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Inicio')
+@section('title', 'Página Principal')
 
 @section('content')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2">
-                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Inicio
-            </h1>
-            <div class="text-white-50">Así viene el día · {{ now()->translatedFormat('l d \d\e F') }}</div>
+            <div class="pos-encabezado">
+                <span class="pos-encabezado__icono" aria-hidden="true"><i class="bi bi-grid"></i></span>
+                <div>
+                    <h1 class="text-white mb-1">Página Principal</h1>
+                    <div class="pos-encabezado__sub">Resumen del día — {{ now()->translatedFormat('l j \d\e F, Y') }}</div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -29,14 +32,16 @@
             'pedidosPendientes' => $stats['pedidos_pendientes'],
             'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0),
             'sesionAbierta' => (bool) ($stats['tiene_sesion_abierta'] ?? false),
+            'bajoStock' => (int) ($stats['low_stock_products'] ?? 0),
             'urls' => [
                 'mesas' => route('tables.index'),
                 'pedidos' => route('orders.index'),
                 'caja' => route('cash-register.index'),
+                'stock' => route('stock.index'),
             ],
         ];
     @endphp
-    <div class="sg" data-react-island="dashboard-kpis" data-react-props="{{ json_encode($kpisProps) }}">
+    <div class="sg pos-kpis" data-react-island="dashboard-kpis" data-react-props="{{ json_encode($kpisProps) }}">
         {{-- Sin JS la isla no se monta: se muestran las mismas tarjetas en HTML del servidor. --}}
         <noscript>
             <x-card href="{{ route('tables.index') }}" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
@@ -50,6 +55,9 @@
                     {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Caja abierta' : 'Caja cerrada' }}
                 </x-badge>
             </x-card>
+            <x-card href="{{ route('stock.index') }}" icon="bi-exclamation-triangle" label="Productos bajo stock" :value="$stats['low_stock_products'] ?? 0">
+                <x-badge :tone="($stats['low_stock_products'] ?? 0) > 0 ? 'red' : 'green'">{{ ($stats['low_stock_products'] ?? 0) > 0 ? 'Requiere atención' : 'Todo en orden' }}</x-badge>
+            </x-card>
         </noscript>
     </div>
     @push('react-entry')
@@ -61,13 +69,6 @@
         @include('dashboard._ventas-comparadas')
     @endif
 
-    @if(isset($stats['low_stock_products']) && $stats['low_stock_products'] > 0)
-    <div class="sg mt4">
-        <x-card icon="bi-exclamation-triangle" label="Productos bajo stock" :value="$stats['low_stock_products']">
-            <x-badge tone="red">Requieren atención</x-badge>
-        </x-card>
-    </div>
-    @endif
 
     @php
         $panelesProps = \App\Support\DashboardPanels::props(
@@ -89,7 +90,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-receipt"></i>
-                        Últimos pedidos
+                        Pedidos recientes
                     </div>
                     <a href="{{ route('orders.index') }}" class="btn btn-o btn-sm">Ver todos</a>
                 </div>
@@ -126,7 +127,7 @@
                                     @endif
                                 </td>
                                 <td>{{ $order->user->name }}</td>
-                                <td><span class="badge {{ $order->status === 'CERRADO' ? 'bg-gray' : ($order->status === 'LISTO' ? 'bg-blue' : 'bg-amber') }}">{{ $order->status }}</span></td>
+                                <td><span class="badge {{ $order->status === 'CERRADO' ? 'bg-gray' : ($order->status === 'LISTO' ? 'bg-blue' : 'bg-amber') }}">{{ \App\Support\DashboardPanels::estadoTexto((string) $order->status) }}</span></td>
                                 <td class="td-amt">${{ number_format($order->total, 2) }}</td>
                                 <td class="td-mono text-sm">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                             </tr>
@@ -147,7 +148,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-star"></i>
-                        Más vendidos hoy
+                        Top productos hoy
                     </div>
                 </div>
                 <div class="cb" style="padding: 12px 16px;">

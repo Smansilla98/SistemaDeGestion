@@ -6,17 +6,19 @@
 @php
     $variantMap = \App\Models\ProductModifier::query()
         ->where('kind', \App\Models\ProductModifier::KIND_VARIANT)
-        ->where('is_active', true)
         ->whereHas('product', fn ($q) => $q->where('restaurant_id', auth()->user()->restaurant_id)->where('is_active', true))
         ->orderBy('sort_order')
         ->orderBy('name')
-        ->get(['id', 'product_id', 'name', 'price'])
+        ->get(['id', 'product_id', 'name', 'price', 'is_active'])
         ->groupBy('product_id')
+        // Sólo cuentan los productos con al menos una variante activa; las inactivas se ven como «No disponible».
+        ->filter(fn ($group) => $group->contains('is_active', true))
         ->map(fn ($group) => $group->map(fn ($v) => [
             'id' => (int) $v->id,
             'name' => $v->name,
             'price' => (float) $v->price,
-        ])->values());
+            'available' => (bool) $v->is_active,
+        ])->sortByDesc('available')->values());
 @endphp
 <script>
 window.AlToqueVariants = (function () {
@@ -39,9 +41,9 @@ window.AlToqueVariants = (function () {
 
         const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const botones = map[productId].map((v) => `
-            <button type="button" class="vp-opcion" data-variante="${v.id}">
+            <button type="button" class="vp-opcion" data-variante="${v.id}" ${v.available ? '' : 'disabled aria-disabled="true"'}>
                 <span class="vp-opcion__nombre">${esc(v.name)}</span>
-                <span class="vp-opcion__precio">${money(v.price)}</span>
+                <span class="vp-opcion__precio">${v.available ? money(v.price) : 'No disponible'}</span>
             </button>`).join('');
         let elegida = null;
         let cantidad = 1;
@@ -66,11 +68,11 @@ window.AlToqueVariants = (function () {
                     cantidad = Math.max(1, Math.min(99, cantidad + Number(b.dataset.paso)));
                     num.textContent = String(cantidad);
                 }));
-                popup.querySelectorAll('.vp-opcion').forEach((b) => b.addEventListener('click', () => {
-                    elegida = map[productId].find((v) => String(v.id) === b.dataset.variante);
+                popup.querySelectorAll('.vp-opcion:not([disabled])').forEach((b) => b.addEventListener('click', () => {
+                    elegida = map[productId].find((v) => String(v.id) === b.dataset.variante && v.available);
                     Swal.close();
                 }));
-                const primera = popup.querySelector('.vp-opcion');
+                const primera = popup.querySelector('.vp-opcion:not([disabled])');
                 if (primera) primera.focus();
             },
         });
@@ -82,7 +84,7 @@ window.AlToqueVariants = (function () {
         return { variantId: elegida.id, name: `${productName} - ${elegida.name}`, price: elegida.price, quantity: cantidad };
     }
 
-    return { has, resolve, options: (productId) => map[productId] || [], money };
+    return { has, resolve, options: (productId) => (map[productId] || []).filter((v) => v.available), money };
 })();
 </script>
 

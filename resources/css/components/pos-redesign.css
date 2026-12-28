@@ -1,0 +1,175 @@
+/* ─────────────────────────────────────────────────────────────
+   Rediseño POS (Conurbania): superficies muy redondeadas y táctiles.
+   Contenedores y modales 24–28 px; buscadores, botones, chips y
+   contadores en píldora. Sombras suaves, hover sin saltos.
+   Va al final de app.css: pisa radios y superficies, no colores de marca.
+   ───────────────────────────────────────────────────────────── */
+:root {
+    --pos-r-xl: 28px;
+    --pos-r-lg: 24px;
+    --pos-r-md: 18px;
+    --pos-sombra: 0 1px 2px rgba(15, 40, 42, .06), 0 2px 8px rgba(15, 40, 42, .05);
+    --pos-sombra-hover: 0 10px 28px rgba(15, 40, 42, .12);
+    --pos-teal: #0f6f72;
+    --pos-teal-osc: #0c5a5c;
+    --pos-fondo-suave: #f4f7f8;
+}
+
+/* Superficies */
+.conurbania-app .card,
+.conurbania-app .sc,
+.conurbania-app .stat-card { border-radius: var(--pos-r-xl) !important; border: 1px solid rgba(15, 40, 42, .06) !important; box-shadow: var(--pos-sombra); }
+.conurbania-app .modal-content,
+.swal2-popup { border-radius: var(--pos-r-xl) !important; }
+.conurbania-app .card > .card-header:first-child { border-radius: var(--pos-r-xl) var(--pos-r-xl) 0 0 !important; }
+.conurbania-app .card > .card-footer:last-child { border-radius: 0 0 var(--pos-r-xl) var(--pos-r-xl) !important; }
+.conurbania-app .dropdown-menu { border-radius: var(--pos-r-md) !important; padding: .4rem; }
+.conurbania-app .dropdown-item { border-radius: 12px; }
+.conurbania-app .alert { border-radius: var(--pos-r-md) !important; }
+
+/* Controles en píldora */
+.conurbania-app .btn,
+.conurbania-app .badge,
+.conurbania-app .form-select,
+.conurbania-app .tb-search__input,
+.conurbania-app .tb-badge,
+.conurbania-app .tb-user { border-radius: 999px !important; }
+.conurbania-app .btn { transition: background-color .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.conurbania-app .btn:active:not(:disabled) { transform: scale(.97); }
+.conurbania-app .form-control:not(textarea) { border-radius: 14px; }
+.conurbania-app textarea.form-control { border-radius: 16px; }
+.conurbania-app .btn-o { background: #fff; border: 1px solid #dfe5e7; color: #1e2a2c; font-weight: 700; padding-inline: 1.1rem; }
+.conurbania-app .btn-o:hover { border-color: var(--pos-teal); color: var(--pos-teal); }
+
+/* Barra superior */
+.conurbania-app .topbar { background: #f7f9fa; }
+.conurbania-app .tb-title { font-size: 17px; font-weight: 700; color: #16262a; }
+.conurbania-app .tb-badge { background: var(--pos-teal); color: #fff; font-weight: 800; letter-spacing: .4px; padding: .45rem .95rem; }
+.conurbania-app .tb-user { border: 1px solid #e3e8ea; background: #fff; padding: .3rem .75rem .3rem .3rem; }
+.conurbania-app .tb-uav { border-radius: 999px !important; background: var(--pos-teal); }
+.conurbania-app .ds-bell, .conurbania-app [data-tema-toggle] { width: 40px; height: 40px; border-radius: 999px !important; display: inline-grid; place-items: center; padding: 0; background: #fff; border: 1px solid #e3e8ea; }
+
+/* Menú lateral: ítems en píldora y activo claro */
+.conurbania-app .sb-nav { padding: 10px 12px; }
+.conurbania-app .sb-label { font-size: 11.5px; letter-spacing: .9px; color: rgba(190, 235, 232, .78); padding: 14px 12px 4px; }
+.conurbania-app .sb-link { border-radius: 999px; padding: 10px 16px; margin: 2px 0; font-size: 15px; font-weight: 500; color: rgba(236, 248, 247, .9); gap: 12px; transition: background-color .2s, color .2s; }
+.conurbania-app .sb-link:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.conurbania-app .sb-link.active { background: rgba(255, 255, 255, .16); color: #fff; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.conurbania-app .sb-link.active::before { display: none; }
+.conurbania-app .sb-badge { border-radius: 999px; font-size: 12px; font-weight: 800; padding: 2px 10px; }
+.conurbania-app .sb-bt { background: rgba(94, 234, 212, .22); color: #e6fffb; border: 1px solid rgba(153, 246, 228, .25); }
+.conurbania-app .sb-ba { background: #fbbf24; color: #451a03; }
+.conurbania-app .sb-div { margin: 10px 12px; background: rgba(255, 255, 255, .1); }
+.conurbania-app .sb-user { border-radius: 999px; background: rgba(255, 255, 255, .08); padding: 8px 12px 8px 8px; }
+.conurbania-app .sb-av { border-radius: 999px !important; width: 34px; height: 34px; background: #14b8a6; }
+.conurbania-app .sb-ur { color: rgba(220, 245, 242, .8); font-size: 12px; }
+
+/* Encabezado de la Página Principal */
+.pos-encabezado { display: flex; align-items: center; gap: 1rem; }
+.pos-encabezado__icono { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .2); color: #fff; font-size: 24px; flex: none; }
+.pos-encabezado h1 { font-size: 30px; font-weight: 900; margin: 0; }
+.pos-encabezado__sub { color: rgba(236, 248, 247, .92); font-size: 15px; }
+
+/* KPI: grilla equilibrada de 4 columnas */
+.pos-kpis { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px !important; }
+@media (max-width: 1199.98px) { .pos-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 575.98px) { .pos-kpis { grid-template-columns: 1fr !important; } }
+.conurbania-app .pos-kpi { padding: 24px !important; min-height: 170px; display: flex; flex-direction: column; transition: box-shadow .25s; }
+.conurbania-app .pos-kpi:hover { box-shadow: var(--pos-sombra-hover); }
+.conurbania-app .pos-kpi::before { display: none; }
+.pos-kpi__top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; margin-bottom: 1.4rem; }
+.conurbania-app .pos-kpi .si { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: #e7f5f4; color: var(--pos-teal); font-size: 20px; margin: 0; }
+.conurbania-app .pos-kpi .si.pos-kpi__si--green { background: #e6f6ec; color: #1d7a3e; }
+.conurbania-app .pos-kpi .si.pos-kpi__si--red { background: #fdecec; color: #b3261e; }
+.conurbania-app .pos-kpi .sl { margin-bottom: .2rem; }
+.conurbania-app .pos-kpi .sv { font-size: 32px; font-weight: 900; line-height: 1.1; }
+.pos-kpi__fila { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.pos-kpi__ojo { position: relative; z-index: 2; width: 38px; height: 38px; border-radius: 999px; border: 0; background: #eef2f3; color: #4a5e62; display: grid; place-items: center; transition: background-color .2s, color .2s; }
+.pos-kpi__ojo:hover { background: #e3f1f3; color: var(--pos-teal); }
+.pos-kpi__ojo:focus-visible { outline: 3px solid var(--pos-teal); outline-offset: 2px; }
+.conurbania-app .badge.pos-badge-solid-green { background: #157347 !important; color: #fff !important; }
+
+/* Paneles */
+.conurbania-app .pos-panel .ch { padding: 22px 24px 14px; border-bottom: 0; }
+.conurbania-app .pos-panel .ch-t { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: .65rem; }
+.pos-panel__icono { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #e7f5f4; color: var(--pos-teal); font-size: 16px; }
+.pos-panel__icono--amber { background: #fdf4dc; color: #8a5418; }
+.conurbania-app .dashboard-grid { gap: 20px; }
+
+/* Tabla de pedidos con filas redondeadas */
+.conurbania-app .pos-tabla { border-collapse: separate; border-spacing: 0 8px; margin: 0; padding: 0 16px 12px; }
+.conurbania-app .pos-panel .tw { padding: 0 16px 16px; }
+.conurbania-app .pos-tabla thead th { background: transparent !important; border: 0 !important; font-size: 12.5px; padding: 6px 12px; white-space: nowrap; }
+.conurbania-app .pos-tabla tbody td { background: var(--pos-fondo-suave); border: 0 !important; padding: 14px 12px; vertical-align: middle; }
+.conurbania-app .pos-tabla tbody td:first-child { border-radius: 18px 0 0 18px; }
+.conurbania-app .pos-tabla tbody td:last-child { border-radius: 0 18px 18px 0; }
+.conurbania-app .pos-tabla__fila { cursor: pointer; }
+.conurbania-app .pos-tabla__fila:hover td { background: #e9f3f3; }
+.pos-tabla__numero { border: 0; background: none; padding: 0; font-weight: 800; color: var(--pos-teal); text-align: left; font-size: 15px; white-space: nowrap; }
+.pos-tabla__numero:focus-visible { outline: 3px solid var(--pos-teal); outline-offset: 3px; border-radius: 6px; }
+
+/* Top productos */
+.conurbania-app .top-product { background: var(--pos-fondo-suave); border-radius: var(--pos-r-md); padding: 12px 14px; margin-bottom: 10px; border: 0; gap: 12px; }
+.conurbania-app .tp-rank { width: 32px; height: 32px; border-radius: 999px; background: var(--pos-teal); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.conurbania-app .tp-rank.r2 { background: #64748b; color: #fff; }
+.conurbania-app .tp-rank.r3 { background: #b45309; color: #fff; }
+.conurbania-app .top-product:nth-child(n+4) .tp-rank { background: #0e7490; color: #fff; }
+.conurbania-app .tp-name { font-weight: 700; font-size: 15px; }
+.conurbania-app .tp-count { background: #fff; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; color: var(--pos-teal); box-shadow: 0 1px 2px rgba(0, 0, 0, .06); }
+
+/* Modal de detalle de pedido */
+.pos-modal { position: fixed; inset: 0; z-index: 1080; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, .5); backdrop-filter: blur(2px); }
+.pos-modal__caja { width: min(440px, 100%); background: #fff; border-radius: var(--pos-r-xl); padding: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+.pos-modal__cabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.1rem; }
+.pos-modal__numero { display: inline-block; padding: .25rem .75rem; border-radius: 999px; background: #e7f5f4; color: var(--pos-teal); font-weight: 800; font-size: 13px; margin-bottom: .45rem; }
+.pos-modal__titulo { font-size: 21px; font-weight: 800; margin: 0; color: #16262a; }
+.pos-modal__x { width: 40px; height: 40px; border-radius: 999px; border: 0; background: #eef2f3; color: #4a5e62; display: grid; place-items: center; }
+.pos-modal__x:hover { background: #e3e8ea; }
+.pos-modal__datos { background: var(--pos-fondo-suave); border-radius: 20px; padding: 16px; margin: 0 0 1.1rem; display: grid; gap: .7rem; font-size: 15px; }
+.pos-modal__datos > div { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.pos-modal__datos dt { font-weight: 500; color: #4a5e62; }
+.pos-modal__datos dd { margin: 0; font-weight: 700; color: #16262a; text-align: right; }
+.pos-modal__total { border-top: 1px solid #dfe5e7; padding-top: .7rem; }
+.pos-modal__total dd { font-size: 19px; font-weight: 900; color: var(--pos-teal); }
+.pos-modal__acciones { display: flex; gap: .75rem; }
+.pos-modal__acciones .btn { flex: 1; padding-block: .65rem; font-weight: 700; }
+.conurbania-app .pos-btn-suave { background: #eef2f3; color: #1e2a2c; border: 0; }
+.conurbania-app .pos-btn-suave:hover { background: #e3e8ea; }
+
+/* Modo oscuro de lo nuevo */
+html[data-tema="oscuro"] .conurbania-app .topbar { background: var(--osc-panel) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.tb-user, .ds-bell, [data-tema-toggle], .btn-o) { background: var(--osc-panel-2) !important; border-color: var(--osc-line) !important; color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app .pos-tabla tbody td,
+html[data-tema="oscuro"] .conurbania-app .top-product,
+html[data-tema="oscuro"] .pos-modal__datos { background: var(--osc-panel-2) !important; }
+html[data-tema="oscuro"] .conurbania-app .pos-tabla__fila:hover td { background: #26363b !important; }
+html[data-tema="oscuro"] .conurbania-app .tp-count { background: var(--osc-panel) !important; color: var(--osc-acento) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.pos-kpi .si, .pos-panel__icono, .pos-kpi__ojo, .pos-modal__numero, .pos-modal__x) { background: #10303a !important; color: var(--osc-acento) !important; }
+html[data-tema="oscuro"] .pos-modal__caja { background: var(--osc-panel); color: var(--osc-ink); }
+html[data-tema="oscuro"] :is(.pos-modal__titulo, .pos-modal__datos dd) { color: var(--osc-ink); }
+html[data-tema="oscuro"] .pos-modal__datos dt { color: var(--osc-muted); }
+html[data-tema="oscuro"] .pos-modal__total dd, html[data-tema="oscuro"] .pos-tabla__numero { color: var(--osc-acento); }
+html[data-tema="oscuro"] .conurbania-app .pos-btn-suave { background: var(--osc-panel-2); color: var(--osc-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+    .conurbania-app .btn, .conurbania-app .pos-kpi, .conurbania-app .sb-link { transition: none; }
+    .conurbania-app .btn:active:not(:disabled) { transform: none; }
+}
+html[data-tema="oscuro"] .conurbania-app .tp-name { color: var(--osc-ink) !important; }
+.conurbania-app .pos-kpi__top .badge { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 1599.98px) { .conurbania-app .pos-tabla .pos-col-mozo { display: none; } }
+
+/* Pedidos recientes en celular: cada pedido es una tarjeta (número y total arriba, lugar y estado abajo) */
+@media (max-width: 767.98px) {
+    .conurbania-app .pos-tabla thead { display: none; }
+    .conurbania-app .pos-tabla, .conurbania-app .pos-tabla tbody { display: block; width: 100%; padding: 0; }
+    .conurbania-app .pos-tabla tbody tr { border: 0 !important; box-shadow: none !important; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; background: var(--pos-fondo-suave); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; }
+    .conurbania-app .pos-tabla tbody td { display: block; padding: 0 !important; background: transparent !important; border-radius: 0 !important; }
+    .conurbania-app .pos-tabla tbody td:nth-child(1) { grid-column: 1; grid-row: 1; }
+    .conurbania-app .pos-tabla tbody td:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .conurbania-app .pos-tabla tbody td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+    .conurbania-app .pos-tabla tbody td:nth-child(5) { grid-column: 2; grid-row: 1; justify-self: end; font-weight: 800; }
+    .conurbania-app .pos-tabla tbody td:nth-child(6) { display: none; }
+    html[data-tema="oscuro"] .conurbania-app .pos-tabla tbody tr { background: var(--osc-panel-2); }
+    html[data-tema="oscuro"] .conurbania-app .pos-tabla tbody td { background: transparent !important; }
+}

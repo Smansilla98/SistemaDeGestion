@@ -5,6 +5,7 @@
  */
 const ALIAS = {
     Inicio: 'pagina principal dashboard home tablero resumen',
+    'Página Principal': 'inicio dashboard home tablero resumen',
     Mesas: 'salon',
     Pedidos: 'comandas ordenes',
     Caja: 'cobrar arqueo cierre turno',

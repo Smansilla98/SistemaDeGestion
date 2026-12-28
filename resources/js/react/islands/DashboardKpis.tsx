@@ -11,7 +11,9 @@ export interface DashboardKpisProps {
     /** Monto ya formateado por el servidor (number_format): React no vuelve a formatear dinero. */
     ventasSesionTexto: string;
     sesionAbierta: boolean;
-    urls: { mesas: string; pedidos: string; caja: string };
+    /** Productos con stock en o por debajo del mínimo. */
+    bajoStock?: number;
+    urls: { mesas: string; pedidos: string; caja: string; stock?: string };
 }
 
 function leerOculto(): boolean {
@@ -31,9 +33,9 @@ function guardarOculto(oculto: boolean): void {
 }
 
 /**
- * Fila de KPI del dashboard. Mantiene las mismas clases (.sc, .si, .sl, .sv) que las tarjetas Blade,
- * así que el aspecto no cambia. El enlace ocupa toda la tarjeta (stretched link); el botón del ojo
- * queda por encima para que ocultar el monto no navegue.
+ * Fila de 4 KPI del dashboard (mesas, pedidos, ventas de la sesión y stock bajo).
+ * Cada tarjeta: ícono y estado arriba, rótulo y cifra abajo. El enlace ocupa toda la tarjeta
+ * (stretched link); el botón del ojo queda por encima para que ocultar el monto no navegue.
  */
 export function DashboardKpis({
     mesasLibres,
@@ -42,6 +44,7 @@ export function DashboardKpis({
     pedidosPendientes,
     ventasSesionTexto,
     sesionAbierta,
+    bajoStock,
     urls,
 }: DashboardKpisProps) {
     const [oculto, setOculto] = useState<boolean>(leerOculto);
@@ -54,33 +57,37 @@ export function DashboardKpis({
 
     return (
         <>
-            <div className="sc">
-                <div className="si"><i className="bi bi-table" aria-hidden="true" /></div>
+            <div className="sc pos-kpi">
+                <div className="pos-kpi__top">
+                    <span className="si"><i className="bi bi-calendar-check" aria-hidden="true" /></span>
+                    <span className="badge bg-green">
+                        <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
+                        {mesasOcupadas} ocupadas
+                    </span>
+                </div>
                 <div className="sl">Mesas disponibles</div>
                 <div className="sv">
                     {mesasLibres} <span>de {totalMesas}</span>
                 </div>
-                <span className="badge bg-green">
-                    <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
-                    {mesasOcupadas} ocupadas
-                </span>
                 <a className="ds-stat-link" href={urls.mesas} aria-label="Mesas disponibles" />
             </div>
 
-            <div className="sc">
-                <div className="si"><i className="bi bi-receipt" aria-hidden="true" /></div>
+            <div className="sc pos-kpi">
+                <div className="pos-kpi__top">
+                    <span className="si"><i className="bi bi-receipt" aria-hidden="true" /></span>
+                    <span className="badge bg-teal">En curso ahora</span>
+                </div>
                 <div className="sl">Pedidos pendientes</div>
                 <div className="sv">{pedidosPendientes}</div>
-                <span className="badge bg-teal">En curso ahora</span>
                 <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />
             </div>
 
-            <div className="sc">
-                <div className="sl flex ia jb g2">
-                    <span>Ventas de sesión</span>
+            <div className="sc pos-kpi">
+                <div className="pos-kpi__top">
+                    <span className="si pos-kpi__si--green"><i className="bi bi-currency-dollar" aria-hidden="true" /></span>
                     <button
                         type="button"
-                        className="btn btn-g btn-sm p-0 min-w-auto ds-stat-toggle"
+                        className="pos-kpi__ojo ds-stat-toggle"
                         onClick={alternarMonto}
                         aria-pressed={oculto}
                         aria-label="Mostrar u ocultar monto de ventas"
@@ -89,15 +96,33 @@ export function DashboardKpis({
                         <i className={oculto ? 'bi bi-eye-slash' : 'bi bi-eye'} aria-hidden="true" />
                     </button>
                 </div>
-                <div className={oculto ? 'sv ds-concealed' : 'sv'} aria-hidden={oculto}>
-                    ${ventasSesionTexto}
+                <div className="sl">Ventas de sesión</div>
+                <div className="pos-kpi__fila">
+                    <div className={oculto ? 'sv ds-concealed' : 'sv'} aria-hidden={oculto}>
+                        ${ventasSesionTexto}
+                    </div>
+                    <span className={sesionAbierta ? 'badge pos-badge-solid-green' : 'badge bg-gray'}>
+                        {sesionAbierta ? 'Caja abierta' : 'Caja cerrada'}
+                    </span>
                 </div>
-                <span className={sesionAbierta ? 'badge bg-green' : 'badge bg-gray'}>
-                    <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
-                    {sesionAbierta ? 'Caja abierta' : 'Caja cerrada'}
-                </span>
                 <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />
             </div>
+
+            {bajoStock !== undefined ? (
+                <div className="sc pos-kpi">
+                    <div className="pos-kpi__top">
+                        <span className={bajoStock > 0 ? 'si pos-kpi__si--red' : 'si pos-kpi__si--green'}>
+                            <i className="bi bi-exclamation-triangle" aria-hidden="true" />
+                        </span>
+                        <span className={bajoStock > 0 ? 'badge bg-red' : 'badge bg-green'}>
+                            {bajoStock > 0 ? 'Requiere atención' : 'Todo en orden'}
+                        </span>
+                    </div>
+                    <div className="sl">Productos bajo stock</div>
+                    <div className="sv">{bajoStock}</div>
+                    {urls.stock ? <a className="ds-stat-link" href={urls.stock} aria-label="Productos bajo stock" /> : null}
+                </div>
+            ) : null}
         </>
     );
 }

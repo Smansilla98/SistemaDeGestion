@@ -19,6 +19,19 @@ final class DashboardPanels
         'MERCADOPAGO' => 'bi-wallet2',
     ];
 
+    /** Estado en palabras simples, igual que en el listado de pedidos. */
+    public static function estadoTexto(string $estado): string
+    {
+        return match ($estado) {
+            'ABIERTO', 'ENVIADO', 'EN_PREPARACION' => 'En curso',
+            'LISTO' => 'Listo para entregar',
+            'ENTREGADO' => 'Entregado',
+            'CERRADO' => 'Cerrado',
+            'CANCELADO' => 'Cancelado',
+            default => ucfirst(strtolower(str_replace('_', ' ', $estado))),
+        };
+    }
+
     public static function props(
         iterable $recentOrders,
         iterable $topProducts,
@@ -43,11 +56,16 @@ final class DashboardPanels
                 'cliente' => $o->table ? null : ($o->customer_name ?: null),
                 'mozo' => $o->user->name,
                 'estado' => $o->status,
-                'estadoClase' => $o->status === 'CERRADO'
-                    ? 'bg-gray'
-                    : ($o->status === 'LISTO' ? 'bg-blue' : 'bg-amber'),
-                'total' => number_format($o->total, 2),
+                'estadoTexto' => self::estadoTexto((string) $o->status),
+                'estadoClase' => match ($o->status) {
+                    'CERRADO' => 'bg-gray',
+                    'LISTO' => 'bg-blue',
+                    'ENTREGADO' => 'bg-green',
+                    default => 'bg-amber',
+                },
+                'total' => number_format((float) $o->total, 0, ',', '.'),
                 'fecha' => $o->created_at->format('d/m/Y H:i'),
+                'hora' => $o->created_at->format('H:i'),
             ])->values()->all(),
 
             'topProductos' => collect($topProducts)->values()->map(fn ($p, $i) => [
@@ -60,13 +78,13 @@ final class DashboardPanels
             'mozos' => collect($salesByWaiter)->values()->map(fn ($w) => [
                 'nombre' => $w->name,
                 'pagos' => $w->payment_count,
-                'total' => number_format($w->total_sales, 2),
+                'total' => number_format((float) $w->total_sales, 0, ',', '.'),
             ])->all(),
 
             'metodos' => collect($incomeByMethod)->values()->map(fn ($m) => [
                 'metodo' => $m->payment_method,
                 'icono' => self::ICONOS_PAGO[$m->payment_method] ?? 'bi-wallet2',
-                'total' => number_format($m->total, 2),
+                'total' => number_format((float) $m->total, 0, ',', '.'),
             ])->all(),
 
             'mesasActivas' => collect($activeTables)->values()->map(fn ($t) => [

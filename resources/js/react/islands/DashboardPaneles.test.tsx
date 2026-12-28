@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DashboardPaneles, type DashboardPanelesProps } from './DashboardPaneles';
 
@@ -16,7 +16,7 @@ const vacio: DashboardPanelesProps = {
 const completo: DashboardPanelesProps = {
     ...vacio,
     pedidos: [
-        { numero: 'P-1', url: '/pedidos/1', mesa: 'Mesa 3', cliente: null, mozo: 'Ana', estado: 'LISTO', estadoClase: 'bg-blue', total: '1.200,00', fecha: '07/12/2026 13:00' },
+        { numero: 'P-1', url: '/pedidos/1', mesa: 'Mesa 3', cliente: null, mozo: 'Ana', estado: 'LISTO', estadoTexto: 'Listo para entregar', estadoClase: 'bg-blue', total: '1.200,00', fecha: '07/12/2026 13:00' },
         { numero: 'P-2', url: '/pedidos/rapido/2', mesa: null, cliente: 'Luis', mozo: 'Ana', estado: 'CERRADO', estadoClase: 'bg-gray', total: '500,00', fecha: '07/12/2026 12:00' },
     ],
     topProductos: [
@@ -40,13 +40,30 @@ describe('DashboardPaneles', () => {
         expect(screen.queryByText('Mesas ocupadas')).not.toBeInTheDocument();
     });
 
-    it('enlaza cada pedido a su URL y muestra mesa o cliente', () => {
+    it('abre el detalle del pedido en un modal con el enlace para abrirlo', () => {
         render(<DashboardPaneles {...completo} />);
 
-        expect(screen.getByRole('link', { name: 'P-1' })).toHaveAttribute('href', '/pedidos/1');
-        expect(screen.getByRole('link', { name: 'P-2' })).toHaveAttribute('href', '/pedidos/rapido/2');
         expect(screen.getAllByText('Mesa 3').length).toBeGreaterThan(0);
         expect(screen.getByText('Luis')).toBeInTheDocument();
+        expect(screen.getByText('Listo para entregar')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ver detalle del pedido P-1' }));
+        const dialogo = screen.getByRole('dialog');
+        expect(dialogo).toHaveTextContent('Ana');
+        expect(dialogo).toHaveTextContent('$1.200,00');
+        expect(screen.getByRole('link', { name: 'Abrir pedido' })).toHaveAttribute('href', '/pedidos/1');
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('el pedido rápido abre su propia URL', () => {
+        render(<DashboardPaneles {...completo} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ver detalle del pedido P-2' }));
+        expect(screen.getByRole('link', { name: 'Abrir pedido' })).toHaveAttribute('href', '/pedidos/rapido/2');
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar detalle' }));
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
     it('usa las URLs que llegan por props para los botones "Ver todos" y "Ver todas"', () => {
