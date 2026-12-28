@@ -1,29 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'Pedidos Rápidos')
+@section('title', 'Pedido rápido')
 
 @section('content')
 @include('partials.variant-picker')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
-                <i class="bi bi-lightning-charge"></i> Pedidos Rápidos
+            <h1 class="text-white mb-2">
+                <i class="bi bi-lightning-charge" aria-hidden="true"></i> Pedido rápido
             </h1>
-            <p class="text-white">Consumo inmediato sin mesa</p>
+            <p class="mb-0">Para llevar o en barra: se cobra sin ocupar mesa.</p>
         </div>
         <div>
             @if($activeSession)
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newQuickOrderModal">
-                <i class="bi bi-plus-circle"></i> Nuevo Pedido Rápido
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido rápido
             </button>
             @else
-            <button type="button" class="btn btn-primary" disabled title="Se requiere una sesión de caja activa">
-                <i class="bi bi-plus-circle"></i> Nuevo Pedido Rápido
+            <button type="button" class="btn btn-primary" disabled title="Primero abrí la caja">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido rápido
             </button>
             @endif
             <a href="{{ route('orders.index') }}" class="btn btn-secondary">
-                <i class="bi bi-arrow-left"></i> Volver a Pedidos
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Pedidos
             </a>
         </div>
     </div>
@@ -35,8 +35,8 @@
     <div class="col-12">
         <div class="alert alert-info">
             <i class="bi bi-info-circle"></i> 
-            <strong>Sesión activa:</strong> {{ $activeSession->cashRegister->name }} - 
-            Abierta por {{ $activeSession->user->name }} a las {{ $activeSession->opened_at->format('H:i') }}
+            <strong>Caja abierta:</strong> {{ $activeSession->cashRegister->name }} ·
+            la abrió {{ $activeSession->user->name }} a las {{ $activeSession->opened_at->format('H:i') }}
         </div>
     </div>
 </div>
@@ -45,8 +45,8 @@
     <div class="col-12">
         <div class="alert alert-warning">
             <i class="bi bi-exclamation-triangle"></i> 
-            <strong>No hay sesión de caja activa.</strong> 
-            <a href="{{ route('cash-register.index') }}">Abrir una sesión de caja</a> para realizar pedidos rápidos.
+            <strong>La caja está cerrada.</strong>
+            Para tomar pedidos rápidos, primero <a href="{{ route('cash-register.index') }}" class="alert-link">abrí la caja</a>.
         </div>
     </div>
 </div>
@@ -57,7 +57,7 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Pedidos Rápidos Activos</h5>
+                <h5 class="mb-0"><i class="bi bi-list-ul" aria-hidden="true"></i> En curso</h5>
                 <div>
                     <span class="badge bg-info" id="ordersCount">0</span>
                     <button type="button" class="btn btn-sm btn-outline-primary ms-2" onclick="loadQuickOrders()" id="refreshBtn">
@@ -88,7 +88,7 @@
             <form id="newQuickOrderForm">
                 <div class="modal-header">
                     <h5 class="modal-title">
-                        <i class="bi bi-plus-circle"></i> Nuevo Pedido Rápido
+                        <i class="bi bi-lightning-charge" aria-hidden="true"></i> Nuevo pedido rápido
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
@@ -100,7 +100,7 @@
                                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
                                         <h5 class="mb-0"><i class="bi bi-card-list"></i> Productos</h5>
                                         <input type="text" class="form-control form-control-lg" id="quickOrderProductSearch" 
-                                               placeholder="🔍 Buscar producto..." style="max-width: 100%; min-width: 250px;">
+                                               placeholder="Buscar producto" aria-label="Buscar producto" style="max-width: 100%; min-width: 250px;">
                                     </div>
                                 </div>
                                 <div class="card-body quick-order-products-scroll">
@@ -119,12 +119,12 @@
                         <div class="col-lg-4">
                             <div class="card border-0 shadow-sm sticky-top quick-order-summary" style="top: 20px;">
                                 <div class="card-header bg-success text-white">
-                                    <h5 class="mb-0"><i class="bi bi-receipt"></i> Resumen del Pedido</h5>
+                                    <h5 class="mb-0"><i class="bi bi-receipt" aria-hidden="true"></i> Tu pedido</h5>
                                 </div>
                                 <div class="card-body">
                                     <div class="mb-3">
-                                        <label class="form-label fw-bold">Observaciones (opcional)</label>
-                                        <textarea class="form-control" id="quickOrderObservations" rows="3" placeholder="Ej: sin sal, alergias, etc."></textarea>
+                                        <label class="form-label fw-bold" for="quickOrderObservations">Notas para cocina (opcional)</label>
+                                        <textarea class="form-control" id="quickOrderObservations" rows="3" placeholder="Ej.: sin sal, celíaco, sin cebolla"></textarea>
                                     </div>
 
                                     <div class="form-check form-switch mb-3 p-3 bg-light rounded">
@@ -134,7 +134,7 @@
 
                                     <div id="quickOrderItemsEmpty" class="text-muted text-center py-4">
                                         <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
-                                        <p class="mt-2">No hay items en el pedido</p>
+                                        <p class="mt-2">Tocá un producto para sumarlo.</p>
                                     </div>
                                     <div id="quickOrderItemsList" class="mb-3 quick-order-items-scroll"></div>
 
@@ -146,7 +146,7 @@
                                             </div>
                                         </div>
                                         <button type="submit" class="btn btn-success btn-lg w-100" id="quickOrderConfirmBtn" disabled style="min-height: 60px; font-size: 1.25rem; font-weight: 700;">
-                                            <i class="bi bi-check-circle"></i> Confirmar Pedido
+                                            <i class="bi bi-check-circle" aria-hidden="true"></i> Confirmar pedido
                                         </button>
                                     </div>
                                 </div>
@@ -222,6 +222,8 @@
 let quickOrderItems = [];
 let quickOrderItemCounter = 0;
 const currentUserIsAdmin = @json(auth()->user()->canManageOrdersLikeAdmin());
+const quickHasActiveSession = @json((bool) $activeSession);
+const quickCashRegisterUrl = @json(route('cash-register.index'));
 
 // Búsqueda de productos: el partial product-picker escucha #quickOrderProductSearch
 function resetQuickOrderProductSearch() {
@@ -574,10 +576,15 @@ function renderOrders(orders) {
         container.innerHTML = `
             <div class="text-center py-5">
                 <i class="bi bi-inbox" style="font-size: 3rem; color: var(--conurbania-medium);"></i>
-                <p class="text-muted mt-3">No hay pedidos rápidos activos</p>
+                <p class="fw-bold mt-3 mb-1">No hay pedidos rápidos en curso</p>
+                <p class="text-muted mb-3">Los que tomes aparecen acá hasta que se cobran.</p>
+                ${quickHasActiveSession ? `
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newQuickOrderModal">
-                    <i class="bi bi-plus-circle"></i> Crear Primer Pedido Rápido
-                </button>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido rápido
+                </button>` : `
+                <a href="${quickCashRegisterUrl}" class="btn btn-primary">
+                    <i class="bi bi-unlock" aria-hidden="true"></i> Abrir la caja
+                </a>`}
             </div>
         `;
         return;
@@ -599,7 +606,7 @@ function renderOrders(orders) {
                         <th>Número</th>
                         <th>Cliente</th>
                         <th>Usuario</th>
-                        <th>Items</th>
+                        <th>Ítems</th>
                         <th>Total</th>
                         <th>Estado</th>
                         <th>Fecha</th>
@@ -630,7 +637,7 @@ function renderOrders(orders) {
                         </a>
                         ${canClose ? `
                         <a href="/orders/quick/${order.id}/close" class="btn btn-success">
-                            <i class="bi bi-cash-coin"></i> Cerrar Cuenta
+                            <i class="bi bi-cash-coin" aria-hidden="true"></i> Cobrar
                         </a>
                         ` : ''}
                         ${(currentUserIsAdmin || order.status === 'ABIERTO' || order.status === 'CANCELADO') ? `

@@ -68,7 +68,7 @@ function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; 
     return (
         <div className="card">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-receipt" aria-hidden="true" /> Pedidos Recientes</div>
+                <div className="ch-t"><i className="bi bi-receipt" aria-hidden="true" /> Últimos pedidos</div>
                 <a href={urlPedidos} className="btn btn-o btn-sm">Ver todos</a>
             </div>
             {pedidos.length > 0 ? (
@@ -77,7 +77,7 @@ function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; 
                         <thead>
                             <tr>
                                 <th>Número</th>
-                                <th>Mesa/Cliente</th>
+                                <th>Mesa o cliente</th>
                                 <th>Mozo</th>
                                 <th>Estado</th>
                                 <th>Total</th>
@@ -105,8 +105,8 @@ function PedidosRecientes({ pedidos, urlPedidos }: { pedidos: PedidoReciente[]; 
             ) : (
                 <div className="empty">
                     <i className="bi bi-inbox" aria-hidden="true" />
-                    <div className="empty-t">No hay pedidos recientes</div>
-                    <div className="empty-s">Los pedidos del día aparecerán aquí</div>
+                    <div className="empty-t">Todavía no hay pedidos hoy</div>
+                    <div className="empty-s">Aparecen acá apenas se toma el primero.</div>
                 </div>
             )}
         </div>
@@ -117,7 +117,7 @@ function TopProductos({ productos }: { productos: TopProducto[] }) {
     return (
         <div className="card">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-star" aria-hidden="true" /> Top Productos Hoy</div>
+                <div className="ch-t"><i className="bi bi-star" aria-hidden="true" /> Más vendidos hoy</div>
             </div>
             <div className="cb ds-dash-cuerpo-compacto">
                 {productos.length > 0 ? (
@@ -129,7 +129,7 @@ function TopProductos({ productos }: { productos: TopProducto[] }) {
                         </div>
                     ))
                 ) : (
-                    <div className="empty ds-dash-vacio"><div className="empty-t">No hay datos</div></div>
+                    <div className="empty ds-dash-vacio"><div className="empty-t">Sin ventas todavía</div></div>
                 )}
             </div>
         </div>
@@ -140,7 +140,7 @@ function VentasPorMozo({ mozos }: { mozos: VentaMozo[] }) {
     return (
         <div className="card">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-person-badge" aria-hidden="true" /> Ventas por Mozo (Hoy)</div>
+                <div className="ch-t"><i className="bi bi-person-badge" aria-hidden="true" /> Ventas por mozo hoy</div>
             </div>
             <div className="cb ds-dash-sin-padding">
                 {mozos.map((m, i) => (
@@ -162,7 +162,7 @@ function IngresosPorMetodo({ metodos }: { metodos: IngresoMetodo[] }) {
     return (
         <div className="card">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-wallet2" aria-hidden="true" /> Ingresos por Método (Hoy)</div>
+                <div className="ch-t"><i className="bi bi-wallet2" aria-hidden="true" /> Cobros por medio de pago hoy</div>
             </div>
             <div className="cb ds-dash-sin-padding">
                 {metodos.map((m) => (
@@ -183,7 +183,7 @@ function MesasActivas({ mesas, urlMesas }: { mesas: MesaActiva[]; urlMesas: stri
     return (
         <div className="card mt4">
             <div className="ch">
-                <div className="ch-t"><i className="bi bi-table" aria-hidden="true" /> Mesas Activas</div>
+                <div className="ch-t"><i className="bi bi-table" aria-hidden="true" /> Mesas ocupadas</div>
                 <a href={urlMesas} className="btn btn-o btn-sm">Ver todas</a>
             </div>
             <div className="cb">

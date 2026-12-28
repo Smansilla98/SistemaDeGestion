@@ -10,7 +10,7 @@
         </a>
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-list-ul"></i> Movimientos de Stock</h1>
+                <h1 class="text-white mb-2"><i class="bi bi-list-ul"></i> Movimientos de Stock</h1>
                 <p class="text-white">Historial de movimientos de inventario</p>
             </div>
             @unless(auth()->user()->isMozo())

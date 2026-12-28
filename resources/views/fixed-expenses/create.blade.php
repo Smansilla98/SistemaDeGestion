@@ -5,7 +5,7 @@
 @section('content')
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-cash-stack"></i> Nuevo Gasto/Ingreso Fijo
         </h1>
         <p class="text-white-50 mb-0">Definí el monto, la frecuencia y el día de cobro para proyectar el ingreso fijo mensual.</p>

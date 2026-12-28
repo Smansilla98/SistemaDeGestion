@@ -1,26 +1,28 @@
 @extends('layouts.app')
 
-@section('title', 'Control de Stock')
+@section('title', 'Stock')
 @section('breadcrumbs')
     <x-ds.breadcrumbs :items="[['label' => 'Inicio', 'url' => route('dashboard')], ['label' => 'Stock']]" />
 @endsection
 
 @section('content')
 <div class="row mb-4">
-    <div class="col-12">
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-inboxes"></i> Control de Stock</h1>
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="text-white mb-2"><i class="bi bi-inboxes" aria-hidden="true"></i> Stock</h1>
+            <p class="mb-0">Cuánto queda de cada producto y qué hay que reponer.</p>
+        </div>
     </div>
 </div>
 
 @if(count($lowStockAlerts) > 0)
 <div class="alert alert-warning mb-4">
-    <h5><i class="bi bi-exclamation-triangle"></i> Alertas de Stock Bajo</h5>
+    <h5><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Para reponer</h5>
     <ul class="mb-0">
         @foreach($lowStockAlerts as $alert)
         <li>
             <strong>{{ $alert['product_name'] }}</strong>: 
-            Stock actual: {{ $alert['current_stock'] }} | 
-            Mínimo: {{ $alert['minimum_stock'] }}
+            quedan {{ $alert['current_stock'] }} (mínimo {{ $alert['minimum_stock'] }})
         </li>
         @endforeach
     </ul>
@@ -30,9 +32,9 @@
 <div class="card mb-4">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div class="d-flex align-items-center gap-2 flex-grow-1">
-            <h5 class="mb-0">Productos con Stock</h5>
+            <h5 class="mb-0">Productos que llevan stock</h5>
             <form method="GET" action="{{ route('stock.index') }}" class="d-flex gap-2 ms-2">
-                <input type="text" name="search" class="form-control form-control-sm" style="max-width: 200px;" placeholder="Buscar producto..." value="{{ old('search', request('search')) }}">
+                <input type="text" name="search" class="form-control form-control-sm" style="max-width: 220px;" placeholder="Buscar producto" aria-label="Buscar producto" value="{{ old('search', request('search')) }}">
                 <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Buscar"><i class="bi bi-search"></i></button>
             </form>
         </div>
@@ -47,7 +49,7 @@
         </a>
         @endif
         <a href="{{ route('stock.movements') }}" class="btn btn-sm btn-outline-primary">
-            <i class="bi bi-list-ul"></i> Ver Movimientos
+            <i class="bi bi-list-ul" aria-hidden="true"></i> Movimientos
         </a>
     </div>
     <div class="card-body">
@@ -57,8 +59,8 @@
                     <tr>
                         <th>Producto</th>
                         <th>Categoría</th>
-                        <th>Stock Actual</th>
-                        <th>Stock Mínimo</th>
+                        <th>Actual</th>
+                        <th>Mínimo</th>
                         <th>Estado</th>
                         <th>Acciones</th>
                     </tr>
@@ -74,15 +76,15 @@
                                 <span class="text-muted">Sin categoría</span>
                             @endif
                         </td>
-                        <td data-label="Stock Actual">
+                        <td data-label="Stock actual">
                             <span class="badge bg-{{ $product->current_stock <= $product->stock_minimum ? 'danger' : 'success' }}">
                                 {{ $product->current_stock }}
                             </span>
                         </td>
-                        <td data-label="Stock Mínimo">{{ $product->stock_minimum }}</td>
+                        <td data-label="Stock mínimo">{{ $product->stock_minimum }}</td>
                         <td data-label="Estado">
                             @if($product->is_low_stock)
-                            <x-badge tone="amber">Stock Bajo</x-badge>
+                            <x-badge tone="amber">Reponer</x-badge>
                             @else
                             <x-badge tone="green">Normal</x-badge>
                             @endif
@@ -99,7 +101,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted">No hay productos con stock configurado</td>
+                        <td colspan="6" class="text-center text-muted">Ningún producto lleva control de stock todavía. Activalo desde la ficha del producto.</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -121,7 +123,7 @@
                 @csrf
                 <div class="modal-header">
                     <h5 class="modal-title" id="movementModalTitle">Registrar Movimiento</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="product_id" id="movementProductId">

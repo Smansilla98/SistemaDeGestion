@@ -73,8 +73,8 @@
             --conurbania-secondary-10: {{ $secondaryRgba10 }};
             --conurbania-secondary-30: {{ $secondaryRgba30 }};
             --conurbania-accent-10: {{ $accentRgba10 }};
-            --font-primary: '{{ $fonts['primary'] }}', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-secondary: '{{ $fonts['secondary'] }}', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-primary: 'Lato', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --font-secondary: 'Lato', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
     </style>
 </head>
@@ -150,7 +150,7 @@
             @if($canDashboard)
             <a href="{{ route('dashboard') }}" class="sb-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <i class="bi bi-grid-3x3-gap sb-ico"></i>
-                <span>Página Principal</span>
+                <span>Inicio</span>
             </a>
             @endif
             @if($canTables)
@@ -177,7 +177,7 @@
             @endif
             @if($canCashRegister)
             <a href="{{ route('cash-register.index') }}" class="sb-link {{ request()->routeIs('cash-register.*') ? 'active' : '' }}">
-                <i class="bi bi-plus-square sb-ico"></i>
+                <i class="bi bi-cash-coin sb-ico"></i>
                 <span>Caja</span>
             </a>
             @endif
@@ -261,7 +261,7 @@
             @endif
             @if($canRecurring)
             <a href="{{ route('recurring-activities.index') }}" class="sb-link {{ request()->routeIs('recurring-activities.*') ? 'active' : '' }}">
-                <i class="bi bi-calendar-repeat sb-ico"></i>
+                <i class="bi bi-arrow-repeat sb-ico"></i>
                 <span>Actividades Recurrentes</span>
             </a>
             @endif
@@ -350,7 +350,7 @@
             @if($canFixedExpenses)
             <a href="{{ route('fixed-expenses.index') }}" class="sb-link {{ request()->routeIs('fixed-expenses.*') ? 'active' : '' }}">
                 <i class="bi bi-cash-stack sb-ico"></i>
-                <span>Gastos Fijos</span>
+                <span>Gastos fijos</span>
             </a>
             @endif
             @if($canReports)
@@ -530,7 +530,7 @@
             @if(session('success'))
                 Swal.fire({
                     icon: 'success',
-                    title: 'Éxito',
+                    title: 'Listo',
                     text: '{{ session('success') }}',
                     toast: true,
                     position: 'top-end',
@@ -538,7 +538,7 @@
                     timer: 4000,
                     timerProgressBar: true,
                     background: '#e6ffed',
-                    color: '#1e8081',
+                    color: '#22565e',
                     iconColor: '#1e8081',
                 });
             @endif
@@ -546,7 +546,7 @@
             @if(session('error'))
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error',
+                    title: 'No se pudo completar',
                     text: '{{ session('error') }}',
                     toast: true,
                     position: 'top-end',
@@ -554,7 +554,7 @@
                     timer: 5000,
                     timerProgressBar: true,
                     background: '#ffe6e6',
-                    color: '#c94a2d',
+                    color: '#8a3320',
                     iconColor: '#c94a2d',
                 });
             @endif
@@ -562,7 +562,7 @@
             @if(session('warning'))
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Advertencia',
+                    title: 'Atención',
                     text: '{{ session('warning') }}',
                     toast: true,
                     position: 'top-end',
@@ -578,7 +578,7 @@
             @if(session('info'))
                 Swal.fire({
                     icon: 'info',
-                    title: 'Información',
+                    title: 'Aviso',
                     text: '{{ session('info') }}',
                     toast: true,
                     position: 'top-end',
@@ -594,7 +594,7 @@
             @if(isset($errors) && $errors->any())
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error de Validación',
+                    title: 'Revisá estos datos',
                     html: '<ul style="text-align: left; margin: 1rem 0;">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>',
                     confirmButtonColor: '#c94a2d',
                     confirmButtonText: 'Entendido',

@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Página Principal')
+@section('title', 'Inicio')
 
 @section('content')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
-                <i class="bi bi-grid-3x3-gap"></i> Página Principal
+            <h1 class="text-white mb-2">
+                <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Inicio
             </h1>
-            <div class="text-white-50">Resumen del día — {{ now()->translatedFormat('l d \d\e F, Y') }}</div>
+            <div class="text-white-50">Así viene el día · {{ now()->translatedFormat('l d \d\e F') }}</div>
         </div>
     </div>
 </div>
@@ -39,11 +39,11 @@
                 <x-badge tone="green" :dot="true">{{ $stats['mesas_ocupadas'] }} ocupadas</x-badge>
             </x-card>
             <x-card href="{{ route('orders.index') }}" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
-                <x-badge tone="teal">En proceso</x-badge>
+                <x-badge tone="teal">En curso ahora</x-badge>
             </x-card>
             <x-card href="{{ route('cash-register.index') }}" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0)">
                 <x-badge tone="green" :dot="true">
-                    {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Sesión abierta' : 'Sin sesión' }}
+                    {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Caja abierta' : 'Caja cerrada' }}
                 </x-badge>
             </x-card>
         </noscript>
@@ -81,7 +81,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-receipt"></i>
-                        Pedidos Recientes
+                        Últimos pedidos
                     </div>
                     <a href="{{ route('orders.index') }}" class="btn btn-o btn-sm">Ver todos</a>
                 </div>
@@ -91,7 +91,7 @@
                         <thead>
                             <tr>
                                 <th>Número</th>
-                                <th>Mesa/Cliente</th>
+                                <th>Mesa o cliente</th>
                                 <th>Mozo</th>
                                 <th>Estado</th>
                                 <th>Total</th>
@@ -129,8 +129,8 @@
                 @else
                 <div class="empty">
                     <i class="bi bi-inbox"></i>
-                    <div class="empty-t">No hay pedidos recientes</div>
-                    <div class="empty-s">Los pedidos del día aparecerán aquí</div>
+                    <div class="empty-t">Todavía no hay pedidos hoy</div>
+                    <div class="empty-s">Aparecen acá apenas se toma el primero.</div>
                 </div>
                 @endif
             </div>
@@ -139,7 +139,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-star"></i>
-                        Top Productos Hoy
+                        Más vendidos hoy
                     </div>
                 </div>
                 <div class="cb" style="padding: 12px 16px;">
@@ -153,7 +153,7 @@
                         @endforeach
                     @else
                     <div class="empty" style="padding: 20px;">
-                        <div class="empty-t">No hay datos</div>
+                        <div class="empty-t">Sin ventas todavía</div>
                     </div>
                     @endif
                 </div>
@@ -167,7 +167,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-person-badge"></i>
-                        Ventas por Mozo (Hoy)
+                        Ventas por mozo hoy
                     </div>
                 </div>
                 <div class="cb" style="padding: 0;">
@@ -189,7 +189,7 @@
                 <div class="ch">
                     <div class="ch-t">
                         <i class="bi bi-wallet2"></i>
-                        Ingresos por Método (Hoy)
+                        Cobros por medio de pago hoy
                     </div>
                 </div>
                 <div class="cb" style="padding: 0;">

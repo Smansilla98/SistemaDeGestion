@@ -5,7 +5,7 @@
 @section('content')
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-bell"></i> Notificaciones</h1>
+        <h1 class="text-white mb-2"><i class="bi bi-bell"></i> Notificaciones</h1>
         @if($notifications->where('read_at', null)->count() > 0)
         <form action="{{ route('notifications.read-all') }}" method="POST">
             @csrf

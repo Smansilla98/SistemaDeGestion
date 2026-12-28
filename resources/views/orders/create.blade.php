@@ -6,7 +6,7 @@
 @include('partials.variant-picker')
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-receipt"></i> Nuevo Pedido</h1>
+        <h1 class="text-white mb-2"><i class="bi bi-receipt"></i> Nuevo Pedido</h1>
         <p class="text-muted">Crear un nuevo pedido</p>
     </div>
 </div>

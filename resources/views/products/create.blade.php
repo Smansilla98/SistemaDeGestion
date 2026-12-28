@@ -8,7 +8,7 @@
         <a href="{{ route('products.index', ['type' => $type]) }}" class="btn btn-secondary mb-2">
             <i class="bi bi-arrow-left"></i> Volver
         </a>
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-plus-circle"></i> 
             {{ $type === 'INSUMO' ? 'Nuevo Insumo' : 'Nuevo Producto' }}
         </h1>

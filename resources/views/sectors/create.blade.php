@@ -14,7 +14,7 @@
             <i class="bi bi-arrow-left"></i> Volver
         </a>
         @endif
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-plus-circle"></i> {{ $parentSector ? 'Nuevo Subsector' : 'Nuevo Sector' }}
         </h1>
         @if($parentSector)

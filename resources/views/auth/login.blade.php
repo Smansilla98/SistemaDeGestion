@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Login')
+@section('title', 'Ingresar')
 
 @section('content')
 <form method="POST" action="{{ route('login') }}" id="loginForm">
@@ -8,14 +8,14 @@
 
     <div class="mb-3">
         <label for="username" class="form-label">
-            <i class="bi bi-person"></i> Usuario
+            <i class="bi bi-person" aria-hidden="true"></i> Usuario
         </label>
         <input type="text" 
                class="form-control @error('username') is-invalid @enderror" 
                id="username" 
                name="username" 
                value="{{ old('username') }}" 
-               placeholder="Usuario"
+               placeholder="Tu usuario"
                required 
                autofocus
                autocomplete="username">
@@ -26,14 +26,15 @@
 
     <div class="mb-3">
         <label for="password" class="form-label">
-            <i class="bi bi-lock"></i> Contraseña
+            <i class="bi bi-lock" aria-hidden="true"></i> Contraseña
         </label>
         <input type="password" 
                class="form-control @error('password') is-invalid @enderror" 
                id="password" 
                name="password" 
                placeholder="••••••••"
-               required>
+               required
+               autocomplete="current-password">
         @error('password')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
@@ -42,12 +43,12 @@
     <div class="mb-3 form-check">
         <input type="checkbox" class="form-check-input" id="remember" name="remember">
         <label class="form-check-label" for="remember">
-            Recordarme
+            Mantener la sesión iniciada en este equipo
         </label>
     </div>
 
     <button type="submit" class="btn btn-primary w-100 mb-2">
-        <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Ingresar
     </button>
 </form>
 
@@ -59,28 +60,6 @@
 </div>
 @endif
 
-<div class="mt-4 pt-4 border-top d-none">
-    <div class="text-center">
-        <small class="text-muted d-block mb-2">
-            <strong>Usuarios de prueba:</strong>
-        </small>
-        <div class="small text-muted">
-            <div class="mb-1">
-                <i class="bi bi-person-badge"></i> <strong>Admin:</strong> admin / admin123
-            </div>
-            <div class="mb-1">
-                <i class="bi bi-person"></i> <strong>Mozo:</strong> mozo / mozo123
-            </div>
-            <div class="mb-1">
-                <i class="bi bi-egg-fried"></i> <strong>Cocina:</strong> cocina / cocina123
-            </div>
-            <div>
-                <i class="bi bi-cash-coin"></i> <strong>Caja:</strong> caja / caja123
-            </div>
-        </div>
-    </div>
-</div>
-
 @push('scripts')
 <script>
 document.getElementById('loginForm').addEventListener('submit', function(e) {
@@ -88,7 +67,7 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
     const originalText = submitBtn.innerHTML;
     
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Iniciando sesión...';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Ingresando…';
 });
 </script>
 @endpush

@@ -20,8 +20,26 @@ Preferí **tokens** (`var(--t500)`, clases `.bg-green`, `.badge-amber`) sobre ut
 | Token | Uso |
 |-------|-----|
 | `--rsm` / `--rmd` / `--rlg` / `--rxl` | 6 / 8 / 12 / 16 px |
-| `--font` | Lato (UI, fija: no se cambia desde Configuración) |
-| `--mono` | DM Mono (montos, códigos) |
+| `--font-sans` / `--font` | Lato autohospedada (`@fontsource/lato`, `resources/css/fonts.css`), forzada en todo el sistema. Sin Google Fonts. |
+| `--font-mono` / `--mono` | DM Mono, solo códigos (`code`, `kbd`, `.td-mono`). Los importes van en Lato con cifras tabulares. |
+
+### Escala tipográfica (`components/ui-system.css`, última capa)
+
+| Token | Tamaño | Uso |
+|-------|--------|-----|
+| `--ds-text-xs` | 13 px | rótulos en mayúscula, badges |
+| `--ds-text-sm` | 14 px | secundario, botones chicos, ayudas |
+| `--ds-text-base` | 15 px | cuerpo, tablas, botones |
+| `--ds-text-md` | 17 px | títulos de tarjeta |
+| `--ds-text-lg` | 20 px | títulos de sección y modal |
+| `--ds-text-2xl` | 28 px | título de página (22 px en celular) |
+| `--ds-text-3xl` | 32 px | cifras de KPI |
+
+Inputs a 16 px (evita el zoom de iOS). Botones: 42 px de alto (44+ en celular), 36 px los chicos. Tarjetas y filas no se mueven al pasar el mouse.
+
+### Copy de interfaz
+
+Español rioplatense, en minúscula de oración ("Nuevo pedido", no "Nuevo Pedido"), verbos de acción concretos ("Abrir caja", "Cobrar", "Ingresar") y estados vacíos que dicen qué hacer después.
 
 ## Componentes Blade
 

@@ -100,7 +100,7 @@
         <a href="{{ route('orders.quick.show', $order) }}" class="btn btn-secondary mb-2">
             <i class="bi bi-arrow-left"></i> Volver al Pedido
         </a>
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-cash-coin"></i> Cerrar Cuenta - Pedido Rápido
         </h1>
         <p class="text-white">

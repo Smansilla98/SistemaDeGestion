@@ -6,11 +6,12 @@
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-receipt"></i> Pedidos</h1>
+            <h1 class="text-white mb-2"><i class="bi bi-receipt" aria-hidden="true"></i> Pedidos</h1>
+            <p class="mb-0">Todos los pedidos del local: buscá, filtrá y abrí el detalle.</p>
         </div>
         <div class="btn-group">
             @can('create', App\Models\Order::class)
-            <x-button href="{{ route('orders.create') }}" icon="bi-plus-circle">Nuevo Pedido</x-button>
+            <x-button href="{{ route('orders.create') }}" icon="bi-plus-lg">Nuevo pedido</x-button>
             @endcan
             @if(in_array(auth()->user()->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO']))
             @php
@@ -19,7 +20,7 @@
                     ->first();
             @endphp
             @if($activeSession)
-            <x-button href="{{ route('orders.quick-order') }}" variant="success" icon="bi-lightning-charge">Pedido Rápido</x-button>
+            <x-button href="{{ route('orders.quick-order') }}" variant="success" icon="bi-lightning-charge">Pedido rápido</x-button>
             @endif
             @endif
         </div>
@@ -35,7 +36,8 @@
                     <input type="text" 
                            name="search" 
                            class="form-control" 
-                           placeholder="Buscar por número, cliente, mesa..." 
+                           placeholder="Número, cliente o mesa"
+                           aria-label="Buscar pedidos" 
                            value="{{ request('search') }}"
                            id="searchInput"
                            data-tutorial="orders-search">
@@ -50,7 +52,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="number" name="table_id" class="form-control" placeholder="ID Mesa" value="{{ request('table_id') }}">
+                <input type="number" name="table_id" class="form-control" placeholder="ID de mesa" aria-label="Filtrar por ID de mesa" value="{{ request('table_id') }}">
             </div>
             <div class="col-md-4">
                 <button type="submit" class="btn btn-primary">
@@ -68,10 +70,10 @@
                 <thead>
                     <tr>
                         <th>Número</th>
-                        <th>Mesa / Consumidor</th>
+                        <th>Mesa o cliente</th>
                         <th>Mozo</th>
                         <th>Estado</th>
-                        <th>Items</th>
+                        <th>Ítems</th>
                         <th>Total</th>
                         <th>Fecha</th>
                         <th>Acciones</th>
@@ -81,9 +83,9 @@
                     @forelse($orders as $order)
                     <tr>
                         <td data-label="Número"><strong>{{ $order->number }}</strong></td>
-                        <td data-label="Mesa / Consumidor">
+                        <td data-label="Mesa o cliente">
                             @if($order->table)
-                                {{ $order->table->number }}
+                                Mesa {{ $order->table->number }}
                             @elseif($order->customer_name)
                                 <span class="badge bg-info">{{ $order->customer_name }}</span>
                             @else
@@ -100,7 +102,7 @@
                             @endphp
                             <x-badge :tone="$badgeTone">{{ $displayStatus }}</x-badge>
                         </td>
-                        <td data-label="Items">{{ $order->items->count() }}</td>
+                        <td data-label="Ítems">{{ $order->items->count() }}</td>
                         <td data-label="Total"><strong>${{ number_format($order->total, 2) }}</strong></td>
                         <td data-label="Fecha">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                         <td data-label="" class="rtbl-actions">
@@ -126,7 +128,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="text-center text-muted">No hay pedidos</td>
+                        <td colspan="8" class="text-center text-muted py-4">No hay pedidos con estos filtros.</td>
                     </tr>
                     @endforelse
                 </tbody>

@@ -23,7 +23,7 @@ it('el dashboard monta la isla de paneles con las rutas de pedidos y mesas', fun
 it('el dashboard conserva los paneles en HTML del servidor para navegadores sin JavaScript', function () {
     $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()
         ->assertSee('<noscript>', false)
-        ->assertSee('Pedidos Recientes')
-        ->assertSee('Top Productos Hoy')
-        ->assertSee('No hay pedidos recientes');
+        ->assertSee('Últimos pedidos')
+        ->assertSee('Más vendidos hoy')
+        ->assertSee('Todavía no hay pedidos hoy');
 });

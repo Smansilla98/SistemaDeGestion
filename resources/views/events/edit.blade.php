@@ -8,7 +8,7 @@
         <a href="{{ route('events.show', $event) }}" class="btn btn-secondary mb-2">
             <i class="bi bi-arrow-left"></i> Volver al Evento
         </a>
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-pencil"></i> Editar Evento: {{ $event->name }}
         </h1>
     </div>

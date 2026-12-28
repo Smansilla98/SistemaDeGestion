@@ -1,0 +1,344 @@
+/* ==========================================================================
+   Conurbania — Sistema UI unificado (última capa de app.css)
+   --------------------------------------------------------------------------
+   Por qué existe: las capas anteriores (conurbania.css, mosaic-ui.css, Bootstrap
+   por CDN y estilos inline) se pisaban entre sí y dejaban 15+ tamaños de letra,
+   textos de 9-11 px, tarjetas que "saltan" al pasar el mouse y botones de alto
+   variable. Esta capa fija UNA escala y UNOS componentes, legibles en la tablet
+   del salón y de la cocina.
+
+   Escala tipográfica (Lato, ver fonts.css):
+     13 px  --ds-text-xs   rótulos en mayúscula, badges, metadatos
+     14 px  --ds-text-sm   texto secundario, botones chicos, ayudas
+     15 px  --ds-text-base cuerpo, tablas, botones
+     17 px  --ds-text-md   títulos de tarjeta
+     20 px  --ds-text-lg   títulos de sección / modal
+     28 px  --ds-text-2xl  título de página
+     32 px  --ds-text-3xl  números de KPI
+   Pesos: 400 cuerpo · 600 énfasis y botones · 700 títulos · 900 cifras grandes.
+   Colores: solo los de marca ya ajustados a AA; acá no se aclara ningún texto.
+   ========================================================================== */
+
+body.conurbania-app {
+    --ds-text-xs: 0.8125rem;
+    --ds-text-sm: 0.875rem;
+    --ds-text-base: 0.9375rem;
+    --ds-text-md: 1.0625rem;
+    --ds-text-lg: 1.25rem;
+    --ds-text-xl: 1.5rem;
+    --ds-text-2xl: 1.75rem;
+    --ds-text-3xl: 2rem;
+    --ui-ink: #1a2326;
+    --ui-ink-2: #2d3d39;
+    --ui-muted: #4a5e59;
+    --ui-line: #dde5e6;
+    --ui-line-strong: #c5d1d3;
+    --ui-radius: 10px;
+    --ui-radius-lg: 16px;
+    --ui-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 16px rgba(16, 24, 40, .07);
+    --ui-touch: 44px;
+    --bs-body-font-size: var(--ds-text-base);
+    --bs-body-line-height: 1.5;
+    --bs-body-color: var(--ui-ink);
+    font-size: var(--ds-text-base);
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+/* ---------- Títulos ---------- */
+body.conurbania-app :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+}
+body.conurbania-app :is(h2, .h2) { font-size: var(--ds-text-xl); }
+body.conurbania-app :is(h3, .h3) { font-size: var(--ds-text-lg); }
+body.conurbania-app :is(h4, .h4, h5, .h5) { font-size: var(--ds-text-md); }
+body.conurbania-app :is(h6, .h6) { font-size: var(--ds-text-base); }
+body.conurbania-app :is(small, .small) { font-size: var(--ds-text-sm); }
+body.conurbania-app p { line-height: 1.55; }
+
+/* Título de página: un solo tamaño en todas las pantallas, aunque la vista traiga font-size inline. */
+body.conurbania-app .row.mb-4 > .col-12.d-flex h1,
+body.conurbania-app .page-hero-title,
+body.conurbania-app .ph-title,
+body.conurbania-app .page-title,
+body.conurbania-app .mz-head h1 {
+    font-size: var(--ds-text-2xl) !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem !important;
+}
+body.conurbania-app .row.mb-4 > .col-12.d-flex h1 > .bi,
+body.conurbania-app .page-hero-title > .bi,
+body.conurbania-app .mz-head h1 > .bi {
+    font-size: 0.85em;
+    opacity: 0.9;
+}
+/* Subtítulo del encabezado: blanco al 85 % sobre el fondo oscuro de marca (antes 50 %). */
+body.conurbania-app .row.mb-4 > .col-12.d-flex > div > :is(.text-white-50, p, .small, small):not(.btn):not(.badge) {
+    color: rgba(255, 255, 255, .86) !important;
+    font-size: var(--ds-text-base) !important;
+    font-weight: 400;
+}
+
+/* ---------- Barra lateral ---------- */
+body.conurbania-app .sb-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(214, 240, 232, .78);
+    padding: 14px 10px 6px;
+}
+body.conurbania-app .sb-link {
+    font-size: var(--ds-text-base);
+    color: rgba(240, 248, 246, .9);
+    min-height: 42px;
+    padding: 9px 12px;
+    gap: 11px;
+}
+body.conurbania-app .sb-link:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+body.conurbania-app .sb-link.active { font-weight: 700; color: #fff; background: rgba(255, 255, 255, .14); }
+body.conurbania-app .sb-ico { font-size: 1.05rem; opacity: .9; }
+body.conurbania-app .sb-badge { font-size: 0.75rem; font-weight: 700; padding: 2px 8px; }
+body.conurbania-app .sb-un, body.conurbania-app .sb-uname { font-size: var(--ds-text-sm); font-weight: 700; color: #fff; }
+body.conurbania-app .sb-ur, body.conurbania-app .sb-urole { font-size: 0.75rem; color: rgba(214, 240, 232, .8); letter-spacing: 0.02em; }
+body.conurbania-app .sb-lo, body.conurbania-app .sb-logout { color: rgba(240, 248, 246, .75); padding: 8px; }
+
+/* ---------- Barra superior ---------- */
+body.conurbania-app .tb-title { font-size: var(--ds-text-base); font-weight: 700; color: var(--ui-ink-2); }
+body.conurbania-app .tb-badge { font-size: 0.75rem; letter-spacing: 0.04em; }
+body.conurbania-app .tb-user { font-size: var(--ds-text-sm); }
+
+/* ---------- Tarjetas: quietas, sin saltos al pasar el mouse ---------- */
+body.conurbania-app .card {
+    border: 1px solid rgba(16, 24, 40, .06);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow);
+    transition: box-shadow .15s ease;
+}
+body.conurbania-app .card:hover { transform: none; box-shadow: var(--ui-shadow); }
+body.conurbania-app a.card:hover,
+body.conurbania-app .card.card-link:hover { box-shadow: 0 2px 4px rgba(16, 24, 40, .06), 0 10px 28px rgba(16, 24, 40, .12); }
+body.conurbania-app .card-header {
+    padding: 1rem 1.25rem;
+    background: #fff;
+    border-bottom: 1px solid var(--ui-line);
+    font-size: var(--ds-text-md);
+    font-weight: 700;
+    color: var(--ui-ink);
+    border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+}
+body.conurbania-app .card-header :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--ds-text-md) !important;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+body.conurbania-app .card-body { padding: 1.25rem; }
+body.conurbania-app .card-title { font-size: var(--ds-text-md); font-weight: 700; }
+body.conurbania-app .card-footer { padding: 0.875rem 1.25rem; background: #fff; border-top: 1px solid var(--ui-line); }
+body.conurbania-app .ch-t, body.conurbania-app .card-header-title { font-size: var(--ds-text-md); font-weight: 700; color: var(--ui-ink); }
+body.conurbania-app .ch-t .bi, body.conurbania-app .card-header-title .bi { width: auto; height: auto; font-size: 1rem; }
+
+/* KPIs */
+body.conurbania-app .sl, body.conurbania-app .stat-label { font-size: var(--ds-text-xs); font-weight: 700; letter-spacing: 0.06em; color: var(--ui-muted); }
+body.conurbania-app .sv, body.conurbania-app .stat-value { font-size: var(--ds-text-3xl); font-weight: 900; letter-spacing: -0.02em; color: var(--ui-ink); }
+body.conurbania-app .sv span, body.conurbania-app .stat-value span { font-size: var(--ds-text-base); color: var(--ui-muted); }
+body.conurbania-app .sc:hover, body.conurbania-app .stat-card:hover { box-shadow: 0 10px 28px rgba(16, 24, 40, .12); }
+
+/* ---------- Botones: un alto, un radio, sin saltos ---------- */
+/* Sin tocar `display`: varias vistas ocultan/muestran botones con clases propias.
+   El alto sale de padding + interlineado: 42 px normal, 36 px chico, 52 px grande. */
+body.conurbania-app .btn {
+    padding: 0.55rem 1rem;
+    font-size: var(--ds-text-base);
+    font-weight: 700;
+    line-height: 1.5;
+    border-radius: var(--ui-radius);
+    box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+body.conurbania-app .btn:hover { transform: none; box-shadow: 0 2px 8px rgba(16, 24, 40, .12); }
+body.conurbania-app .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+body.conurbania-app .btn:disabled, body.conurbania-app .btn.disabled { opacity: .6; box-shadow: none; }
+body.conurbania-app .btn .bi { font-size: 1.05em; width: auto; height: auto; }
+body.conurbania-app :is(.btn-sm, .btn-group-sm > .btn) { padding: 0.375rem 0.75rem; font-size: var(--ds-text-sm); border-radius: 8px; }
+body.conurbania-app :is(.btn-lg, .btn-group-lg > .btn) { padding: 0.75rem 1.4rem; font-size: var(--ds-text-md); }
+body.conurbania-app .btn-link { padding: 0.25rem 0.4rem; font-weight: 700; }
+body.conurbania-app .btn-link:hover { box-shadow: none; }
+body.conurbania-app .btn-group > .btn,
+body.conurbania-app .btn-group > form > .btn { box-shadow: none; }
+
+/* ---------- Tablas ---------- */
+body.conurbania-app .table { font-size: var(--ds-text-base); margin-bottom: 0; }
+body.conurbania-app .table thead th {
+    font-size: var(--ds-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ui-muted);
+    background: #f2f6f5;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--ui-line);
+    white-space: nowrap;
+}
+body.conurbania-app .table tbody td {
+    font-size: var(--ds-text-base);
+    padding: 0.8rem 1rem;
+    color: var(--ui-ink);
+    border-bottom: 1px solid #edf1f0;
+    vertical-align: middle;
+}
+body.conurbania-app .table tbody tr:hover { transform: none; background: #f4f8f7; }
+body.conurbania-app .table tbody tr:hover > * { --bs-table-accent-bg: transparent; }
+body.conurbania-app .td-amt,
+body.conurbania-app .td-amount,
+body.conurbania-app .tp-count { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; font-size: var(--ds-text-base); font-weight: 700; }
+
+/* ---------- Badges y estados ---------- */
+body.conurbania-app .badge {
+    font-size: var(--ds-text-xs);
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+}
+body.conurbania-app .table-status-pill { font-size: 0.75rem; padding: 0.25rem 0.65rem; }
+
+/* ---------- Formularios ---------- */
+body.conurbania-app .form-label,
+body.conurbania-app label.col-form-label {
+    font-size: var(--ds-text-sm);
+    font-weight: 700;
+    color: var(--ui-ink-2);
+    margin-bottom: 0.4rem;
+}
+body.conurbania-app :is(.form-control, .form-select) {
+    font-size: 1rem; /* 16 px: evita el zoom automático de iOS al enfocar */
+    min-height: var(--ui-touch);
+    padding: 0.55rem 0.85rem;
+    border: 1.5px solid var(--ui-line-strong);
+    border-radius: var(--ui-radius);
+    color: var(--ui-ink);
+    background-color: #fff;
+}
+body.conurbania-app .form-select { padding-right: 2.25rem; }
+body.conurbania-app :is(.form-control, .form-select)::placeholder { color: #5c6e73; opacity: 1; }
+body.conurbania-app :is(.form-control-sm, .form-select-sm) { min-height: 36px; font-size: var(--ds-text-sm); padding: 0.35rem 0.65rem; }
+body.conurbania-app textarea.form-control { min-height: 88px; }
+body.conurbania-app .input-group-text { font-size: var(--ds-text-base); border: 1.5px solid var(--ui-line-strong); background: #f2f6f5; color: var(--ui-muted); }
+body.conurbania-app .form-text { font-size: var(--ds-text-sm); color: var(--ui-muted); }
+body.conurbania-app .invalid-feedback { font-size: var(--ds-text-sm); font-weight: 600; }
+body.conurbania-app .form-check-label { font-size: var(--ds-text-base); }
+body.conurbania-app .form-check-input { width: 1.15em; height: 1.15em; }
+
+/* ---------- Avisos ---------- */
+body.conurbania-app .alert {
+    font-size: var(--ds-text-base);
+    font-weight: 400;
+    line-height: 1.5;
+    border-radius: 12px;
+    box-shadow: none;
+    padding: 0.9rem 1.1rem;
+}
+body.conurbania-app .alert :is(strong, b) { font-weight: 700; }
+body.conurbania-app .alert-link { font-weight: 700; }
+
+/* ---------- Estados vacíos ---------- */
+body.conurbania-app .empty { padding: 2.5rem 1.25rem; gap: 0.5rem; text-align: center; }
+body.conurbania-app .empty .bi { font-size: 2.25rem; color: #8fa39e; }
+body.conurbania-app .empty-t, body.conurbania-app .empty-title { font-size: var(--ds-text-md); font-weight: 700; color: var(--ui-ink-2); }
+body.conurbania-app .empty-s, body.conurbania-app .empty-sub { font-size: var(--ds-text-sm); color: var(--ui-muted); }
+
+/* ---------- Navegación secundaria ---------- */
+body.conurbania-app .nav-link { font-size: var(--ds-text-base); font-weight: 600; }
+body.conurbania-app .breadcrumb { font-size: var(--ds-text-sm); font-weight: 600; }
+body.conurbania-app .pagination { font-size: var(--ds-text-base); }
+body.conurbania-app .page-link { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+body.conurbania-app .dropdown-menu { font-size: var(--ds-text-base); border-radius: 12px; border: 1px solid var(--ui-line); box-shadow: 0 12px 32px rgba(16, 24, 40, .14); padding: 0.4rem; }
+body.conurbania-app .dropdown-item { border-radius: 8px; padding: 0.55rem 0.8rem; min-height: 40px; display: flex; align-items: center; gap: 0.5rem; }
+body.conurbania-app .dropdown-header { font-size: var(--ds-text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ui-muted); }
+
+/* ---------- Modales, toasts y SweetAlert2 ---------- */
+body.conurbania-app .modal-content { border: 0; border-radius: var(--ui-radius-lg); box-shadow: 0 24px 64px rgba(16, 24, 40, .24); }
+body.conurbania-app .modal-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--ui-line); }
+body.conurbania-app .modal-title { font-size: var(--ds-text-lg); font-weight: 700; }
+body.conurbania-app .modal-body { font-size: var(--ds-text-base); padding: 1.25rem; }
+body.conurbania-app .modal-footer { padding: 0.875rem 1.25rem; border-top: 1px solid var(--ui-line); gap: 0.5rem; }
+body.conurbania-app .toast { font-size: var(--ds-text-base); border-radius: 12px; }
+.swal2-popup { border-radius: 16px !important; }
+.swal2-popup .swal2-title { font-size: 1.375rem !important; font-weight: 700 !important; color: #1a2326 !important; }
+.swal2-popup .swal2-html-container { font-size: 1rem !important; line-height: 1.5 !important; color: #2d3d39 !important; }
+.swal2-popup .swal2-styled { font-size: 0.9375rem !important; font-weight: 700 !important; min-height: 44px; border-radius: 10px !important; padding: 0.55rem 1.25rem !important; }
+
+/* ---------- Celular y tablet ---------- */
+@media (max-width: 767.98px) {
+    body.conurbania-app .row.mb-4 > .col-12.d-flex h1,
+    body.conurbania-app .page-hero-title,
+    body.conurbania-app .ph-title,
+    body.conurbania-app .page-title,
+    body.conurbania-app .mz-head h1 { font-size: 1.375rem !important; }
+    body.conurbania-app .btn:not(.btn-sm):not(.btn-link) { padding-top: 0.65rem; padding-bottom: 0.65rem; }
+    body.conurbania-app :is(.btn-sm, .btn-group-sm > .btn) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    body.conurbania-app .sv, body.conurbania-app .stat-value { font-size: 1.75rem; }
+    body.conurbania-app .card-body { padding: 1rem; }
+    body.conurbania-app .card-header { padding: 0.875rem 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.conurbania-app *, body.conurbania-app *::before, body.conurbania-app *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+/* ---------- Hub de reportes: la tarjeta entera es el enlace ---------- */
+body.conurbania-app .report-hub-card { color: var(--ui-ink); }
+body.conurbania-app .report-hub-card .card-body { padding: 1.5rem; }
+body.conurbania-app .report-hub-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--conurbania-primary-10, rgba(30, 128, 129, .1));
+    color: var(--conurbania-secondary, #22565e); font-size: 1.4rem;
+}
+body.conurbania-app .report-hub-kicker { font-size: var(--ds-text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted); }
+body.conurbania-app .report-hub-title { font-size: var(--ds-text-lg) !important; color: var(--ui-ink); }
+body.conurbania-app .report-hub-cta { font-weight: 700; color: var(--conurbania-secondary, #22565e); display: inline-flex; align-items: center; gap: .35rem; }
+body.conurbania-app .report-hub-card:hover .report-hub-cta { text-decoration: underline; }
+body.conurbania-app .report-hub-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---------- Texto de aviso legible ----------
+   El ámbar de marca (#c9822d) da 3,1:1 sobre blanco: sirve de fondo o ícono, no de texto. */
+body.conurbania-app .text-warning:not(.bi):not(.badge) { color: #8a5418 !important; }
+
+/* ---------- Badges suaves: texto oscuro sobre fondo claro (Bootstrap los pisaba con blanco) ---------- */
+body.conurbania-app .badge.bg-gray { background: #e8eeec; color: #2d3d39; }
+body.conurbania-app .badge.bg-amber { background: #fef3c7; color: #7a3b0c; }
+body.conurbania-app .badge.bg-teal { background: #d4f2e8; color: #155240; }
+body.conurbania-app .badge.bg-red { background: #fee2e2; color: #991b1b; }
+body.conurbania-app .badge.bg-blue { background: #d5ecec; color: #22565e; }
+
+/* ---------- Barra superior en celular: menos ruido, título legible ---------- */
+@media (max-width: 767.98px) {
+    body.conurbania-app .tb-badge { display: none; }
+    body.conurbania-app .tb-title { max-width: none; font-size: var(--ds-text-base) !important; }
+}
+
+/* ---------- Tablas convertidas en tarjetas (celular) ---------- */
+@media (max-width: 768px) {
+    body.conurbania-app .rtbl-cards td::before { font-size: var(--ds-text-sm); font-weight: 700; color: var(--ui-muted); }
+    body.conurbania-app .rtbl-cards tbody td { padding: 0.5rem 0; }
+    body.conurbania-app .rtbl-scroll table { font-size: var(--ds-text-sm); }
+}
+
+/* Rojo de acento como texto: un punto más oscuro para pasar 4,5:1 también sobre fondos rosados. */
+body.conurbania-app .text-danger:not(.bi):not(.badge) { color: #a33b23 !important; }

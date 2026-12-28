@@ -68,8 +68,8 @@
             --conurbania-accent-10: {{ $accentRgba10 }};
             
             /* Fuentes personalizables */
-            --font-primary: '{{ $fonts['primary'] }}', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-secondary: '{{ $fonts['secondary'] }}', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-primary: 'Lato', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --font-secondary: 'Lato', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
 
         * {
@@ -117,17 +117,18 @@
             padding: 1.75rem 2rem;
         }
 
+        /* El logo de la marca es claro: va sobre el degradé de marca (antes casi no se veía). */
         .auth-logo {
-            width: 80px;
-            height: 80px;
+            width: min(240px, 100%);
+            height: 84px;
             margin: 0 auto 1.25rem;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            background: linear-gradient(135deg, var(--conurbania-primary-10), var(--conurbania-secondary-10));
-            border-radius: 20px;
-            padding: 1rem;
+            background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary) 60%, var(--conurbania-dark));
+            border-radius: 18px;
+            padding: .85rem 1.25rem;
         }
 
         .auth-logo img {
@@ -138,7 +139,7 @@
 
         .auth-logo i {
             font-size: 3rem;
-            color: var(--conurbania-primary);
+            color: #fff;
         }
 
         .auth-title {
@@ -161,25 +162,27 @@
         }
 
         .auth-tagline {
-            font-size: 0.95rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--mosaic-text-primary);
         }
 
         .auth-modules {
-            font-size: 0.8rem;
+            font-size: 0.875rem;
             margin-top: 0.35rem;
         }
 
         .auth-subtitle {
-            margin-top: 0.6rem;
-            font-size: .95rem;
+            margin-top: 0.75rem;
+            font-size: 1rem;
         }
 
         .form-label {
-            font-weight: 600;
+            font-weight: 700;
             color: var(--mosaic-text-primary);
             font-family: var(--font-primary);
-            margin-bottom: 0.35rem;
-            font-size: .92rem;
+            margin-bottom: 0.4rem;
+            font-size: .9375rem;
         }
 
         .form-control,
@@ -210,16 +213,17 @@
 
         .btn {
             border-radius: 12px;
-            font-weight: 600;
-            padding: 0.6rem 1.25rem;
-            transition: all 0.3s ease;
+            font-weight: 700;
+            font-size: 1rem;
+            min-height: 48px;
+            padding: 0.7rem 1.25rem;
+            transition: background-color .15s ease, box-shadow .15s ease;
             border: none;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             font-family: var(--font-primary);
         }
 
         .btn:hover {
-            transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
         }
 
@@ -240,7 +244,7 @@
             border: none;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
             padding: .75rem 1rem;
-            font-size: .92rem;
+            font-size: .9375rem;
         }
 
         .alert-danger {
@@ -297,7 +301,7 @@
         }
         .auth-card .form-control {
             font-size: 16px;
-            min-height: 42px;
+            min-height: 48px;
         }
     </style>
 </head>
@@ -312,13 +316,13 @@
                             <h2 class="auth-title">{{ \App\Support\Branding::name() }}</h2>
                             <p class="auth-tagline">{{ \App\Support\Branding::tagline() }}</p>
                             <p class="auth-modules">{{ \App\Support\Branding::modulesLine() }}</p>
-                            <p class="auth-subtitle">@yield('subtitle', 'Inicia sesión para continuar')</p>
+                            <p class="auth-subtitle">@yield('subtitle', 'Ingresá con tu usuario y contraseña')</p>
                         </div>
 
                         @if(isset($errors) && $errors->any())
-                            <div class="alert alert-danger mb-4">
+                            <div class="alert alert-danger mb-4" role="alert">
                                 @foreach($errors->all() as $error)
-                                    <div><i class="bi bi-exclamation-circle"></i> {{ $error }}</div>
+                                    <div><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ $error }}</div>
                                 @endforeach
                             </div>
                         @endif
@@ -336,16 +340,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
-    <script>
-        // Integrar SweetAlert2 para mensajes de error
-        @if(isset($errors) && $errors->any())
-            Swal.fire({
-                icon: 'error',
-                title: 'Error de Validación',
-                html: `{!! implode('<br>', $errors->all()) !!}`,
-                confirmButtonColor: 'var(--conurbania-danger)',
-            });
-        @endif
-    </script>
+    {{-- Los errores se muestran una sola vez, en el aviso del formulario (sin ventana emergente encima). --}}
 </body>
 </html>

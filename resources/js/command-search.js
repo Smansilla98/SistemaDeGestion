@@ -4,7 +4,7 @@
  * accesos directos que manda el servidor. Flechas para moverse, Enter abre, Esc cierra.
  */
 const ALIAS = {
-    'Página Principal': 'inicio dashboard home tablero',
+    Inicio: 'pagina principal dashboard home tablero resumen',
     Mesas: 'salon',
     Pedidos: 'comandas ordenes',
     Caja: 'cobrar arqueo cierre turno',
@@ -24,7 +24,7 @@ const ALIAS = {
     Comunicaciones: 'campañas difusion mails whatsapp',
     Emprendedores: 'mercado feria',
     'Talleres y eventos': 'finanzas ingresos gastos',
-    'Gastos Fijos': 'alquiler servicios',
+    'Gastos fijos': 'alquiler servicios',
     Reportes: 'estadisticas ventas informes',
     Mensajes: 'chat',
     'Manual de uso': 'ayuda',

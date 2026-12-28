@@ -71,7 +71,7 @@ export function DashboardKpis({
                 <div className="si"><i className="bi bi-receipt" aria-hidden="true" /></div>
                 <div className="sl">Pedidos pendientes</div>
                 <div className="sv">{pedidosPendientes}</div>
-                <span className="badge bg-teal">En proceso</span>
+                <span className="badge bg-teal">En curso ahora</span>
                 <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />
             </div>
 
@@ -92,9 +92,9 @@ export function DashboardKpis({
                 <div className={oculto ? 'sv ds-concealed' : 'sv'} aria-hidden={oculto}>
                     ${ventasSesionTexto}
                 </div>
-                <span className="badge bg-green">
+                <span className={sesionAbierta ? 'badge bg-green' : 'badge bg-gray'}>
                     <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
-                    {sesionAbierta ? 'Sesión abierta' : 'Sin sesión'}
+                    {sesionAbierta ? 'Caja abierta' : 'Caja cerrada'}
                 </span>
                 <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />
             </div>

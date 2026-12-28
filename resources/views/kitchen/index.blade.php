@@ -27,7 +27,7 @@
             margin: 0;
             background: var(--bg);
             color: var(--ink);
-            font-family: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: var(--font-sans);
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -105,7 +105,7 @@
         .kd-timer.late { background: var(--late); color: #fff; }
         .kd-chip {
             display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
-            font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
+            font-size: 0.9rem; font-weight: 700; letter-spacing: 0.04em;
             background: var(--panel-2); color: var(--ink);
         }
 
@@ -130,7 +130,7 @@
         .kd-item.can-tap:hover, .kd-item.can-tap:focus-visible { background: var(--panel-2); outline: none; }
         .kd-check { margin-left: auto; align-self: center; flex: 0 0 34px; height: 34px; border-radius: 10px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 1.2rem; color: transparent; }
         .kd-item.done .kd-check { background: var(--ready); border-color: var(--ready); color: #fff; }
-        .kd-hint { color: var(--muted); font-size: .85rem; margin-top: -4px; }
+        .kd-hint { color: var(--muted); font-size: .95rem; margin-top: -4px; }
 
         .kd-actions { display: flex; gap: 10px; margin-top: auto; padding-top: 4px; }
         .kd-btn { flex: 1; min-height: 58px; border: 0; border-radius: 14px; font-size: 1.25rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #fff; transition: transform .1s, filter .1s; }

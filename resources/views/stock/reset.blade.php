@@ -5,7 +5,7 @@
 @section('content')
 <div class="row mb-4">
     <div class="col-12">
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;"><i class="bi bi-flag"></i> Puesta a punto</h1>
+        <h1 class="text-white mb-2"><i class="bi bi-flag"></i> Puesta a punto</h1>
         <p class="text-white-50 mb-0">Punto de partida: frena todo lo que está en curso y deja el stock en lo que realmente hay.</p>
     </div>
 </div>

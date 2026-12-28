@@ -34,10 +34,10 @@ describe('DashboardPaneles', () => {
     it('muestra estados vacíos cuando no hay datos y no dibuja alertas', () => {
         render(<DashboardPaneles {...vacio} />);
 
-        expect(screen.getByText('No hay pedidos recientes')).toBeInTheDocument();
-        expect(screen.getByText('No hay datos')).toBeInTheDocument();
+        expect(screen.getByText('Todavía no hay pedidos hoy')).toBeInTheDocument();
+        expect(screen.getByText('Sin ventas todavía')).toBeInTheDocument();
         expect(screen.queryByText('Productos sin stock')).not.toBeInTheDocument();
-        expect(screen.queryByText('Mesas Activas')).not.toBeInTheDocument();
+        expect(screen.queryByText('Mesas ocupadas')).not.toBeInTheDocument();
     });
 
     it('enlaza cada pedido a su URL y muestra mesa o cliente', () => {

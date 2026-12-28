@@ -6,7 +6,7 @@
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+            <h1 class="text-white mb-2">
                 <i class="bi bi-calendar-repeat"></i> Actividades Recurrentes
             </h1>
         </div>

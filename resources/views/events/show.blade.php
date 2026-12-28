@@ -8,7 +8,7 @@
         <a href="{{ route('events.index', ['year' => $event->date->year, 'month' => $event->date->month]) }}" class="btn btn-secondary mb-2">
             <i class="bi bi-arrow-left"></i> Volver al Calendario
         </a>
-        <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+        <h1 class="text-white mb-2">
             <i class="bi bi-calendar-event"></i> {{ $event->name }}
         </h1>
         <p class="text-muted">

@@ -9,7 +9,7 @@
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
-            <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
+            <h1 class="text-white mb-2">
                 <i class="bi bi-box-seam"></i> 
                 {{ $selectedType === 'INSUMO' ? 'Insumos' : 'Productos' }}
             </h1>
@@ -23,8 +23,8 @@
             @can('managePricing', App\Models\Product::class)
             <x-button href="{{ route('products.bulk-pricing') }}" variant="outline" icon="bi-grid-3x3">Editar precios</x-button>
             @endcan
-            <x-button href="{{ route('products.create', ['type' => 'PRODUCT']) }}" icon="bi-plus-circle">Nuevo Producto</x-button>
-            <x-button href="{{ route('products.create', ['type' => 'INSUMO']) }}" variant="success" icon="bi-plus-circle">Nuevo Insumo</x-button>
+            <x-button href="{{ route('products.create', ['type' => 'PRODUCT']) }}" icon="bi-plus-lg">Nuevo producto</x-button>
+            <x-button href="{{ route('products.create', ['type' => 'INSUMO']) }}" variant="success" icon="bi-plus-lg">Nuevo insumo</x-button>
         </div>
         @endcan
     </div>
@@ -35,7 +35,7 @@
         <form method="GET" action="{{ route('products.index') }}" class="row g-3">
             <div class="col-md-3">
                 <select name="type" class="form-select" aria-label="Filtrar por tipo" onchange="this.form.submit()">
-                    <option value="PRODUCT" {{ $selectedType === 'PRODUCT' ? 'selected' : '' }}>Productos Vendibles</option>
+                    <option value="PRODUCT" {{ $selectedType === 'PRODUCT' ? 'selected' : '' }}>Productos a la venta</option>
                     <option value="INSUMO" {{ $selectedType === 'INSUMO' ? 'selected' : '' }}>Insumos</option>
                 </select>
             </div>
@@ -52,7 +52,7 @@
             </div>
             @endif
             <div class="col-md-{{ $selectedType === 'PRODUCT' ? '4' : '7' }}">
-                <input type="text" name="search" class="form-control" placeholder="Buscar {{ $selectedType === 'INSUMO' ? 'insumo' : 'producto' }}..." value="{{ request('search') }}">
+                <input type="text" name="search" class="form-control" placeholder="Buscar {{ $selectedType === 'INSUMO' ? 'insumo' : 'producto' }} por nombre" aria-label="Buscar por nombre" value="{{ request('search') }}">
             </div>
             <div class="col-md-2">
                 <button type="submit" class="btn btn-primary w-100">Buscar</button>
@@ -70,13 +70,13 @@
                         @can('managePricing', App\Models\Product::class)
                         <th>Costo</th>
                         @endcan
-                        <th>Valor de venta</th>
+                        <th>Precio</th>
                         @can('managePricing', App\Models\Product::class)
                         <th>Ganancia</th>
                         @endcan
                         @else
                         <th>Unidad</th>
-                        <th>Costo Unitario</th>
+                        <th>Costo unitario</th>
                         <th>Proveedor</th>
                         @endif
                         <th>Stock</th>
@@ -100,11 +100,11 @@
                             @if($product->cost_price !== null)
                                 ${{ number_format($product->cost_price, 2) }}
                             @else
-                                <span class="text-muted">Sin cargar</span>
+                                <span class="text-muted text-nowrap">Sin cargar</span>
                             @endif
                         </td>
                         @endcan
-                        <td data-label="Valor de venta"><strong>${{ number_format($product->price, 2) }}</strong></td>
+                        <td data-label="Precio"><strong>${{ number_format($product->price, 2) }}</strong></td>
                         @can('managePricing', App\Models\Product::class)
                         <td data-label="Ganancia">
                             @if($product->profit_margin !== null)
@@ -118,7 +118,7 @@
                         @endcan
                         @else
                         <td data-label="Unidad">{{ $product->unit ?? '-' }}</td>
-                        <td data-label="Costo Unitario"><strong>${{ number_format($product->unit_cost ?? 0, 2) }}</strong></td>
+                        <td data-label="Costo unitario"><strong>${{ number_format($product->unit_cost ?? 0, 2) }}</strong></td>
                         <td data-label="Proveedor">{{ $product->supplier->name ?? '-' }}</td>
                         @endif
                         <td data-label="Stock">
@@ -128,25 +128,25 @@
                                     $isLowStock = $currentStock <= $product->stock_minimum;
                                     $isOutOfStock = $currentStock <= 0;
                                 @endphp
-                                <div class="d-flex align-items-center gap-2 justify-content-end flex-wrap">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
                                     <span class="badge bg-{{ $isOutOfStock ? 'danger' : ($isLowStock ? 'warning' : 'success') }} fs-6">
                                         {{ $currentStock }}
                                     </span>
                                     @if($isOutOfStock)
                                         <span class="badge bg-danger" title="Sin stock">
-                                            <i class="bi bi-exclamation-triangle-fill"></i> Sin Stock
+                                            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Sin stock
                                         </span>
                                     @elseif($isLowStock)
                                         <span class="badge bg-warning text-dark" title="Stock bajo">
-                                            <i class="bi bi-exclamation-circle-fill"></i> Stock Bajo
+                                            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i> Stock bajo
                             </span>
                                     @endif
                                     @if($product->stock_minimum > 0)
-                                        <small class="text-muted">(Mín: {{ $product->stock_minimum }})</small>
+                                        <small class="text-muted">mín. {{ $product->stock_minimum }}</small>
                                     @endif
                                 </div>
                             @else
-                                <span class="text-muted">Sin control de stock</span>
+                                <span class="text-muted">No lleva stock</span>
                             @endif
                         </td>
                         <td data-label="Estado">

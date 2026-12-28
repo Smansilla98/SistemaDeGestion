@@ -37,7 +37,7 @@ describe('DashboardKpis', () => {
         expect(screen.getByText('6 ocupadas')).toBeInTheDocument();
         expect(screen.getByText('3')).toBeInTheDocument();
         expect(screen.getByText('$1.250')).toBeInTheDocument();
-        expect(screen.getByText('Sesión abierta')).toBeInTheDocument();
+        expect(screen.getByText('Caja abierta')).toBeInTheDocument();
     });
 
     it('enlaza cada tarjeta a su ruta', () => {
