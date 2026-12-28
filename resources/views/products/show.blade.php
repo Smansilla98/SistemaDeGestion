@@ -21,7 +21,7 @@
             <div class="card-body">
                 <dl class="row">
                     <dt class="col-sm-3">Categoría:</dt>
-                    <dd class="col-sm-9">{{ $product->category->name }}</dd>
+                    <dd class="col-sm-9">{{ $product->category?->name ?? 'Sin categoría' }}</dd>
 
                     <dt class="col-sm-3">Valor de venta:</dt>
                     <dd class="col-sm-9"><strong>${{ number_format($product->price, 2) }}</strong></dd>
