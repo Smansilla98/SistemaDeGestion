@@ -245,7 +245,7 @@ class OrderController extends Controller
                 ->with('kitchen_ticket_url', route('orders.print.kitchen.auto', $order));
         } catch (\Exception $e) {
             if ($wantsJson) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+                return response()->json(['success' => false, 'message' => \App\Support\MensajeError::seguro($e)], 422);
             }
 
             return back()->with('error', $e->getMessage())->withInput();
@@ -364,7 +364,7 @@ class OrderController extends Controller
                 $this->orderService->addItem($order, $itemData);
             });
         } catch (\Exception $e) {
-            return redirect()->route('orders.show', $order)->with('error', $e->getMessage());
+            return redirect()->route('orders.show', $order)->with('error', \App\Support\MensajeError::seguro($e));
         }
 
         return redirect()->route('orders.show', $order)->with('success', 'Item(s) reemplazado(s) correctamente.');
@@ -1303,7 +1303,7 @@ class OrderController extends Controller
                         Log::error('Error al registrar pago', [
                             'order_id' => $order->id,
                             'payment_index' => $index,
-                            'error' => $e->getMessage(),
+                            'error' => \App\Support\MensajeError::seguro($e),
                         ]);
                         throw new \Exception('Error al registrar pago: '.$e->getMessage());
                     }
@@ -1354,7 +1354,7 @@ class OrderController extends Controller
             Log::error('Error al procesar pedido rápido', [
                 'user_id' => auth()->id(),
                 'restaurant_id' => auth()->user()->restaurant_id ?? null,
-                'error' => $e->getMessage(),
+                'error' => \App\Support\MensajeError::seguro($e),
                 'trace' => $e->getTraceAsString(),
             ]);
 
@@ -1441,7 +1441,7 @@ class OrderController extends Controller
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al actualizar el estado: '.$e->getMessage(),
+                    'message' => 'Error al actualizar el estado: '.\App\Support\MensajeError::seguro($e),
                 ], 500);
             }
 

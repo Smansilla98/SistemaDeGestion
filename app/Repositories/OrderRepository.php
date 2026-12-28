@@ -125,12 +125,15 @@ class OrderRepository
             ) VALUES (
                 :restaurant_id, :table_id, :subsector_item_id, :table_session_id, :user_id,
                 :number, :status, :subtotal, :discount, :total, :observations, :customer_name,
-                NOW(), NOW()
+                :created_at, :updated_at
             )
         SQL;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
+            // Hora de la app: la función de MySQL usaría la zona del servidor de base (UTC en Railway).
+            'created_at' => $ahora = now()->format('Y-m-d H:i:s'),
+            'updated_at' => $ahora,
             'restaurant_id' => $data['restaurant_id'],
             'table_id' => $data['table_id'],
             'subsector_item_id' => $data['subsector_item_id'],
@@ -176,7 +179,8 @@ class OrderRepository
             return false;
         }
 
-        $sets[] = 'updated_at = NOW()';
+        $sets[] = 'updated_at = :updated_at';
+        $params['updated_at'] = now()->format('Y-m-d H:i:s');
         $sql = 'UPDATE orders SET '.implode(', ', $sets)
             .' WHERE id = :id AND restaurant_id = :rid';
 

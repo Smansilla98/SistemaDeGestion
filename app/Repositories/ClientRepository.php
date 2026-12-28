@@ -82,9 +82,12 @@ class ClientRepository
     {
         $stmt = $this->pdo->prepare(
             'INSERT INTO clients (restaurant_id, name, phone, email, notes, created_at, updated_at)
-             VALUES (:restaurant_id, :name, :phone, :email, :notes, NOW(), NOW())'
+             VALUES (:restaurant_id, :name, :phone, :email, :notes, :created_at, :updated_at)'
         );
         $stmt->execute([
+            // Hora de la app: la función de MySQL usaría la zona del servidor de base (UTC en Railway).
+            'created_at' => $ahora = now()->format('Y-m-d H:i:s'),
+            'updated_at' => $ahora,
             'restaurant_id' => $data['restaurant_id'],
             'name' => $data['name'],
             'phone' => $data['phone'],
@@ -119,7 +122,8 @@ class ClientRepository
             return false;
         }
 
-        $sets[] = 'updated_at = NOW()';
+        $sets[] = 'updated_at = :updated_at';
+        $params['updated_at'] = now()->format('Y-m-d H:i:s');
         $sql = 'UPDATE clients SET '.implode(', ', $sets)
             .' WHERE id = :id AND restaurant_id = :rid';
 

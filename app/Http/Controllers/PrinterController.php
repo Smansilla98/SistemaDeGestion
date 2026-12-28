@@ -135,7 +135,7 @@ class PrinterController extends Controller
 
             return back()->with('info', 'Prueba guardada en archivo. Configuración verificada.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al probar impresora: '.$e->getMessage());
+            return back()->with('error', 'Error al probar impresora: '.\App\Support\MensajeError::seguro($e));
         }
     }
 }

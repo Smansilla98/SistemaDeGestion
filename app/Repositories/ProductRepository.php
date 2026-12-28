@@ -129,12 +129,15 @@ class ProductRepository
             ) VALUES (
                 :restaurant_id, :category_id, :name, :description, :price, :cost_price, :image,
                 :has_stock, :stock_minimum, :is_active, :type, :unit, :unit_cost, :supplier_id,
-                NOW(), NOW()
+                :created_at, :updated_at
             )
         SQL;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
+            // Hora de la app: la función de MySQL usaría la zona del servidor de base (UTC en Railway).
+            'created_at' => $ahora = now()->format('Y-m-d H:i:s'),
+            'updated_at' => $ahora,
             'restaurant_id' => $data['restaurant_id'],
             'category_id' => $data['category_id'] ?? null,
             'name' => $data['name'],
@@ -188,7 +191,8 @@ class ProductRepository
             return false;
         }
 
-        $sets[] = 'updated_at = NOW()';
+        $sets[] = 'updated_at = :updated_at';
+        $params['updated_at'] = now()->format('Y-m-d H:i:s');
         $sql = 'UPDATE products SET '.implode(', ', $sets)
             .' WHERE id = :id AND restaurant_id = :rid';
 

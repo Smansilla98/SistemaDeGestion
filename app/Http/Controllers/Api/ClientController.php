@@ -59,7 +59,7 @@ final class ClientController extends ApiController
         try {
             $row = $clients->create($restaurantId, $request->validated());
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CREATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'CREATE_ERROR');
         }
 
         return ApiResponse::success($row, 201);

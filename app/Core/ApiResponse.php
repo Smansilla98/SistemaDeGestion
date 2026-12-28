@@ -58,7 +58,7 @@ final class ApiResponse
     }
 
     /**
-     * @param  array<string, array<int, string>>|null  $errors
+     * @param  array<string, mixed>|null  $errors  errores de validación u otros datos para el cliente
      */
     public static function error(string $message, int $status = 400, ?string $code = null, ?array $errors = null): JsonResponse
     {
@@ -74,5 +74,19 @@ final class ApiResponse
         }
 
         return response()->json($body, $status);
+    }
+
+    /**
+     * Error a partir de una excepción, sin filtrar detalles internos: los mensajes de reglas
+     * de negocio se muestran; los de base de datos o errores de PHP se registran y se responde
+     * un mensaje genérico (antes se devolvía el SQLSTATE al cliente).
+     */
+    public static function fromException(\Throwable $e, int $status = 422, ?string $code = null): JsonResponse
+    {
+        if (\App\Support\MensajeError::interno($e)) {
+            return self::error(\App\Support\MensajeError::seguro($e), 500, $code);
+        }
+
+        return self::error($e->getMessage(), $status, $code);
     }
 }

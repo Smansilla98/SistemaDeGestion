@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
-use App\Exceptions\StaleOrderException;
 use App\DTO\Pagination\PaginationQueryDto;
+use App\Exceptions\StaleOrderException;
 use App\Models\Order;
 use App\Requests\Api\StoreOrderRequest;
 use App\Requests\Api\UpdateOrderRequest;
@@ -73,7 +73,7 @@ final class OrderController extends ApiController
         try {
             $order = $orders->create($restaurantId, (int) $request->user()->id, $request->validated());
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CREATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'CREATE_ERROR');
         }
 
         return ApiResponse::success($order->toArray(), 201);
@@ -121,7 +121,7 @@ final class OrderController extends ApiController
         try {
             $orders->delete($id, $restaurantId);
         } catch (InvalidArgumentException $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'DELETE_ERROR');
+            return ApiResponse::fromException($e, 422, 'DELETE_ERROR');
         }
 
         return ApiResponse::success(['deleted' => true], 200, 'Eliminado');

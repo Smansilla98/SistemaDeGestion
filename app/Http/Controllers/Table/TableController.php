@@ -116,7 +116,7 @@ class TableController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage() ?: 'No se pudo preparar la mesa.',
+                'message' => \App\Support\MensajeError::seguro($e) ?: 'No se pudo preparar la mesa.',
             ], 422);
         }
 
@@ -456,7 +456,7 @@ class TableController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Error al crear pedido desde mesa', [
-                'error' => $e->getMessage(),
+                'error' => \App\Support\MensajeError::seguro($e),
                 'exception' => $e::class,
                 'user_id' => auth()->id(),
             ]);

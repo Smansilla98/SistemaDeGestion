@@ -256,7 +256,7 @@ final class StockOpsController extends ApiController
         try {
             $movement = $stock->recordMovement($payload);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'STOCK_MOVEMENT_ERROR');
+            return ApiResponse::fromException($e, 422, 'STOCK_MOVEMENT_ERROR');
         }
 
         return ApiResponse::success(
@@ -339,7 +339,7 @@ final class StockOpsController extends ApiController
                 'reference' => 'mobile_mozo_insumo',
             ]);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'STOCK_MOVEMENT_ERROR');
+            return ApiResponse::fromException($e, 422, 'STOCK_MOVEMENT_ERROR');
         }
 
         return ApiResponse::success(

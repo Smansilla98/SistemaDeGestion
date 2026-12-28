@@ -43,7 +43,7 @@ final class OrderOpsController extends ApiController
         try {
             $fresh = $orders->sendToKitchen($order);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'SEND_KITCHEN_ERROR');
+            return ApiResponse::fromException($e, 422, 'SEND_KITCHEN_ERROR');
         }
 
         return ApiResponse::success($fresh->load(['items.product', 'table'])->toArray(), 200, 'Enviado a cocina');
@@ -72,7 +72,7 @@ final class OrderOpsController extends ApiController
             $target = OrderStatus::from($validated['status']);
             $order->transitionTo($target, $request->user(), $validated['note'] ?? null);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'TRANSITION_ERROR');
+            return ApiResponse::fromException($e, 422, 'TRANSITION_ERROR');
         }
 
         if ($target === OrderStatus::LISTO) {
@@ -110,7 +110,7 @@ final class OrderOpsController extends ApiController
         try {
             $item = $orders->addItem($order, $validated);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'ADD_ITEM_ERROR');
+            return ApiResponse::fromException($e, 422, 'ADD_ITEM_ERROR');
         }
 
         return ApiResponse::success([
@@ -141,7 +141,7 @@ final class OrderOpsController extends ApiController
         try {
             $orders->removeOrderItems($order, $validated['item_ids']);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'REMOVE_ITEM_ERROR');
+            return ApiResponse::fromException($e, 422, 'REMOVE_ITEM_ERROR');
         }
 
         return ApiResponse::success($order->fresh(['items.product', 'table'])->toArray(), 200, 'Ítems eliminados');
@@ -237,7 +237,7 @@ final class OrderOpsController extends ApiController
             }
             $order->transitionTo(OrderStatus::CANCELADO, $request->user(), $validated['reason'] ?? 'Anulado desde mobile');
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CANCEL_ERROR');
+            return ApiResponse::fromException($e, 422, 'CANCEL_ERROR');
         }
 
         return ApiResponse::success($order->fresh()->toArray(), 200, 'Pedido anulado');
@@ -328,7 +328,7 @@ final class OrderOpsController extends ApiController
         try {
             $fresh = $orders->closeOrder($order);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CLOSE_ERROR');
+            return ApiResponse::fromException($e, 422, 'CLOSE_ERROR');
         }
 
         return ApiResponse::success($fresh->load(['items.product', 'table'])->toArray(), 200, 'Pedido cerrado');
@@ -391,7 +391,7 @@ final class OrderOpsController extends ApiController
                 ]);
             });
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'REPLACE_ITEM_ERROR');
+            return ApiResponse::fromException($e, 422, 'REPLACE_ITEM_ERROR');
         }
 
         return ApiResponse::success([

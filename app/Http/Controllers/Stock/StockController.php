@@ -93,7 +93,7 @@ class StockController extends Controller
             return redirect()->route('stock.mozo-insumos.create')
                 ->with('success', 'Ingreso registrado: '.$product->name.' (+'.(int) $validated['quantity'].').');
         } catch (\Exception $e) {
-            return back()->withInput()->with('error', 'No se pudo registrar el ingreso: '.$e->getMessage());
+            return back()->withInput()->with('error', 'No se pudo registrar el ingreso: '.\App\Support\MensajeError::seguro($e));
         }
     }
 

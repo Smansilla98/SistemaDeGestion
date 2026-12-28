@@ -102,7 +102,7 @@ class ConfigurationController extends Controller
             return redirect()->route('configuration.index')
                 ->with('success', 'Base de datos reseteada exitosamente. Todos los datos han sido eliminados excepto los usuarios.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al resetear la base de datos: '.$e->getMessage());
+            return back()->with('error', 'Error al resetear la base de datos: '.\App\Support\MensajeError::seguro($e));
         }
     }
 }

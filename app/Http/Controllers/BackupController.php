@@ -17,7 +17,7 @@ class BackupController extends Controller
         try {
             $r = $backups->create();
         } catch (Throwable $e) {
-            return back()->with('error', 'No se pudo hacer el backup: '.$e->getMessage());
+            return back()->with('error', 'No se pudo hacer el backup: '.\App\Support\MensajeError::seguro($e));
         }
 
         return back()->with('success', sprintf('Backup listo: %d tablas, %.1f MB.', $r['tables'], $r['bytes'] / 1048576));
