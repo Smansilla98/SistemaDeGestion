@@ -22,7 +22,7 @@
 
     .mu-layout { display: grid; grid-template-columns: 250px 1fr; gap: 1.1rem; align-items: start; }
     .mu-toc { position: sticky; top: 1rem; background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: .8rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
-    .mu-toc p { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #7b7d84; margin: .3rem .5rem .5rem; }
+    .mu-toc p { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #6c6e75; margin: .3rem .5rem .5rem; }
     .mu-toc a { display: flex; gap: .55rem; align-items: center; padding: .45rem .55rem; border-radius: 9px; color: #33403f; text-decoration: none; font-weight: 600; font-size: .9rem; }
     .mu-toc a:hover { background: #f2f4f5; }
     .mu-toc a i { color: var(--conurbania-secondary); }

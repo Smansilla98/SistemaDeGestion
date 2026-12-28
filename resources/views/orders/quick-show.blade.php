@@ -906,7 +906,7 @@ document.getElementById('addItemsConfirmBtn')?.addEventListener('click', async f
             html: `
                 <p>Se agregaron ${successCount} item(s) al pedido.</p>
                 ${lastAddedItemId ? '<p class="text-muted small"><i class="bi bi-printer"></i> Se abrió el ticket del último ítem para imprimir.</p>' : ''}
-                ${errorMessages.length > 0 ? `<p class="text-danger small">Errores: ${errorMessages.join(', ')}</p>` : ''}
+                ${errorMessages.length > 0 ? `<p class="text-danger small">Errores: ${escHtml(errorMessages.join(', '))}</p>` : ''}
             `,
             confirmButtonColor: '#1e8081'
         }).then(() => {
@@ -921,7 +921,7 @@ document.getElementById('addItemsConfirmBtn')?.addEventListener('click', async f
         Swal.fire({
             icon: 'error',
             title: 'Error',
-            html: `<p>No se pudieron agregar los items:</p><p class="text-danger small">${errorMessages.join(', ')}</p>`,
+            html: `<p>No se pudieron agregar los items:</p><p class="text-danger small">${escHtml(errorMessages.join(', '))}</p>`,
             confirmButtonColor: '#dc3545'
         });
     }

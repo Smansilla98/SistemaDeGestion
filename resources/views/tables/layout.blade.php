@@ -100,7 +100,7 @@
     .pl-sub-items { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
     .pl-seat { width: 40px; height: 40px; border-radius: 50%; border: 0; color: #fff; font-weight: 800; background: var(--pl-cerrada); }
     .pl-seat.libre { background: var(--pl-libre); } .pl-seat.ocupada { background: var(--conurbania-primary); } .pl-seat.reservada { background: var(--pl-reservada); }
-    .pl-empty { padding: 3rem 1rem; text-align: center; color: #7b7d84; }
+    .pl-empty { padding: 3rem 1rem; text-align: center; color: #6c6e75; }
 
     #tableActions .modal-content { border: 0; border-radius: 20px; }
     .ta-head { display: flex; align-items: center; gap: .85rem; }

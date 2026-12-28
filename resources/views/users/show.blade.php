@@ -248,7 +248,7 @@ function confirmResetPassword() {
         html: 'Se <strong>reemplazará</strong> la contraseña actual de <strong>{{ $user->name }}</strong>. La anterior no se podrá recuperar.',
         showCancelButton: true,
         confirmButtonColor: '#c94a2d',
-        cancelButtonColor: '#7b7d84',
+        cancelButtonColor: '#6c6e75',
         confirmButtonText: 'Sí, generar',
         cancelButtonText: 'Cancelar'
     }).then((result) => {

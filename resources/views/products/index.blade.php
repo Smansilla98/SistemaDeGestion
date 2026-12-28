@@ -34,14 +34,14 @@
     <div class="card-header">
         <form method="GET" action="{{ route('products.index') }}" class="row g-3">
             <div class="col-md-3">
-                <select name="type" class="form-select" onchange="this.form.submit()">
+                <select name="type" class="form-select" aria-label="Filtrar por tipo" onchange="this.form.submit()">
                     <option value="PRODUCT" {{ $selectedType === 'PRODUCT' ? 'selected' : '' }}>Productos Vendibles</option>
                     <option value="INSUMO" {{ $selectedType === 'INSUMO' ? 'selected' : '' }}>Insumos</option>
                 </select>
             </div>
             @if($selectedType === 'PRODUCT')
             <div class="col-md-3">
-                <select name="category_id" class="form-select" onchange="this.form.submit()">
+                <select name="category_id" class="form-select" aria-label="Filtrar por categoría" onchange="this.form.submit()">
                     <option value="">Todas las categorías</option>
                     @foreach($categories as $category)
                     <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
@@ -156,11 +156,11 @@
                         </td>
                         <td data-label="" class="rtbl-actions">
                             <div class="btn-group btn-group-sm">
-                                <a href="{{ route('products.show', $product) }}" class="btn btn-outline-primary">
+                                <a href="{{ route('products.show', $product) }}" class="btn btn-outline-primary" aria-label="Ver {{ $product->name }}" title="Ver">
                                     <i class="bi bi-eye"></i>
                                 </a>
                                 @can('update', $product)
-                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary">
+                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary" aria-label="Editar {{ $product->name }}" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 @endcan
@@ -178,7 +178,7 @@
                                     @method('DELETE')
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
-                                            onclick="confirmDeleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')"
+                                            onclick="confirmDeleteProduct({{ $product->id }}, {{ Js::from($product->name) }})"
                                             title="Eliminar">
                                         <i class="bi bi-trash"></i>
                                     </button>

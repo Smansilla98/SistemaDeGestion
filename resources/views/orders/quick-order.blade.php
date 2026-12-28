@@ -674,7 +674,7 @@ function confirmDeleteQuickOrder(orderId, orderNumber) {
     Swal.fire({
         icon: 'warning',
         title: '¿Eliminar pedido?',
-        html: `¿Eliminar el pedido <strong>#${orderNumber}</strong>? Esta acción no se puede deshacer.`,
+        html: `¿Eliminar el pedido <strong>#${escHtml(orderNumber)}</strong>? Esta acción no se puede deshacer.`,
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',

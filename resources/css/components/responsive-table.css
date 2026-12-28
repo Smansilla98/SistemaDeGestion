@@ -39,7 +39,7 @@
     .rtbl-cards td::before {
         content: attr(data-label);
         font-size: 12px;
-        color: var(--g500, #6b7f7a);
+        color: var(--g500, #5f726d);
         text-align: left;
         flex-shrink: 0;
     }

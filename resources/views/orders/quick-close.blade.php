@@ -473,7 +473,7 @@ document.getElementById('paymentForm').addEventListener('submit', async function
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#1e8081',
-        cancelButtonColor: '#7b7d84',
+        cancelButtonColor: '#6c6e75',
         confirmButtonText: 'Sí, procesar',
         cancelButtonText: 'Cancelar'
     });

@@ -44,11 +44,11 @@
             --conurbania-secondary: {{ $colors['secondary'] }};
             --conurbania-accent: {{ $colors['accent'] }};
             --conurbania-dark: #262c3b;
-            --conurbania-medium: #7b7d84;
+            --conurbania-medium: #6c6e75;
             --conurbania-light: #cfcecd;
             --conurbania-success: {{ $colors['primary'] }};
             --conurbania-success-end: {{ $colors['secondary'] }};
-            --conurbania-warning: #7b7d84;
+            --conurbania-warning: #6c6e75;
             --conurbania-warning-end: {{ $colors['secondary'] }};
             --conurbania-info: {{ $colors['primary'] }};
             --conurbania-info-end: {{ $colors['secondary'] }};
@@ -57,7 +57,7 @@
             --mosaic-bg: linear-gradient(135deg, {{ $colors['primary'] }} 0%, {{ $colors['secondary'] }} 50%, #262c3b 100%);
             --mosaic-card-bg: #ffffff;
             --mosaic-text-primary: #1a2326;
-            --mosaic-text-secondary: #7b7d84;
+            --mosaic-text-secondary: #6c6e75;
             --mosaic-border: #cfcecd;
             
             /* Colores con transparencia */

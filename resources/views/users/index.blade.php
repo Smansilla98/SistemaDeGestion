@@ -134,7 +134,7 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 <button type="button" class="btn btn-sm btn-outline-danger" 
-                                        onclick="confirmDeleteUser({{ $user->id }}, '{{ $user->name }}')" 
+                                        onclick="confirmDeleteUser({{ $user->id }}, {{ Js::from($user->name) }})" 
                                         title="Eliminar"
                                         {{ $user->id === auth()->id() ? 'disabled' : '' }}>
                                     <i class="bi bi-trash"></i>
@@ -171,7 +171,7 @@ function confirmDeleteUser(userId, userName) {
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#c94a2d',
-        cancelButtonColor: '#7b7d84',
+        cancelButtonColor: '#6c6e75',
         confirmButtonText: 'Sí, eliminar',
         cancelButtonText: 'Cancelar'
     }).then((result) => {

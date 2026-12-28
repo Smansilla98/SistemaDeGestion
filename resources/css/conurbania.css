@@ -3,7 +3,7 @@
 .conurbania-app{
   --t950:#031a16;--t900:#082822;--t800:#0f3d32;--t700:#155240;--t600:#1d7a5c;
   --t500:var(--conurbania-primary,#1e8081);--t400:#2ec28f;--t300:#5dcaa5;--t200:#9fe1cb;--t100:#d4f2e8;--t50:#edf9f4;
-  --g900:#131a18;--g800:#1e2a27;--g700:#2d3d39;--g600:#4a5e59;--g500:#6b7f7a;
+  --g900:#131a18;--g800:#1e2a27;--g700:#2d3d39;--g600:#4a5e59;--g500:#5f726d;
   --g400:#8fa39e;--g300:#b3c4bf;--g200:#d1ddd9;--g100:#e8eeec;--g50:#f4f7f6;
   --green-500:#22c55e;--green-100:#dcfce7;--green-800:#166534;
   --amber-500:#f59e0b;--amber-100:#fef3c7;--amber-800:#92400e;
@@ -92,22 +92,22 @@
 
 /* Colores de acción más fáciles de ubicar */
 .conurbania-app .btn-primary{
-  background:#1f9fb5 !important;
-  border-color:#1f9fb5 !important;
+  background:#198092 !important;
+  border-color:#198092 !important;
   color:#fff !important;
 }
 .conurbania-app .btn-primary:hover{
-  background:#1a8ca0 !important;
-  border-color:#1a8ca0 !important;
+  background:#156d7c !important;
+  border-color:#156d7c !important;
 }
 .conurbania-app .btn-success{
-  background:#20c05f !important;
-  border-color:#20c05f !important;
+  background:#168642 !important;
+  border-color:#168642 !important;
   color:#fff !important;
 }
 .conurbania-app .btn-success:hover{
-  background:#1aa652 !important;
-  border-color:#1aa652 !important;
+  background:#13773a !important;
+  border-color:#13773a !important;
 }
 .conurbania-app .btn-secondary{
   background:#5a6678 !important;
@@ -119,13 +119,13 @@
   border-color:#4d5768 !important;
 }
 .conurbania-app .btn-danger{
-  background:#d9534f !important;
-  border-color:#d9534f !important;
+  background:#c43f3b !important;
+  border-color:#c43f3b !important;
   color:#fff !important;
 }
 .conurbania-app .btn-danger:hover{
-  background:#c64743 !important;
-  border-color:#c64743 !important;
+  background:#a83632 !important;
+  border-color:#a83632 !important;
 }
 
 /* Header estándar tipo Pedidos */
@@ -151,7 +151,7 @@
 
 /* BADGES */
 .badge,.stat-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px}
-.bg-green,.badge-green{background:#218a46;color:var(--green-800)}
+.bg-green,.badge-green{background:#1d7a3e;color:var(--green-800)}
 .bg-amber,.badge-amber{background:var(--amber-100);color:var(--amber-800)}
 .bg-teal,.badge-teal{background:var(--t100);color:var(--t600)}
 .bg-red,.badge-red{background:var(--red-100);color:var(--red-800)}
@@ -162,7 +162,7 @@
 /* TABLE */
 .tw,.table-wrap{overflow-x:auto}
 .conurbania-app .table{width:100%;border-collapse:collapse}
-.conurbania-app thead th{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);padding:10px 16px;background:var(--g50);border-bottom:1px solid var(--g100);text-align:left;white-space:nowrap}
+.conurbania-app thead th{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--g500);padding:10px 16px;background:var(--g50);border-bottom:1px solid var(--g100);text-align:left;white-space:nowrap}
 .conurbania-app tbody tr{border-bottom:1px solid var(--g50);transition:background .1s}
 .conurbania-app tbody tr:last-child{border-bottom:none}
 .conurbania-app tbody tr:hover{background:var(--g50)}
@@ -191,9 +191,9 @@
 .sc:hover::before,.stat-card:hover::before{opacity:1}
 .si,.stat-icon{width:38px;height:38px;border-radius:var(--rmd);background:var(--t50);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
 .si .bi,.si svg,.stat-icon .bi,.stat-icon svg{font-size:1.1rem;color:var(--t500)}
-.sl,.stat-label{font-size:11px;font-weight:600;color:var(--g400);text-transform:uppercase;letter-spacing:.6px}
+.sl,.stat-label{font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.6px}
 .sv,.stat-value{font-size:28px;font-weight:700;color:var(--g900);letter-spacing:-1px;margin:2px 0 6px;line-height:1}
-.sv span,.stat-value span{font-size:14px;font-weight:400;color:var(--g400);margin-left:2px}
+.sv span,.stat-value span{font-size:14px;font-weight:400;color:var(--g500);margin-left:2px}
 
 /* UTILS */
 .flex{display:flex}.fc{flex-direction:column}.ia{align-items:center}.jb{justify-content:space-between}
@@ -203,13 +203,13 @@
 .grid3,.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
 .sec-lbl,.section-label{font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.6px;padding:6px 0 10px;display:flex;align-items:center;gap:8px}
 .sec-lbl::after,.section-label::after{content:'';flex:1;height:1px;background:var(--g100)}
-.text-sm{font-size:12px}.text-muted{color:var(--g400)}.font-mono{font-family:var(--mono)}.font-600{font-weight:600}
+.text-sm{font-size:12px}.text-muted{color:var(--g500)}.font-mono{font-family:var(--mono)}.font-600{font-weight:600}
 
 /* EMPTY */
 .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:8px}
 .empty .bi,.empty svg{width:40px;height:40px;color:var(--g200);font-size:2rem}
 .empty-t,.empty-title{font-size:14px;font-weight:500;color:var(--g500)}
-.empty-s,.empty-sub{font-size:12px;color:var(--g300)}
+.empty-s,.empty-sub{font-size:12px;color:var(--g500)}
 .back-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--g500);font-weight:500;cursor:pointer;padding:5px 10px 5px 6px;border-radius:var(--rsm);border:1px solid var(--g200);background:white;transition:all .12s;margin-bottom:2px;text-decoration:none}
 .back-btn:hover{background:var(--g50);color:var(--g700)}
 

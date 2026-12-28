@@ -65,11 +65,11 @@
                         </td>
                         <td data-label="" class="rtbl-actions">
                             <div class="btn-group" role="group">
-                                <a href="{{ route('categories.show', $category) }}" class="btn btn-sm btn-outline-primary">
+                                <a href="{{ route('categories.show', $category) }}" class="btn btn-sm btn-outline-primary" aria-label="Ver {{ $category->name }}" title="Ver">
                                     <i class="bi bi-eye"></i>
                                 </a>
                                 @can('update', $category)
-                                <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-outline-secondary">
+                                <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-outline-secondary" aria-label="Editar {{ $category->name }}" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 @endcan
@@ -77,7 +77,7 @@
                                 <form action="{{ route('categories.destroy', $category) }}" method="POST" class="d-inline" id="deleteCategoryForm{{ $category->id }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteCategory({{ $category->id }}, '{{ $category->name }}')">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Eliminar {{ $category->name }}" title="Eliminar" onclick="confirmDeleteCategory({{ $category->id }}, {{ Js::from($category->name) }})">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
@@ -108,10 +108,10 @@ function confirmDeleteCategory(categoryId, categoryName) {
     Swal.fire({
         icon: 'warning',
         title: '¿Eliminar Categoría?',
-        html: `¿Estás seguro de eliminar la categoría <strong>${categoryName}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
+        html: `¿Estás seguro de eliminar la categoría <strong>${escHtml(categoryName)}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
         showCancelButton: true,
         confirmButtonColor: '#c94a2d',
-        cancelButtonColor: '#7b7d84',
+        cancelButtonColor: '#6c6e75',
         confirmButtonText: 'Sí, eliminar',
         cancelButtonText: 'Cancelar'
     }).then((result) => {

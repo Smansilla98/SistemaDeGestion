@@ -42,7 +42,7 @@
                 </div>
             </div>
             <div class="col-md-2">
-                <select name="status" class="form-select" data-tutorial="orders-status-filter">
+                <select name="status" class="form-select" aria-label="Filtrar por estado" data-tutorial="orders-status-filter">
                     <option value="">Todos los estados</option>
                     <option value="ABIERTO" {{ request('status') === 'ABIERTO' ? 'selected' : '' }}>Se toma el pedido</option>
                     <option value="ENTREGADO" {{ request('status') === 'ENTREGADO' ? 'selected' : '' }}>Se entrega el producto</option>
@@ -114,7 +114,7 @@
                                     @method('DELETE')
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
-                                            onclick="confirmDeleteOrder({{ $order->id }}, '{{ $order->number }}')"
+                                            onclick="confirmDeleteOrder({{ $order->id }}, {{ Js::from($order->number) }})"
                                             title="Eliminar"
                                             aria-label="Eliminar pedido {{ $order->number }}">
                                         <i class="bi bi-trash" aria-hidden="true"></i>

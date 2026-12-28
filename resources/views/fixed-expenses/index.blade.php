@@ -24,11 +24,11 @@
         <form method="GET" action="{{ route('fixed-expenses.index') }}" class="row g-3 align-items-end">
             <div class="col-md-3">
                 <label class="form-label mb-1">Mes de referencia</label>
-                <input type="month" name="month" class="form-control" value="{{ $month->format('Y-m') }}">
+                <input type="month" name="month" class="form-control" aria-label="Mes" value="{{ $month->format('Y-m') }}">
             </div>
             <div class="col-md-2">
                 <label class="form-label mb-1">Tipo</label>
-                <select name="type" class="form-select">
+                <select name="type" class="form-select" aria-label="Tipo">
                     <option value="">Todos</option>
                     <option value="GASTO" {{ request('type') == 'GASTO' ? 'selected' : '' }}>Gastos</option>
                     <option value="INGRESO" {{ request('type') == 'INGRESO' ? 'selected' : '' }}>Ingresos</option>
@@ -36,7 +36,7 @@
             </div>
             <div class="col-md-2">
                 <label class="form-label mb-1">Estado</label>
-                <select name="is_active" class="form-select">
+                <select name="is_active" class="form-select" aria-label="Estado">
                     <option value="">Todos</option>
                     <option value="1" {{ request('is_active') === '1' ? 'selected' : '' }}>Activos</option>
                     <option value="0" {{ request('is_active') === '0' ? 'selected' : '' }}>Inactivos</option>

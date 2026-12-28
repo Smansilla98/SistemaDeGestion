@@ -7,10 +7,10 @@ body.conurbania-app{
   --brand-secondary:var(--conurbania-secondary,#22565e);
   --brand-accent:var(--conurbania-accent,#c94a2d);
   --brand-dark:#262c3b;
-  --brand-medium:#7b7d84;
+  --brand-medium:#6c6e75;
   --brand-amber:#c9822d;
 
-  --bs-secondary:var(--brand-medium);--bs-secondary-rgb:123, 125, 132;
+  --bs-secondary:var(--brand-medium);--bs-secondary-rgb:108, 110, 117;
   --bs-warning:var(--brand-amber);--bs-warning-rgb:201, 130, 45;
   --bs-dark:var(--brand-dark);--bs-dark-rgb:38, 44, 59;
 
