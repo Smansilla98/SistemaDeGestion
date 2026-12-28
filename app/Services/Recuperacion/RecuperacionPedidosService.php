@@ -193,7 +193,7 @@ final class RecuperacionPedidosService
     }
 
     /**
-     * @return array{0: ?string}  motivo por el que no se puede restaurar, o null
+     * @return array{0: ?string} motivo por el que no se puede restaurar, o null
      */
     private function bloqueoPara(Order $order, int $pagos): array
     {

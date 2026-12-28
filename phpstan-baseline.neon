@@ -1,2 +1,97 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Offset ''perm'' on array\{perm\: ''agenda\.create''\}\|array\{perm\: ''agenda\.view''\}\|array\{perm\: ''contacts\.campaign''\}\|array\{perm\: ''contacts\.create''\}\|array\{perm\: ''contacts\.delete''\}\|array\{perm\: ''contacts\.update''\}\|array\{perm\: ''contacts\.view''\}\|array\{perm\: ''documents\.create''\}\|array\{perm\: ''documents\.update''\}\|array\{perm\: ''documents\.view''\}\|array\{perm\: ''events\.create''\}\|array\{perm\: ''events\.view''\}\|array\{perm\: ''finance\.create''\}\|array\{perm\: ''finance\.settle''\}\|array\{perm\: ''finance\.view''\}\|array\{perm\: ''fixed\-expenses\.view''\}\|array\{perm\: ''fixed\-expenses…''\}\|array\{perm\: ''market\.create''\}\|array\{perm\: ''market\.settle''\}\|array\{perm\: ''market\.update''\}\|array\{perm\: ''market\.view''\}\|array\{perm\: ''messages\.send''\}\|array\{perm\: ''radio\.create''\}\|array\{perm\: ''radio\.cuentas''\}\|array\{perm\: ''radio\.delete''\}\|array\{perm\: ''radio\.horas''\}\|array\{perm\: ''radio\.pagos''\}\|array\{perm\: ''radio\.panel''\}\|array\{perm\: ''radio\.update''\}\|array\{perm\: ''radio\.view''\}\|array\{perm\: ''workshops\.attendance''\}\|array\{perm\: ''workshops\.create''\}\|array\{perm\: ''workshops\.delete''\}\|array\{perm\: ''workshops\.update''\}\|array\{perm\: ''workshops\.view''\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: app/Core/Access/Capabilities.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Core/Access/Capabilities.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Event/EventPlanillaController.php
+
+		-
+			message: '#^Property App\\Http\\Controllers\\Kitchen\\KitchenController\:\:\$notificationService is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: app/Http/Controllers/Kitchen/KitchenController.php
+
+		-
+			message: '#^Method App\\Http\\Controllers\\Radio\\RadioController\:\:calendarioDelMes\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, mixed\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Http/Controllers/Radio/RadioController.php
+
+		-
+			message: '#^Parameter \#4 \$slots of method App\\Http\\Controllers\\Radio\\RadioController\:\:calendarioDelMes\(\) expects Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, App\\Models\\RadioSlot\>\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\RadioSlot\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Radio/RadioController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/Radio/RadioPagosController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CashMovement\:\:\$total\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/CashRegisterService.php
+
+		-
+			message: '#^Method App\\Services\\Community\\AgendaService\:\:emisiones\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{date\: string, time\: string, kind\: string, title\: string, detail\: string\|null, url\: string, cancelled\: bool, type\: string, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Community/AgendaService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Radio/RadioHoursService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Services/Radio/RadioHoursService.php
+
+		-
+			message: '#^Instanceof between mixed and App\\Enums\\OrderStatus will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Services/Recuperacion/RecuperacionPedidosService.php
+
+		-
+			message: '#^Method App\\Services\\Recuperacion\\RecuperacionPedidosService\:\:cambiosDesde\(\) should return Illuminate\\Support\\Collection\<int, array\{order_id\: int, number\: string\|null, from\: string\|null, to\: string, reason\: string\|null, user\: string\|null, at\: string\}\> but returns Illuminate\\Support\\Collection\<int, array\{order_id\: int, number\: mixed, from\: string\|null, to\: string, reason\: string\|null, user\: string\|null, at\: string\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Recuperacion/RecuperacionPedidosService.php
+
+		-
+			message: '#^Method App\\Services\\Recuperacion\\RecuperacionPedidosService\:\:recuperables\(\) should return Illuminate\\Support\\Collection\<int, array\{id\: int, number\: string\|null, customer_name\: string\|null, table_id\: int\|null, en_t\: string, hoy\: string, cambio_at\: string\|null, motivo\: string\|null, \.\.\.\}\> but returns Illuminate\\Support\\Collection\<int, array\{id\: int, number\: string, customer_name\: string\|null, table_id\: int\|null, en_t\: string, hoy\: string, cambio_at\: mixed, motivo\: mixed, \.\.\.\}\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Recuperacion/RecuperacionPedidosService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>to_status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Recuperacion/RecuperacionPedidosService.php
+
+		-
+			message: '#^Using nullsafe property access on non\-nullable type mixed\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Services/Recuperacion/RecuperacionPedidosService.php

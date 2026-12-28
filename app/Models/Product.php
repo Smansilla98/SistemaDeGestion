@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Atributos que algunas pantallas calculan y le asignan al vuelo (no son columnas).
  *
+ * @property string $name nombre normalizado al guardar (ver el mutador name())
  * @property float|null $current_stock
  * @property bool|null $is_low_stock
  * @property-read (\Illuminate\Database\Eloquent\Relations\Pivot&object{quantity: float|int|string, unit: string|null, expected_quantity: float|int|string|null})|null $pivot cantidad y unidad en la receta, o lo esperado en un evento

@@ -2,13 +2,11 @@
 
 use App\Models\Contact;
 use App\Models\Order;
-use App\Models\Restaurant;
 use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 
 require_once __DIR__.'/../Community/helpers.php';
 

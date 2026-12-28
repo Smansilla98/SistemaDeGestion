@@ -26,7 +26,8 @@ it('el comando vuelca la base comprimida, deja la marca y conserva sólo los úl
     expect($files)->toHaveCount(2)
         ->and(DatabaseBackupService::last())->toMatchArray(['ok' => true]);
     $sql = gzdecode(Storage::disk(DatabaseBackupService::DISK)->get($files[0]));
-    expect($sql)->toContain('CREATE TABLE')->toContain('INSERT INTO `restaurants`');
+    $tabla = \Illuminate\Support\Facades\DB::getDriverName() === 'mysql' ? '`restaurants`' : '"restaurants"';
+    expect($sql)->toContain('CREATE TABLE')->toContain("INSERT INTO {$tabla}");
 });
 
 it('el admin de una instalación de una sola organización baja el backup', function () {

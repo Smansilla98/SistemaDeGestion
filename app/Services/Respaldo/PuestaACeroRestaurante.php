@@ -107,7 +107,9 @@ class PuestaACeroRestaurante
 
         DB::transaction(function () use ($restaurantId, $plan, $conservarAbm) {
             // Las claves foráneas se desactivan solo durante la operación; la transacción la deshace si falla.
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
+            $mysql = DB::getDriverName() === 'mysql';
+            // SQLite (tests locales): PRAGMA foreign_keys no aplica dentro de una transacción; se difieren al commit.
+            DB::statement($mysql ? 'SET FOREIGN_KEY_CHECKS=0' : 'PRAGMA defer_foreign_keys = ON');
             try {
                 foreach (array_keys($plan['borrar']) as $tabla) {
                     self::filas($tabla, $restaurantId)->delete();
@@ -120,7 +122,9 @@ class PuestaACeroRestaurante
                     $this->banquetasOcupadas($restaurantId)->update(self::ESTADO_LIBRE);
                 }
             } finally {
-                DB::statement('SET FOREIGN_KEY_CHECKS=1');
+                if ($mysql) {
+                    DB::statement('SET FOREIGN_KEY_CHECKS=1');
+                }
             }
         });
 

@@ -10,6 +10,23 @@ use Illuminate\Support\Facades\Schema;
  */
 return new class extends Migration
 {
+    /** @param  list<string>  $columnas */
+    private function centavosObligatorios(string $tabla, array $columnas): void
+    {
+        if (DB::getDriverName() === 'mysql') {
+            foreach ($columnas as $c) {
+                DB::statement("ALTER TABLE {$tabla} MODIFY {$c} BIGINT UNSIGNED NOT NULL DEFAULT 0");
+            }
+
+            return;
+        }
+        Schema::table($tabla, function (Blueprint $table) use ($columnas) {
+            foreach ($columnas as $c) {
+                $table->unsignedBigInteger($c)->default(0)->change();
+            }
+        });
+    }
+
     public function up(): void
     {
         if (Schema::hasTable('order_items')) {
@@ -47,8 +64,7 @@ return new class extends Migration
             // Fuente de verdad: centavos obligatorios en líneas.
             DB::table('order_items')->whereNull('unit_price_cents')->update(['unit_price_cents' => 0]);
             DB::table('order_items')->whereNull('line_total_cents')->update(['line_total_cents' => 0]);
-            DB::statement('ALTER TABLE order_items MODIFY unit_price_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
-            DB::statement('ALTER TABLE order_items MODIFY line_total_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
+            $this->centavosObligatorios('order_items', ['unit_price_cents', 'line_total_cents']);
         }
 
         if (Schema::hasTable('payments') && ! Schema::hasColumn('payments', 'amount_cents')) {
@@ -69,7 +85,7 @@ return new class extends Migration
                 }
             });
             DB::table('payments')->whereNull('amount_cents')->update(['amount_cents' => 0]);
-            DB::statement('ALTER TABLE payments MODIFY amount_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
+            $this->centavosObligatorios('payments', ['amount_cents']);
         }
 
         if (Schema::hasTable('orders')) {
@@ -93,9 +109,7 @@ return new class extends Migration
             DB::table('orders')->whereNull('subtotal_cents')->update(['subtotal_cents' => 0]);
             DB::table('orders')->whereNull('discount_cents')->update(['discount_cents' => 0]);
             DB::table('orders')->whereNull('total_cents')->update(['total_cents' => 0]);
-            DB::statement('ALTER TABLE orders MODIFY subtotal_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
-            DB::statement('ALTER TABLE orders MODIFY discount_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
-            DB::statement('ALTER TABLE orders MODIFY total_cents BIGINT UNSIGNED NOT NULL DEFAULT 0');
+            $this->centavosObligatorios('orders', ['subtotal_cents', 'discount_cents', 'total_cents']);
         }
     }
 

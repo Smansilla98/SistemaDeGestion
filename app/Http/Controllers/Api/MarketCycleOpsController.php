@@ -134,7 +134,7 @@ final class MarketCycleOpsController extends ApiController
     /** @return array<string, mixed> */
     private function detail(OrderCycle $cycle): array
     {
-        $orders = $cycle->orders()->with(['contact', 'items.product'])->orderByRaw("FIELD(status, 'PENDIENTE', 'ENTREGADO', 'CANCELADO')")->get();
+        $orders = $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get();
 
         return $this->cycleRow($cycle) + [
             'orders' => $orders->map(fn (CycleOrder $o) => $this->orderRow($o))->values()->all(),

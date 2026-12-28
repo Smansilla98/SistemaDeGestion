@@ -275,7 +275,7 @@ final class AgendaPlanillaService
         }
 
         return Event::query()->with('category')->where('restaurant_id', $org)
-            ->whereBetween('date', [min($fechas), max($fechas)])->get()
+            ->whereDate('date', '>=', min($fechas))->whereDate('date', '<=', max($fechas))->get()
             ->keyBy(fn (Event $e) => self::clave($e->date->toDateString(), $e->name));
     }
 
