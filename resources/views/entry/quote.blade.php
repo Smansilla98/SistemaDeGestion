@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Presupuesto modular — {{ $quote['product'] }}</title>
     @include('partials.favicon')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @include('partials.brand-fonts')
     <style>
         * { box-sizing: border-box; }
         body {
@@ -15,7 +13,7 @@
             min-height: 100vh;
             background: #f4f5f7;
             color: #1c2430;
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-family: var(--font-sans);
             padding: 28px 16px 48px;
         }
         .top {

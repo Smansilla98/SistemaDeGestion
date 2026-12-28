@@ -6,6 +6,7 @@
     <meta name="robots" content="index,follow">
     <title>Política de Privacidad — {{ $appName }}</title>
     @include('partials.favicon')
+    @include('partials.brand-fonts')
     <meta name="description" content="Política de privacidad de la aplicación {{ $appName }} ({{ $packageName }}). Uso responsable de datos del personal autorizado del restaurante.">
     <style>
         :root {
@@ -20,7 +21,7 @@
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: Georgia, "Times New Roman", serif;
+            font-family: var(--font-sans);
             color: var(--ink);
             background: var(--canvas);
             line-height: 1.65;
@@ -38,7 +39,7 @@
             box-shadow: 0 8px 28px rgba(19, 26, 24, 0.06);
         }
         .brand {
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
             font-size: 13px;
             letter-spacing: 0.08em;
             text-transform: uppercase;
@@ -52,7 +53,7 @@
             margin: 0 0 12px;
         }
         .meta {
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
             font-size: 13px;
             color: var(--faint);
             margin-bottom: 24px;
@@ -64,7 +65,7 @@
             margin-bottom: 28px;
         }
         .btn {
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -87,7 +88,7 @@
             background: #edf9f4;
             padding: 14px 16px;
             margin: 0 0 28px;
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
             font-size: 14px;
             color: #1e4650;
         }
@@ -106,7 +107,7 @@
             margin-top: 36px;
             padding-top: 16px;
             border-top: 1px solid var(--line);
-            font-family: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-sans);
             font-size: 13px;
             color: var(--faint);
         }

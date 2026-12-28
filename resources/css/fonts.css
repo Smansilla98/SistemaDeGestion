@@ -1,0 +1,61 @@
+/* Tipografía del sistema: Lato autohospedada (sin CDN) para todo, DM Mono solo para códigos.
+ * Entrada propia de Vite (partials/brand-fonts) para que la usen también las vistas que no
+ * cargan app.css: login, cocina, entrada pública, landing y legales.
+ * Solo el subset latino: incluye ñ, tildes, ¿ y ¡. */
+@import '@fontsource/lato/latin-300.css';
+@import '@fontsource/lato/latin-400.css';
+@import '@fontsource/lato/latin-400-italic.css';
+@import '@fontsource/lato/latin-500.css';
+@import '@fontsource/lato/latin-600.css';
+@import '@fontsource/lato/latin-700.css';
+@import '@fontsource/lato/latin-800.css';
+@import '@fontsource/lato/latin-900.css';
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/dm-mono/latin-500.css';
+
+:root {
+    --font-sans: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font: var(--font-sans);
+    --font-primary: var(--font-sans);
+    --font-secondary: var(--font-sans);
+    --mono: var(--font-mono);
+    --bs-font-sans-serif: var(--font-sans);
+    --bs-body-font-family: var(--font-sans);
+    --bs-font-monospace: var(--font-mono);
+    --ds-font: var(--font-sans);
+}
+
+/* Lato forzada en todo el documento, incluso sobre estilos inline y librerías
+ * (Bootstrap, SweetAlert2, Livewire, React). Quedan afuera los íconos (bootstrap-icons
+ * declara su fuente en ::before) y los códigos en monoespaciado. */
+html,
+body,
+body *:not(code, kbd, pre, samp, .font-mono, .td-mono, .tb-search__kbd, [class^='bi-'], [class*=' bi-'], .bi),
+.swal2-container,
+.swal2-container *,
+input,
+select,
+textarea,
+button,
+optgroup {
+    font-family: var(--font-sans) !important;
+}
+
+code,
+kbd,
+pre,
+samp,
+.font-mono,
+.td-mono,
+.tb-search__kbd {
+    font-family: var(--font-mono) !important;
+}
+
+/* Cifras alineadas en columnas (importes, cantidades) sin cambiar de fuente. */
+body {
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}

@@ -14,9 +14,7 @@
     <meta name="theme-color" content="{{ $colors['primary'] }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     @include('partials.favicon')
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('partials.brand-fonts')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         :root {
@@ -31,7 +29,7 @@
         }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
-        body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+        body { margin: 0; font-family: var(--font-sans); color: var(--ink); background: var(--bg); }
         a { color: inherit; }
         .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
         .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 2px solid transparent; transition: transform .15s, box-shadow .15s; }
