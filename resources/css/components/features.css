@@ -19,3 +19,22 @@
     .card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
     h1, .text-white, .text-white-50 { color: #000 !important; }
 }
+
+/* Guía inicial en el inicio */
+.guia-inicial .ch { align-items: flex-start; gap: 1rem; }
+.guia-inicial h2.ch-t { font-size: 20px; }
+.guia-inicial__avance { display: flex; align-items: center; gap: .75rem; font-size: 14px; color: var(--g600, #4a5e59); }
+.guia-inicial__avance .progress { width: 180px; height: 8px; }
+.guia-inicial__avance .progress-bar { background: #198092; }
+.guia-inicial__pasos { list-style: none; margin: 0; padding: .5rem 1rem 1rem; display: grid; gap: .5rem; }
+.guia-inicial__pasos li { display: flex; align-items: center; gap: .85rem; padding: .7rem .85rem; border: 1px solid var(--g200, #d1ddd9); border-radius: 12px; }
+.guia-inicial__pasos li.is-siguiente { border-color: #198092; box-shadow: 0 0 0 3px rgba(25, 128, 146, .12); }
+.guia-inicial__pasos li.is-hecho .guia-inicial__texto strong { text-decoration: line-through; color: var(--g500, #5f726d); }
+.guia-inicial__num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--g100, #e8eeec); font-weight: 900; color: var(--g700, #2d3d39); }
+.guia-inicial__pasos li.is-hecho .guia-inicial__num { background: #1d7a3e; color: #fff; }
+.guia-inicial__texto { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.guia-inicial__texto span { font-size: 14px; color: var(--g600, #4a5e59); }
+@media (max-width: 575.98px) {
+    .guia-inicial__pasos li { flex-wrap: wrap; }
+    .guia-inicial__pasos li .btn { width: 100%; }
+}

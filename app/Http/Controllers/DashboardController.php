@@ -11,6 +11,7 @@ use App\Models\WorkshopEnrollment;
 use App\Services\DashboardStatsService;
 use App\Services\ModuleLicenseService;
 use App\Services\PermissionService;
+use App\Support\GuiaInicial;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -130,7 +131,13 @@ class DashboardController extends Controller
             ? $this->dashboardStats->ventasComparadas((int) $restaurantId)
             : null;
 
+        $guiaInicial = GuiaInicial::pasos($user);
+        if ($guiaInicial !== null && collect($guiaInicial)->every(fn ($p) => $p['hecho'])) {
+            $guiaInicial = null;
+        }
+
         return view('dashboard', compact(
+            'guiaInicial',
             'recentEnrollments',
             'ventasComparadas',
             'stats',

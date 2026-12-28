@@ -14,6 +14,10 @@
     </div>
 </div>
 
+@if($guiaInicial)
+    @include('dashboard._guia-inicial')
+@endif
+
 @include('dashboard._enrollments')
 
 <div class="page">
