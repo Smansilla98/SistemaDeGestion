@@ -292,7 +292,7 @@ class CashRegisterController extends Controller
         } catch (\Exception $e) {
             Log::warning('Error al registrar movimiento de caja: '.$e->getMessage());
 
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', \App\Support\MensajeError::seguro($e));
         }
     }
 
@@ -332,7 +332,7 @@ class CashRegisterController extends Controller
 
             return back()->with('success', 'Movimiento eliminado exitosamente');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al eliminar el movimiento: '.$e->getMessage());
+            return back()->with('error', 'Error al eliminar el movimiento: '.\App\Support\MensajeError::seguro($e));
         }
     }
 }

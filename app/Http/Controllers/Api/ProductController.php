@@ -87,7 +87,7 @@ final class ProductController extends ApiController
         try {
             $row = $products->create($restaurantId, $input);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CREATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'CREATE_ERROR');
         }
 
         return ApiResponse::success($row, 201);
@@ -112,7 +112,7 @@ final class ProductController extends ApiController
         } catch (InvalidArgumentException $e) {
             return ApiResponse::error($e->getMessage(), 404, 'NOT_FOUND');
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'UPDATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'UPDATE_ERROR');
         }
 
         return ApiResponse::success($row);

@@ -127,12 +127,15 @@ class UserRepository
             INSERT INTO users (
                 restaurant_id, name, username, email, password, role, is_active, created_at, updated_at
             ) VALUES (
-                :restaurant_id, :name, :username, :email, :password, :role, :is_active, NOW(), NOW()
+                :restaurant_id, :name, :username, :email, :password, :role, :is_active, :created_at, :updated_at
             )
         SQL;
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([
+            // Hora de la app: la función de MySQL usaría la zona del servidor de base (UTC en Railway).
+            'created_at' => $ahora = now()->format('Y-m-d H:i:s'),
+            'updated_at' => $ahora,
             'restaurant_id' => $data['restaurant_id'],
             'name' => $data['name'],
             'username' => $data['username'],
@@ -174,7 +177,8 @@ class UserRepository
             return false;
         }
 
-        $sets[] = 'updated_at = NOW()';
+        $sets[] = 'updated_at = :updated_at';
+        $params['updated_at'] = now()->format('Y-m-d H:i:s');
         $sql = 'UPDATE users SET '.implode(', ', $sets)
             .' WHERE id = :id AND restaurant_id = :rid';
 

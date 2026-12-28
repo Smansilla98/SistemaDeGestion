@@ -62,7 +62,7 @@ final class UserController extends ApiController
         try {
             $row = $users->create($restaurantId, $request->validated());
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CREATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'CREATE_ERROR');
         }
 
         return ApiResponse::success($row, 201);
@@ -80,7 +80,7 @@ final class UserController extends ApiController
         } catch (InvalidArgumentException $e) {
             return ApiResponse::error($e->getMessage(), 404, 'NOT_FOUND');
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'UPDATE_ERROR');
+            return ApiResponse::fromException($e, 422, 'UPDATE_ERROR');
         }
 
         return ApiResponse::success($row);
@@ -126,7 +126,7 @@ final class UserController extends ApiController
 
             return ApiResponse::error($msg, $code, $key);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'RESET_ERROR');
+            return ApiResponse::fromException($e, 422, 'RESET_ERROR');
         }
 
         return ApiResponse::success($result, 200, 'Contraseña temporal generada');

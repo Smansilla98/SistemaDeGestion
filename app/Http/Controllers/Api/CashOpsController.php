@@ -161,7 +161,7 @@ final class CashOpsController extends ApiController
                 'initial_amount' => $validated['initial_amount'],
             ]);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'OPEN_CASH_ERROR');
+            return ApiResponse::fromException($e, 422, 'OPEN_CASH_ERROR');
         }
 
         return ApiResponse::success($session->toArray(), 201, 'Caja abierta');
@@ -269,7 +269,7 @@ final class CashOpsController extends ApiController
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CLOSE_CASH_ERROR');
+            return ApiResponse::fromException($e, 422, 'CLOSE_CASH_ERROR');
         }
 
         return ApiResponse::success(
@@ -425,7 +425,7 @@ final class CashOpsController extends ApiController
                 'payment_method' => $validated['payment_method'] ?? PaymentMethodConfiguration::TYPE_EFECTIVO,
             ]);
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'CASH_MOVEMENT_ERROR');
+            return ApiResponse::fromException($e, 422, 'CASH_MOVEMENT_ERROR');
         }
 
         return ApiResponse::success($movement->toArray(), 201, 'Movimiento registrado');
@@ -455,7 +455,7 @@ final class CashOpsController extends ApiController
         try {
             $movement->delete();
         } catch (\Throwable $e) {
-            return ApiResponse::error($e->getMessage(), 422, 'DELETE_MOVEMENT_ERROR');
+            return ApiResponse::fromException($e, 422, 'DELETE_MOVEMENT_ERROR');
         }
 
         return ApiResponse::success(null, 200, 'Movimiento eliminado');

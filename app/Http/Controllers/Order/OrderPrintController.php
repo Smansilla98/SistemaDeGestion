@@ -93,7 +93,7 @@ class OrderPrintController extends Controller
 
                 return redirect()->back()->with('success', 'Ticket enviado a impresora');
             } catch (\Exception $e) {
-                return redirect()->back()->with('error', 'Error al imprimir: '.$e->getMessage());
+                return redirect()->back()->with('error', 'Error al imprimir: '.\App\Support\MensajeError::seguro($e));
             }
         }
 
