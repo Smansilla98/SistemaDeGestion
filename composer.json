@@ -25,7 +25,7 @@
         "fakerphp/faker": "^1.21",
         "larastan/larastan": "^3.0",
         "laravel/pail": "^1.0",
-        "laravel/pint": "~1.27.0",
+        "laravel/pint": "^1.32.2",
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^8.6",
