@@ -6,13 +6,13 @@
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
         <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
     </div>
 @endif
 @if(session('error'))
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>{{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button>
     </div>
 @endif
 <div class="row mb-4">
@@ -50,12 +50,12 @@
             <div class="card-body text-center">
                 <h6>Efectivo esperado</h6>
                 <h3>${{ number_format($expectedAmount, 2) }}</h3>
-                <small class="text-white-50">Solo efectivo — no incluye tarjeta/transferencia/QR</small>
+                <small class="d-block">Sólo efectivo: no incluye tarjeta, transferencia ni QR</small>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card bg-warning text-white">
+        <div class="card text-white" style="background:#8a5418">
             <div class="card-body text-center">
                 <h6>Estado</h6>
                 <h3>{{ $session->status }}</h3>
@@ -112,7 +112,7 @@
                     @csrf
                     <p class="cierre-ayuda" data-solo-paso="1">Contá lo que hay en la caja y lo cobrado por cada medio. Lo esperado aparece en el paso siguiente.</p>
                     <p class="cierre-ayuda" data-solo-paso="2" hidden>Compará lo contado con lo esperado. Si algo no cuadra, escribí el motivo.</p>
-                    <div class="table-responsive" data-solo-paso="1 2">
+                    <div class="table-responsive" data-solo-paso="1 2" tabindex="0" role="region" aria-label="Conteo por medio de pago">
                         <table class="table align-middle mb-3" id="arqueoTabla">
                             <thead>
                                 <tr>
@@ -188,7 +188,7 @@
                 </button>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla desplazable">
                     <table class="table align-middle mb-0">
                         <thead><tr><th>Medio de pago</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th><th>Motivo</th></tr></thead>
                         <tbody>
@@ -230,7 +230,7 @@
                     <strong>Egresos:</strong> ${{ number_format($totalEgresos, 2) }}
                 </p>
                 @endif
-                <div class="table-responsive">
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla desplazable">
                     <table class="table table-sm">
                         <thead>
                             <tr>

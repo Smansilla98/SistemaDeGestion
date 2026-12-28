@@ -17,7 +17,9 @@
     .sidebar, .topbar, .no-print, .btn, .alert, .modal, nav, footer, #movementModal { display: none !important; }
     body, .main, .content, .page { background: #fff !important; color: #000 !important; margin: 0 !important; padding: 0 !important; }
     .card { box-shadow: none !important; border: 1px solid #999 !important; break-inside: avoid; }
-    h1, .text-white, .text-white-50 { color: #000 !important; }
+    html body.conurbania-app :is(h1, h2, h3, .text-white, .text-white-50, .text-muted, p) { color: #000 !important; }
+    html body.conurbania-app .card, html body.conurbania-app .card * { background: #fff !important; color: #000 !important; }
+    .swal2-container, .toast, .toast-container, [class*="toast"], .ds-fab, .tutorial-overlay { display: none !important; }
 }
 
 /* Guía inicial en el inicio */
@@ -60,3 +62,93 @@
 .quick-order-aviso { min-height: 0; margin-bottom: 0; padding: 0 .75rem; border-radius: 10px; background: #e6f4ea; color: #14532d; font-weight: 700; font-size: 15px; max-height: 0; overflow: hidden; transition: max-height .2s, padding .2s, margin .2s; }
 .quick-order-aviso.is-visible { max-height: 60px; padding: .6rem .75rem; margin-bottom: .75rem; }
 @media (prefers-reduced-motion: reduce) { .pp-tile, .quick-order-aviso { transition: none; } .pp-tile:active:not(:disabled) { transform: none; } }
+
+/* ───────────── Modo oscuro (salón de noche) ─────────────
+   Se activa con html[data-tema="oscuro"] (+ data-bs-theme="dark" para Bootstrap). */
+html[data-tema="oscuro"] {
+    --osc-bg: #0e1416;
+    --osc-panel: #172124;
+    --osc-panel-2: #1f2c30;
+    --osc-line: #2c3d42;
+    --osc-ink: #eef3f4;
+    --osc-muted: #a9bbbf;
+    --osc-acento: #5cc4d4;
+    color-scheme: dark;
+    --g900: #eef3f4; --g800: #e2eaeb; --g700: #cdd8da; --g600: #b7c6c9; --g500: #a9bbbf;
+    --g400: #8fa3a8; --g300: #5d7176; --g200: #2c3d42; --g100: #24333a; --g50: #1a2629;
+    --mosaic-bg: var(--osc-bg);
+    --bs-body-bg: var(--osc-bg);
+    --bs-body-color: var(--osc-ink);
+    --bs-secondary-color: var(--osc-muted);
+    --bs-border-color: var(--osc-line);
+    --bs-tertiary-bg: var(--osc-panel-2);
+}
+html[data-tema="oscuro"] body,
+html[data-tema="oscuro"] .conurbania-app .main,
+html[data-tema="oscuro"] .conurbania-app .page { background: var(--osc-bg) !important; color: var(--osc-ink); }
+html[data-tema="oscuro"] .conurbania-app .topbar { background: var(--osc-panel) !important; border-bottom-color: var(--osc-line) !important; color: var(--osc-ink); }
+html[data-tema="oscuro"] .conurbania-app :is(.card, .sc, .stat-card, .modal-content, .dropdown-menu, .list-group-item, .offcanvas, .toast, .swal2-popup, .pp-cats, .pp-tile, .cierre-resumen, .guia-inicial__pasos li) {
+    background: var(--osc-panel) !important; color: var(--osc-ink) !important; border-color: var(--osc-line) !important;
+}
+html[data-tema="oscuro"] .swal2-popup { background: var(--osc-panel) !important; color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .swal2-title, html[data-tema="oscuro"] .swal2-html-container { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.card-header, .card-footer, .modal-header, .modal-footer, .ch, thead th, .table > :not(caption) > * > *) {
+    background-color: transparent !important; color: var(--osc-ink) !important; border-color: var(--osc-line) !important;
+}
+html[data-tema="oscuro"] .conurbania-app thead th { color: var(--osc-muted) !important; background: var(--osc-panel-2) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.bg-white, .bg-light, .bg-body, .bg-body-tertiary) { background: var(--osc-panel-2) !important; color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.text-dark, .text-body, h1, h2, h3, h4, h5, h6, .card-title, .sv, .ch-t, .empty-t, .pp-tile__nombre, .pp-cat-titulo, .tb-title, label, .form-label, .form-check-label) { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.text-muted, .text-secondary, .text-body-secondary, .sl, .stat-label, .empty-s, .form-text, small, .cierre-ayuda, .guia-inicial__texto span, .guia-inicial__avance) { color: var(--osc-muted) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.form-control, .form-select, .input-group-text, textarea) {
+    background-color: var(--osc-panel-2) !important; color: var(--osc-ink) !important; border-color: var(--osc-line) !important;
+}
+html[data-tema="oscuro"] .conurbania-app :is(.form-control, textarea)::placeholder { color: var(--osc-muted) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.btn-outline-primary, .btn-o, .btn-g, .btn-outline-secondary, .btn-outline-light, .pp-cat) { color: var(--osc-ink) !important; border-color: var(--osc-line) !important; background: transparent !important; }
+html[data-tema="oscuro"] .conurbania-app .pp-cat.is-activa { background: #198092 !important; border-color: #198092 !important; color: #fff !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.btn-outline-primary, .btn-o, .btn-g, .btn-outline-secondary, .btn-outline-light):hover { background: var(--osc-panel-2) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(a:not(.btn):not(.nav-link):not(.sb-link):not(.dropdown-item), .text-primary, .pp-tile__precio, .td-amt) { color: var(--osc-acento) !important; }
+html[data-tema="oscuro"] .conurbania-app .dropdown-item { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app .dropdown-item:hover { background: var(--osc-panel-2) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.text-white-50) { color: var(--osc-muted) !important; }
+html[data-tema="oscuro"] .conurbania-app .alert-info { background: #10303a !important; color: #cfeff5 !important; border-color: #1d5563 !important; }
+html[data-tema="oscuro"] .conurbania-app .alert-warning { background: #3a2f12 !important; color: #ffe2a3 !important; border-color: #5c4a1c !important; }
+html[data-tema="oscuro"] .conurbania-app .alert-success { background: #123222 !important; color: #c8f0d6 !important; border-color: #1f5236 !important; }
+html[data-tema="oscuro"] .conurbania-app .alert-danger { background: #3a1416 !important; color: #ffd0d2 !important; border-color: #5c2226 !important; }
+html[data-tema="oscuro"] .conurbania-app .text-warning { color: #f3c25e !important; }
+html[data-tema="oscuro"] .conurbania-app .text-danger { color: #ff8a8f !important; }
+html[data-tema="oscuro"] .conurbania-app .text-success { color: #6fd69a !important; }
+html[data-tema="oscuro"] .conurbania-app .pp-tile__img { background: linear-gradient(135deg, #1f3a40, #173036); }
+html[data-tema="oscuro"] .conurbania-app .pp-tile__inicial { color: var(--osc-acento); }
+html[data-tema="oscuro"] .conurbania-app .quick-order-aviso { background: #123222; color: #c8f0d6; }
+html[data-tema="oscuro"] .conurbania-app .tb-search__input { background: var(--osc-panel-2) !important; color: var(--osc-ink) !important; border-color: var(--osc-line) !important; }
+html[data-tema="oscuro"] .conurbania-app .tb-uav { color: #fff; }
+html[data-tema="oscuro"] .conurbania-app .tb-user, html[data-tema="oscuro"] .conurbania-app .tb-user-label { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app .progress { background: var(--osc-panel-2); }
+
+/* Modo oscuro: salón (vista de mesas) */
+html[data-tema="oscuro"] .conurbania-app :is(.mz-panel, .mz-sector) { background: var(--osc-panel) !important; box-shadow: none; border: 1px solid var(--osc-line); }
+html[data-tema="oscuro"] .conurbania-app :is(.mz-stat, .mz-badge, .mz-actions .mz-main.is-soft) { background: var(--osc-panel-2); color: var(--osc-ink); }
+html[data-tema="oscuro"] .conurbania-app .mz-stat:hover { background: #26363b; }
+html[data-tema="oscuro"] .conurbania-app .mz-stat.is-active { background: #10303a; border-color: var(--osc-acento); }
+html[data-tema="oscuro"] .conurbania-app :is(.mz-stat strong, .mz-num, .mz-total, .mz-sector-head h2) { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.mz-stat span, .mz-sector-head h2 small, .mz-sector-sum, .mz-seats, .mz-chip small, .mz-empty, .mz-more) { color: var(--osc-muted) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.mz-search input, .mz-sort, .mz-chip, .mz-icon) { background: var(--osc-panel-2) !important; border-color: var(--osc-line) !important; color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .conurbania-app .mz-chip.is-active { background: #198092 !important; border-color: #198092 !important; color: #fff !important; }
+html[data-tema="oscuro"] .conurbania-app .mz-chip.is-active small { color: #e6f4f6 !important; }
+html[data-tema="oscuro"] .conurbania-app .mz-table { background: var(--osc-panel-2); border-color: var(--osc-line); }
+html[data-tema="oscuro"] .conurbania-app .mz-table.is-ocupada { background: linear-gradient(160deg, #10303a, var(--osc-panel-2) 60%); border-color: #1d5563; }
+html[data-tema="oscuro"] .conurbania-app .mz-table.is-reservada { background: linear-gradient(160deg, #3a2f12, var(--osc-panel-2) 60%); border-color: #5c4a1c; }
+html[data-tema="oscuro"] .conurbania-app .mz-badge.libre { background: #123222; color: #8fe0ae; }
+html[data-tema="oscuro"] .conurbania-app .mz-badge.ocupada { background: #10303a; color: #9fe3ee; }
+html[data-tema="oscuro"] .conurbania-app .mz-badge.reservada { background: #3a2f12; color: #ffd98a; }
+html[data-tema="oscuro"] .conurbania-app .mz-tags span { background: var(--osc-panel); border-color: var(--osc-line); color: var(--osc-ink); }
+html[data-tema="oscuro"] .conurbania-app .mz-btn-light { background: var(--osc-panel-2); color: var(--osc-ink); }
+html[data-tema="oscuro"] .conurbania-app .mz-empty { border-color: var(--osc-line); }
+html[data-tema="oscuro"] .conurbania-app .mz-empty a { color: var(--osc-acento) !important; }
+
+/* Modo oscuro: detalles sueltos */
+html[data-tema="oscuro"] .conurbania-app :is(.sv span, .stat-value span, .report-hub-kicker) { color: var(--osc-muted) !important; }
+html[data-tema="oscuro"] .conurbania-app :is(.report-hub-cta, .btn-link) { color: var(--osc-acento) !important; }
+html[data-tema="oscuro"] .conurbania-app .alert :is(strong, b, .alert-link) { color: inherit !important; }
+html[data-tema="oscuro"] .conurbania-app .btn-outline-danger { color: #ff9a9e !important; border-color: #8a3a3e !important; background: transparent !important; }
+html[data-tema="oscuro"] .conurbania-app .btn-outline-success { color: #8fe0ae !important; border-color: #2c6b46 !important; background: transparent !important; }

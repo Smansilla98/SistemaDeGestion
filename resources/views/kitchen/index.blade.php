@@ -167,7 +167,19 @@
             .kd-board { grid-template-columns: 1fr; padding: 12px; }
             .kd-counts { margin-left: 0; width: 100%; }
         }
+        /* Tema claro para cocinas con mucha luz (por defecto la cocina es oscura). */
+        html[data-tema-cocina="claro"] {
+            --bg: #eef2f3; --panel: #ffffff; --panel-2: #e3eaec; --line: #c9d5d8;
+            --ink: #10181a; --muted: #4a5e62; --new: #156d7c; --prep: #8a5418; --ready: #1d7a3e; --late: #b3261e;
+        }
+        html[data-tema-cocina="claro"] .kd-note { background: #fff1cc; color: #5a3a00; }
+        html[data-tema-cocina="claro"] .kd-mods { color: #156d7c; }
+        html[data-tema-cocina="claro"] .kd-obs { color: #7a4a00; }
+        html[data-tema-cocina="claro"] .kd-timer.warn { color: #fff; }
     </style>
+    <script>
+        try { if (localStorage.getItem('tema-cocina') === 'claro') document.documentElement.setAttribute('data-tema-cocina', 'claro'); } catch (e) {}
+    </script>
 </head>
 <body>
     <header class="kd-top">
@@ -186,16 +198,19 @@
         </div>
 
         <div class="kd-tools">
-            <button type="button" class="kd-tool" id="kdSound" aria-pressed="false" title="Avisar con sonido cuando entra un pedido">
+            <button type="button" class="kd-tool" id="kdSound" aria-pressed="false" title="Avisar con sonido cuando entra un pedido" aria-label="Avisar con sonido cuando entra un pedido">
                 <i class="bi bi-volume-mute"></i>
             </button>
-            <button type="button" class="kd-tool" id="kdFullscreen" title="Pantalla completa">
+            <button type="button" class="kd-tool" id="kdTema" aria-pressed="false" title="Modo claro" aria-label="Modo claro">
+                <i class="bi bi-sun" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="kd-tool" id="kdFullscreen" title="Pantalla completa" aria-label="Pantalla completa">
                 <i class="bi bi-arrows-fullscreen"></i>
             </button>
             <a href="{{ route('manual') }}" class="kd-tool" title="Manual de uso" aria-label="Manual de uso"><i class="bi bi-question-circle"></i></a>
             <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
                 @csrf
-                <button type="submit" class="kd-tool" title="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button>
+                <button type="submit" class="kd-tool" title="Cerrar sesión" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right"></i></button>
             </form>
         </div>
     </header>
@@ -558,5 +573,26 @@
         tickTimers();
     })();
     </script>
+<script>
+(function () {
+    const btn = document.getElementById('kdTema');
+    if (!btn) return;
+    const html = document.documentElement;
+    const pintar = () => {
+        const claro = html.getAttribute('data-tema-cocina') === 'claro';
+        btn.setAttribute('aria-pressed', claro ? 'true' : 'false');
+        btn.title = claro ? 'Modo oscuro' : 'Modo claro';
+        btn.setAttribute('aria-label', btn.title);
+        btn.querySelector('i').className = claro ? 'bi bi-moon-stars' : 'bi bi-sun';
+    };
+    btn.addEventListener('click', () => {
+        const claro = html.getAttribute('data-tema-cocina') !== 'claro';
+        if (claro) html.setAttribute('data-tema-cocina', 'claro'); else html.removeAttribute('data-tema-cocina');
+        try { localStorage.setItem('tema-cocina', claro ? 'claro' : 'oscuro'); } catch (e) {}
+        pintar();
+    });
+    pintar();
+})();
+</script>
 </body>
 </html>

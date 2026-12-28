@@ -304,14 +304,14 @@ function renderQuickOrderItems() {
                             <div class="text-muted small">$${price.toFixed(2)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, -1)">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, -1)" aria-label="Quitar uno">
                                 <i class="bi bi-dash"></i>
                             </button>
                             <span class="fw-bold">${qty}</span>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, 1)">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, 1)" aria-label="Sumar uno">
                                 <i class="bi bi-plus"></i>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeQuickOrderItem(${index})">
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeQuickOrderItem(${index})" aria-label="Sacar del pedido">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>

@@ -27,6 +27,17 @@
     @endphp
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    {{-- Modo oscuro (salón de noche): se aplica antes de pintar para que no parpadee. --}}
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('tema') === 'oscuro') {
+                    document.documentElement.setAttribute('data-tema', 'oscuro');
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="restaurant-id" content="{{ auth()->check() ? auth()->user()->restaurant_id : '' }}">
     <meta name="route-name" content="{{ \Illuminate\Support\Facades\Route::currentRouteName() }}">
@@ -474,6 +485,9 @@
                 <i class="bi bi-arrow-left-right small"></i>
             </a>
             @endisset
+            <button type="button" class="btn btn-g btn-sm" data-tema-toggle aria-pressed="false" aria-label="Modo oscuro" title="Modo oscuro">
+                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            </button>
             <span class="tb-badge">{{ strtoupper(auth()->user()->role) }}</span>
             <div class="dropdown flex-shrink-0">
                 <a href="#" class="tb-user dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
@@ -513,6 +527,27 @@
     <!-- Service worker PWA -->
     <script>
         // Escapa texto antes de meterlo en HTML (por ejemplo en Swal html:).
+        // Interruptor de modo oscuro (queda guardado en este dispositivo).
+        document.addEventListener('DOMContentLoaded', function () {
+            const html = document.documentElement;
+            document.querySelectorAll('[data-tema-toggle]').forEach(function (btn) {
+                const pintar = function () {
+                    const oscuro = html.getAttribute('data-tema') === 'oscuro';
+                    btn.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+                    btn.setAttribute('aria-label', oscuro ? 'Modo claro' : 'Modo oscuro');
+                    btn.title = oscuro ? 'Modo claro' : 'Modo oscuro';
+                    btn.querySelector('i').className = oscuro ? 'bi bi-sun' : 'bi bi-moon-stars';
+                };
+                pintar();
+                btn.addEventListener('click', function () {
+                    const oscuro = html.getAttribute('data-tema') !== 'oscuro';
+                    if (oscuro) { html.setAttribute('data-tema', 'oscuro'); html.setAttribute('data-bs-theme', 'dark'); }
+                    else { html.removeAttribute('data-tema'); html.removeAttribute('data-bs-theme'); }
+                    try { localStorage.setItem('tema', oscuro ? 'oscuro' : 'claro'); } catch (e) {}
+                    pintar();
+                });
+            });
+        });
         window.escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () {
