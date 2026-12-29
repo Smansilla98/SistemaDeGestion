@@ -7,10 +7,15 @@
 */
 return [
     [
-        'id' => '2026-12-28-b',
+        'id' => '2026-12-28-c',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-pencil-square', 'titulo' => 'Editar varios productos juntos',
+                'texto' => 'En Productos, tildá los que quieras o buscá «mila» y cambiá precio, categoría, nombre o estado de todos a la vez. Ves el antes y el después antes de guardar.',
+                'ruta' => 'products.index', 'accion' => 'Ir a Productos', 'roles' => ['ADMIN', 'GERENTE'],
+            ],
             [
                 'icono' => 'bi-grid', 'titulo' => 'Página Principal renovada',
                 'texto' => 'Cuatro tarjetas claras (mesas, pedidos, ventas de la caja y stock bajo) y menú con botones redondeados, más fáciles de tocar.',

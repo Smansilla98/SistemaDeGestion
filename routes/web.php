@@ -95,6 +95,7 @@ use App\Http\Controllers\Print\PrintJobController;
 use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\PrivacyPolicyController;
 use App\Http\Controllers\Product\AgruparVariantesController;
+use App\Http\Controllers\Product\EdicionMasivaController;
 use App\Http\Controllers\Product\ProductController;
 use App\Http\Controllers\Radio\RadioConfigController;
 use App\Http\Controllers\Radio\RadioController;
@@ -420,6 +421,8 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::put('/bulk-pricing', [ProductController::class, 'bulkPricingUpdate'])->name('bulk-pricing.update');
         Route::get('/agrupar-variantes', [AgruparVariantesController::class, 'index'])->name('agrupar-variantes');
         Route::post('/agrupar-variantes', [AgruparVariantesController::class, 'store'])->name('agrupar-variantes.store')->middleware('throttle:20,1');
+        Route::get('/edicion-masiva', [EdicionMasivaController::class, 'edit'])->name('edicion-masiva');
+        Route::put('/edicion-masiva', [EdicionMasivaController::class, 'update'])->name('edicion-masiva.update')->middleware('throttle:30,1');
         Route::get('/{product}', [ProductController::class, 'show'])->name('show');
         Route::get('/{product}/edit', [ProductController::class, 'edit'])->name('edit');
         Route::put('/{product}', [ProductController::class, 'update'])->name('update');

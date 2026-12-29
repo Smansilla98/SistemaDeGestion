@@ -77,10 +77,28 @@
         </form>
     </div>
     <div class="card-body">
+        @php
+            $puedeElegir = $selectedType !== 'INSUMO' && auth()->user()->can('create', App\Models\Product::class);
+            $hayFiltro = request()->filled('search') || request()->filled('category_id');
+        @endphp
+        @if($puedeElegir && $products->total() > 0)
+        <form method="GET" action="{{ route('products.edicion-masiva') }}" id="formElegidos"></form>
+        <div class="em-ayuda">
+            <span><i class="bi bi-check2-square" aria-hidden="true"></i> Tildá los productos que quieras cambiar juntos.</span>
+            @if($hayFiltro && $products->total() > 1 && $products->total() <= \App\Services\EdicionMasivaProductos::MAXIMO)
+            <a class="btn btn-outline-primary btn-sm" href="{{ route('products.edicion-masiva', request()->only(['search', 'category_id'])) }}">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar los {{ $products->total() }} de esta búsqueda
+            </a>
+            @endif
+        </div>
+        @endif
         <div class="table-responsive rtbl-cards">
             <table class="table table-hover">
                 <thead>
                     <tr>
+                        @if($puedeElegir)
+                        <th class="em-col"><input type="checkbox" class="form-check-input" id="elegirTodos" aria-label="Elegir todos los productos de esta página"></th>
+                        @endif
                         <th>Nombre</th>
                         @if($selectedType === 'PRODUCT')
                         <th>Categoría</th>
@@ -104,6 +122,9 @@
                 <tbody>
                     @forelse($products as $product)
                     <tr>
+                        @if($puedeElegir)
+                        <td data-label="Elegir" class="em-col"><input type="checkbox" class="form-check-input" name="ids[]" value="{{ $product->id }}" form="formElegidos" data-elegir aria-label="Elegir {{ $product->name }}"></td>
+                        @endif
                         <td data-label="Nombre">
                             <strong>{{ $product->name }}</strong>
                             @if($product->description)
@@ -206,7 +227,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ $selectedType === 'PRODUCT' ? (auth()->user()->can('managePricing', App\Models\Product::class) ? 8 : 6) : 7 }}" class="text-center text-muted">
+                        <td colspan="{{ $selectedType === 'PRODUCT' ? (auth()->user()->can('managePricing', App\Models\Product::class) ? 8 : 6) + ($puedeElegir ? 1 : 0) : 7 }}" class="text-center text-muted">
                             No hay {{ $selectedType === 'INSUMO' ? 'insumos' : 'productos' }}
                         </td>
                     </tr>
@@ -221,8 +242,38 @@
     </div>
 </div>
 
+@if($puedeElegir)
+<div class="em-barra" id="barraElegidos" role="region" aria-label="Productos elegidos" hidden>
+    <strong aria-live="polite" data-cuantos></strong>
+    <button type="button" class="btn btn-outline-secondary" data-limpiar>Limpiar</button>
+    <button type="submit" form="formElegidos" class="btn btn-primary"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar juntos</button>
+</div>
+@endif
+
 @push('scripts')
 <script>
+(() => {
+    const barra = document.getElementById('barraElegidos');
+    if (!barra) return;
+    const casillas = [...document.querySelectorAll('[data-elegir]')];
+    const todos = document.getElementById('elegirTodos');
+    const actualizar = () => {
+        const n = casillas.filter((c) => c.checked).length;
+        barra.hidden = n === 0;
+        barra.querySelector('[data-cuantos]').textContent = n === 1 ? '1 producto elegido' : `${n} productos elegidos`;
+        if (todos) {
+            todos.checked = n > 0 && n === casillas.length;
+            todos.indeterminate = n > 0 && n < casillas.length;
+        }
+    };
+    const marcar = (valor) => { casillas.forEach((c) => { c.checked = valor; }); actualizar(); };
+    casillas.forEach((c) => c.addEventListener('change', actualizar));
+    todos?.addEventListener('change', () => marcar(todos.checked));
+    barra.querySelector('[data-limpiar]').addEventListener('click', () => marcar(false));
+    // Al volver atrás, el navegador puede restaurar las casillas tildadas.
+    window.addEventListener('pageshow', actualizar);
+})();
+
 function confirmDeleteProduct(productId, productName) {
     Swal.fire({
         icon: 'warning',
