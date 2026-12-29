@@ -264,7 +264,6 @@ window.TakeOrder = (function () {
         const payload = {
             observations: $('newOrderObservations').value || null,
             send_to_kitchen: sendToKitchen,
-            idempotency_key: (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g, '').slice(0, 26) : String(Date.now()) + Math.random().toString(36).slice(2, 10),
             items: cart.map((l) => ({ product_id: l.product_id, variant_id: l.variant_id, quantity: l.quantity, observations: l.observations || null })),
         };
 
@@ -274,13 +273,10 @@ window.TakeOrder = (function () {
         try { if (printWin) printWin.opener = null; } catch (err) {}
 
         try {
-            const res = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
-                body: JSON.stringify(payload),
+            const data = await window.enviarPedido(endpoint, payload, {
+                alReintentar: () => window.cxSaving?.show('Se cortó la conexión. Reintentando…'),
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok || !data.success) throw new Error(data.message || 'No se pudo crear el pedido');
+            if (!data.success) throw new Error(data.message || 'No se pudo crear el pedido');
 
             if (data.kitchen_ticket_url && printWin && !printWin.closed) {
                 printWin.location.href = data.kitchen_ticket_url;
@@ -311,6 +307,7 @@ window.TakeOrder = (function () {
             try { if (printWin && !printWin.closed) printWin.close(); } catch (e2) {}
             Swal.fire({ icon: 'error', title: 'No se pudo enviar', text: err.message || 'No se pudo crear el pedido', confirmButtonColor: '#c94a2d' });
         } finally {
+            window.cxSaving?.hide();
             sending = false;
             renderCart();
         }

@@ -7,10 +7,15 @@
 */
 return [
     [
-        'id' => '2026-12-28-e',
+        'id' => '2026-12-28-f',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-wifi', 'titulo' => 'Pedidos a prueba de cortes de internet',
+                'texto' => 'Si se corta la conexión al confirmar, el sistema reintenta solo y no pierde lo cargado. Si igual avisa que no hay conexión, tocá Confirmar de nuevo sin cambiar el pedido: no se duplica.',
+                'ruta' => 'tables.index', 'accion' => 'Ir a Mesas', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
             [
                 'icono' => 'bi-diagram-3', 'titulo' => 'Plano del salón más claro',
                 'texto' => 'Las mesas ya no se enciman. Filtrá por estado con un toque, buscá por número (3 bis ahora se lee 3B) y mové una cuenta a otra mesa desde su ficha.',

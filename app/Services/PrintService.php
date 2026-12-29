@@ -17,6 +17,9 @@ class PrintService
     /** Comando ESC/POS corte total (GS V 0) - Citizen CT-E301 guillotina */
     protected const ESCPOS_FULL_CUT = "\x1D\x56\x00";
 
+    /** Segundos máximos para conectar o escribir en una impresora de red. */
+    private const ESPERA_IMPRESORA_SEG = 3;
+
     /**
      * Altura del PDF en puntos según cantidad de líneas (72mm ancho; corte al final).
      */
@@ -217,31 +220,34 @@ class PrintService
         }
 
         try {
-            // Usar socket para enviar archivo raw a impresora de red
-            $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-            if (! $socket) {
-                throw new \Exception('No se pudo crear socket');
+            // Con límite de tiempo: una impresora apagada no puede dejar esperando al mozo.
+            $destino = "{$printer->ip_address}:{$printer->port}";
+            $conexion = @stream_socket_client("tcp://{$destino}", $codigo, $detalle, self::ESPERA_IMPRESORA_SEG);
+            if (! $conexion) {
+                throw new \Exception("No se pudo conectar a {$destino}");
             }
+            stream_set_timeout($conexion, self::ESPERA_IMPRESORA_SEG);
 
-            $connected = @socket_connect($socket, $printer->ip_address, $printer->port);
-            if (! $connected) {
-                throw new \Exception("No se pudo conectar a {$printer->ip_address}:{$printer->port}");
+            // PDF en crudo (para impresoras que lo aceptan) + corte total ESC/POS (GS V 0) para la CT-E301.
+            $datos = file_get_contents($filePath).self::ESCPOS_FULL_CUT;
+            try {
+                while ($datos !== '') {
+                    $enviado = @fwrite($conexion, $datos);
+                    if (! $enviado) {
+                        throw new \Exception("Se cortó la conexión con la impresora {$destino}");
+                    }
+                    $datos = substr($datos, $enviado);
+                }
+            } finally {
+                fclose($conexion);
             }
-
-            // Leer archivo PDF y enviar como raw (para impresoras que aceptan PDF)
-            $content = file_get_contents($filePath);
-            socket_write($socket, $content);
-            // Enviar comando de corte total ESC/POS (GS V 0) para que la CT-E301 corte al final
-            socket_write($socket, self::ESCPOS_FULL_CUT);
-            socket_close($socket);
-
-            // Limpiar archivo temporal
-            @unlink($filePath);
 
             return true;
         } catch (\Exception $e) {
             Log::error('Error enviando a impresora de red: '.$e->getMessage());
             throw $e;
+        } finally {
+            @unlink($filePath);
         }
     }
 

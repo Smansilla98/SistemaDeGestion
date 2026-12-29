@@ -295,24 +295,15 @@ document.getElementById('orderForm').addEventListener('submit', async function(e
             observations: document.getElementById('observations').value,
             items: orderItems.map(function(i) {
                 return { product_id: i.product_id, variant_id: i.variant_id || null, quantity: parseInt(i.quantity) || 1 };
-            }),
-            _token: document.querySelector('input[name="_token"]').value
-        };
-        var res = await fetch('{{ route("orders.store") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': formData._token,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                table_id: formData.table_id,
-                observations: formData.observations,
-                items: formData.items
             })
+        };
+        var data = await window.enviarPedido('{{ route("orders.store", absolute: false) }}', {
+            table_id: formData.table_id,
+            observations: formData.observations,
+            items: formData.items
+        }, {
+            alReintentar: function() { submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Reintentando…'; }
         });
-        var data = await res.json().catch(function() { return {}; });
         if (!data.success) {
             var detalle = data.errors ? Object.values(data.errors).flat().filter(Boolean) : [];
             if (data.errors && data.errors.table_id) {

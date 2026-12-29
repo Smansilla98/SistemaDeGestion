@@ -192,6 +192,7 @@ class OrderController extends Controller
         $validated = $request->validate([
             'table_id' => 'required|exists:tables,id',
             'observations' => 'nullable|string',
+            'idempotency_key' => 'nullable|string|max:26',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.variant_id' => 'nullable|integer',
@@ -228,7 +229,7 @@ class OrderController extends Controller
                 if ($printer) {
                     $this->printService->printKitchenTicket($order, $printer);
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
             }
 
@@ -869,13 +870,14 @@ class OrderController extends Controller
                     $order->forceFill(['kitchen_printed_at' => now()])->saveQuietly();
                     $printMessage .= ' Ticket enviado a la impresora.';
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 $printOk = false;
                 Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
                 $printMessage .= ' Impresora falló: reintentá desde el ticket.';
-                DB::afterCommit(
-                    fn () => PrintKitchenTicket::dispatch($order->id)->onQueue('printing')
-                );
+                // El pedido ya está guardado: si la cola también falla, no puede volver como error.
+                rescue(function () use ($order): void {
+                    PrintKitchenTicket::dispatch($order->id)->onQueue('printing');
+                });
             }
 
             // Para órdenes rápidas: imprimir automáticamente desde /orders/{id}/print/item/{itemId}/ticket/auto
@@ -1325,7 +1327,7 @@ class OrderController extends Controller
                         $this->printService->printKitchenTicket($order, $printer);
                         $printMessage = ' Ticket enviado a la impresora.';
                     }
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
                 }
 
