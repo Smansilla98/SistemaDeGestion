@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\OrderApiController;
 use App\Http\Controllers\Api\ProductApiController as LegacyProductApiController;
 use App\Http\Controllers\Api\TableApiController;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +39,13 @@ Route::get('/', function () {
 })->name('api.health');
 
 Route::get('/health', function () {
+    // La usa el hosting para saber si el servicio responde: sin base de datos no sirve.
+    try {
+        DB::select('SELECT 1');
+    } catch (Throwable) {
+        return ApiResponse::error('Base de datos no disponible', 503, 'DB_UNAVAILABLE');
+    }
+
     return ApiResponse::success([
         'status' => 'ok',
         'time' => now()->toIso8601String(),

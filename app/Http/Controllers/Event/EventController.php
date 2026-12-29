@@ -154,13 +154,14 @@ class EventController extends Controller
         $restaurantId = auth()->user()->restaurant_id;
 
         // Obtener productos con stock y calcular stock actual
+        $stockActual = Stock::cantidades((int) $restaurantId);
         $products = Product::where('restaurant_id', $restaurantId)
             ->where('has_stock', true)
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(function ($product) use ($restaurantId) {
-                $product->current_stock = $product->getCurrentStock($restaurantId);
+            ->map(function ($product) use ($stockActual) {
+                $product->current_stock = $stockActual[$product->id] ?? 0;
 
                 return $product;
             });
@@ -273,13 +274,14 @@ class EventController extends Controller
 
         $restaurantId = auth()->user()->restaurant_id;
 
+        $stockActual = Stock::cantidades((int) $restaurantId);
         $products = Product::where('restaurant_id', $restaurantId)
             ->where('has_stock', true)
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(function ($product) use ($restaurantId) {
-                $product->current_stock = $product->getCurrentStock($restaurantId);
+            ->map(function ($product) use ($stockActual) {
+                $product->current_stock = $stockActual[$product->id] ?? 0;
 
                 return $product;
             });

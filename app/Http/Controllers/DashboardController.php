@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Stock;
 use App\Models\Table;
 use App\Models\User;
 use App\Models\WorkshopEnrollment;
@@ -71,19 +72,21 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $stockActual = Stock::cantidades((int) $restaurantId);
+
         // Productos con stock bajo (sin cache para datos en tiempo real)
         $lowStockProducts = Product::where('restaurant_id', $restaurantId)
             ->where('has_stock', true)
             ->where('is_active', true)
             ->with('category')
             ->get()
-            ->filter(function ($product) use ($restaurantId) {
-                $currentStock = $product->getCurrentStock($restaurantId);
+            ->filter(function ($product) use ($stockActual) {
+                $currentStock = $stockActual[$product->id] ?? 0;
 
                 return $currentStock <= $product->stock_minimum && $currentStock > 0;
             })
-            ->sortBy(function ($product) use ($restaurantId) {
-                return $product->getCurrentStock($restaurantId);
+            ->sortBy(function ($product) use ($stockActual) {
+                return $stockActual[$product->id] ?? 0;
             })
             ->take(10);
 
@@ -93,8 +96,8 @@ class DashboardController extends Controller
             ->where('is_active', true)
             ->with('category')
             ->get()
-            ->filter(function ($product) use ($restaurantId) {
-                return $product->getCurrentStock($restaurantId) <= 0;
+            ->filter(function ($product) use ($stockActual) {
+                return ($stockActual[$product->id] ?? 0) <= 0;
             })
             ->take(10);
 

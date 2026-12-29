@@ -4,6 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\DB;
 
 class Kernel extends ConsoleKernel
 {
@@ -24,6 +25,9 @@ class Kernel extends ConsoleKernel
         $schedule->command('forms:sync')->everyThirtyMinutes()->withoutOverlapping();
         // Recordatorios de Conur TV a operadores (24 h y 1 h antes). Idempotente.
         $schedule->command('radio:recordatorios')->everyTenMinutes()->withoutOverlapping();
+        // Claves de reintento de la app: un reintento llega en minutos u horas; pasada una semana sobran.
+        $schedule->call(fn () => DB::table('idempotency_keys')->where('created_at', '<', now()->subDays(7))->delete())
+            ->dailyAt('04:00')->name('purgar-claves-de-reintento')->withoutOverlapping();
     }
 
     /**

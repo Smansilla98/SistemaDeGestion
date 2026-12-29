@@ -33,6 +33,7 @@
     </div>
     @endif
 
+    @php $stockActual = \App\Models\Stock::cantidades((int) $restaurantId); @endphp
     @if($layout === 'mosaico')
     <div class="pp-cats" role="toolbar" aria-label="Filtrar por categoría">
         <button type="button" class="pp-cat is-activa" data-pp-cat="" aria-pressed="true">Todo</button>
@@ -46,7 +47,7 @@
         <div class="pp-grid">
             @foreach($categoryProducts as $product)
                 @php
-                    $currentStock = $product->has_stock ? $product->getCurrentStock($restaurantId) : null;
+                    $currentStock = $product->has_stock ? ($stockActual[$product->id] ?? 0) : null;
                     $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                     $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
                     $foto = $product->imageUrl();
@@ -89,7 +90,7 @@
         <div class="row g-2">
             @foreach($categoryProducts as $product)
                 @php
-                    $currentStock = $product->has_stock ? $product->getCurrentStock($restaurantId) : null;
+                    $currentStock = $product->has_stock ? ($stockActual[$product->id] ?? 0) : null;
                     $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                     $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
                     $precioTexto = \App\Support\PreciosVariantes::etiqueta($product, (int) $restaurantId);
