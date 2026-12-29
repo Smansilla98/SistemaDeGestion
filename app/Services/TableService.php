@@ -9,6 +9,8 @@ use App\Models\Payment;
 use App\Models\Table;
 use App\Models\TableSession;
 use App\Services\Cash\PaymentChange;
+use App\Support\AgruparItems;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -68,6 +70,7 @@ class TableService
             } else {
                 $sessionOrders = Order::where('table_id', $table->id)
                     ->where('table_session_id', $sessionId)
+                    ->where('status', '!=', Order::STATUS_CANCELADO)
                     ->with(['items.product.category', 'items.modifiers', 'user', 'payments'])
                     ->orderBy('created_at', 'asc')
                     ->get();
@@ -75,39 +78,7 @@ class TableService
                 $closedOrders = $sessionOrders->isNotEmpty() ? $sessionOrders : collect();
 
                 if ($sessionOrders->isNotEmpty()) {
-                    $consolidatedItems = collect();
-                    foreach ($sessionOrders as $order) {
-                        if (! $order->relationLoaded('items')) {
-                            $order->load('items.product.category', 'items.modifiers');
-                        }
-                        foreach ($order->items as $item) {
-                            $existingItemIndex = $consolidatedItems->search(fn ($i) => $i['product_id'] === $item->product_id);
-                            if ($existingItemIndex !== false) {
-                                $existingItem = $consolidatedItems[$existingItemIndex];
-                                $newQuantity = $existingItem['quantity'] + $item->quantity;
-                                $newSubtotal = $existingItem['subtotal'] + $item->subtotal;
-                                $consolidatedItems[$existingItemIndex] = [
-                                    'product_id' => $existingItem['product_id'],
-                                    'product_name' => $existingItem['product_name'],
-                                    'quantity' => $newQuantity,
-                                    'unit_price' => $newSubtotal / $newQuantity,
-                                    'subtotal' => $newSubtotal,
-                                    'modifiers' => $existingItem['modifiers'] ?? $item->modifiers,
-                                    'observations' => $existingItem['observations'] ?? $item->observations,
-                                ];
-                            } else {
-                                $consolidatedItems->push([
-                                    'product_id' => $item->product_id,
-                                    'product_name' => $item->product->name,
-                                    'quantity' => $item->quantity,
-                                    'unit_price' => $item->unit_price,
-                                    'subtotal' => $item->subtotal,
-                                    'modifiers' => $item->modifiers,
-                                    'observations' => $item->observations,
-                                ]);
-                            }
-                        }
-                    }
+                    $consolidatedItems = AgruparItems::agrupar($sessionOrders->flatMap->items);
                     $totalSubtotal = $sessionOrders->sum('subtotal');
                     $totalDiscount = $sessionOrders->sum('discount');
                     $totalAmount = $sessionOrders->sum('total');
@@ -213,6 +184,16 @@ class TableService
     }
 
     /**
+     * Pagos parciales ya registrados sobre pedidos que siguen abiertos.
+     *
+     * @param  Collection<int, Order>  $orders
+     */
+    public function pagadoDe(Collection $orders): float
+    {
+        return round((float) Payment::query()->whereIn('order_id', $orders->pluck('id'))->sum('amount'), 2);
+    }
+
+    /**
      * Procesar pago de mesa y cerrar sesión. Retorna array con datos para la respuesta.
      * Ejecuta la lógica dentro de una transacción DB.
      *
@@ -254,7 +235,8 @@ class TableService
             }
         }
         $totalDiscount = $baseDiscount + $additionalDiscount;
-        $totalAmount = $baseSubtotal - $totalDiscount;
+        // Lo que ya se cobró de estos pedidos (pago parcial) no se vuelve a cobrar.
+        $totalAmount = round(max(0, $baseSubtotal - $totalDiscount - $this->pagadoDe($activeOrders)), 2);
         $totalPaid = collect($validated['payments'])->sum('amount');
 
         if ($totalPaid < $totalAmount - 0.01) {
@@ -274,6 +256,7 @@ class TableService
         $cashRegisterSession = CashRegisterSession::where('restaurant_id', $table->restaurant_id)
             ->where('status', CashRegisterSession::STATUS_ABIERTA)
             ->orderBy('opened_at', 'desc')
+            ->lockForUpdate()
             ->first();
 
         if (! $cashRegisterSession) {
@@ -288,42 +271,20 @@ class TableService
             foreach ($activeOrders as $order) {
                 $orderProportion = $order->subtotal / $baseSubtotal;
                 $orderAdditionalDiscount = round($additionalDiscount * $orderProportion, 2);
-                $order->discount += $orderAdditionalDiscount;
-                $order->total = $order->subtotal - $order->discount;
-                $order->save();
+                $order->aplicarDescuento((float) $order->discount + $orderAdditionalDiscount);
             }
         }
 
         $ordersClosed = [];
-        $allItems = collect();
         $finalTotalDiscount = 0;
 
         foreach ($activeOrders as $order) {
             $order->load(['items.product.category', 'items.modifiers']);
             $this->orderService->closeOrder($order, false);
             $finalTotalDiscount += $order->discount;
-            foreach ($order->items as $item) {
-                $existingIndex = $allItems->search(fn ($i) => $i['product_id'] === $item->product_id);
-                if ($existingIndex !== false) {
-                    $existing = $allItems[$existingIndex];
-                    $existing['quantity'] += $item->quantity;
-                    $existing['subtotal'] += $item->subtotal;
-                    $existing['unit_price'] = $existing['subtotal'] / $existing['quantity'];
-                    $allItems[$existingIndex] = $existing;
-                } else {
-                    $allItems->push([
-                        'product_id' => $item->product_id,
-                        'product_name' => $item->product->name,
-                        'quantity' => $item->quantity,
-                        'unit_price' => $item->unit_price,
-                        'subtotal' => $item->subtotal,
-                        'modifiers' => $item->modifiers,
-                        'observations' => $item->observations,
-                    ]);
-                }
-            }
             $ordersClosed[] = $order;
         }
+        $allItems = AgruparItems::agrupar(collect($ordersClosed)->flatMap->items);
 
         foreach ($ordersClosed as $order) {
             foreach ($order->items as $item) {

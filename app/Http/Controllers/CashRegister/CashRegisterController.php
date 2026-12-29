@@ -12,7 +12,6 @@ use App\Services\CashRegisterService;
 use App\Support\MensajeError;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 
 class CashRegisterController extends Controller
 {
@@ -167,7 +166,11 @@ class CashRegisterController extends Controller
         $validated['restaurant_id'] = auth()->user()->restaurant_id;
         $validated['user_id'] = auth()->id();
 
-        $session = $this->cashRegisterService->openSession($validated);
+        try {
+            $session = $this->cashRegisterService->openSession($validated);
+        } catch (\DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('cash-register.session', $session)
             ->with('success', 'Sesión de caja abierta');
@@ -224,40 +227,6 @@ class CashRegisterController extends Controller
 
         return redirect()->route('cash-register.index')
             ->with('success', 'Sesión de caja cerrada');
-    }
-
-    /**
-     * Procesar pago de pedido
-     */
-    public function processPayment(Request $request, Order $order)
-    {
-        $validated = $request->validate([
-            'cash_register_session_id' => ['required', Rule::exists('cash_register_sessions', 'id')->where('restaurant_id', auth()->user()->restaurant_id)],
-            'payment_method' => 'required|in:EFECTIVO,DEBITO,CREDITO,TRANSFERENCIA',
-            'amount' => 'required|numeric|min:0',
-            'reference' => 'nullable|string',
-            'notes' => 'nullable|string',
-        ]);
-
-        // Verificar que el monto sea suficiente
-        $remaining = $order->total - $order->payments()->sum('amount');
-        if ($validated['amount'] > $remaining) {
-            return back()->with('error', 'El monto excede el total pendiente');
-        }
-
-        $validated['restaurant_id'] = auth()->user()->restaurant_id;
-        $validated['order_id'] = $order->id;
-        $validated['user_id'] = auth()->id();
-
-        $payment = $this->cashRegisterService->recordPayment($validated);
-
-        // Si el pedido está completamente pagado, cerrarlo
-        $totalPaid = $order->payments()->sum('amount');
-        if ($totalPaid >= $order->total) {
-            $order->update(['status' => 'CERRADO', 'closed_at' => now()]);
-        }
-
-        return back()->with('success', 'Pago registrado exitosamente');
     }
 
     /**

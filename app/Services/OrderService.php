@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Domain\Money\Money;
 use App\Domain\Numbering\SequenceGenerator;
 use App\Enums\OrderStatus;
+use App\Exceptions\InvalidOrderTransition;
 use App\Models\AuditLog;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -229,7 +230,24 @@ class OrderService
 
     public function addItem(Order $order, array $itemData): OrderItem
     {
-        return DB::transaction(fn () => $this->addItemWithinTransaction($order, $itemData));
+        return DB::transaction(function () use ($order, $itemData) {
+            $this->bloquearEditable($order);
+
+            return $this->addItemWithinTransaction($order, $itemData);
+        });
+    }
+
+    /**
+     * Bloquea el pedido antes de tocar ítems o stock: mientras alguien lo cobra o lo anula,
+     * nadie le suma ni le saca productos. Siempre se bloquea primero el pedido y después el stock.
+     */
+    private function bloquearEditable(Order $order): void
+    {
+        $estado = Order::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->value('status');
+
+        if (in_array($estado, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO], true)) {
+            throw new \RuntimeException('El pedido ya está cerrado o anulado.');
+        }
     }
 
     private function addItemWithinTransaction(Order $order, array $itemData): OrderItem
@@ -372,7 +390,10 @@ class OrderService
         return DB::transaction(function () use ($order) {
             $order->transitionTo(OrderStatus::ENVIADO, auth()->user(), 'Enviado a cocina');
             $order->forceFill(['sent_at' => now()])->saveQuietly();
-            $order->items()->update(['status' => OrderItem::STATUS_EN_PREPARACION]);
+            // Lo que cocina ya terminó no vuelve a la cola cuando se suma otra ronda.
+            $order->items()
+                ->whereNotIn('status', [OrderItem::STATUS_LISTO, OrderItem::STATUS_ENTREGADO])
+                ->update(['status' => OrderItem::STATUS_EN_PREPARACION]);
 
             return $order->fresh();
         });
@@ -399,20 +420,13 @@ class OrderService
     public function removeOrderItems(Order $order, array $orderItemIds): void
     {
         DB::transaction(function () use ($order, $orderItemIds) {
+            $this->bloquearEditable($order);
             $items = OrderItem::where('order_id', $order->id)
                 ->whereIn('id', $orderItemIds)
                 ->get();
 
-            foreach ($items as $item) {
-                $this->stockService->restoreStockForSale(
-                    $order->restaurant_id,
-                    $item->product_id,
-                    (int) $item->quantity,
-                    $order->id,
-                    $item->productModifierIds()
-                );
-                $item->delete();
-            }
+            $this->reponerStock($order, $items);
+            OrderItem::whereKey($items->modelKeys())->delete();
 
             $order->calculateTotal();
 
@@ -422,16 +436,66 @@ class OrderService
         });
     }
 
+    /** @param  iterable<OrderItem>  $items */
+    private function reponerStock(Order $order, iterable $items): void
+    {
+        foreach ($items as $item) {
+            $this->stockService->restoreStockForSale(
+                $order->restaurant_id,
+                $item->product_id,
+                (int) $item->quantity,
+                $order->id,
+                $item->productModifierIds()
+            );
+        }
+    }
+
+    /**
+     * Anular un pedido: repone el stock que había descontado y lo desengancha de la mesa.
+     * Con pagos registrados no se anula, porque la plata quedaría en caja sin su venta.
+     */
+    public function cancelOrder(Order $order, ?User $actor = null, ?string $reason = null, ?int $lockVersion = null): Order
+    {
+        return DB::transaction(function () use ($order, $actor, $reason, $lockVersion) {
+            $actual = Order::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $from = $actual->statusEnum() ?? OrderStatus::ABIERTO;
+
+            if ($from === OrderStatus::CANCELADO) {
+                return $actual;
+            }
+            if (! $from->canTransitionTo(OrderStatus::CANCELADO)) {
+                throw new InvalidOrderTransition($from, OrderStatus::CANCELADO);
+            }
+            if ($actual->payments()->exists()) {
+                throw new \RuntimeException('El pedido tiene pagos registrados: no se puede anular.');
+            }
+
+            if ($lockVersion !== null) {
+                $actual->lock_version = $lockVersion;
+                $actual->saveWithVersion(['status' => OrderStatus::CANCELADO->value]);
+            } else {
+                $actual->update(['status' => OrderStatus::CANCELADO->value]);
+            }
+            $actual->recordStatusChange($from, OrderStatus::CANCELADO, $actor, $reason);
+            $this->reponerStock($actual, $actual->items()->get());
+            Table::withoutGlobalScopes()->where('current_order_id', $actual->id)->update(['current_order_id' => null]);
+
+            return $actual->fresh();
+        });
+    }
+
     /**
      * Eliminar pedido completo reponiendo stock.
      */
     public function deleteOrder(Order $order, ?string $reason = null): void
     {
         DB::transaction(function () use ($order, $reason) {
-            $itemIds = $order->items()->pluck('id')->all();
-            if ($itemIds) {
-                $this->removeOrderItems($order, $itemIds);
+            $estado = Order::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->value('status');
+            // Un pedido anulado ya repuso su stock (o lo fijó el conteo de la puesta a punto).
+            if ($estado !== Order::STATUS_CANCELADO) {
+                $this->reponerStock($order, $order->items()->get());
             }
+            $order->items()->delete();
 
             if ($order->table_id && $order->table) {
                 $table = $order->table;
@@ -452,7 +516,8 @@ class OrderService
     public function closeOrder(Order $order, bool $freeTable = true): Order
     {
         return DB::transaction(function () use ($order, $freeTable) {
-            if ($order->status === OrderStatus::CERRADO->value) {
+            $order->setRawAttributes(Order::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->firstOrFail()->getAttributes(), true);
+            if ($order->isClosed()) {
                 throw new \RuntimeException('El pedido ya está cerrado');
             }
 

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CashMovement;
+use App\Models\CashRegister;
 use App\Models\CashRegisterSession;
 use App\Models\Payment;
 use App\Models\PaymentMethodConfiguration;
@@ -16,23 +17,30 @@ class CashRegisterService
      */
     public function openSession(array $data): CashRegisterSession
     {
-        // Verificar si ya hay una sesión abierta
-        $existingSession = CashRegisterSession::where('cash_register_id', $data['cash_register_id'])
-            ->where('status', 'ABIERTA')
-            ->first();
+        return DB::transaction(function () use ($data) {
+            // Se bloquea la caja: dos aperturas a la vez no dejan dos sesiones abiertas.
+            $caja = CashRegister::query()
+                ->where('restaurant_id', $data['restaurant_id'])
+                ->whereKey($data['cash_register_id'])
+                ->lockForUpdate()
+                ->first();
+            if ($caja === null) {
+                throw new \DomainException('La caja no pertenece a este espacio.');
+            }
 
-        if ($existingSession) {
-            throw new \Exception('Ya existe una sesión de caja abierta');
-        }
+            if (CashRegisterSession::where('cash_register_id', $caja->id)->where('status', 'ABIERTA')->exists()) {
+                throw new \DomainException('Ya existe una sesión de caja abierta');
+            }
 
-        return CashRegisterSession::create([
-            'restaurant_id' => $data['restaurant_id'],
-            'cash_register_id' => $data['cash_register_id'],
-            'user_id' => $data['user_id'],
-            'initial_amount' => $data['initial_amount'],
-            'status' => 'ABIERTA',
-            'opened_at' => now(),
-        ]);
+            return CashRegisterSession::create([
+                'restaurant_id' => $data['restaurant_id'],
+                'cash_register_id' => $caja->id,
+                'user_id' => $data['user_id'],
+                'initial_amount' => $data['initial_amount'],
+                'status' => 'ABIERTA',
+                'opened_at' => now(),
+            ]);
+        });
     }
 
     /**
@@ -45,6 +53,7 @@ class CashRegisterService
     public function closeSession(CashRegisterSession $session, array $data): CashRegisterSession
     {
         return DB::transaction(function () use ($session, $data) {
+            $session = CashRegisterSession::query()->whereKey($session->id)->lockForUpdate()->firstOrFail();
             if ($session->status === 'CERRADA') {
                 throw new \Exception('La sesión ya está cerrada');
             }

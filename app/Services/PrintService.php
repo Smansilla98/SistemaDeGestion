@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Printer;
+use App\Support\AgruparItems;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -33,44 +34,12 @@ class PrintService
     }
 
     /**
-     * Agrupar items del pedido por producto (para la vista print-kitchen)
-     */
-    protected function groupOrderItems($items)
-    {
-        $groupedItems = collect();
-        foreach ($items as $item) {
-            $existingIndex = $groupedItems->search(fn ($i) => $i['product_id'] === $item->product_id);
-            if ($existingIndex !== false) {
-                $existing = $groupedItems[$existingIndex];
-                $existing['quantity'] += $item->quantity;
-                $existing['subtotal'] += $item->subtotal;
-                if ($item->observations && ($existing['observations'] ?? '') !== $item->observations) {
-                    $existing['observations'] = ($existing['observations'] ?? '').($existing['observations'] ? '; ' : '').$item->observations;
-                }
-                $groupedItems[$existingIndex] = $existing;
-            } else {
-                $groupedItems->push([
-                    'product_id' => $item->product_id,
-                    'product' => $item->product,
-                    'quantity' => $item->quantity,
-                    'unit_price' => $item->unit_price,
-                    'subtotal' => $item->subtotal,
-                    'modifiers' => $item->modifiers ?? collect(),
-                    'observations' => $item->observations,
-                ]);
-            }
-        }
-
-        return $groupedItems;
-    }
-
-    /**
      * Imprimir ticket de cocina
      */
     public function printKitchenTicket(Order $order, ?Printer $printer = null)
     {
         $order->load(['table', 'items.product', 'items.modifiers']);
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         try {
             $heightPt = $this->ticketHeightPt($groupedItems->count(), false);
@@ -159,7 +128,7 @@ class PrintService
     {
         try {
             $order->load(['table', 'items.product', 'items.modifiers', 'payments']);
-            $groupedItems = $this->groupOrderItems($order->items);
+            $groupedItems = AgruparItems::agrupar($order->items);
             $extraLines = ($order->payments && $order->payments->count() > 0) ? $order->payments->count() * 2 + 2 : 0;
             $heightPt = $this->ticketHeightPt($groupedItems->count() + $extraLines, true);
 

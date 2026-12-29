@@ -132,7 +132,9 @@ class DatabaseBackupService
                 $q = $this->quoteId($table, $driver);
                 gzwrite($gz, "DROP TABLE IF EXISTS {$q};\n".$this->createTable($table, $driver).";\n");
 
-                $stmt = $pdo->query("SELECT * FROM {$q}");
+                // Las columnas calculadas no se pueden insertar: MySQL las recalcula al restaurar.
+                $select = implode(', ', array_map(fn ($c) => $this->quoteId($c, $driver), $this->insertableColumns($table, $driver)));
+                $stmt = $pdo->query("SELECT {$select} FROM {$q}");
                 if ($stmt === false) {
                     continue;
                 }
@@ -175,6 +177,23 @@ class DatabaseBackupService
         }
 
         return array_map(fn ($r) => (string) array_values((array) $r)[0], DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'"));
+    }
+
+    /** @return list<string> */
+    private function insertableColumns(string $table, string $driver): array
+    {
+        if ($driver === 'sqlite') {
+            // hidden: 2 y 3 son columnas calculadas (virtual / stored).
+            $rows = array_filter(DB::select('SELECT name, hidden FROM pragma_table_xinfo(?)', [$table]), fn ($r) => (int) $r->hidden === 0);
+
+            return array_values(array_map(fn ($r) => (string) $r->name, $rows));
+        }
+
+        // EXTRA también dice DEFAULT_GENERATED en columnas comunes con valor por defecto: esas sí van.
+        $rows = array_filter(DB::select('SHOW COLUMNS FROM '.$this->quoteId($table, $driver)),
+            fn ($r) => preg_match('/\b(VIRTUAL|STORED) GENERATED\b/i', (string) $r->Extra) !== 1);
+
+        return array_values(array_map(fn ($r) => (string) $r->Field, $rows));
     }
 
     private function createTable(string $table, string $driver): string

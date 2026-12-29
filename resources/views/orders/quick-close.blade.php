@@ -176,7 +176,10 @@
                 </div>
                 <hr>
                 <div class="payment-total-display">
-                    Total a Pagar: $<span id="displayTotal">{{ number_format($order->total, 2) }}</span>
+                    @if($yaPagado > 0)
+                        <div class="fs-6 text-muted">Ya pagado: ${{ number_format($yaPagado, 2) }}</div>
+                    @endif
+                    Total a Pagar: $<span id="displayTotal">{{ number_format(max(0, $order->total - $yaPagado), 2) }}</span>
                 </div>
             </div>
         </div>
@@ -234,20 +237,23 @@
 <script>
 let paymentMethods = [];
 let baseSubtotal = {{ $order->subtotal }};
-let currentDiscount = {{ $order->discount }};
-let totalAmount = {{ $order->total }};
+const descuentoInicial = {{ $order->discount }};
+let currentDiscount = descuentoInicial;
+const yaPagado = {{ $yaPagado }};
+let totalAmount = Math.max(0, {{ $order->total }} - yaPagado);
+const claveCobro = '{{ Str::ulid() }}';
 let paymentCounter = 0;
 
 function applyDiscountFromSelect() {
     const sel = document.getElementById('discount_type_id');
     const opt = sel.options[sel.selectedIndex];
     if (!opt || !opt.value) {
-        currentDiscount = 0;
+        currentDiscount = descuentoInicial;
     } else {
         const pct = parseFloat(opt.getAttribute('data-percentage')) || 0;
         currentDiscount = Math.round((baseSubtotal * pct / 100) * 100) / 100;
     }
-    totalAmount = Math.round((baseSubtotal - currentDiscount) * 100) / 100;
+    totalAmount = Math.max(0, Math.round((baseSubtotal - currentDiscount - yaPagado) * 100) / 100);
     document.getElementById('displayDiscountAmount').textContent = currentDiscount.toFixed(2);
     document.getElementById('displayTotal').textContent = totalAmount.toFixed(2);
     updatePaymentSummary();
@@ -517,7 +523,8 @@ document.getElementById('paymentForm').addEventListener('submit', async function
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                'Idempotency-Key': claveCobro
             },
             body: JSON.stringify(payload)
         });

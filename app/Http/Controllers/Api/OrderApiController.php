@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Support\AgruparItems;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -74,30 +75,12 @@ class OrderApiController extends Controller
 
         $order->load(['table', 'user', 'items.product', 'items.modifiers']);
 
-        $byProduct = [];
-        foreach ($order->items as $item) {
-            $key = $item->product_id;
-            if (! isset($byProduct[$key])) {
-                $byProduct[$key] = [
-                    'quantity' => 0,
-                    'name' => $item->product->name,
-                    'observations' => [],
-                    'modifiers' => $item->modifiers->pluck('name')->implode(', '),
-                ];
-            }
-            $byProduct[$key]['quantity'] += $item->quantity;
-            if ($item->observations) {
-                $byProduct[$key]['observations'][] = $item->observations;
-            }
-        }
-        $items = array_map(function ($row) {
-            return [
-                'quantity' => $row['quantity'],
-                'name' => $row['name'],
-                'observations' => implode('; ', $row['observations']),
-                'modifiers' => $row['modifiers'],
-            ];
-        }, array_values($byProduct));
+        $items = AgruparItems::agrupar($order->items)->map(fn (array $l) => [
+            'quantity' => $l['quantity'],
+            'name' => $l['product']->name ?? $l['product_name'],
+            'observations' => (string) $l['observations'],
+            'modifiers' => $l['modifiers']->pluck('name')->implode(', '),
+        ])->all();
 
         $comanda = [
             'order_number' => $order->number,
@@ -137,10 +120,6 @@ class OrderApiController extends Controller
         $validated['user_id'] = auth()->id();
 
         $order = $this->orderService->createOrder($validated);
-
-        foreach ($validated['items'] as $itemData) {
-            $this->orderService->addItem($order, $itemData);
-        }
 
         $order->load(['table', 'user', 'items.product']);
 
