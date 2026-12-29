@@ -2,6 +2,12 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Services\ModuleLicenseService;
+use App\Services\PermissionService;
+use App\Services\Tareas\TareasService;
+use Illuminate\Support\Facades\Route;
+
 /**
  * Qué es cada item del menú de Patuka, en palabras simples.
  * El menú y la página «¿Dónde está todo?» leen de acá: si agregás un item al menú, agregalo también.
@@ -60,6 +66,50 @@ final class NavegacionPatuka
         'mapa.index' => ['Hoy', '¿Dónde está todo?', 'Mapa de todo el sistema y cómo llegar a cada cosa.'],
     ];
 
+    /** Permiso que hace falta para abrir cada pantalla (sin entrada: alcanza con el módulo y el rol de la ruta). */
+    private const PERMISOS = [
+        'dashboard' => 'dashboard.view', 'agenda.index' => 'agenda.view', 'workshops.index' => 'workshops.view',
+        'workshops.rentabilidad' => 'finance.view', 'events.index' => 'events.view', 'recurring-activities.index' => 'recurring-activities.view',
+        'contacts.index' => 'contacts.view', 'forms.index' => 'contacts.view', 'campaigns.index' => 'contacts.campaign',
+        'design.index' => 'design.view', 'market.entrepreneurs.index' => 'market.view', 'market.products.index' => 'market.view',
+        'market.consignments.index' => 'market.view', 'market.cycles.index' => 'market.view',
+        'tables.index' => 'tables.view', 'orders.index' => 'orders.view', 'cash-register.index' => 'cash-register.view',
+        'products.index' => 'products.view', 'special-menus.index' => 'products.view', 'categories.index' => 'categories.view',
+        'discount-types.index' => 'discount-types.view', 'stock.mozo-insumos.create' => 'stock_mozo.create',
+        'stock.index' => 'stock.view', 'stock.reset.index' => 'stock.view', 'sectors.index' => 'sectors.view',
+        'finance.index' => 'finance.view', 'fixed-expenses.index' => 'fixed-expenses.view', 'reports.index' => 'reports.view',
+        'documents.index' => 'documents.view', 'users.index' => 'users.view', 'configuration.index' => 'configuration.view',
+    ];
+
+    /** La cuenta puede abrir la pantalla: módulo contratado, permiso y rol exigido por la ruta. */
+    public static function puedeAbrir(User $user, string $ruta): bool
+    {
+        if (isset(self::PERMISOS[$ruta]) && ! app(PermissionService::class)->allowed($user, self::PERMISOS[$ruta])) {
+            return false;
+        }
+        $licencias = app(ModuleLicenseService::class);
+        $modulo = $licencias->moduleForWebRoute($ruta);
+        if ($modulo !== null && ! $licencias->enabledForUser($user, $modulo)) {
+            return false;
+        }
+        if (str_starts_with($ruta, 'tareas.')) {
+            $tareas = app(TareasService::class);
+
+            return $ruta === 'tareas.configurar' ? $tareas->puedeAdministrar($user) : $tareas->visibleEnMenu($user);
+        }
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+        foreach (Route::getRoutes()->getByName($ruta)?->gatherMiddleware() ?? [] as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'role:')
+                && ! in_array($user->role, explode(',', substr($middleware, 5)), true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /** Tareas comunes y dónde se hacen. */
     public const TAREAS = [
         ['pregunta' => 'Cargar un producto de la feria', 'ruta' => 'market.products.index', 'donde' => 'Productos y stock → Nuevo producto'],
@@ -84,17 +134,24 @@ final class NavegacionPatuka
         return self::ITEMS[$ruta][1] ?? $respaldo;
     }
 
-    /** @return array<string, list<array{ruta: string, nombre: string, descripcion: string}>> */
-    public static function porGrupo(): array
+    /**
+     * Con usuario, sólo las pantallas que puede abrir (y sin los grupos que quedan vacíos).
+     *
+     * @return array<string, list<array{ruta: string, nombre: string, descripcion: string}>>
+     */
+    public static function porGrupo(?User $user = null): array
     {
         $out = [];
         foreach (array_keys(self::GRUPOS) as $grupo) {
             $out[$grupo] = [];
         }
         foreach (self::ITEMS as $ruta => [$grupo, $nombre, $desc]) {
+            if ($user !== null && ! self::puedeAbrir($user, $ruta)) {
+                continue;
+            }
             $out[$grupo][] = ['ruta' => $ruta, 'nombre' => $nombre, 'descripcion' => $desc];
         }
 
-        return $out;
+        return $user === null ? $out : array_filter($out);
     }
 }

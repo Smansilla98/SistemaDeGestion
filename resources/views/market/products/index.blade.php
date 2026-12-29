@@ -68,7 +68,7 @@
             </form>
             @endif
         </td>
-        <td class="text-end"><a href="{{ $f['editar_url'] }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Editar</a></td>
+        <td class="text-end">@if($canUpdate)<a href="{{ $f['editar_url'] }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Editar</a>@endif</td>
     </tr>
     @empty
     <tr><td colspan="6" class="text-center text-muted py-5">No hay productos con esos filtros.</td></tr>

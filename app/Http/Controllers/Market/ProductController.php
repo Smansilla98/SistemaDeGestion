@@ -34,7 +34,7 @@ class ProductController extends Controller
         return view('market.products.index', [
             'filas' => $stock->filas($this->org(), $filtros),
             'filtros' => $filtros,
-            'entrepreneurs' => Entrepreneur::query()->where('restaurant_id', $this->org())->orderBy('business_name')->get(['id', 'business_name']),
+            'entrepreneurs' => Entrepreneur::query()->where('restaurant_id', $this->org())->when($own !== null, fn ($q) => $q->whereKey($own))->orderBy('business_name')->get(['id', 'business_name']),
             'canCreate' => $this->can('market.create'),
             'canUpdate' => $this->can('market.update'),
         ]);
@@ -122,7 +122,7 @@ class ProductController extends Controller
             'VENTA' => $stock->sell($product, $qty, $this->user(), $data['note'] ?? null),
             'INGRESO' => $stock->move($product, 'INGRESO', $qty, $this->user(), $data['note'] ?? null),
             'AJUSTE_MAS' => $stock->move($product, 'AJUSTE', $qty, $this->user(), $data['note'] ?? 'Ajuste'),
-            default => $stock->move($product, 'AJUSTE', -$qty, $this->user(), $data['note'] ?? 'Ajuste'), // AJUSTE_MENOS
+            default => $stock->adjustDown($product, $qty, $this->user(), $data['note'] ?? 'Ajuste'), // AJUSTE_MENOS
         };
 
         return back()->with('success', 'Movimiento registrado.');

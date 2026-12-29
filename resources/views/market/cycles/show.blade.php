@@ -31,6 +31,7 @@
 @endif
 
 <div class="row g-4">
+    @unless($ownOnly)
     <div class="col-xl-7">
         <div class="card mb-4">
             <div class="card-header"><h5 class="mb-0">Pedidos</h5></div>
@@ -83,8 +84,9 @@
         </div></div>
         @endif
     </div>
-    <div class="col-xl-5"><div class="card">
-        <div class="card-header"><h5 class="mb-0">Qué pedir a cada productor</h5></div>
+    @endunless
+    <div class="{{ $ownOnly ? 'col-12' : 'col-xl-5' }}"><div class="card">
+        <div class="card-header"><h5 class="mb-0">{{ $ownOnly ? 'Lo que te pidieron' : 'Qué pedir a cada productor' }}</h5></div>
         <div class="table-responsive"><table class="table mb-0 small align-middle">
             <thead><tr><th>Producto</th><th class="text-end">Pedido</th><th class="text-end">En stock</th><th class="text-end">Total</th></tr></thead>
             <tbody>
@@ -98,7 +100,7 @@
             @endforelse
             </tbody>
         </table></div>
-        <div class="card-footer small text-muted">Cuando llega la mercadería, cargala como ingreso o consignación: al entregar cada pedido se descuenta del stock.</div>
+        @unless($ownOnly)<div class="card-footer small text-muted">Cuando llega la mercadería, cargala como ingreso o consignación: al entregar cada pedido se descuenta del stock.</div>@endunless
     </div>
 
     <div class="card mt-4" id="oferta">

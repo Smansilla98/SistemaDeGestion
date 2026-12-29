@@ -13,7 +13,7 @@
     <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Vendido (lo que cobraste)</div><h4 class="mb-0">{{ $money($balance['gross_cents']) }}</h4></div></div></div>
     <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Queda para el espacio</div><h4 class="mb-0">{{ $money($balance['commission_cents']) }}</h4></div></div></div>
     <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="small text-muted">Ya liquidado</div><h4 class="mb-0">{{ $money($balance['paid_cents']) }}</h4></div></div></div>
-    <div class="col-md-3"><div class="card h-100 border-warning"><div class="card-body"><div class="small text-muted">Se le debe</div><h4 class="mb-0">{{ $money($balance['owed_cents']) }}</h4></div></div></div>
+    <div class="col-md-3"><div class="card h-100 border-warning"><div class="card-body"><div class="small text-muted">{{ $balance['owed_cents'] < 0 ? 'Se le pagó de más' : 'Se le debe' }}</div><h4 class="mb-0">{{ $money(abs($balance['owed_cents'])) }}</h4></div></div></div>
 </div>
 
 <div class="card mb-4">

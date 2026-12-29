@@ -98,7 +98,7 @@ class TareasService
                     $q->orWhere(fn ($p) => $p->where('estado', Tarea::PENDIENTE)->whereDate('fecha', '<', $hoy));
                 }
             })
-            ->with(['event:id,name', 'resueltaPor:id,name', 'historial.user:id,name'])
+            ->with(['area', 'event:id,name', 'resueltaPor:id,name', 'historial.user:id,name'])
             ->orderBy('fecha')->orderBy('titulo')->get();
     }
 

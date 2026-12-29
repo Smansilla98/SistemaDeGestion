@@ -144,6 +144,14 @@
                 $canDesign = $perm && $modOn('design') && $perm->allowed($navUser, 'design.view');
                 $canGuide = $navUser && $navUser->restaurant_id && $modOn('guide');
                 $canActivityFinance = $perm && $modOn('finance') && $perm->allowed($navUser, 'finance.view');
+                // El menú sólo muestra lo que la cuenta puede abrir (también mira el rol que exige cada ruta).
+                $abre = fn (string $ruta) => $navUser && \App\Support\NavegacionPatuka::puedeAbrir($navUser, $ruta);
+                [$canCashRegister, $canDiscountTypes, $canSectors, $canCategories, $canStock, $canStockMozoIns, $canUsers, $canFixedExpenses, $canReports, $canConfiguration] = [
+                    $canCashRegister && $abre('cash-register.index'), $canDiscountTypes && $abre('discount-types.index'), $canSectors && $abre('sectors.index'),
+                    $canCategories && $abre('categories.index'), $canStock && $abre('stock.index'), $canStockMozoIns && $abre('stock.mozo-insumos.create'),
+                    $canUsers && $abre('users.index'), $canFixedExpenses && $abre('fixed-expenses.index'), $canReports && $abre('reports.index'),
+                    $canConfiguration && $abre('configuration.index'),
+                ];
                 $navUnreadMessages = $navUser && $navUser->restaurant_id ? \App\Models\UserMessage::query()->where('restaurant_id', $navUser->restaurant_id)->where('recipient_id', $navUser->id)->whereNull('read_at')->count() : 0;
                 $navTablesCount = $canTables && $navUser && $navUser->restaurant_id ? \App\Models\Table::where('restaurant_id', $navUser->restaurant_id)->count() : 0;
                 $navPendingOrdersCount = $canOrders && $navUser && $navUser->restaurant_id ? \App\Models\Order::where('restaurant_id', $navUser->restaurant_id)->whereIn('status', ['ABIERTO', 'ENVIADO', 'EN_PREPARACION', 'LISTO'])->count() : 0;

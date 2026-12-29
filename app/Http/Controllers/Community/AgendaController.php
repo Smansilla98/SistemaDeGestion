@@ -14,6 +14,7 @@ use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -25,7 +26,8 @@ class AgendaController extends Controller
     {
         $this->requirePermission('agenda.view');
         $view = $request->input('vista') === 'mes' ? 'mes' : 'semana';
-        $ref = CarbonImmutable::parse($request->input('desde', today()->toDateString()));
+        $valida = Validator::make($request->only('desde'), ['desde' => ['required', 'date_format:Y-m-d']])->passes();
+        $ref = $valida ? CarbonImmutable::parse($request->input('desde')) : CarbonImmutable::today();
         [$from, $to] = $view === 'mes'
             ? [$ref->startOfMonth(), $ref->endOfMonth()->startOfDay()]
             : [$ref->startOfWeek(), $ref->startOfWeek()->addDays(6)];

@@ -125,6 +125,33 @@ final class ActivityFinanceService
     }
 
     /**
+     * Cambia la regla de reparto. Con pagos ya hechos no se puede: los pagos van por el nombre de cada
+     * parte y con otra regla dejarían de contarse (se pagaría dos veces).
+     */
+    public function assignRule(Workshop|Event $activity, ?int $ruleId): void
+    {
+        DB::transaction(function () use ($activity, $ruleId) {
+            $locked = $activity::withoutGlobalScopes()->whereKey($activity->id)->lockForUpdate()->firstOrFail();
+            $current = $locked->distribution_rule_id !== null ? (int) $locked->distribution_rule_id : null;
+            if ($current === $ruleId) {
+                return;
+            }
+            if ($activity->payouts()->whereNull('voided_at')->exists()) {
+                throw ValidationException::withMessages(['distribution_rule_id' => 'Ya hay pagos de reparto hechos con la regla actual. Anulalos primero para poder cambiarla.']);
+            }
+            $activity->update(['distribution_rule_id' => $ruleId]);
+        });
+    }
+
+    public function voidPayout(DistributionPayout $payout): void
+    {
+        $voided = DistributionPayout::query()->whereKey($payout->id)->whereNull('voided_at')->update(['voided_at' => now()]);
+        if ($voided === 0) {
+            throw ValidationException::withMessages(['payout' => 'El pago ya estaba anulado.']);
+        }
+    }
+
+    /**
      * Saldo de cada inscripción activa contra el arancel del taller (pagos parciales).
      *
      * @return array<int, array{fee_cents: int, paid_cents: int, pending_cents: int}> enrollment_id => saldo
@@ -194,6 +221,11 @@ final class ActivityFinanceService
             $s = str_replace(['.', ','], ['', '.'], $s);
         }
 
-        return (int) round(((float) $s) * 100);
+        $cents = (int) round(((float) $s) * 100);
+        if ($cents < 0) {
+            throw ValidationException::withMessages(['amount' => 'El importe no puede ser negativo.']);
+        }
+
+        return $cents;
     }
 }

@@ -17,7 +17,7 @@ class EventPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', 'CAJERO', ...self::COMMUNITY_VIEW]);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', 'CAJERO', 'SUPERVISOR', ...self::COMMUNITY_VIEW]);
     }
 
     /**
@@ -29,7 +29,7 @@ class EventPolicy
             return false;
         }
 
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', 'CAJERO', ...self::COMMUNITY_VIEW]);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', 'CAJERO', 'SUPERVISOR', ...self::COMMUNITY_VIEW]);
     }
 
     /**
@@ -37,7 +37,7 @@ class EventPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'MOZO', ...self::COMMUNITY_MANAGE]);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', ...self::COMMUNITY_MANAGE]);
     }
 
     /**
@@ -49,7 +49,7 @@ class EventPolicy
             return false;
         }
 
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'MOZO', ...self::COMMUNITY_MANAGE]);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'MOZO', ...self::COMMUNITY_MANAGE]);
     }
 
     /**

@@ -325,6 +325,9 @@ final class AdminExtrasOpsController extends ApiController
         if (! $row) {
             return ApiResponse::error('No encontrado', 404, 'NOT_FOUND');
         }
+        if ($row->tieneHistorialDeDinero()) {
+            return ApiResponse::error('El evento tiene movimientos de finanzas o pagos de reparto: cancelalo en lugar de eliminarlo.', 422, 'HAS_HISTORY');
+        }
         $row->delete();
 
         return ApiResponse::success(null, 200, 'Eliminado');

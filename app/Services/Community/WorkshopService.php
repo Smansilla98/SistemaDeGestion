@@ -48,7 +48,8 @@ final class WorkshopService
             throw ValidationException::withMessages(['contact_id' => 'El taller no admite inscripciones.']);
         }
 
-        $enrollment = DB::transaction(function () use ($workshop, $contact, $note, $signedUpAt) {
+        $promoted = [];
+        $enrollment = DB::transaction(function () use ($workshop, $contact, $note, $signedUpAt, &$promoted) {
             // Bloquea el taller: dos inscripciones simultáneas no pueden pasarse del cupo.
             $locked = Workshop::withoutGlobalScopes()->whereKey($workshop->id)->lockForUpdate()->firstOrFail();
 
@@ -57,6 +58,8 @@ final class WorkshopService
                 throw ValidationException::withMessages(['contact_id' => "{$contact->name} ya está inscripto/a en este taller."]);
             }
 
+            // Si hay lugar y gente esperando, primero entra quien ya esperaba.
+            $promoted = $this->takeFromWaitlist($locked);
             $hasRoom = $locked->capacity === null
                 || WorkshopEnrollment::query()->where('workshop_id', $locked->id)->where('status', WorkshopEnrollment::ACTIVA)->count() < $locked->capacity;
 
@@ -77,6 +80,8 @@ final class WorkshopService
 
             return WorkshopEnrollment::query()->create(['workshop_id' => $locked->id, 'contact_id' => $contact->id] + $data);
         });
+
+        $this->notifyPromoted($promoted);
 
         $this->notifyContact($contact, 'inscripciones',
             $enrollment->status === WorkshopEnrollment::ACTIVA ? "Inscripción confirmada: {$workshop->name}" : "Lista de espera: {$workshop->name}",
@@ -133,19 +138,7 @@ final class WorkshopService
             $wasActive = $enrollment->status === WorkshopEnrollment::ACTIVA;
             $enrollment->update(['status' => WorkshopEnrollment::CANCELADA, 'cancelled_at' => now(), 'waitlist_position' => null]);
 
-            if (! $wasActive) {
-                return null;
-            }
-            $hasRoom = $workshop->capacity === null
-                || WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count() < $workshop->capacity;
-            if (! $hasRoom) {
-                return null;
-            }
-            $next = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)
-                ->where('status', WorkshopEnrollment::EN_ESPERA)->orderBy('waitlist_position')->lockForUpdate()->first();
-            $next?->update(['status' => WorkshopEnrollment::ACTIVA, 'waitlist_position' => null]);
-
-            return $next;
+            return $wasActive ? $this->takeFromWaitlist($workshop) : [];
         });
 
         $workshop = $enrollment->workshop()->withoutGlobalScopes()->first();
@@ -154,15 +147,82 @@ final class WorkshopService
             $this->notifyContact($contact, 'inscripciones', "Inscripción cancelada: {$workshop->name}",
                 'Tu inscripción quedó cancelada.', "enroll-cancel:{$enrollment->id}:".now()->timestamp);
         }
-        if ($promoted && $workshop) {
-            $pc = $promoted->contact()->withoutGlobalScopes()->first();
-            if ($pc) {
-                $this->notifyContact($pc, 'inscripciones', "¡Tenés lugar en {$workshop->name}!",
-                    'Se liberó un cupo y tu inscripción pasó de la lista de espera a confirmada.', "promoted:{$promoted->id}");
+        $this->notifyPromoted($promoted);
+
+        return $promoted[0] ?? null;
+    }
+
+    /**
+     * Borra una inscripción cargada por error (no avisa a la persona: no fue una baja).
+     * El lugar que deja lo ocupa la lista de espera.
+     */
+    public function removeEnrollment(WorkshopEnrollment $enrollment): ?WorkshopEnrollment
+    {
+        $promoted = DB::transaction(function () use ($enrollment) {
+            $workshop = Workshop::withoutGlobalScopes()->whereKey($enrollment->workshop_id)->lockForUpdate()->firstOrFail();
+            $wasActive = $enrollment->status === WorkshopEnrollment::ACTIVA;
+            $enrollment->delete();
+
+            return $wasActive ? $this->takeFromWaitlist($workshop) : [];
+        });
+        $this->notifyPromoted($promoted);
+
+        return $promoted[0] ?? null;
+    }
+
+    /**
+     * Pasa a inscriptas a las personas en espera que entren en el cupo (ej. después de ampliarlo).
+     *
+     * @return list<WorkshopEnrollment>
+     */
+    public function promoteWaitlist(Workshop $workshop): array
+    {
+        $promoted = DB::transaction(fn () => $this->takeFromWaitlist(
+            Workshop::withoutGlobalScopes()->whereKey($workshop->id)->lockForUpdate()->firstOrFail()));
+        $this->notifyPromoted($promoted);
+
+        return $promoted;
+    }
+
+    /**
+     * Por orden de llegada, mientras haya lugar. Se llama con el taller bloqueado.
+     *
+     * @return list<WorkshopEnrollment>
+     */
+    private function takeFromWaitlist(Workshop $workshop): array
+    {
+        if (in_array($workshop->status, ['CERRADO', 'FINALIZADO'], true)) {
+            return [];
+        }
+        $waiting = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)
+            ->where('status', WorkshopEnrollment::EN_ESPERA)->orderBy('waitlist_position')->orderBy('id');
+        if ($workshop->capacity !== null) {
+            $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
+            if ($active >= $workshop->capacity) {
+                return [];
             }
+            $waiting->limit($workshop->capacity - $active);
+        }
+        $promoted = [];
+        foreach ($waiting->with('contact.user')->lockForUpdate()->get() as $next) {
+            $next->update(['status' => WorkshopEnrollment::ACTIVA, 'waitlist_position' => null]);
+            $promoted[] = $next;
         }
 
         return $promoted;
+    }
+
+    /** @param  list<WorkshopEnrollment>  $promoted */
+    private function notifyPromoted(array $promoted): void
+    {
+        foreach ($promoted as $enrollment) {
+            $contact = $enrollment->contact()->withoutGlobalScopes()->first();
+            $workshop = $enrollment->workshop()->withoutGlobalScopes()->first();
+            if ($contact && $workshop) {
+                $this->notifyContact($contact, 'inscripciones', "¡Tenés lugar en {$workshop->name}!",
+                    'Se liberó un cupo y tu inscripción pasó de la lista de espera a confirmada.', "promoted:{$enrollment->id}:{$enrollment->updated_at?->timestamp}");
+            }
+        }
     }
 
     /**
@@ -208,20 +268,28 @@ final class WorkshopService
     /**
      * Deja creadas las clases de las próximas semanas y quita las futuras de horarios que ya
      * no existen. Sólo toca clases programadas, sin asistencia: las reprogramadas, suspendidas
-     * o ya dictadas quedan como están.
+     * o ya dictadas quedan como están. Si el taller se cerró o se acortó, quita las que sobran.
      */
     public function syncUpcomingSessions(Workshop $workshop, int $weeks = self::UPCOMING_WEEKS): int
     {
-        if (! in_array($workshop->status, self::ACTIVE_STATUSES, true)) {
+        $active = in_array($workshop->status, self::ACTIVE_STATUSES, true);
+        $today = CarbonImmutable::today();
+        $upcoming = WorkshopSession::query()->where('workshop_id', $workshop->id)
+            ->where('status', WorkshopSession::PROGRAMADA)->whereDate('date', '>', $today->toDateString())
+            ->whereDoesntHave('attendances');
+        if ($active) {
+            $scheduleIds = $workshop->schedules()->pluck('id');
+            $upcoming->where(function ($q) use ($scheduleIds, $workshop) {
+                $q->whereNull('workshop_schedule_id')->orWhereNotIn('workshop_schedule_id', $scheduleIds);
+                if ($workshop->ends_on) {
+                    $q->orWhereDate('date', '>', $workshop->ends_on->toDateString());
+                }
+            });
+        }
+        $upcoming->delete();
+        if (! $active) {
             return 0;
         }
-        $today = CarbonImmutable::today();
-        $scheduleIds = $workshop->schedules()->pluck('id');
-        WorkshopSession::query()->where('workshop_id', $workshop->id)
-            ->where('status', WorkshopSession::PROGRAMADA)->whereDate('date', '>', $today->toDateString())
-            ->where(fn ($q) => $q->whereNull('workshop_schedule_id')->orWhereNotIn('workshop_schedule_id', $scheduleIds))
-            ->whereDoesntHave('attendances')
-            ->delete();
 
         return $this->generateSessions($workshop, $today, $today->addWeeks($weeks));
     }
@@ -294,9 +362,28 @@ final class WorkshopService
 
     public function cancelSession(WorkshopSession $session, ?string $note): WorkshopSession
     {
+        if ($session->status === WorkshopSession::CANCELADA) {
+            return $session;
+        }
         $session->update(['status' => WorkshopSession::CANCELADA, 'note' => $note]);
         $this->notifyEnrolled($session->workshop, 'clases', "Clase suspendida: {$session->workshop->name}",
-            'No hay clase el '.$session->date->format('d/m').'.'.($note ? " {$note}" : ''), "session-cancel:{$session->id}");
+            'No hay clase el '.$session->date->format('d/m').'.'.($note ? " {$note}" : ''), "session-cancel:{$session->id}:{$session->updated_at?->timestamp}");
+
+        return $session;
+    }
+
+    /** Vuelve a programar una clase suspendida, en la fecha que tenía. */
+    public function reactivateSession(WorkshopSession $session): WorkshopSession
+    {
+        if ($session->status !== WorkshopSession::CANCELADA) {
+            return $session;
+        }
+        $session->update([
+            'status' => $session->original_date !== null ? WorkshopSession::REPROGRAMADA : WorkshopSession::PROGRAMADA, 'note' => null,
+        ]);
+        $this->notifyEnrolled($session->workshop, 'clases', "Hay clase: {$session->workshop->name}",
+            'La clase del '.$session->date->format('d/m').' a las '.substr((string) $session->start_time, 0, 5).' que estaba suspendida se hace.',
+            "session-back:{$session->id}:{$session->updated_at?->timestamp}");
 
         return $session;
     }

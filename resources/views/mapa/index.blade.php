@@ -10,7 +10,7 @@
 
 <div class="card mb-4"><div class="card-header"><h5 class="mb-0">Cómo encontrar lo que necesitás</h5></div>
     <ul class="list-group list-group-flush">
-        @foreach(NavegacionPatuka::TAREAS as $t)
+        @foreach(array_filter(NavegacionPatuka::TAREAS, fn ($t) => NavegacionPatuka::puedeAbrir(auth()->user(), $t['ruta'])) as $t)
             <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
                 <span class="fw-semibold">{{ $t['pregunta'] }}?</span>
                 <span class="text-muted">{{ $t['donde'] }}</span>
@@ -19,7 +19,7 @@
     </ul>
 </div>
 
-@foreach(NavegacionPatuka::porGrupo() as $grupo => $items)
+@foreach(NavegacionPatuka::porGrupo(auth()->user()) as $grupo => $items)
 <section class="mb-4" aria-labelledby="g-{{ Str::slug($grupo) }}">
     <h2 id="g-{{ Str::slug($grupo) }}" class="h5 mb-1">{{ $grupo }}</h2>
     <p class="text-muted small mb-2">{{ NavegacionPatuka::GRUPOS[$grupo] }}</p>

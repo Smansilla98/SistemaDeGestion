@@ -12,6 +12,7 @@ use App\Models\RecurringActivity;
 use App\Models\User;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopSession;
+use App\Support\NavegacionPatuka;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -56,6 +57,9 @@ final class AgendaService
         $cat = fn ($model) => ['category_id' => $model?->activity_category_id !== null ? (int) $model->activity_category_id : null,
             'category' => $model?->category?->name, 'color' => $model?->category?->color];
         $personal = in_array($user->role, self::PERSONAL_ROLES, true);
+        // Se enlaza sólo lo que la cuenta puede abrir (los roles personales ven el detalle en la misma agenda).
+        $abre = fn (string $ruta) => ! $personal && NavegacionPatuka::puedeAbrir($user, $ruta);
+        [$linkTaller, $linkEvento, $linkCiclo] = [$abre('workshops.index'), $abre('events.index'), $abre('market.cycles.index')];
 
         $sessions = WorkshopSession::query()->with('workshop.category')
             ->whereHas('workshop', fn ($q) => $q->where('restaurant_id', $restaurantId))
@@ -74,7 +78,7 @@ final class AgendaService
                     WorkshopSession::REPROGRAMADA => 'Reprogramada'.($s->original_date ? ' (era el '.$s->original_date->format('d/m').')' : ''),
                     default => $s->workshop->room,
                 },
-                'url' => $personal ? null : route('workshops.show', $s->workshop),
+                'url' => $linkTaller ? route('workshops.show', $s->workshop) : null,
                 'cancelled' => $s->status === WorkshopSession::CANCELADA, 'type' => 'Clase',
             ] + $cat($s->workshop));
         }
@@ -82,14 +86,14 @@ final class AgendaService
         if (! $personal) {
             foreach (Event::query()->with('category')->where('restaurant_id', $restaurantId)->whereBetween('date', [$from->toDateString(), $to->toDateString()])->get() as $e) {
                 $items->push(['date' => $e->date->toDateString(), 'time' => $e->time ? substr((string) $e->time, 0, 5) : null,
-                    'kind' => 'Evento', 'title' => $e->name, 'detail' => null, 'url' => route('events.show', $e),
+                    'kind' => 'Evento', 'title' => $e->name, 'detail' => null, 'url' => $linkEvento ? route('events.show', $e) : null,
                     'cancelled' => $e->status === Event::STATUS_CANCELADO, 'type' => 'Evento'] + $cat($e));
             }
             $stages = EventStage::query()->with(['event.category', 'responsible'])->whereHas('event', fn ($q) => $q->where('restaurant_id', $restaurantId))
                 ->whereBetween('starts_at', [$from->startOfDay(), $to->endOfDay()])->get();
             foreach ($stages as $st) {
                 $items->push(['date' => $st->starts_at->toDateString(), 'time' => $st->starts_at->format('H:i'), 'kind' => 'Etapa',
-                    'title' => "{$st->event->name}: {$st->name}", 'detail' => $st->responsible?->name, 'url' => route('events.show', $st->event),
+                    'title' => "{$st->event->name}: {$st->name}", 'detail' => $st->responsible?->name, 'url' => $linkEvento ? route('events.show', $st->event) : null,
                     'cancelled' => false, 'type' => 'Etapa'] + $cat($st->event));
             }
             foreach (RecurringActivity::query()->where('restaurant_id', $restaurantId)->get() as $ra) {
@@ -102,7 +106,7 @@ final class AgendaService
 
         foreach (OrderCycle::query()->where('restaurant_id', $restaurantId)->whereBetween('delivery_on', [$from->toDateString(), $to->toDateString()])->get() as $c) {
             $items->push(['date' => $c->delivery_on->toDateString(), 'time' => null, 'kind' => 'Entrega',
-                'title' => "Entrega de pedidos: {$c->name}", 'detail' => null, 'url' => $personal ? null : route('market.cycles.show', $c), 'cancelled' => false, 'type' => 'Entrega'] + $cat(null));
+                'title' => "Entrega de pedidos: {$c->name}", 'detail' => null, 'url' => $linkCiclo ? route('market.cycles.show', $c) : null, 'cancelled' => false, 'type' => 'Entrega'] + $cat(null));
         }
 
         $notices = AgendaNotice::query()->with('category')->where('restaurant_id', $restaurantId)

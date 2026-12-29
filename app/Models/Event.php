@@ -176,6 +176,12 @@ class Event extends Model
         return $this->belongsTo(ActivityCategory::class, 'activity_category_id');
     }
 
+    /** Con cobros, gastos o repartos el evento no se borra: se perdería ese historial. */
+    public function tieneHistorialDeDinero(): bool
+    {
+        return $this->entries()->exists() || $this->payouts()->exists();
+    }
+
     /**
      * Puestos de emprendedores que venden en el evento y le dejan un porcentaje al espacio.
      *

@@ -332,6 +332,10 @@ class EventController extends Controller
     {
         Gate::authorize('delete', $event);
 
+        if ($event->tieneHistorialDeDinero()) {
+            return back()->with('error', 'No se puede eliminar: el evento tiene movimientos de finanzas o pagos de reparto. Cambiá el estado a Cancelado en su lugar.');
+        }
+
         $event->delete();
 
         return redirect()->route('events.index')

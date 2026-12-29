@@ -95,8 +95,10 @@ class WorkshopController extends Controller
         $workshop->update($this->validated($request));
         $this->syncSchedules($workshop, $request);
         $n = $this->service->syncUpcomingSessions($workshop);
+        $entraron = collect($this->service->promoteWaitlist($workshop))->map(fn (WorkshopEnrollment $e) => $e->contact?->name)->filter()->implode(', ');
 
-        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller actualizado.'.$this->sessionsNote($workshop, $n));
+        return redirect()->route('workshops.show', $workshop)->with('success', 'Taller actualizado.'.$this->sessionsNote($workshop, $n)
+            .($entraron !== '' ? " Pasaron de la lista de espera a inscriptos: {$entraron}." : ''));
     }
 
     public function show(Workshop $workshop, ActivityFinanceService $finance): View
@@ -271,28 +273,9 @@ class WorkshopController extends Controller
             'enrolled_at' => ['nullable', 'date'], 'note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $contact = Contact::query()->where('restaurant_id', $this->org())->findOrFail($enrollment->contact_id);
-        $contact->update(['name' => $data['name'], 'phone' => $data['phone'] ?? null, 'email' => $data['email'] ?? null]);
+        $extra = $this->service->correctEnrollment($workshop, $enrollment, $data);
 
-        $extra = '';
-        if ($data['status'] === WorkshopEnrollment::CANCELADA && $enrollment->status !== WorkshopEnrollment::CANCELADA) {
-            $promoted = $this->service->cancel($enrollment);
-            $extra = $promoted ? " {$promoted->contact->name} pasó de la lista de espera a inscripto/a." : '';
-        } elseif ($data['status'] !== $enrollment->status) {
-            $waitlist = $data['status'] === WorkshopEnrollment::EN_ESPERA
-                ? (int) WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::EN_ESPERA)->max('waitlist_position') + 1
-                : null;
-            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist,
-                'cancelled_at' => null]);
-            $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
-            if ($data['status'] === WorkshopEnrollment::ACTIVA && $workshop->capacity !== null && $active > $workshop->capacity) {
-                $extra = " Ojo: el taller quedó con {$active} inscriptos para {$workshop->capacity} lugares.";
-            }
-        }
-        $enrollment->update(['note' => $data['note'] ?? null]
-            + (! empty($data['enrolled_at']) ? ['enrolled_at' => CarbonImmutable::parse($data['enrolled_at'])] : []));
-
-        return back()->with('success', "Inscripción de {$contact->name} corregida.".$extra);
+        return back()->with('success', "Inscripción de {$data['name']} corregida.".$extra);
     }
 
     /** Borra una inscripción cargada por error (sin pagos registrados). */
@@ -306,9 +289,9 @@ class WorkshopController extends Controller
         }
         // Se borra sin avisar a la persona: fue un error de carga, no una baja.
         $name = $enrollment->contact?->name;
-        $enrollment->delete();
+        $promoted = $this->service->removeEnrollment($enrollment);
 
-        return back()->with('success', "Se borró la inscripción de {$name}.");
+        return back()->with('success', "Se borró la inscripción de {$name}.".($promoted ? " {$promoted->contact->name} pasó de la lista de espera a inscripto/a." : ''));
     }
 
     // ── Clases ────────────────────────────────────────────────────────────────
@@ -329,7 +312,7 @@ class WorkshopController extends Controller
         $this->requirePermission('workshops.update');
         abort_unless($session->workshop_id === $workshop->id, 404);
         $data = $request->validate([
-            'action' => ['required', Rule::in(['reschedule', 'cancel'])],
+            'action' => ['required', Rule::in(['reschedule', 'cancel', 'reactivate'])],
             'date' => ['required_if:action,reschedule', 'nullable', 'date'],
             'start_time' => ['required_if:action,reschedule', 'nullable', 'date_format:H:i'],
             'end_time' => ['required_if:action,reschedule', 'nullable', 'date_format:H:i', 'after:start_time'],
@@ -339,6 +322,11 @@ class WorkshopController extends Controller
             $this->service->cancelSession($session, $data['note'] ?? null);
 
             return back()->with('success', 'Clase suspendida. Se avisó a las personas inscriptas.');
+        }
+        if ($data['action'] === 'reactivate') {
+            $this->service->reactivateSession($session);
+
+            return back()->with('success', 'La clase vuelve a estar programada. Se avisó a las personas inscriptas.');
         }
         $this->service->reschedule($session, $data['date'], $data['start_time'], $data['end_time'], $data['note'] ?? null);
 

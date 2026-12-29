@@ -13,6 +13,7 @@ use App\Services\Tareas\TareasService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -23,11 +24,14 @@ class TareasController extends Controller
     public function index(Request $request, TareasService $tareas): View
     {
         $user = $this->user();
-        $fecha = $request->filled('fecha') ? Carbon::parse($request->string('fecha')) : today();
-        $fecha = $fecha->startOfDay();
+        $valida = Validator::make($request->only('fecha'), ['fecha' => ['required', 'date_format:Y-m-d']])->passes();
+        $fecha = ($valida ? Carbon::parse($request->input('fecha')) : today())->startOfDay();
 
         $areas = $tareas->areasVisibles($user, $this->org());
-        $tareas->generarDelDia($this->org(), $fecha);
+        // Sólo hoy: mirar otro día no puede crear tareas viejas (quedarían como incumplidas) ni futuras.
+        if ($fecha->isToday()) {
+            $tareas->generarDelDia($this->org(), $fecha);
+        }
         $lista = $tareas->tareasDelDia($this->org(), $fecha, $areas);
         $encargado = $tareas->esEncargado($user);
 
