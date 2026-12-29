@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Table;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sector;
@@ -148,6 +149,7 @@ class TableController extends Controller
             if ($table->current_order_id) {
                 $existingOrder = Order::find($table->current_order_id);
                 if ($existingOrder && $existingOrder->table_id == $table->id
+                    && ! $this->esReintento($existingOrder, $validated)
                     && ! in_array($existingOrder->status, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])) {
                     $order = $existingOrder;
                     $addedToExisting = true;
@@ -155,29 +157,24 @@ class TableController extends Controller
             }
 
             if ($addedToExisting && $order) {
-                $newItems = [];
-                foreach ($validated['items'] as $itemData) {
-                    $newItems[] = $this->orderService->addItem($order, $itemData);
-                }
+                // Todo o nada: si un producto falla, no queda cargada la mitad.
+                $newItems = DB::transaction(fn () => array_map(
+                    fn (array $itemData) => $this->orderService->addItem($order, $itemData),
+                    $validated['items']
+                ));
                 $order->load(['table', 'items.product', 'items.modifiers']);
 
                 // Imprimir solo un ticket por cada ítem nuevo (no el pedido completo)
-                if ($validated['send_to_kitchen']) {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    foreach ($newItems as $orderItem) {
-                        try {
-                            $this->printService->printItemTicket($order, $orderItem, $printer);
-                        } catch (\Exception $e) {
-                            Log::warning('Error al imprimir ticket ítem: '.$e->getMessage(), ['item_id' => $orderItem->id]);
-                        }
-                    }
-                }
+                $printOk = ! $validated['send_to_kitchen'] || $this->imprimirItemsNuevos($order, $newItems);
 
                 return response()->json([
                     'success' => true,
-                    'message' => count($newItems) > 1
-                        ? count($newItems).' ítems agregados. Se imprimieron solo los nuevos ítems en cocina.'
-                        : 'Ítem agregado. Se imprimió el ticket del nuevo ítem en cocina.',
+                    'message' => (count($newItems) > 1 ? count($newItems).' ítems agregados.' : 'Ítem agregado.').match (true) {
+                        ! $printOk => ' La impresora falló: reimprimí la comanda.',
+                        $validated['send_to_kitchen'] => ' Se imprimió solo lo nuevo en cocina.',
+                        default => '',
+                    },
+                    'print_ok' => $printOk,
                     'order_id' => $order->id,
                     'order_number' => $order->number,
                     'added_to_existing' => true,
@@ -212,10 +209,13 @@ class TableController extends Controller
                         $this->printService->printKitchenTicket($order, $printer);
                         $order->forceFill(['kitchen_printed_at' => now()])->saveQuietly();
                     }
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     $printOk = false;
                     Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
-                    DB::afterCommit(fn () => \App\Jobs\PrintKitchenTicket::dispatch($order->id)->onQueue('printing'));
+                    // El pedido ya está guardado: si la cola también falla, no puede volver como error.
+                    rescue(function () use ($order): void {
+                        \App\Jobs\PrintKitchenTicket::dispatch($order->id)->onQueue('printing');
+                    });
                 }
             }
 
@@ -303,6 +303,33 @@ class TableController extends Controller
         return view('tables.layout', compact('sectors', 'selectedSector', 'tables', 'waiters', 'products'));
     }
 
+    /** El pedido abierto es el que creó este mismo envío: el mozo reintentó tras un corte. */
+    private function esReintento(Order $order, array $validated): bool
+    {
+        return ! empty($validated['idempotency_key']) && $order->idempotency_key === $validated['idempotency_key'];
+    }
+
+    /**
+     * Imprime un ticket por ítem nuevo. Corta en la primera falla para no esperar a la impresora por cada uno.
+     *
+     * @param  array<int, OrderItem>  $items
+     */
+    private function imprimirItemsNuevos(Order $order, array $items): bool
+    {
+        try {
+            $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
+            foreach ($items as $item) {
+                $this->printService->printItemTicket($order, $item, $printer);
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Error al imprimir ítems nuevos: '.$e->getMessage(), ['order_id' => $order->id]);
+
+            return false;
+        }
+    }
+
     /**
      * Crear pedido desde un item de subsector
      */
@@ -327,6 +354,7 @@ class TableController extends Controller
         $validated = $request->validate([
             'observations' => 'nullable|string',
             'send_to_kitchen' => 'nullable|boolean',
+            'idempotency_key' => 'nullable|string|max:26',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.variant_id' => 'nullable|integer',
@@ -344,6 +372,7 @@ class TableController extends Controller
             if ($item->current_order_id) {
                 $existingOrder = Order::find($item->current_order_id);
                 if ($existingOrder && $existingOrder->subsector_item_id == $item->id
+                    && ! $this->esReintento($existingOrder, $validated)
                     && ! in_array($existingOrder->status, [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])) {
                     $order = $existingOrder;
                     $addedToExisting = true;
@@ -351,28 +380,23 @@ class TableController extends Controller
             }
 
             if ($addedToExisting && $order) {
-                $newItems = [];
-                foreach ($validated['items'] as $itemData) {
-                    $newItems[] = $this->orderService->addItem($order, $itemData);
-                }
+                // Todo o nada: si un producto falla, no queda cargada la mitad.
+                $newItems = DB::transaction(fn () => array_map(
+                    fn (array $itemData) => $this->orderService->addItem($order, $itemData),
+                    $validated['items']
+                ));
                 $order->load(['subsectorItem.subsector', 'items.product', 'items.modifiers']);
 
-                if ($validated['send_to_kitchen']) {
-                    $printer = $this->printService->getPrinterForKitchenTicket($order->restaurant_id);
-                    foreach ($newItems as $orderItem) {
-                        try {
-                            $this->printService->printItemTicket($order, $orderItem, $printer);
-                        } catch (\Exception $e) {
-                            Log::warning('Error al imprimir ticket ítem: '.$e->getMessage(), ['item_id' => $orderItem->id]);
-                        }
-                    }
-                }
+                $printOk = ! $validated['send_to_kitchen'] || $this->imprimirItemsNuevos($order, $newItems);
 
                 return response()->json([
                     'success' => true,
-                    'message' => count($newItems) > 1
-                        ? count($newItems).' ítems agregados. Se imprimieron solo los nuevos ítems en cocina.'
-                        : 'Ítem agregado. Se imprimió el ticket del nuevo ítem en cocina.',
+                    'message' => (count($newItems) > 1 ? count($newItems).' ítems agregados.' : 'Ítem agregado.').match (true) {
+                        ! $printOk => ' La impresora falló: reimprimí la comanda.',
+                        $validated['send_to_kitchen'] => ' Se imprimió solo lo nuevo en cocina.',
+                        default => '',
+                    },
+                    'print_ok' => $printOk,
                     'order_id' => $order->id,
                     'order_number' => $order->number,
                     'added_to_existing' => true,
@@ -387,12 +411,9 @@ class TableController extends Controller
                 'user_id' => auth()->id(),
                 'observations' => $validated['observations'] ?? null,
                 'items' => $validated['items'],
+                'idempotency_key' => $validated['idempotency_key'] ?? null,
             ];
-            $order = $this->orderService->createOrder($data);
-
-            foreach ($data['items'] as $itemData) {
-                $this->orderService->addItem($order, $itemData);
-            }
+            $order = $this->orderService->createOrder($data); // Ya carga los ítems.
 
             $order->load(['subsectorItem.subsector', 'items.product', 'items.modifiers']);
 
@@ -402,7 +423,7 @@ class TableController extends Controller
                     if ($printer) {
                         $this->printService->printKitchenTicket($order, $printer);
                     }
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     Log::warning('Error al imprimir ticket: '.$e->getMessage(), ['order_id' => $order->id]);
                 }
             }

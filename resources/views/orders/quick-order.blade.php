@@ -363,9 +363,6 @@ document.getElementById('newQuickOrderForm')?.addEventListener('submit', async f
         customer_name: '',
         observations: document.getElementById('quickOrderObservations').value,
         send_to_kitchen: document.getElementById('quickOrderSendToKitchen').checked,
-        idempotency_key: (typeof crypto !== 'undefined' && crypto.randomUUID)
-            ? crypto.randomUUID().replace(/-/g, '').slice(0, 26)
-            : String(Date.now()) + Math.random().toString(36).slice(2, 10),
         items: items
     };
 
@@ -386,34 +383,10 @@ document.getElementById('newQuickOrderForm')?.addEventListener('submit', async f
     });
     
     try {
-        const response = await fetch('{{ route("orders.quick.store") }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(formData)
+        const data = await window.enviarPedido('{{ route("orders.quick.store", absolute: false) }}', formData, {
+            alReintentar: () => { const t = Swal.getHtmlContainer(); if (t) t.textContent = 'Se cortó la conexión. Reintentando…'; },
         });
-        
-        // Verificar si la respuesta es JSON
-        const contentType = response.headers.get('content-type');
-        let data;
-        
-        if (contentType && contentType.includes('application/json')) {
-            data = await response.json();
-        } else {
-            // Si no es JSON, intentar parsear el texto
-            const text = await response.text();
-            try {
-                data = JSON.parse(text);
-            } catch (e) {
-                // Si no se puede parsear, es probable que sea HTML de error
-                throw new Error('El servidor devolvió una respuesta no válida. Por favor, verifica los datos e intenta nuevamente.');
-            }
-        }
-        
+
         if (data.success) {
             // Órdenes rápidas: imprimir desde /orders/{id}/print/item/{itemId}/ticket (un ticket por ítem)
             const urls = data.item_ticket_urls && data.item_ticket_urls.length ? data.item_ticket_urls : (data.kitchen_ticket_url ? [data.kitchen_ticket_url] : []);

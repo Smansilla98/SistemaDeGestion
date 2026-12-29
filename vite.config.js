@@ -20,7 +20,7 @@ export default defineConfig({
     },
     test: {
         environment: 'jsdom',
-        include: ['resources/js/react/**/*.test.{ts,tsx}'],
+        include: ['resources/js/**/*.test.{js,ts,tsx}'],
         setupFiles: ['resources/js/react/test/setup.ts'],
     },
 });

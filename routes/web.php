@@ -162,8 +162,8 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
         Route::get('/{table}/edit', [TableController::class, 'edit'])->name('edit');
         Route::get('/{table}/reserve', [\App\Http\Controllers\TableReservationController::class, 'create'])->name('reserve');
         Route::get('/{table}/orders', [TableController::class, 'tableOrders'])->name('orders');
-        Route::post('/{table}/orders', [TableController::class, 'storeOrder'])->name('orders.store');
-        Route::post('/subsector-items/{item}/orders', [TableController::class, 'storeOrderFromSubsectorItem'])->name('subsector-items.orders.store');
+        Route::post('/{table}/orders', [TableController::class, 'storeOrder'])->middleware('idempotent')->name('orders.store');
+        Route::post('/subsector-items/{item}/orders', [TableController::class, 'storeOrderFromSubsectorItem'])->middleware('idempotent')->name('subsector-items.orders.store');
         Route::get('/{table}/close-summary', [TableController::class, 'closeSummary'])->name('close-summary');
         Route::get('/{table}/consolidated-receipt', [TableController::class, 'consolidatedReceipt'])->name('consolidated-receipt');
         Route::get('/{table}/print-consolidated-receipt', [TableController::class, 'printConsolidatedReceipt'])->name('print-consolidated-receipt');
@@ -187,7 +187,7 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [OrderController::class, 'index'])->name('index');
         Route::get('/create/{tableId?}', [OrderController::class, 'create'])->name('create');
-        Route::post('/', [OrderController::class, 'store'])->name('store');
+        Route::post('/', [OrderController::class, 'store'])->middleware('idempotent')->name('store');
 
         // Pedido rápido (consumo inmediato sin mesa) - DEBE IR ANTES de /{order}
         // Pedidos rápidos
@@ -196,7 +196,7 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
             Route::get('/api', [OrderController::class, 'quickOrdersApi'])->name('api');
             Route::get('/api/customers', [OrderController::class, 'quickOrdersCustomersApi'])->name('api.customers');
             Route::get('/api/{order}', [OrderController::class, 'quickOrderDetailsApi'])->name('api.details');
-            Route::post('/', [OrderController::class, 'storeQuickOrder'])->name('store');
+            Route::post('/', [OrderController::class, 'storeQuickOrder'])->middleware('idempotent')->name('store');
             Route::get('/{order}', [OrderController::class, 'showQuickOrder'])->name('show');
             Route::get('/{order}/close', [OrderController::class, 'closeQuickOrder'])->name('close');
             Route::post('/{order}/process-payment', [OrderController::class, 'processQuickPayment'])->name('process-payment');
