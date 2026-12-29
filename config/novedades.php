@@ -7,10 +7,15 @@
 */
 return [
     [
-        'id' => '2026-12-28-d',
+        'id' => '2026-12-28-e',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-diagram-3', 'titulo' => 'Plano del salón más claro',
+                'texto' => 'Las mesas ya no se enciman. Filtrá por estado con un toque, buscá por número (3 bis ahora se lee 3B) y mové una cuenta a otra mesa desde su ficha.',
+                'ruta' => 'tables.layout', 'accion' => 'Ver el plano', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
             [
                 'icono' => 'bi-map', 'titulo' => 'Tres formas de ver el salón',
                 'texto' => 'En el plano elegí «Plano», «Por tamaño» (las mesas grandes primero) o «Por estado» (cuentas pedidas y ocupadas con mozo, tiempo y total). Se abre siempre el sector con más lugares.',

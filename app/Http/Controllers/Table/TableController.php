@@ -18,7 +18,9 @@ use App\Services\PaymentMethodConfigurationService;
 use App\Services\PrintService;
 use App\Services\Tables\MozoFloorService;
 use App\Services\TableService;
+use App\Support\EtiquetaMesa;
 use App\Support\MensajeError;
+use App\Support\PlanoSalon;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
@@ -355,7 +357,20 @@ class TableController extends Controller
             ->get()
             ->groupBy('category.name');
 
-        return view('tables.layout', compact('sectors', 'selectedSector', 'tables', 'waiters', 'products'));
+        // Etiquetas cortas y parejas (solo en pantalla), por sector para no repetir letras.
+        $todas = Table::where('restaurant_id', $restaurantId)->with('sector:id,name')->get();
+        $etiquetas = $todas->groupBy('sector_id')->reduce(fn (array $acc, $mesas) => $acc + EtiquetaMesa::mapa($mesas), []);
+
+        // Destinos posibles para «Mover mesa»: libres de cualquier sector, primero las del que se está viendo.
+        $libres = Table::sortByNumericGroup($todas->where('status', Table::STATUS_LIBRE))
+            ->sortBy(fn (Table $t) => [$t->sector_id === $selectedSector?->id ? 0 : 1, (string) $t->sector?->name])
+            ->map(fn (Table $t) => [
+                'id' => $t->id, 'etiqueta' => $etiquetas[$t->id], 'lugares' => $t->capacity, 'sector' => $t->sector->name ?? 'Sin sector',
+            ])->values();
+
+        $plano = $selectedSector ? new PlanoSalon($selectedSector, $tables, $selectedSector->subsectors) : null;
+
+        return view('tables.layout', compact('sectors', 'selectedSector', 'tables', 'waiters', 'products', 'etiquetas', 'libres', 'plano'));
     }
 
     /**
@@ -648,6 +663,29 @@ class TableController extends Controller
         }
 
         return response()->json(['success' => true, 'message' => 'Layout actualizado exitosamente']);
+    }
+
+    /** Pasar la cuenta de una mesa ocupada a otra libre. */
+    public function transfer(Request $request, Table $table): RedirectResponse
+    {
+        Gate::authorize('update', $table);
+        $validated = $request->validate(['target_table_id' => 'required|integer'], ['target_table_id.required' => 'Elegí a qué mesa pasa la cuenta.']);
+
+        $destino = Table::where('restaurant_id', $table->restaurant_id)->findOrFail($validated['target_table_id']);
+        Gate::authorize('update', $destino);
+
+        try {
+            $this->tableService->transferTable($table, $destino, (int) auth()->id());
+        } catch (QueryException $e) {
+            Log::error('Error al mover la mesa: '.$e->getMessage(), ['table_id' => $table->id, 'target_id' => $destino->id]);
+
+            return $this->backToTables($request)->with('error', 'No se pudo mover la mesa. Reintentá en un momento.');
+        } catch (\RuntimeException $e) {
+            return $this->backToTables($request)->with('error', $e->getMessage());
+        }
+
+        return $this->backToTables($request)
+            ->with('success', "Listo: la cuenta de {$table->displayName()} pasó a {$destino->displayName()}.");
     }
 
     /**

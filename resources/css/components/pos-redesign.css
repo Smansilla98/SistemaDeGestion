@@ -224,3 +224,11 @@ body:has(.em-barra:not([hidden])) #print-bridge-toggle { display: none; }
     html[data-tema="oscuro"] .conurbania-app .rtbl-cards tbody td { background: transparent !important; }
 }
 @media (max-width: 768px) { html[data-tema="oscuro"] body.conurbania-app .rtbl-cards td::before { color: var(--osc-muted); } }
+/* Tablet: con el menú fijo no entran nombre y buscador completos en la barra superior */
+@media (min-width: 577px) and (max-width: 1199.98px) {
+    .conurbania-app .topbar :is(.tb-user-label, .tb-user-chevron) { display: none; }
+    .conurbania-app .topbar .tb-search { min-width: 0; }
+    .conurbania-app .topbar .tb-search__kbd { display: none; }
+    .conurbania-app .topbar .tb-search__input { padding-right: 12px; }
+    .conurbania-app .topbar .tb-title { flex: 0 1 auto; min-width: 5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

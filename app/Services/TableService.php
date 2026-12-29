@@ -138,6 +138,69 @@ class TableService
     }
 
     /**
+     * Pasa la cuenta abierta (sesión y pedidos sin cerrar) de una mesa ocupada a una libre.
+     * Lo usan la web y la app. Los permisos los valida quien llama.
+     *
+     * @throws \RuntimeException con un mensaje apto para mostrar
+     */
+    public function transferTable(Table $from, Table $to, int $userId): void
+    {
+        DB::transaction(function () use ($from, $to, $userId) {
+            // Se bloquean en orden de id para que dos traslados cruzados no se traben entre sí.
+            $mesas = Table::withoutGlobalScopes()
+                ->where('restaurant_id', $from->restaurant_id)
+                ->whereIn('id', [$from->id, $to->id])
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $origen = $mesas->get($from->id);
+            $destino = $mesas->get($to->id);
+
+            if ($origen === null || $destino === null || $origen->is($destino)) {
+                throw new \RuntimeException('Elegí otra mesa del mismo local.');
+            }
+            if ($origen->status !== Table::STATUS_OCUPADA) {
+                throw new \RuntimeException('La mesa origen debe estar ocupada');
+            }
+            if ($destino->status !== Table::STATUS_LIBRE) {
+                throw new \RuntimeException('La mesa destino debe estar libre');
+            }
+            if (TableSession::where('table_id', $destino->id)->where('status', TableSession::STATUS_ABIERTA)->exists()) {
+                throw new \RuntimeException('La mesa destino tiene una cuenta sin cerrar. Elegí otra.');
+            }
+
+            $sessionId = $origen->current_session_id
+                ?? TableSession::where('table_id', $origen->id)->where('status', TableSession::STATUS_ABIERTA)->latest('started_at')->value('id');
+            if ($sessionId) {
+                TableSession::whereKey($sessionId)->update(['table_id' => $destino->id]);
+            } else {
+                $sessionId = TableSession::create([
+                    'restaurant_id' => $origen->restaurant_id,
+                    'table_id' => $destino->id,
+                    'waiter_id' => $userId,
+                    'opened_by_user_id' => $userId,
+                    'started_at' => now(),
+                    'status' => TableSession::STATUS_ABIERTA,
+                ])->id;
+            }
+
+            Order::query()
+                ->where('table_id', $origen->id)
+                ->whereNotIn('status', ['CERRADO', 'CANCELADO'])
+                ->update(['table_id' => $destino->id, 'table_session_id' => $sessionId]);
+
+            $destino->update([
+                'status' => Table::STATUS_OCUPADA,
+                'current_session_id' => $sessionId,
+                'current_order_id' => $origen->current_order_id,
+            ]);
+            $origen->update([
+                'status' => Table::STATUS_LIBRE,
+                'current_session_id' => null,
+                'current_order_id' => null,
+            ]);
+        });
+    }
+
+    /**
      * Garantizar que la mesa tenga una sesión utilizable para cerrar.
      *
      * Una mesa puede quedar OCUPADA con current_session_id nulo (por ejemplo si el

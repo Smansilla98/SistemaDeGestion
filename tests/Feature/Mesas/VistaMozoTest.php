@@ -99,5 +99,6 @@ it('el plano del salón muestra la mesa con cuenta pedida', function () {
     $this->actingAs($this->mozo)->withSession(['entry_mode' => 'demo', ResolveActiveRestaurant::SESSION_KEY => $this->restaurant->id])
         ->get(route('tables.layout', $this->sector->id))
         ->assertOk()
-        ->assertSee('cuenta-tag', false);
+        ->assertSee('data-pidio-cuenta="1"', false)
+        ->assertSee('<span class="s">Cuenta</span>', false);
 });

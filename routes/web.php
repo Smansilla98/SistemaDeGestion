@@ -233,6 +233,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::post('/layout', [TableController::class, 'updateLayout'])->name('update-layout');
         Route::post('/{table}/reserve', [TableReservationController::class, 'store'])->name('reserve.store');
         Route::put('/{table}/status', [TableController::class, 'updateStatus'])->name('update-status');
+        Route::post('/{table}/transfer', [TableController::class, 'transfer'])->name('transfer');
         Route::put('/{table}', [TableController::class, 'update'])->name('update');
         Route::delete('/{table}', [TableController::class, 'destroy'])->name('destroy');
     });

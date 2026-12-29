@@ -260,45 +260,7 @@ final class TableOpsController extends ApiController
         }
 
         try {
-            DB::transaction(function () use ($from, $to, $request) {
-                $sessionId = $from->current_session_id;
-                if ($sessionId) {
-                    DB::table('table_sessions')->where('id', $sessionId)->update([
-                        'table_id' => $to->id,
-                        'updated_at' => now(),
-                    ]);
-                } else {
-                    $session = TableSession::create([
-                        'restaurant_id' => $from->restaurant_id,
-                        'table_id' => $to->id,
-                        'waiter_id' => $request->user()->id,
-                        'opened_by_user_id' => $request->user()->id,
-                        'started_at' => now(),
-                        'status' => TableSession::STATUS_ABIERTA,
-                    ]);
-                    $sessionId = $session->id;
-                }
-
-                Order::query()
-                    ->where('table_id', $from->id)
-                    ->whereNotIn('status', ['CERRADO', 'CANCELADO'])
-                    ->update([
-                        'table_id' => $to->id,
-                        'table_session_id' => $sessionId,
-                    ]);
-
-                $to->update([
-                    'status' => Table::STATUS_OCUPADA,
-                    'current_session_id' => $sessionId,
-                    'current_order_id' => $from->current_order_id,
-                ]);
-
-                $from->update([
-                    'status' => Table::STATUS_LIBRE,
-                    'current_session_id' => null,
-                    'current_order_id' => null,
-                ]);
-            });
+            app(TableService::class)->transferTable($from, $to, (int) $request->user()->id);
         } catch (\Throwable $e) {
             return ApiResponse::error($this->safeErrorMessage($e, 'transfer'), 422, 'TRANSFER_ERROR');
         }

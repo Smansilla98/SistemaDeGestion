@@ -323,7 +323,9 @@ class UserManual
                 'steps' => [
                     'En Mesas tocá «Plano». Se abre el sector con más lugares; arriba elegís otro.',
                     'Elegí cómo verlo: «Plano» (cada mesa en su lugar), «Por tamaño» (las grandes primero) o «Por estado» (cuentas pedidas y ocupadas con mozo, tiempo y total).',
-                    'Tocá una mesa para ver sus acciones: tomar o agregar pedido, ver pedidos, cobrar, cambiar estado.',
+                    'Tocá «Libres», «Ocupadas», etc. para ver solo esas, o buscá una mesa por su número.',
+                    'Tocá una mesa para ver su ficha (mozo, tiempo y total) y sus acciones: agregar pedido, ver pedidos, cobrar, mover a otra mesa o cambiar estado.',
+                    'Las mesas «bis» se muestran cortas: 3 bis es 3B. La ficha dice cómo figura en los tickets.',
                     'En las barras con banquetas, tocá un asiento libre u ocupado para tomarle el pedido.',
                     'Con «Ver como lista» volvés a la vista de tarjetas.',
                 ],
