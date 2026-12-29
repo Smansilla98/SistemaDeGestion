@@ -185,6 +185,8 @@ class UserController extends Controller
             abort(404);
         }
 
+        abort_unless(auth()->user()->canManageAccount($user), 403, 'Sólo la administración puede modificar esta cuenta.');
+
         $roles = User::getAssignableRoles(auth()->user());
 
         return view('users.edit', compact('user', 'roles'));
@@ -207,6 +209,8 @@ class UserController extends Controller
         if ($user->isSuperAdmin() && User::shouldHideSuperadminFrom(auth()->user())) {
             abort(404);
         }
+
+        abort_unless(auth()->user()->canManageAccount($user), 403, 'Sólo la administración puede modificar esta cuenta.');
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -257,6 +261,8 @@ class UserController extends Controller
         if ($user->isSuperAdmin() && User::shouldHideSuperadminFrom(auth()->user())) {
             abort(404);
         }
+
+        abort_unless(auth()->user()->canManageAccount($user), 403, 'Sólo la administración puede modificar esta cuenta.');
 
         $user->delete();
 

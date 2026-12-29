@@ -163,6 +163,15 @@ final class ContactService
         return $result;
     }
 
+    /** Mismo nombre sin importar acentos ni mayúsculas, o uno contiene al otro («Ana» y «Ana Pérez»). */
+    public static function mismaPersona(string $a, string $b): bool
+    {
+        $partes = fn (string $n) => array_values(array_filter(preg_split('/[^a-z0-9]+/', Str::lower(Str::ascii($n))) ?: []));
+        [$x, $y] = [$partes($a), $partes($b)];
+
+        return $x !== [] && $y !== [] && (array_diff($x, $y) === [] || array_diff($y, $x) === []);
+    }
+
     /**
      * @param  Builder<Contact>  $query
      * @return \Generator<int, list<string>>

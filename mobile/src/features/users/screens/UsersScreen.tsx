@@ -15,6 +15,7 @@ export function UsersScreen() {
   const t = useTheme();
   const router = useRouter();
   const canWrite = usePermission('users.write');
+  const canPermissions = usePermission('permissions.write');
   const [search, setSearch] = useState('');
   const q = useQuery({ queryKey: ['users', 'list'], queryFn: usersApi.list });
   const needle = normalizeSearch(search);
@@ -30,7 +31,7 @@ export function UsersScreen() {
             ListHeaderComponent={
               <View style={{ gap: t.spacing.sm }}>
                 <SearchBar value={search} onChangeText={setSearch} placeholder="Buscar por nombre, usuario o rol" />
-                {canWrite ? <Button label="Permisos por rol" icon="key-outline" variant="secondary" onPress={() => router.push('/users/permissions')} /> : null}
+                {canPermissions ? <Button label="Permisos por rol" icon="key-outline" variant="secondary" onPress={() => router.push('/users/permissions')} /> : null}
               </View>
             }
             ListEmptyComponent={<EmptyState title="Sin usuarios" icon="people-outline" />}

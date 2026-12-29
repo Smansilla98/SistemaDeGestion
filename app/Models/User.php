@@ -299,7 +299,18 @@ class User extends Authenticatable
             return $all;
         }
 
-        return array_values(array_diff($all, [self::ROLE_SUPERADMIN]));
+        // Sólo la administración nombra administradores: gerencia no puede ascenderse sola.
+        $vedados = $actor !== null && ! $actor->isAdminLevel() ? [self::ROLE_SUPERADMIN, self::ROLE_ADMIN] : [self::ROLE_SUPERADMIN];
+
+        return array_values(array_diff($all, $vedados));
+    }
+
+    /** Puede editar, borrar o cambiarle la clave a esa cuenta (gerencia no toca a la administración). */
+    public function canManageAccount(self $target): bool
+    {
+        return $this->canManageUsers()
+            && ($this->isSuperAdmin() || ! $target->isSuperAdmin())
+            && ($this->isAdminLevel() || ! $target->isAdminLevel());
     }
 
     /**

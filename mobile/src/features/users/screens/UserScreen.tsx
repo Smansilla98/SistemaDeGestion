@@ -25,6 +25,7 @@ function UserForm({ user }: { user: AdminUser | null }) {
   const router = useRouter();
   const me = useCurrentUser();
   const canWrite = usePermission('users.write');
+  const canPermissions = usePermission('permissions.write');
   const roles = useQuery({ queryKey: ['users', 'permission-modules'], queryFn: usersApi.modules, enabled: canWrite });
   const [f, setF] = useState<UserInput>({ name: user?.name ?? '', username: user?.username ?? '', email: user?.email ?? '', password: '', role: user?.role ?? 'MOZO', isActive: user?.is_active ?? true });
   const [confirm, setConfirm] = useState<'delete' | 'reset' | null>(null);
@@ -66,7 +67,9 @@ function UserForm({ user }: { user: AdminUser | null }) {
       {canWrite ? <Button label="Guardar" icon="save-outline" fullWidth disabled={!valid} loading={save.isPending} onPress={() => save.mutate(undefined)} testID="user-save" /> : null}
       {user && canWrite ? (
         <Card>
-          <Button label="Permisos de este usuario" icon="key-outline" variant="secondary" onPress={() => router.push({ pathname: '/users/permissions', params: { userId: String(user.id) } })} />
+          {canPermissions ? (
+            <Button label="Permisos de este usuario" icon="key-outline" variant="secondary" onPress={() => router.push({ pathname: '/users/permissions', params: { userId: String(user.id) } })} />
+          ) : null}
           {me.role === 'SUPERADMIN' ? <Button label="Generar contraseña temporal" icon="refresh-outline" variant="ghost" onPress={() => setConfirm('reset')} /> : null}
           {tempPassword ? (
             <View style={{ gap: t.spacing.xs }}>

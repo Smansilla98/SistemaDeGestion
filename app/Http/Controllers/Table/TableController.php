@@ -300,6 +300,8 @@ class TableController extends Controller
 
     public function layout(Request $request, ?int $sectorId = null)
     {
+        Gate::authorize('viewAny', Table::class);
+
         $restaurantId = auth()->user()->restaurant_id;
 
         // Solo mostrar sectores principales (no subsectores) en el selector

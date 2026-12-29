@@ -19,6 +19,17 @@ class CheckSessionTimeout
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
+            // Una cuenta dada de baja deja de operar en el acto, aunque tuviera la sesión abierta.
+            if (! Auth::user()->is_active) {
+                Auth::logout();
+                Session::invalidate();
+                Session::regenerateToken();
+
+                return $request->expectsJson()
+                    ? response()->json(['message' => 'Tu cuenta está desactivada.', 'session_expired' => true], 401)
+                    : redirect()->route('login')->with('error', 'Tu cuenta está desactivada.');
+            }
+
             $lastActivity = Session::get('last_activity');
             $timeout = config('session.lifetime', 120) * 60; // Convertir minutos a segundos
 

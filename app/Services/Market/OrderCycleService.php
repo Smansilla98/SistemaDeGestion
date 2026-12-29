@@ -99,8 +99,9 @@ final class OrderCycleService
 
         return DB::transaction(function () use ($cycle, $contact, $lines, $note) {
             $order = CycleOrder::query()->firstOrNew(['order_cycle_id' => $cycle->id, 'contact_id' => $contact->id]);
-            if ($order->exists && $order->status !== 'PENDIENTE') {
-                throw ValidationException::withMessages(['items' => 'Ese pedido ya fue '.mb_strtolower(CycleOrder::LABELS[$order->status] ?? $order->status).'.']);
+            // Un pedido cancelado se puede volver a cargar en el mismo ciclo; uno entregado no se toca.
+            if ($order->exists && $order->status === 'ENTREGADO') {
+                throw ValidationException::withMessages(['items' => 'Ese pedido ya fue entregado.']);
             }
             $order->fill(['status' => 'PENDIENTE', 'note' => $note])->save();
             $order->items()->delete();

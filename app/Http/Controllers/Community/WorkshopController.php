@@ -44,7 +44,8 @@ class WorkshopController extends Controller
             $q->where('activity_category_id', $request->integer('categoria'));
         }
 
-        return view('workshops.index', ['workshops' => $q->with('category')->get(), 'canCreate' => $this->can('workshops.create'),
+        return view('workshops.index', ['workshops' => $q->with('category')->get(), 'canFinance' => $this->can('finance.view'),
+            'canCreate' => $this->can('workshops.create'),
             'categories' => ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get()]);
     }
 

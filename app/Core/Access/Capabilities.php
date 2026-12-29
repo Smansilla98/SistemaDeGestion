@@ -82,6 +82,10 @@ final class Capabilities
         'users.read' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
         'users.write' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE']],
 
+        // La matriz de permisos y el alta de cajas son de administración, como sus rutas web (role:ADMIN).
+        'permissions.write' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+        'cash.registers' => ['roles' => ['SUPERADMIN', 'ADMIN']],
+
         'reports.read' => ['roles' => ['SUPERADMIN', 'ADMIN', 'GERENTE', 'CAJERO']],
         // Registrar el propio dispositivo (push) es personal: lo hace cualquier usuario.
         'devices.write' => ['todos' => true],

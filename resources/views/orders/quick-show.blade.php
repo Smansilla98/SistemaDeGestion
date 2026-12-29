@@ -773,7 +773,7 @@ function renderAddItemsList() {
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
-                            <strong>${item.name}</strong>
+                            <strong>${escHtml(item.name)}</strong>
                             <div class="text-muted small">$${price.toFixed(2)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
