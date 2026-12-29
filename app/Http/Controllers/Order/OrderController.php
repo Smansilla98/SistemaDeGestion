@@ -167,6 +167,7 @@ class OrderController extends Controller
         // Solo mostrar mesas OCUPADAS para seleccionar
         $tables = Table::where('restaurant_id', $restaurantId)
             ->where('status', 'OCUPADA')
+            ->with('sector')
             ->get();
 
         $products = app(\App\Services\SpecialMenuService::class)->applyPrices(app(\App\Services\SpecialMenuService::class)->restrict(Product::where('restaurant_id', $restaurantId)
