@@ -37,7 +37,7 @@ export function StockScreen() {
   const lowCount = (stock.data ?? []).filter((r) => r.is_low_stock || r.current_stock <= 0).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <View style={{ padding: t.spacing.md, gap: t.spacing.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
         <ChipGroup
           value={tab}

@@ -47,7 +47,7 @@ function PricingForm({ rows }: { rows: PricingRow[] }) {
 
   return (
     <FlatList
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       data={visible}
       keyExtractor={(r) => String(r.id)}
       keyboardShouldPersistTaps="handled"

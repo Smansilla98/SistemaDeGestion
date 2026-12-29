@@ -30,7 +30,7 @@ function Payments() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.md, gap: t.spacing.md, paddingBottom: 96, maxWidth: 900, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
     >
@@ -210,7 +210,7 @@ function PaymentDetailView() {
   const remove = useApiMutation(() => conurtvApi.deletePayment(id), { invalidate: [tv.all], success: (r) => r.message ?? 'Pago anulado', onSuccess: () => router.back() });
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
     >

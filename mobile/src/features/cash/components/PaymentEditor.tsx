@@ -1,7 +1,7 @@
 import { Image, Pressable, View } from 'react-native';
 
 import type { Cents } from '@/core/format/money';
-import { Button, ChipGroup, Input, PriceDisplay, Text, useTheme } from '@/ui';
+import { Button, ChipGroup, Input, PriceDisplay, Text, useTheme, Surface } from '@/ui';
 
 import { type PaymentInput, type PaymentMethod, paymentLabel, paymentPlan } from '../api';
 import { MoneyInput } from './MoneyInput';
@@ -33,6 +33,7 @@ export function PaymentEditor({
         const qr = methods.find((m) => m.type === p.method)?.qrImageUrl;
         return (
           <View key={i} testID={`payment-${i}`} style={{ gap: t.spacing.sm, padding: t.spacing.md, borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.surface }}>
+            <Surface>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text variant="label">Pago {i + 1}</Text>
               {payments.length > 1 ? (
@@ -54,6 +55,7 @@ export function PaymentEditor({
             {qr && (p.method === 'MERCADOPAGO' || p.method === 'QR') ? (
               <Image source={{ uri: qr }} accessibilityLabel={`QR de ${paymentLabel(p.method)}`} style={{ width: 220, height: 220, alignSelf: 'center', borderRadius: t.radius.md }} resizeMode="contain" />
             ) : null}
+            </Surface>
           </View>
         );
       })}

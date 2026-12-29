@@ -14,7 +14,7 @@ export function FormsScreen() {
   const canWrite = usePermission('contacts.write');
   const forms = useQuery({ queryKey: ['contacts', 'forms'], queryFn: contactsApi.forms });
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={forms}>
         {(list) => (
           <FlatList

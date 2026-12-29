@@ -5,7 +5,7 @@ import { renderWithTheme } from '@/test/helpers';
 
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { buildColors, fontFamilyFor, luminance } from '../theme/tokens';
-import { Button, PriceDisplay, Select, StatusIndicator, Text } from '..';
+import { Backdrop, Button, Card, PriceDisplay, Select, StatusIndicator, Text } from '..';
 
 describe('design system', () => {
   it('Button: rol accesible y onPress', async () => {
@@ -62,22 +62,44 @@ describe('design system', () => {
       expect(ratio(c.attentionText, c.attentionBg)).toBeGreaterThanOrEqual(4.5);
       expect(ratio(c.onAttention, c.attention)).toBeGreaterThanOrEqual(4.5);
     }
-    // Valores exactos del diseño aprobado en claro.
-    const light = buildColors(getBrand('conurbania').colors, 'light');
-    expect([light.background, light.primaryStrong, light.selectedBg, light.alert]).toEqual(['#f2f4f3', '#17494e', '#d5ece9', '#c2410c']);
+    // Valores del prototipo del cliente.
+    const conurbania = getBrand('conurbania');
+    const light = buildColors(conurbania.colors, 'light');
+    expect([light.primary, light.screen, light.surface]).toEqual(['#0d9488', 'transparent', '#ffffff']);
+    expect(conurbania.colors.backdrop?.colors).toEqual(['#115e59', '#1d4e4a', '#2f5755', '#3d5a58']);
+    // El texto secundario se lee en todo el degradé.
+    for (const stop of conurbania.colors.backdrop!.colors) expect(ratio('#d3ece8', stop)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('con Figtree cargada, el peso elige la familia y no se manda fontWeight', async () => {
-    expect(fontFamilyFor('800')).toBe('Figtree_800ExtraBold');
-    expect(fontFamilyFor('bold')).toBe('Figtree_700Bold');
-    expect(fontFamilyFor(undefined)).toBe('Figtree_400Regular');
+  it('con Inter cargada, el peso elige la familia y no se manda fontWeight', async () => {
+    expect(fontFamilyFor('800')).toBe('Inter_800ExtraBold');
+    expect(fontFamilyFor('bold')).toBe('Inter_700Bold');
+    expect(fontFamilyFor(undefined)).toBe('Inter_400Regular');
     await render(
       <ThemeProvider brandColors={getBrand('conurbania').colors} scheme="light" customFonts>
         <Text style={{ fontWeight: '600' }}>Hola</Text>
       </ThemeProvider>,
     );
     const style = screen.getByText('Hola').props.style as { fontFamily?: string; fontWeight?: string };
-    expect(style.fontFamily).toBe('Figtree_600SemiBold');
+    expect(style.fontFamily).toBe('Inter_600SemiBold');
     expect(style.fontWeight).toBeUndefined();
+  });
+
+  it('Conurbania es siempre clara; las otras marcas siguen al celular', () => {
+    expect(getBrand('conurbania').appearance).toBe('light');
+    expect(getBrand('patuka').appearance).toBe('automatic');
+  });
+
+  it('el texto es blanco sobre el degradé y oscuro dentro de una tarjeta', async () => {
+    await renderWithTheme(
+      <Backdrop>
+        <Text>Afuera</Text>
+        <Card>
+          <Text>Adentro</Text>
+        </Card>
+      </Backdrop>,
+    );
+    expect((screen.getByText('Afuera').props.style as { color: string }).color).toBe('#ffffff');
+    expect((screen.getByText('Adentro').props.style as { color: string }).color).toBe('#0f172a');
   });
 });

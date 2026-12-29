@@ -23,7 +23,7 @@ function Programs() {
   const router = useRouter();
   const query = usePrograms();
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.md }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.md }}>
       <FlatList
         data={query.data?.programs ?? []}
         keyExtractor={(p) => String(p.id)}

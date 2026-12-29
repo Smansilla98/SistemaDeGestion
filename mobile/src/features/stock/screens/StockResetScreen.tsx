@@ -31,7 +31,7 @@ function ResetForm({ preview }: { preview: ResetPreview }) {
   const ready = confirmText.trim().toUpperCase() === preview.confirmation && invalid.length === 0;
 
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
       <Card>
         <Text variant="subtitle">Qué va a pasar</Text>
         <ListRow title="Pedidos activos que se cancelan" right={<Text variant="subtitle">{preview.active_orders}</Text>} />

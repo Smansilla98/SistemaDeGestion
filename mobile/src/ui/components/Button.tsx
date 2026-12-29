@@ -4,10 +4,11 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from '
 
 import { useTheme } from '../theme/ThemeProvider';
 import { MIN_TOUCH } from '../theme/tokens';
+import { useOnBackdrop } from './Backdrop';
 import { Text } from './Text';
 
-/** primary: acción principal (teal). strong: acción de cierre (teal profundo). secondary: borde. */
-export type ButtonVariant = 'primary' | 'strong' | 'secondary' | 'danger' | 'ghost';
+/** primary: acción principal (teal). positive: alta nueva sobre el degradé (verde). strong: acción de cierre (teal profundo). secondary: borde. */
+export type ButtonVariant = 'primary' | 'positive' | 'strong' | 'secondary' | 'danger' | 'ghost';
 
 export type ButtonProps = {
   label: string;
@@ -38,14 +39,18 @@ export function Button({
   style,
 }: ButtonProps) {
   const t = useTheme();
+  const onBackdrop = useOnBackdrop();
   const inactive = disabled || loading;
   const palette = {
     primary: { bg: t.colors.primary, fg: t.colors.onPrimary, border: t.colors.primary },
+    positive: { bg: '#047857', fg: '#ffffff', border: '#047857' },
     strong: { bg: t.colors.primaryStrong, fg: t.colors.onPrimaryStrong, border: t.colors.primaryStrong },
-    secondary: { bg: t.colors.surface, fg: t.colors.text, border: t.colors.borderStrong },
+    secondary: { bg: t.colors.surface, fg: t.colors.text, border: onBackdrop ? t.colors.surface : t.colors.border },
     danger: { bg: t.colors.danger, fg: t.scheme === 'dark' ? '#1a0505' : '#ffffff', border: t.colors.danger },
-    ghost: { bg: 'transparent', fg: t.colors.link, border: 'transparent' },
+    ghost: { bg: 'transparent', fg: onBackdrop ? '#ffffff' : t.colors.link, border: 'transparent' },
   }[variant];
+
+  const solidOff = inactive && variant === 'primary' && t.scheme === 'light';
 
   return (
     <Pressable
@@ -59,12 +64,13 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: palette.bg,
-          borderColor: palette.border,
-          borderRadius: t.radius.md,
+          // Deshabilitado opaco: varios botones flotan sobre listas y un color translúcido no se lee.
+          backgroundColor: solidOff ? '#7fa9a5' : palette.bg,
+          borderColor: solidOff ? '#7fa9a5' : palette.border,
+          borderRadius: variant === 'positive' ? t.radius.pill : size === 'lg' ? t.radius.lg : t.radius.md,
           paddingHorizontal: t.spacing.lg,
           minHeight: size === 'lg' ? 56 : MIN_TOUCH,
-          opacity: inactive ? 0.55 : pressed ? 0.85 : 1,
+          opacity: solidOff ? 1 : inactive ? 0.55 : pressed ? 0.85 : 1,
           alignSelf: fullWidth ? 'stretch' : 'auto',
         },
         style,
@@ -76,7 +82,7 @@ export function Button({
         ) : icon ? (
           <Ionicons name={icon} size={20} color={palette.fg} />
         ) : null}
-        <Text variant="label" style={{ color: palette.fg, fontSize: 15, fontWeight: variant === 'secondary' || variant === 'ghost' ? '600' : '700' }}>
+        <Text variant="label" style={{ color: palette.fg, fontSize: 14, fontWeight: variant === 'secondary' || variant === 'ghost' ? '600' : '700' }}>
           {label}
         </Text>
       </View>

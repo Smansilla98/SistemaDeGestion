@@ -7,7 +7,7 @@ import { usePermission } from '@/features/access/useCapabilities';
 import { ordersApi } from '@/features/orders/api';
 import { qk } from '@/services/query/keys';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { ChipGroup, EmptyState, QueryView, Text, useIsTablet, useTheme } from '@/ui';
+import { ChipGroup, EmptyState, QueryView, Text, useIsTablet, useTheme, Surface } from '@/ui';
 
 import { KITCHEN_COLUMN_LABEL, KITCHEN_COLUMNS, type KitchenColumn, type KitchenOrder } from '../api';
 import { KitchenTicket } from '../components/KitchenTicket';
@@ -76,11 +76,12 @@ export function KitchenScreen() {
     <QueryView query={board} loadingLabel="Cargando comandas…">
       {() =>
         isTablet ? (
-          <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.lg, gap: t.spacing.md }}>
+          <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.lg, gap: t.spacing.md }}>
             {controls}
             <View style={{ flex: 1, flexDirection: 'row', gap: t.spacing.md }}>
               {KITCHEN_COLUMNS.map((c) => (
                 <View key={c} style={{ flex: 1, backgroundColor: t.colors.surfaceAlt, borderRadius: t.radius.lg, padding: t.spacing.sm }}>
+                  <Surface>
                   <Text variant="subtitle" style={{ padding: t.spacing.xs }}>
                     {KITCHEN_COLUMN_LABEL[c]} · {byColumn(c).length}
                   </Text>
@@ -88,13 +89,14 @@ export function KitchenScreen() {
                     {byColumn(c).map(ticket)}
                     {byColumn(c).length === 0 ? <Text tone="muted" style={{ padding: t.spacing.sm }}>Sin comandas.</Text> : null}
                   </ScrollView>
+                  </Surface>
                 </View>
               ))}
             </View>
           </View>
         ) : (
           <ScrollView
-            style={{ backgroundColor: t.colors.background }}
+            style={{ backgroundColor: t.colors.screen }}
             contentContainerStyle={{ padding: t.spacing.md, gap: t.spacing.md }}
             refreshControl={<RefreshControl refreshing={board.isRefetching} onRefresh={() => void board.refetch()} />}
           >

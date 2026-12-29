@@ -7,12 +7,11 @@ import type { BrandColors } from '@/core/brand/brands';
 
 export type ColorScheme = 'light' | 'dark';
 
-/**
- * Roles de color. El claro sigue el diseño aprobado (lienzo "Conurbania — app móvil", dic/2026);
- * el oscuro usa los mismos roles con valores propios, así ninguna pantalla depende de un hex.
- */
+/** Roles de color: ninguna pantalla depende de un hex. El claro sigue el prototipo del cliente (dic/2026). */
 export type ThemeColors = {
   background: string;
+  /** Fondo de pantalla: transparente si la marca tiene degradé (lo pinta `Backdrop`). */
+  screen: string;
   surface: string;
   /** Superficie apenas distinta (celdas de la hoja "Más", inputs deshabilitados). */
   surfaceAlt: string;
@@ -59,17 +58,17 @@ export type ThemeColors = {
   focus: string;
 };
 
-type BrandDerived = 'primary' | 'onPrimary' | 'link' | 'primaryStrong' | 'selectedBg' | 'selectedFg' | 'secondary' | 'accent' | 'focus';
+type BrandDerived = 'screen' | 'primary' | 'onPrimary' | 'link' | 'primaryStrong' | 'selectedBg' | 'selectedFg' | 'secondary' | 'accent' | 'focus';
 
 const LIGHT: Omit<ThemeColors, BrandDerived> = {
-  background: '#f2f4f3',
+  background: '#f1f5f9',
   surface: '#ffffff',
-  surfaceAlt: '#f7f9f8',
-  border: '#dde3e1',
-  divider: '#e8edeb',
-  borderStrong: '#c9d2cf',
-  text: '#15201f',
-  textMuted: '#5b6866',
+  surfaceAlt: '#f8fafc',
+  border: '#e2e8f0',
+  divider: '#eef2f6',
+  borderStrong: '#cbd5e1',
+  text: '#0f172a',
+  textMuted: '#5b677a',
   onPrimaryStrong: '#ffffff',
   onPrimaryStrongMuted: '#bfe0dc',
   alert: '#c2410c',
@@ -77,19 +76,19 @@ const LIGHT: Omit<ThemeColors, BrandDerived> = {
   alertBg: '#fdf0ea',
   alertBorder: '#f3c9b8',
   alertText: '#8a3a12',
-  attention: '#f2b544',
-  onAttention: '#3d2600',
-  attentionBg: '#fdf1dc',
-  attentionText: '#7a4a00',
-  success: '#166534',
-  successBg: '#dcfce7',
+  attention: '#fbbf24',
+  onAttention: '#0f172a',
+  attentionBg: '#fef3c7',
+  attentionText: '#92400e',
+  success: '#047857',
+  successBg: '#d1fae5',
   warning: '#92400e',
   warningBg: '#fef3c7',
-  danger: '#b91c1c',
-  dangerBg: '#fee2e2',
-  info: '#1d4ed8',
-  infoBg: '#dbeafe',
-  overlay: 'rgba(21,32,31,0.45)',
+  danger: '#be123c',
+  dangerBg: '#ffe4e6',
+  info: '#0369a1',
+  infoBg: '#e0f2fe',
+  overlay: 'rgba(2,6,23,0.55)',
 };
 
 const DARK: typeof LIGHT = {
@@ -171,9 +170,10 @@ export function buildColors(brand: BrandColors, scheme: ColorScheme): ThemeColor
   const primarySoft = brand.primarySoft ?? lighten(brand.primary, 0.82);
   return {
     ...base,
+    screen: brand.backdrop && !dark ? 'transparent' : base.background,
     primary,
     onPrimary,
-    link: dark ? lighten(primary, 0.45) : primary,
+    link: dark ? lighten(primary, 0.45) : (brand.link ?? primary),
     // Sobre fondo oscuro, el teal profundo sigue funcionando como superficie destacada.
     primaryStrong: dark && luminance(primaryStrong) < 0.02 ? lighten(primaryStrong, 0.2) : primaryStrong,
     selectedBg: dark ? darken(primarySoft, 0.72) : primarySoft,
@@ -185,10 +185,12 @@ export function buildColors(brand: BrandColors, scheme: ColorScheme): ThemeColor
 }
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-/** Radios: chips 999, botones 12, tarjetas 16, tarjeta de resumen 20, hojas 24. */
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, sheet: 24, pill: 999 } as const;
-/** Escala: mínimo 12, secundario 14, cuerpo 16, sección 17, título 28, cifra destacada 40. */
-export const fontSize = { xs: 12, sm: 14, md: 16, section: 17, lg: 18, xl: 22, xxl: 28, display: 40 } as const;
+/** Radios: chips 999, botones 12, bloques internos 16, tarjetas 22, hojas 24. */
+export const radius = { sm: 8, md: 12, lg: 16, xl: 22, sheet: 24, pill: 999 } as const;
+/** Sombra de las tarjetas blancas sobre el degradé. */
+export const CARD_SHADOW = '0px 10px 25px -5px rgba(0,0,0,0.14), 0px 4px 10px -4px rgba(0,0,0,0.08)';
+/** Escala del prototipo, un punto más grande para que se lea en el salón. */
+export const fontSize = { xs: 11, sm: 13, md: 15, section: 15, lg: 16, xl: 20, xxl: 21, display: 36 } as const;
 export const fontWeight = { regular: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800' } as const;
 /** Área táctil mínima (accesibilidad). */
 export const MIN_TOUCH = 48;
@@ -200,15 +202,15 @@ export const TABLET_BREAKPOINT = 768;
  * fuente propia es una familia distinta: `Text` elige la familia según el fontWeight pedido.
  */
 export const FONT_FAMILY = {
-  '400': 'Figtree_400Regular',
-  '500': 'Figtree_500Medium',
-  '600': 'Figtree_600SemiBold',
-  '700': 'Figtree_700Bold',
-  '800': 'Figtree_800ExtraBold',
+  '400': 'Inter_400Regular',
+  '500': 'Inter_500Medium',
+  '600': 'Inter_600SemiBold',
+  '700': 'Inter_700Bold',
+  '800': 'Inter_800ExtraBold',
 } as const;
 export const LOGO_FONT_FAMILY = 'LobsterTwo_700Bold_Italic';
 
-/** Familia de Figtree para un fontWeight de RN (normal/bold/100-900). */
+/** Familia de Inter para un fontWeight de RN (normal/bold/100-900). */
 export function fontFamilyFor(weight: string | number | undefined): string {
   const w = weight === 'bold' ? 700 : weight === 'normal' || weight == null ? 400 : Number(weight);
   if (!Number.isFinite(w) || w < 450) return FONT_FAMILY['400'];
@@ -225,10 +227,16 @@ export type Theme = {
   radius: typeof radius;
   fontSize: typeof fontSize;
   fontWeight: typeof fontWeight;
-  /** true cuando Figtree/Lobster Two están cargadas; si no, se usa la fuente del sistema. */
+  /** true cuando Inter/Lobster Two están cargadas; si no, se usa la fuente del sistema. */
   customFonts: boolean;
+  /** Degradé de fondo (solo en claro y si la marca lo define). */
+  backdrop: BrandColors['backdrop'] | null;
+  chrome: { statusBar: string; drawer: string };
 };
 
 export function buildTheme(brand: BrandColors, scheme: ColorScheme, customFonts = false): Theme {
-  return { scheme, colors: buildColors(brand, scheme), spacing, radius, fontSize, fontWeight, customFonts };
+  const colors = buildColors(brand, scheme);
+  const backdrop = scheme === 'light' ? (brand.backdrop ?? null) : null;
+  const chrome = backdrop && brand.chrome ? brand.chrome : { statusBar: colors.surface, drawer: colors.primaryStrong };
+  return { scheme, colors, spacing, radius, fontSize, fontWeight, customFonts, backdrop, chrome };
 }

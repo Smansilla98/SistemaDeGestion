@@ -10,7 +10,7 @@ import { qk } from '@/services/query/keys';
 import { errorMessage } from '@/services/query/useApiMutation';
 import { ProductPicker } from '@/features/catalog/components/ProductPicker';
 import { useTables } from '@/features/tables/hooks';
-import { BottomSheet, Button, Input, Select, Text, useIsTablet, useTheme, useToast } from '@/ui';
+import { BottomSheet, Button, Input, Select, Text, useIsTablet, useTheme, useToast, Surface } from '@/ui';
 
 import { ordersApi } from '../api';
 import { cartCount, cartLines, cartReducer } from '../cart';
@@ -140,16 +140,18 @@ export function OrderComposerScreen() {
     <>
       <Stack.Screen options={{ title }} />
       {isTablet ? (
-        <View style={{ flex: 1, flexDirection: 'row', gap: t.spacing.lg, padding: t.spacing.lg, backgroundColor: t.colors.background }}>
+        <View style={{ flex: 1, flexDirection: 'row', gap: t.spacing.lg, padding: t.spacing.lg, backgroundColor: t.colors.screen }}>
           <View style={{ flex: 3 }}>{picker}</View>
           <ScrollView style={{ flex: 2 }} contentContainerStyle={{ gap: t.spacing.md, padding: t.spacing.md, backgroundColor: t.colors.surface, borderRadius: t.radius.lg }}>
-            <Text variant="subtitle">Pedido</Text>
-            <CartPanel items={items} dispatch={dispatch} />
-            {actions}
+            <Surface>
+              <Text variant="subtitle">Pedido</Text>
+              <CartPanel items={items} dispatch={dispatch} />
+              {actions}
+            </Surface>
           </ScrollView>
         </View>
       ) : (
-        <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.md }}>
+        <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.md }}>
           {head}
           <View style={{ flex: 1, marginTop: t.spacing.sm }}>{picker}</View>
           <View style={{ position: 'absolute', left: t.spacing.md, right: t.spacing.md, bottom: t.spacing.md }}>

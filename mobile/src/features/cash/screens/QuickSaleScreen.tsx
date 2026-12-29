@@ -10,7 +10,7 @@ import { CartPanel } from '@/features/orders/components/CartPanel';
 import { useIdempotencyKey } from '@/services/api/idempotency';
 import { qk } from '@/services/query/keys';
 import { errorMessage } from '@/services/query/useApiMutation';
-import { BottomSheet, Button, EmptyState, Input, Text, useIsTablet, useTheme, useToast } from '@/ui';
+import { BottomSheet, Button, EmptyState, Input, Text, useIsTablet, useTheme, useToast, Surface } from '@/ui';
 
 import { cashApi, type PaymentInput, paymentPlan } from '../api';
 import { PaymentEditor } from '../components/PaymentEditor';
@@ -80,14 +80,14 @@ export function QuickSaleScreen() {
   const picker = <ProductPicker onPick={(o) => dispatch({ type: 'add', option: { key: o.key, productId: o.product.id, variantId: o.variantId, name: o.name, price: o.price } })} header={pendingList} />;
 
   return isTablet ? (
-    <View style={{ flex: 1, flexDirection: 'row', gap: t.spacing.lg, padding: t.spacing.lg, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, flexDirection: 'row', gap: t.spacing.lg, padding: t.spacing.lg, backgroundColor: t.colors.screen }}>
       <View style={{ flex: 3 }}>{picker}</View>
       <ScrollView style={{ flex: 2 }} contentContainerStyle={{ padding: t.spacing.md, backgroundColor: t.colors.surface, borderRadius: t.radius.lg }}>
-        {checkout}
+        <Surface>{checkout}</Surface>
       </ScrollView>
     </View>
   ) : (
-    <View style={{ flex: 1, padding: t.spacing.md, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, padding: t.spacing.md, backgroundColor: t.colors.screen }}>
       {picker}
       <View style={{ position: 'absolute', left: t.spacing.md, right: t.spacing.md, bottom: t.spacing.md }}>
         <Button testID="quick-open" label={items.length ? `Cobrar · ${cartCount(items)} ítems · ${formatCents(total)}` : 'Elegí productos'} icon="cart-outline" fullWidth disabled={!items.length} onPress={() => setOpen(true)} />

@@ -33,7 +33,7 @@ export function TablePlan({
       style={{
         width: canvas.width * scale,
         height: canvas.height * scale,
-        backgroundColor: t.colors.surface,
+        backgroundColor: t.colors.surfaceAlt,
         borderRadius: t.radius.lg,
         borderWidth: 1,
         borderColor: t.colors.border,

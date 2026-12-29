@@ -40,7 +40,7 @@ export function DashboardScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 1100, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}
     >
@@ -61,11 +61,11 @@ export function DashboardScreen() {
             </View>
             {d.insights ? (
               <View style={{ flexDirection: tablet ? 'row' : 'column', gap: t.spacing.md }}>
-                <Card style={{ flex: 1 }}>
+                <Card style={tablet ? { flex: 1 } : undefined}>
                   <Text variant="subtitle">Más vendidos hoy</Text>
                   <BarList rows={d.insights.top_products.map((p) => ({ label: p.name, value: p.total_quantity, display: `${p.total_quantity} u.` }))} empty="Todavía no hay ventas." />
                 </Card>
-                <Card style={{ flex: 1 }}>
+                <Card style={tablet ? { flex: 1 } : undefined}>
                   <Text variant="subtitle">Cobros por medio</Text>
                   <BarList rows={d.insights.income_by_method.map((m) => ({ label: paymentLabel(m.payment_method), value: m.total, money: true }))} empty="Sin cobros." />
                 </Card>

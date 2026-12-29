@@ -30,7 +30,7 @@ export function ProductsScreen() {
   const rows = list.data?.pages.flatMap((p) => p.data) ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <FlatList
         data={rows}
         keyExtractor={(p) => String(p.id)}

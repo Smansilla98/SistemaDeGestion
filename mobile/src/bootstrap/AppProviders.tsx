@@ -47,7 +47,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         client={queryClient}
         persistOptions={{ persister: queryPersister, maxAge: PERSIST_MAX_AGE, buster: `${variant}-${appVersion}`, dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery } }}
       >
-        <ThemeProvider brandColors={brand.colors} customFonts={fonts.loaded}>
+        <ThemeProvider brandColors={brand.colors} scheme={brand.appearance === 'light' ? 'light' : undefined} customFonts={fonts.loaded}>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </PersistQueryClientProvider>

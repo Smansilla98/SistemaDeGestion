@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { MIN_TOUCH } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
+import { useInk, useOnBackdrop } from './Backdrop';
 import { Text } from './Text';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -25,7 +26,16 @@ export function Chip({
   testID?: string;
 }) {
   const t = useTheme();
-  const fg = selected ? t.colors.onPrimaryStrong : t.colors.text;
+  const onBackdrop = useOnBackdrop();
+  // Sobre el degradé: elegido blanco, el resto translúcido. Dentro de una tarjeta: elegido teal.
+  const look = onBackdrop
+    ? selected
+      ? { bg: '#ffffff', border: '#ffffff', fg: t.colors.primaryStrong }
+      : { bg: 'rgba(255,255,255,0.15)', border: 'rgba(255,255,255,0.25)', fg: '#ffffff' }
+    : selected
+      ? { bg: t.colors.primaryStrong, border: t.colors.primaryStrong, fg: t.colors.onPrimaryStrong }
+      : { bg: t.colors.surface, border: t.colors.borderStrong, fg: t.colors.text };
+  const fg = look.fg;
   return (
     <Pressable
       testID={testID}
@@ -33,14 +43,14 @@ export function Chip({
       accessibilityState={{ selected }}
       accessibilityLabel={count != null ? `${label}, ${count}` : label}
       onPress={onPress}
-      hitSlop={4}
+      hitSlop={6}
       style={({ pressed }) => ({
-        minHeight: 40,
-        paddingHorizontal: t.spacing.lg,
+        minHeight: 36,
+        paddingHorizontal: 14,
         borderRadius: t.radius.pill,
         borderWidth: 1,
-        borderColor: selected ? t.colors.primaryStrong : t.colors.borderStrong,
-        backgroundColor: selected ? t.colors.primaryStrong : t.colors.surface,
+        borderColor: look.border,
+        backgroundColor: look.bg,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
@@ -48,9 +58,9 @@ export function Chip({
       })}
     >
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
-      <Text variant="label" style={{ color: fg, fontSize: 15, fontVariant: ['tabular-nums'] }}>
+      <Text variant="label" style={{ color: fg, fontWeight: selected ? '700' : '600', fontVariant: ['tabular-nums'] }}>
         {label}
-        {count != null ? ` ${count}` : ''}
+        {count != null ? ` (${count})` : ''}
       </Text>
     </Pressable>
   );
@@ -163,6 +173,7 @@ export function ListRow({
   testID?: string;
 }) {
   const t = useTheme();
+  const ink = useInk();
   const showChevron = chevron ?? (!!onPress && right == null);
   const content = (
     <View
@@ -174,10 +185,10 @@ export function ListRow({
         paddingHorizontal: inset ? t.spacing.lg : 0,
         minHeight: MIN_TOUCH,
         borderBottomWidth: divider ? 1 : 0,
-        borderBottomColor: t.colors.divider,
+        borderBottomColor: ink.divider,
       }}
     >
-      {icon ? <Ionicons name={icon} size={22} color={t.colors.link} /> : null}
+      {icon ? <Ionicons name={icon} size={22} color={ink.link} /> : null}
       <View style={{ flex: 1 }}>
         <Text variant="body" style={{ fontWeight: '600' }}>
           {title}
@@ -195,7 +206,7 @@ export function ListRow({
       ) : (
         right
       )}
-      {showChevron ? <Ionicons name="chevron-forward" size={18} color={t.colors.textMuted} /> : null}
+      {showChevron ? <Ionicons name="chevron-forward" size={18} color={ink.muted} /> : null}
     </View>
   );
   if (!onPress) return <View testID={testID}>{content}</View>;

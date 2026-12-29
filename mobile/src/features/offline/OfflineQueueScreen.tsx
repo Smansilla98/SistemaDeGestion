@@ -35,7 +35,7 @@ export function OfflineQueueScreen() {
   const online = useIsOnline();
   const { pending, failed } = useOfflineQueueState();
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       <Text tone="muted">
         {online ? 'Hay conexión.' : 'Sin conexión.'} Los pedidos y cambios de cocina hechos sin red se envían solos al volver, una sola vez (cada uno lleva su clave).
         Cobros y caja nunca se encolan.

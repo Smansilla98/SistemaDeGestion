@@ -14,7 +14,7 @@ export function AdminIndexScreen() {
   const ctx = useFeatureContext();
   const visible = visibleAdminSections(ctx?.user);
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       {visible.length === 0 ? <EmptyState title="Sin secciones de administración" icon="lock-closed-outline" /> : null}
       {visible.map((s) => (
         <Card key={s.title} onPress={() => router.push(s.route)} accessibilityLabel={`${s.title}. ${s.description}`}>

@@ -36,7 +36,7 @@ function AttendanceForm({ workshopId, data }: { workshopId: number; data: Attend
   const markAll = (status: string) => setMarks(Object.fromEntries(data.students.map((s) => [s.contact_id, status])));
 
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       <Text variant="title">
         Clase del {dayLabel(data.session.date)} · {data.session.start}
       </Text>

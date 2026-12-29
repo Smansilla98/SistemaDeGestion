@@ -10,8 +10,8 @@ export function UpdateRequiredScreen({ min }: { min: string | null }) {
   const { brand, appVersion } = getEnv();
   const storeUrl = Platform.OS === 'android' ? `https://play.google.com/store/apps/details?id=${brand.bundleId}` : null;
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: t.spacing.xl, gap: t.spacing.md, backgroundColor: t.colors.background }} accessibilityViewIsModal>
-      <Ionicons name="cloud-download-outline" size={56} color={t.colors.primary} />
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: t.spacing.xl, gap: t.spacing.md, backgroundColor: t.colors.screen }} accessibilityViewIsModal>
+      <Ionicons name="cloud-download-outline" size={56} color={t.backdrop ? '#ffffff' : t.colors.primary} />
       <Text variant="title" style={{ textAlign: 'center' }}>
         Hay que actualizar la app
       </Text>

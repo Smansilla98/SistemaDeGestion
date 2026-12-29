@@ -6,7 +6,7 @@ import { formatTime } from '@/core/format/dates';
 import { usePermission } from '@/features/access/useCapabilities';
 import { canTakeOrders } from '@/features/auth/roles';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
-import { Button, ChipGroup, EmptyState, ListCard, ListRow, PageHeader, PriceDisplay, QueryView, Section, Text, useIsTablet, useTheme } from '@/ui';
+import { Button, Card, CardHeader, ChipGroup, EmptyState, ListRow, PageHeader, PriceDisplay, QueryView, Text, useIsTablet, useTheme } from '@/ui';
 
 import type { Order, OrderStatus } from '../api';
 import { OrderCard, orderPlace } from '../components/OrderCard';
@@ -53,17 +53,17 @@ export function OrdersScreen() {
       <PageHeader
         title="Pedidos"
         subtitle={summary}
-        action={canWrite && canTake ? <Button testID="orders-new" label="Nuevo pedido" icon="add" onPress={() => router.push('/orders/new')} /> : undefined}
+        action={canWrite && canTake ? <Button testID="orders-new" label="Nuevo" icon="add" variant="positive" accessibilityHint="Nuevo pedido" onPress={() => router.push('/orders/new')} /> : undefined}
       />
       <ChipGroup testIDPrefix="orders-filter" value={filter} onChange={setFilter} options={FILTERS} />
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       {filter === 'today' ? (
         <ScrollView
-          contentContainerStyle={{ padding: pad, gap: 20, maxWidth: 1000, width: '100%', alignSelf: 'center' }}
+          contentContainerStyle={{ padding: pad, gap: 16, maxWidth: 1000, width: '100%', alignSelf: 'center' }}
           refreshControl={<RefreshControl refreshing={openQ.isRefetching || closedQ.isRefetching} onRefresh={() => void Promise.all([openQ.refetch(), closedQ.refetch()])} />}
         >
           <QueryView query={openQ} loadingLabel="Cargando pedidos…">
@@ -74,8 +74,9 @@ export function OrdersScreen() {
               const shown = done.slice(0, COLLAPSED_CLOSED);
               return (
                 <>
-                  {header(`${active.length} abierto${active.length === 1 ? '' : 's'} · ${doneTotal} cobrado${doneTotal === 1 ? '' : 's'} hoy`)}
-                  <Section title="Abiertos">
+                  {header(`${active.length} en curso · ${doneTotal} cobrado${doneTotal === 1 ? '' : 's'} hoy`)}
+                  <Card style={{ gap: t.spacing.md }}>
+                    <CardHeader icon="receipt-outline" tone="amber" title={`En curso ahora (${active.length})`} />
                     {active.length ? (
                       <View style={{ gap: t.spacing.md }}>
                         {active.map((o) => (
@@ -85,14 +86,14 @@ export function OrdersScreen() {
                     ) : (
                       <EmptyState compact title="No hay pedidos abiertos" message="Los pedidos que se carguen aparecen acá." />
                     )}
-                  </Section>
-                  <Section title="Cobrados hoy">
+                  </Card>
+                  <Card style={{ gap: t.spacing.sm }}>
+                    <CardHeader icon="checkmark-circle-outline" tone="emerald" title={`Cobrados hoy (${doneTotal})`} />
                     {done.length ? (
-                      <ListCard testID="orders-closed-today">
+                      <View testID="orders-closed-today">
                         {shown.map((o, i) => (
                           <ListRow
                             key={o.id}
-                            inset
                             divider={i < shown.length - 1 || doneTotal > COLLAPSED_CLOSED}
                             title={orderPlace(o)}
                             subtitle={`${o.number} · ${formatTime(o.closedAt ?? o.createdAt)}`}
@@ -101,13 +102,13 @@ export function OrdersScreen() {
                           />
                         ))}
                         {doneTotal > COLLAPSED_CLOSED ? (
-                          <ListRow inset title={`Ver los ${doneTotal} cobrados`} onPress={() => setFilter('CERRADO')} testID="orders-see-closed" />
+                          <ListRow title={`Ver los ${doneTotal} cobrados`} onPress={() => setFilter('CERRADO')} testID="orders-see-closed" />
                         ) : null}
-                      </ListCard>
+                      </View>
                     ) : (
                       <EmptyState compact title="Todavía no se cobró ningún pedido hoy" />
                     )}
-                  </Section>
+                  </Card>
                   {meta && meta.total > data.length ? (
                     <Text variant="caption" tone="muted" align="center">
                       Se muestran {data.length} de {meta.total} pedidos abiertos. Usá los filtros para ver el resto.

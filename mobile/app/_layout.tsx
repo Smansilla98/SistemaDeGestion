@@ -9,7 +9,7 @@ import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { configureNotificationHandler } from '@/features/notifications/push';
 import { UpdateRequiredScreen } from '@/features/update/UpdateRequiredScreen';
 import { useUpdateRequired } from '@/features/update/minVersion';
-import { useTheme } from '@/ui';
+import { Backdrop, useTheme } from '@/ui';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 configureNotificationHandler();
@@ -24,18 +24,20 @@ function RootNavigator() {
     if (status !== 'booting') void SplashScreen.hideAsync().catch(() => undefined);
   }, [status]);
 
-  if (update.required) return <UpdateRequiredScreen min={update.min} />;
+  if (update.required) {
+    return (
+      <Backdrop>
+        <UpdateRequiredScreen min={update.min} />
+      </Backdrop>
+    );
+  }
 
   return (
     <>
-      <StatusBar style={t.scheme === 'dark' ? 'light' : 'dark'} />
+      {/* Con degradé, arriba siempre hay teal oscuro: íconos claros. */}
+      <StatusBar style={t.scheme === 'dark' || t.backdrop ? 'light' : 'dark'} />
       <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: t.colors.surface },
-          headerTintColor: t.colors.text,
-          contentStyle: { backgroundColor: t.colors.background },
-          headerBackButtonDisplayMode: 'minimal',
-        }}
+        screenLayout={({ children }) => <Backdrop>{children}</Backdrop>}
       >
         {/* Mientras arranca se muestra el splash nativo sobre login. */}
         <Stack.Protected guard={status === 'signedOut' || status === 'booting'}>

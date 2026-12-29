@@ -34,7 +34,7 @@ function Cycles() {
   const [creating, setCreating] = useState(false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.md }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.md }}>
       <FlatList
         data={rows}
         keyExtractor={(c) => String(c.id)}

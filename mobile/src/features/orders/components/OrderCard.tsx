@@ -21,40 +21,33 @@ export function orderPlace(order: Order): string {
   return order.customerName ?? (order.tableId ? 'Mesa' : 'Sin mesa');
 }
 
-export function OrderCard({ order, onPress, footer }: { order: Order; onPress: () => void; footer?: React.ReactNode }) {
+/** Tarjeta de pedido. En curso va en ámbar; `inner` es el bloque gris de "Pedidos recientes". */
+export function OrderCard({ order, onPress, footer, variant }: { order: Order; onPress: () => void; footer?: React.ReactNode; variant?: 'inner' }) {
   const t = useTheme();
   const where = orderPlace(order);
   const closed = orderIsClosed(order.status);
   const items = order.items.reduce((n, i) => n + i.quantity, 0);
   const chip = closed ? ORDER_STATUS_LABEL[order.status] : orderAgeLabel(order);
   const tone: BadgeTone = order.status === 'CANCELADO' ? 'danger' : closed ? 'neutral' : 'attention';
-  const detail = [
-    order.waiter ? `Mozo: ${order.waiter}` : null,
-    `desde las ${formatTime(order.createdAt)}`,
-    items ? `${items} ítem${items === 1 ? '' : 's'}` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const detail = [order.waiter ? `Mozo: ${order.waiter}` : null, formatTime(order.createdAt), items ? `${items} ítem${items === 1 ? '' : 's'}` : null].filter(Boolean).join(' · ');
   return (
-    <Card testID={`order-${order.id}`} onPress={onPress} accessibilityLabel={`Pedido ${order.number}, ${where}, ${chip}`} style={{ gap: t.spacing.md }}>
+    <Card variant={variant ?? (closed ? 'inner' : 'attention')} testID={`order-${order.id}`} onPress={onPress} accessibilityLabel={`Pedido ${order.number}, ${where}, ${chip}`} style={{ gap: 6 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: t.spacing.sm }}>
-        <Text variant="label" tone="muted" style={{ fontVariant: ['tabular-nums'] }} numberOfLines={1}>
+        <Text variant="label" tone="primary" style={{ flexShrink: 1, fontWeight: '800', fontVariant: ['tabular-nums'] }} numberOfLines={1}>
           {order.number}
         </Text>
         <Badge label={chip} tone={tone} />
       </View>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: t.spacing.sm }}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="subtitle" numberOfLines={1}>
-            {where}
-          </Text>
-          <Text variant="label" tone="muted" style={{ fontWeight: '400' }} numberOfLines={2}>
-            {detail}
-          </Text>
-        </View>
-        <PriceDisplay cents={order.total} variant="title" />
+      <Text variant="body" style={{ fontWeight: '700' }} numberOfLines={1}>
+        {where}
+      </Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: t.spacing.sm, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.colors.border }}>
+        <Text variant="caption" tone="muted" style={{ flex: 1 }} numberOfLines={2}>
+          {detail}
+        </Text>
+        <PriceDisplay cents={order.total} variant="subtitle" />
       </View>
-      {footer}
+      {footer ? <View style={{ marginTop: 6 }}>{footer}</View> : null}
     </Card>
   );
 }

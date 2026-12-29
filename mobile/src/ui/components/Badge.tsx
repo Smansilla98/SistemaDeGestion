@@ -24,10 +24,10 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Badge
         backgroundColor: c.bg,
         borderRadius: t.radius.pill,
         paddingHorizontal: 10,
-        paddingVertical: t.spacing.xs,
+        paddingVertical: 3,
       }}
     >
-      <Text variant="caption" style={{ color: c.fg, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+      <Text style={{ color: c.fg, fontSize: 11, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
         {label}
       </Text>
     </View>

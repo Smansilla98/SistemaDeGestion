@@ -22,7 +22,7 @@ export function EvaluationsScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={evals.isRefetching} onRefresh={() => void evals.refetch()} />}
     >

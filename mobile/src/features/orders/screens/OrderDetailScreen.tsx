@@ -51,7 +51,7 @@ export function OrderDetailScreen() {
     <>
       <Stack.Screen options={{ title: data ? data.number : 'Pedido' }} />
       <ScrollView
-        style={{ backgroundColor: t.colors.background }}
+        style={{ backgroundColor: t.colors.screen }}
         contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 900, width: '100%', alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={order.isRefetching} onRefresh={() => void order.refetch()} />}
       >

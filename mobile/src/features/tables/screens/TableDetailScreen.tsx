@@ -34,7 +34,7 @@ export function TableDetailScreen() {
     <>
       <Stack.Screen options={{ title: detail.data ? `Mesa ${detail.data.table.number}` : 'Mesa' }} />
       <ScrollView
-        style={{ backgroundColor: t.colors.background }}
+        style={{ backgroundColor: t.colors.screen }}
         contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 900, width: '100%', alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={detail.isRefetching} onRefresh={() => void detail.refetch()} />}
       >

@@ -2,12 +2,14 @@ import type { ReactNode } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
+import { CARD_SHADOW } from '../theme/tokens';
+import { Surface } from './Backdrop';
 
 /**
- * default: superficie con borde (sin sombra). hero: teal profundo para el resumen del día.
- * dashed: estado vacío dentro de una sección. alert: aviso naranja (poco stock).
+ * default: tarjeta blanca redondeada con sombra. inner: bloque gris claro dentro de una tarjeta.
+ * attention: pedido en curso (ámbar). dashed: estado vacío. alert: aviso naranja.
  */
-export type CardVariant = 'default' | 'hero' | 'dashed' | 'alert';
+export type CardVariant = 'default' | 'inner' | 'attention' | 'dashed' | 'alert';
 
 export type CardProps = {
   children: ReactNode;
@@ -22,9 +24,10 @@ export type CardProps = {
 export function Card({ children, variant = 'default', onPress, accessibilityLabel, accessibilityHint, style, testID }: CardProps) {
   const t = useTheme();
   const look: Record<CardVariant, ViewStyle> = {
-    default: { backgroundColor: t.colors.surface, borderColor: t.colors.border },
-    hero: { backgroundColor: t.colors.primaryStrong, borderColor: t.colors.primaryStrong, borderRadius: t.radius.xl, padding: 20 },
-    dashed: { backgroundColor: t.colors.surface, borderColor: t.colors.borderStrong, borderStyle: 'dashed', padding: 20, alignItems: 'center' },
+    default: { backgroundColor: t.colors.surface, borderColor: t.colors.surface, borderRadius: t.radius.xl, boxShadow: CARD_SHADOW },
+    inner: { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.divider, padding: 14 },
+    attention: { backgroundColor: t.scheme === 'dark' ? t.colors.attentionBg : '#fffbf0', borderColor: t.scheme === 'dark' ? t.colors.attention : '#fde68a', padding: 14 },
+    dashed: { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.borderStrong, borderStyle: 'dashed', padding: 20, alignItems: 'center' },
     alert: { backgroundColor: t.colors.alertBg, borderColor: t.colors.alertBorder },
   };
   const base: ViewStyle = {
@@ -42,7 +45,7 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
         accessibilityLabel={accessibilityLabel}
         style={[base, style]}
       >
-        {children}
+        <Surface>{children}</Surface>
       </View>
     );
   }
@@ -55,7 +58,7 @@ export function Card({ children, variant = 'default', onPress, accessibilityLabe
       onPress={onPress}
       style={({ pressed }) => [base, { opacity: pressed ? 0.85 : 1 }, style]}
     >
-      {children}
+      <Surface>{children}</Surface>
     </Pressable>
   );
 }

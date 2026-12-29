@@ -10,7 +10,7 @@ import { tablesSummary } from '@/features/tables/status';
 import { registeredModuleIds } from '@/modules/registry';
 import { fixture } from '@/test/helpers';
 
-import { moreGroups, visibleTabs } from '../navConfig';
+import { drawerGroups, searchItems, visibleTabs } from '../navConfig';
 
 const userOf = (name: string) => authPayloadSchema.parse(fixture<{ data: unknown }>(name).data).user;
 const featuresOf = (user: FeatureContext['user']) => {
@@ -18,42 +18,44 @@ const featuresOf = (user: FeatureContext['user']) => {
   return enabledFeatures({ user, brand, registeredModules: registeredModuleIds('conurbania', brand.modules) });
 };
 
-describe('pestañas y hoja "Más" por rol', () => {
-  it('ADMIN: las 4 pestañas; el resto de los módulos en "Más", sin repetir los de las pestañas', () => {
+const keysOf = (features: ReturnType<typeof featuresOf>) => drawerGroups(features).flatMap((g) => g.items.map((i) => i.key));
+
+describe('pestañas y menú lateral por rol', () => {
+  it('ADMIN: las 4 pestañas y todos sus módulos en el menú', () => {
     const features = featuresOf(userOf('login_admin_200'));
     expect(visibleTabs(features).map((t) => t.name)).toEqual(['index', 'tables', 'orders', 'cash']);
-    const groups = moreGroups(features);
-    const inMore = groups.flatMap((g) => g.items.map((i) => i.feature.id));
-    expect(inMore).toEqual(expect.arrayContaining(['kitchen', 'dashboard', 'reports', 'products', 'users']));
-    expect(inMore).not.toContain('tables');
-    expect(inMore).not.toContain('orders');
-    expect(inMore).not.toContain('cash');
-    // Ningún módulo habilitado se pierde: pestaña o "Más".
-    const tabbed = ['tables', 'orders', 'cash'];
-    expect(new Set([...inMore, ...tabbed].filter((id) => features.some((f) => f.id === id))).size).toBe(features.length);
+    const keys = keysOf(features);
+    // Ningún módulo habilitado se pierde ni se repite.
+    expect(keys).toEqual(expect.arrayContaining(['home', ...features.map((f) => f.id)]));
+    expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('MOZO: sin cocina ni usuarios en "Más"', () => {
-    const groups = moreGroups(featuresOf(userOf('login_mozo_200')));
-    const inMore = groups.flatMap((g) => g.items.map((i) => i.feature.id));
-    expect(inMore).not.toContain('kitchen');
-    expect(inMore).not.toContain('users');
+  it('MOZO: sin cocina ni usuarios', () => {
+    const keys = keysOf(featuresOf(userOf('login_mozo_200')));
+    expect(keys).not.toContain('kitchen');
+    expect(keys).not.toContain('users');
   });
 
-  it('COCINA: solo Inicio como pestaña y cocina en "Más"', () => {
-    const features = [FEATURES.kitchen];
-    expect(visibleTabs(features).map((t) => t.name)).toEqual(['index']);
-    expect(moreGroups(features)).toEqual([{ title: 'Operación', items: [{ feature: FEATURES.kitchen, label: 'Cocina' }] }]);
+  it('COCINA: solo Inicio como pestaña y cocina en el menú', () => {
+    expect(visibleTabs([FEATURES.kitchen]).map((t) => t.name)).toEqual(['index']);
+    expect(keysOf([FEATURES.kitchen])).toEqual(['home', 'kitchen']);
   });
 
-  it('Eventos, Mercado y Conur TV van en Comunidad, no en "Otros"', () => {
-    const groups = moreGroups([FEATURES.market, FEATURES.conurtv, FEATURES.events]);
-    expect(groups.map((g) => g.title)).toEqual(['Comunidad']);
-    expect(groups[0]?.items.map((i) => i.feature.id)).toEqual(['events', 'market', 'conurtv']);
+  it('Eventos va en Planificación; Mercado y Conur TV en Comunidad; sin grupos vacíos', () => {
+    const groups = drawerGroups([FEATURES.market, FEATURES.conurtv, FEATURES.events]);
+    expect(groups.map((g) => g.title)).toEqual(['Operaciones', 'Planificación', 'Comunidad']);
+    expect(groups[2]?.items.map((i) => i.key)).toEqual(['market', 'conurtv']);
   });
 
-  it('no muestra grupos vacíos', () => {
-    expect(moreGroups([FEATURES.tables, FEATURES.orders])).toEqual([]);
+  it('Sectores y Descuentos solo aparecen con permiso de catálogo', () => {
+    expect(keysOf([FEATURES.catalog])).toEqual(['home', 'catalog', 'sectors', 'discounts']);
+    expect(keysOf([FEATURES.stock])).toEqual(['home', 'stock']);
+  });
+
+  it('el buscador ignora acentos y mayúsculas y solo ofrece lo habilitado', () => {
+    const groups = drawerGroups([FEATURES.catalog, FEATURES.stock]);
+    expect(searchItems(groups, 'CATEGORIAS').map((i) => i.key)).toContain('catalog');
+    expect(searchItems(groups, 'mercado')).toEqual([]);
   });
 });
 

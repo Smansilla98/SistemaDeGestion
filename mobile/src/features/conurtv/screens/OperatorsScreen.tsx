@@ -24,7 +24,7 @@ function Operators() {
   const router = useRouter();
   const query = useOperators();
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.md }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.md }}>
       <FlatList
         data={query.data?.operators ?? []}
         keyExtractor={(o) => String(o.id)}

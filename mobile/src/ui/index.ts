@@ -1,3 +1,4 @@
+export { Backdrop, Surface, useInk, useOnBackdrop } from './components/Backdrop';
 export { Badge, type BadgeTone } from './components/Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './components/Button';
 export { Card, type CardVariant } from './components/Card';
@@ -7,7 +8,7 @@ export { BottomSheet, ConfirmDialog, Modal } from './components/Overlays';
 export { PriceDisplay } from './components/PriceDisplay';
 export { QueryView } from './components/QueryView';
 export { Screen, useIsTablet } from './components/Screen';
-export { AlertBanner, ListCard, PageHeader, Section, SectionHeader } from './components/Sections';
+export { AlertBanner, CardHeader, IconTile, type IconTone, ListCard, PageHeader, Section, SectionHeader } from './components/Sections';
 export { SearchBar } from './components/SearchBar';
 export { Select, type SelectOption } from './components/Select';
 export { EmptyState, ErrorState, Loader } from './components/States';

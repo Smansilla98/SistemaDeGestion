@@ -68,16 +68,16 @@ export function PayTableScreen() {
   return (
     <>
       <Stack.Screen options={{ title: 'Cobrar mesa' }} />
-      <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 1000, width: '100%', alignSelf: 'center' }}>
+      <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 1000, width: '100%', alignSelf: 'center' }}>
         {noCash ? (
           <EmptyState title="No hay caja abierta" message="Abrí la caja para poder cobrar." icon="wallet-outline" actionLabel="Ir a caja" onAction={() => router.push('/cash')} />
         ) : (
           <View style={{ flexDirection: isTablet ? 'row' : 'column', gap: t.spacing.lg }}>
-            <Card style={{ flex: 1 }}>
+            <Card style={isTablet ? { flex: 1 } : undefined}>
               <Text variant="subtitle">Cuenta{c ? ` · Mesa ${c.table.number}` : ''}</Text>
               <CuentaView tableId={tableId} onPrint={() => printCuenta.mutate(tableId)} printing={printCuenta.isPending} />
             </Card>
-            <View style={{ flex: 1, gap: t.spacing.md }}>
+            <View style={{ flex: isTablet ? 1 : undefined, gap: t.spacing.md }}>
               {canDiscount && discounts.data?.length ? (
                 <Select
                   label="Descuento al cobrar"

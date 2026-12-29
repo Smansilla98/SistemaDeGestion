@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 import { MIN_TOUCH } from '../theme/tokens';
+import { Surface } from './Backdrop';
 import { BottomSheet } from './Overlays';
 import { Text } from './Text';
 
@@ -52,7 +53,9 @@ export function Select<V extends string | number>({
           opacity: disabled ? 0.55 : 1,
         }}
       >
-        <Text tone={selected ? 'default' : 'muted'}>{selected?.label ?? placeholder}</Text>
+        <Surface>
+          <Text tone={selected ? 'default' : 'muted'}>{selected?.label ?? placeholder}</Text>
+        </Surface>
         <Ionicons name="chevron-down" size={18} color={t.colors.textMuted} />
       </Pressable>
       {error ? (
@@ -61,6 +64,7 @@ export function Select<V extends string | number>({
         </Text>
       ) : null}
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
+        <View>
         {options.map((o) => {
           const active = o.value === value;
           return (
@@ -95,6 +99,7 @@ export function Select<V extends string | number>({
             </Pressable>
           );
         })}
+        </View>
       </BottomSheet>
     </View>
   );

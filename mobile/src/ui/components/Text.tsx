@@ -2,30 +2,35 @@ import { Text as RNText, type TextProps as RNTextProps, StyleSheet, type TextSty
 
 import { useTheme } from '../theme/ThemeProvider';
 import { fontFamilyFor, type fontSize as FontSizes, LOGO_FONT_FAMILY, type Theme } from '../theme/tokens';
+import { useInk } from './Backdrop';
 
 /**
- * - display: cifra destacada (40/800), p. ej. "Vendido".
- * - h1: título de pantalla (28/800).
- * - title: título de tarjeta o diálogo (22/700).
- * - section: encabezado de sección (17/700).
- * - subtitle: dato principal de una fila o tarjeta (18/700).
- * - body (16), label (14/600), caption (13, secundario), logo (Lobster Two).
+ * - display: cifra destacada (36/800), p. ej. "Vendido hoy".
+ * - h1: título de pantalla (21/700).
+ * - title: cifra o título de tarjeta (20/800).
+ * - section: encabezado de tarjeta (15/700).
+ * - subtitle: dato principal de una fila o tarjeta (16/700).
+ * - overline: rótulo en mayúsculas ("MESAS DISPONIBLES").
+ * - body (15), label (13/600), caption (12, secundario), logo (Lobster Two).
+ *
+ * El color se adapta solo: claro sobre el degradé, oscuro dentro de una tarjeta.
  */
-export type TextVariant = 'display' | 'h1' | 'title' | 'section' | 'subtitle' | 'body' | 'label' | 'caption' | 'logo';
+export type TextVariant = 'display' | 'h1' | 'title' | 'section' | 'subtitle' | 'body' | 'label' | 'caption' | 'overline' | 'logo';
 type Tone = 'default' | 'muted' | 'primary' | 'danger' | 'success' | 'onPrimary' | 'alert' | 'attention';
 
 const VARIANTS: Record<
   TextVariant,
-  { size: keyof typeof FontSizes | number; weight: TextStyle['fontWeight']; letterSpacing?: number; header?: boolean }
+  { size: keyof typeof FontSizes | number; weight: TextStyle['fontWeight']; letterSpacing?: number; header?: boolean; uppercase?: boolean }
 > = {
   display: { size: 'display', weight: '800', letterSpacing: -0.8 },
-  h1: { size: 'xxl', weight: '800', letterSpacing: -0.5, header: true },
-  title: { size: 'xl', weight: '700', header: true },
+  h1: { size: 'xxl', weight: '700', letterSpacing: -0.4, header: true },
+  title: { size: 'xl', weight: '800', letterSpacing: -0.3, header: true },
   section: { size: 'section', weight: '700', header: true },
   subtitle: { size: 'lg', weight: '700' },
   body: { size: 'md', weight: '400' },
   label: { size: 'sm', weight: '600' },
-  caption: { size: 13, weight: '400' },
+  caption: { size: 12, weight: '400' },
+  overline: { size: 'xs', weight: '700', letterSpacing: 0.6, uppercase: true },
   logo: { size: 26, weight: '700' },
 };
 
@@ -38,21 +43,22 @@ export function fontStyle(t: Theme, weight: TextStyle['fontWeight'] = '400'): Te
 
 /**
  * Texto con tokens. No fija allowFontScaling=false: respeta el tamaño de fuente del sistema.
- * Con Figtree cargada, el peso se resuelve eligiendo la familia (en Android `fontWeight` sobre una
+ * Con Inter cargada, el peso se resuelve eligiendo la familia (en Android `fontWeight` sobre una
  * fuente propia no cambia de archivo), por eso se quita `fontWeight` del estilo final.
  */
 export function Text({ variant = 'body', tone = 'default', align, style, ...rest }: TextProps) {
   const t = useTheme();
+  const ink = useInk();
   const v = VARIANTS[variant];
   const color = {
-    default: t.colors.text,
-    muted: t.colors.textMuted,
-    primary: t.colors.link,
-    danger: t.colors.danger,
-    success: t.colors.success,
+    default: ink.text,
+    muted: ink.muted,
+    primary: ink.link,
+    danger: ink.danger,
+    success: ink.success,
     onPrimary: t.colors.onPrimary,
-    alert: t.colors.alertText,
-    attention: t.colors.attentionText,
+    alert: ink.alert,
+    attention: ink.attention,
   }[tone];
   const base: TextStyle = {
     color,
@@ -60,6 +66,7 @@ export function Text({ variant = 'body', tone = 'default', align, style, ...rest
     fontWeight: v.weight,
     letterSpacing: v.letterSpacing,
     textAlign: align,
+    ...(v.uppercase ? { textTransform: 'uppercase' } : null),
   };
   const flat = StyleSheet.flatten([base, style]);
   let final: TextStyle = flat;

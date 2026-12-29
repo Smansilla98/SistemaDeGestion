@@ -20,7 +20,7 @@ export function UsersScreen() {
   const q = useQuery({ queryKey: ['users', 'list'], queryFn: usersApi.list });
   const needle = normalizeSearch(search);
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={q}>
         {(users) => (
           <FlatList

@@ -71,7 +71,7 @@ export function CrudScreen<T extends { id: number }>({
   const del = useApiMutation((row: T) => remove!(row), { invalidate: [queryKey], success: (r) => r.message ?? 'Eliminado' });
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={q}>
         {(rows) => (
           <FlatList

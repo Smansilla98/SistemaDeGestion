@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
-import { Badge, ChipGroup, EmptyState, PriceDisplay, QueryView, SearchBar, Text, useTheme } from '@/ui';
+import { Badge, ChipGroup, EmptyState, PriceDisplay, QueryView, SearchBar, Text, useTheme, Surface } from '@/ui';
 
 import { normalizeSearch, type SellableOption } from '../api';
 import { useSellable } from '../hooks';
@@ -72,6 +72,7 @@ export function ProductPicker({
                   opacity: item.outOfStock ? 0.5 : pressed ? 0.8 : 1,
                 })}
               >
+                <Surface>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '600' }}>{item.name}</Text>
                   {item.outOfStock ? <Badge label="Sin stock" tone="danger" /> : null}
@@ -79,6 +80,7 @@ export function ProductPicker({
                 {qty ? <Text variant="label" tone="primary">× {qty}</Text> : null}
                 <PriceDisplay cents={item.price} />
                 <Ionicons name="add-circle" size={28} color={item.outOfStock ? t.colors.textMuted : t.colors.primary} />
+                </Surface>
               </Pressable>
             );
           }}

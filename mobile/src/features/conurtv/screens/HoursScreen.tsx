@@ -44,7 +44,7 @@ function Hours() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.md, gap: t.spacing.md, paddingBottom: 96, maxWidth: 900, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />}
     >
@@ -137,7 +137,7 @@ export function MonthNav({ label, onPrev, onNext }: { label: string; onPrev: () 
       accessibilityRole="button"
       accessibilityLabel={a11y}
       onPress={onPress}
-      style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors.border }}
+      style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.surface }}
     >
       <Ionicons name={icon} size={22} color={t.colors.text} />
     </Pressable>

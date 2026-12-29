@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, ScrollView
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme/ThemeProvider';
+import { Surface } from './Backdrop';
 import { Button } from './Button';
 import { Text } from './Text';
 
@@ -24,6 +25,7 @@ export function Modal({
   const t = useTheme();
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <Surface>
       <View style={{ flex: 1, justifyContent: 'center', padding: t.spacing.xl }}>
         {/* Fondo aparte del diálogo: si lo envuelve, el lector de pantalla lee todo como un solo botón. */}
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: t.colors.overlay }]} />
@@ -46,6 +48,7 @@ export function Modal({
           {actions ? <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: t.spacing.sm }}>{actions}</View> : null}
         </View>
       </View>
+      </Surface>
     </RNModal>
   );
 }
@@ -95,6 +98,7 @@ export function BottomSheet({ visible, onClose, title, children, accessibilityLa
   const insets = useSafeAreaInsets();
   return (
     <RNModal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <Surface>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={{ flex: 1, backgroundColor: t.colors.overlay }} />
         <View
@@ -117,9 +121,12 @@ export function BottomSheet({ visible, onClose, title, children, accessibilityLa
               {title}
             </Text>
           ) : null}
-          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: t.spacing.md }}>
+            {children}
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
+      </Surface>
     </RNModal>
   );
 }

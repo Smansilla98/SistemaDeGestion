@@ -34,7 +34,7 @@ function GridHome() {
     { label: 'Pagos', icon: 'cash-outline', href: '/conurtv/payments', show: canPay },
   ];
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: t.spacing.sm, padding: t.spacing.md }} style={{ flexGrow: 0 }}>
         {links
           .filter((l) => l.show)
@@ -129,7 +129,7 @@ function NavButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron-f
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors.border }}
+      style={{ width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors.border, backgroundColor: t.colors.surface }}
     >
       <Ionicons name={icon} size={22} color={t.colors.text} />
     </Pressable>

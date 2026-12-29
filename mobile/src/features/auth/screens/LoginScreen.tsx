@@ -40,7 +40,7 @@ export function LoginScreen() {
             {brand.name.charAt(0)}
           </Text>
         </View>
-        <Text variant="title" align="center">
+        <Text variant="logo" align="center" style={{ fontSize: 40, lineHeight: 50, color: t.backdrop ? '#ffffff' : t.colors.primary }}>
           {brand.name}
         </Text>
         <Text tone="muted" align="center">

@@ -16,7 +16,7 @@ export function ThemeProvider({
   brandColors: BrandColors;
   /** Fuerza un esquema (tests); por defecto sigue al sistema. */
   scheme?: ColorScheme;
-  /** Figtree/Lobster Two cargadas (ver `useAppFonts`). */
+  /** Inter/Lobster Two cargadas (ver `useAppFonts`). */
   customFonts?: boolean;
   children: ReactNode;
 }) {

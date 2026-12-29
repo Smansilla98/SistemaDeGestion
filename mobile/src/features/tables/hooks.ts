@@ -12,9 +12,9 @@ import { type TableSort, tableSchema, tablesApi } from './api';
 const tableDetailSchema = z.looseObject({ table: tableSchema, orders: z.array(orderSchema).catch([]) });
 export type TableDetail = z.infer<typeof tableDetailSchema>;
 
-export function useTables(sectorId: number | null, sort: TableSort) {
+export function useTables(sectorId: number | null, sort: TableSort, enabled = true) {
   const refetchInterval = usePollInterval(POLL.tables);
-  return useQuery({ queryKey: qk.tablesList(sectorId, sort), queryFn: () => tablesApi.list({ sectorId, sort }), refetchInterval });
+  return useQuery({ queryKey: qk.tablesList(sectorId, sort), queryFn: () => tablesApi.list({ sectorId, sort }), refetchInterval, enabled });
 }
 
 export function useTablesLayout(sectorId: number | null) {

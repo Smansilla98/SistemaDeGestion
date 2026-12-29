@@ -34,7 +34,7 @@ export function Screen({
   };
 
   return (
-    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         {scroll ? (
           <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">

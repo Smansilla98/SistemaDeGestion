@@ -22,7 +22,7 @@ export function NotificationsScreen() {
   const unread = (q.data ?? []).filter((n) => !n.read).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={q}>
         {(list) => (
           <FlatList

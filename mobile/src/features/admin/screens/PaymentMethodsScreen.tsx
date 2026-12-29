@@ -22,7 +22,7 @@ export function PaymentMethodsScreen() {
   );
 
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.sm, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       <Text tone="muted">Los medios activos son los que se ofrecen al cobrar. Si nunca se configuró nada, se usan efectivo, débito, crédito y transferencia.</Text>
       <QueryView query={q}>
         {(configs) => (

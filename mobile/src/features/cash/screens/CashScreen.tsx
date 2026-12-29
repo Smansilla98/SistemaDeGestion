@@ -30,7 +30,7 @@ import {
   useTheme,
 } from '@/ui';
 
-import { cashApi, type CashSession, paymentLabel } from '../api';
+import { cashApi, paymentLabel } from '../api';
 import { MoneyInput } from '../components/MoneyInput';
 import { useCashSessionDetail, useCashSummary, usePaymentMethods, useRegisters } from '../hooks';
 
@@ -38,16 +38,41 @@ type MovementType = 'INGRESO' | 'EGRESO';
 
 const MOVEMENTS_PREVIEW = 5;
 
-/** Estado de la caja con punto de color: "Abierta · Caja 1 · desde las 09:12". */
-function CashStatus({ session }: { session: CashSession | null }) {
+/** Pastilla de estado a la derecha del título. */
+function CashStatus({ open }: { open: boolean }) {
   const t = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: session ? t.colors.primary : t.colors.textMuted }} />
-      <Text tone="muted" style={{ fontSize: 15 }}>
-        {session ? `Abierta · ${session.register} · desde las ${formatTime(session.openedAt)}${session.user ? ` · ${session.user}` : ''}` : 'Cerrada'}
-      </Text>
+    <View style={{ borderRadius: t.radius.pill, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: open ? t.colors.success : 'rgba(15,23,42,0.45)' }}>
+      <Text style={{ color: '#ffffff', fontSize: 12, fontWeight: '700' }}>{open ? '• Caja abierta' : 'Caja cerrada'}</Text>
     </View>
+  );
+}
+
+/** Cifra principal centrada y bloques grises con el resto de los montos. */
+function CashSummaryCard({ headline, stats }: { headline: { label: string; cents: Cents; note: string }; stats: { label: string; cents: Cents }[] }) {
+  const t = useTheme();
+  return (
+    <Card style={{ padding: 20, gap: t.spacing.lg }} testID="cash-summary">
+      <View style={{ alignItems: 'center', gap: 4, paddingBottom: t.spacing.md, borderBottomWidth: 1, borderBottomColor: t.colors.divider }}>
+        <Text variant="overline" tone="muted" style={{ fontSize: 12 }}>
+          {headline.label}
+        </Text>
+        <PriceDisplay cents={headline.cents} variant="display" />
+        <Text variant="label" tone="success" align="center">
+          {headline.note}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        {stats.map((x) => (
+          <View key={x.label} style={{ flexGrow: 1, flexBasis: '44%', alignItems: 'center', gap: 4, padding: 12, borderRadius: t.radius.lg, backgroundColor: t.colors.surfaceAlt }}>
+            <Text variant="overline" tone="muted" align="center">
+              {x.label}
+            </Text>
+            <PriceDisplay cents={x.cents} variant="title" />
+          </View>
+        ))}
+      </View>
+    </Card>
   );
 }
 
@@ -69,16 +94,20 @@ export function CashScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 1000, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={summary.isRefetching} onRefresh={() => void summary.refetch()} />}
     >
-      <PageHeader title="Caja" subtitle={summary.data ? <CashStatus session={session} /> : undefined} />
+      <PageHeader
+        title="Caja"
+        subtitle={summary.data ? (session ? `${session.register} · desde las ${formatTime(session.openedAt)}${session.user ? ` · ${session.user}` : ''}` : 'Sin sesión abierta') : undefined}
+        action={summary.data ? <CashStatus open={!!session} /> : undefined}
+      />
       <QueryView query={summary} loadingLabel="Cargando caja…">
         {(s) => {
           // Primero las que pidieron la cuenta.
           const toCharge = (tables.data ?? []).filter((x) => x.status === 'OCUPADA').sort((a, b) => Number(b.billRequestedAt !== null) - Number(a.billRequestedAt !== null));
-          const day = dashboard.data?.management ? { total: dashboard.data.management.ventas_hoy, orders: dashboard.data.management.pedidos_cobrados_hoy } : null;
+          const day = dashboard.data?.management ? { total: dashboard.data.management.ventas_hoy, orders: dashboard.data.management.pedidos_cobrados_hoy, average: dashboard.data.management.ticket_promedio_hoy } : null;
           return (
             <>
               {s.open_sessions.length > 1 ? (
@@ -96,21 +125,23 @@ export function CashScreen() {
                 )
               ) : (
                 <>
-                  <Card style={{ padding: 20, gap: 2 }} accessibilityLabel={`Ventas de esta sesión: ${formatCents(s.sales_total)}`}>
-                    <Text variant="label" tone="muted" style={{ fontWeight: '400' }}>
-                      Ventas de esta sesión
-                    </Text>
-                    <PriceDisplay cents={s.sales_total} variant="display" />
-                    <Text variant="label" tone="muted" style={{ fontWeight: '400', marginTop: 6 }}>
-                      {s.payments_count} cobro{s.payments_count === 1 ? '' : 's'} · fondo inicial {formatCents(s.session.initialAmount)} · efectivo esperado{' '}
-                      {formatCents(s.expected_by_method?.EFECTIVO ?? s.expected_amount)}
-                    </Text>
-                    {day ? (
-                      <Text variant="label" tone="muted" style={{ fontWeight: '400' }}>
-                        El día lleva {formatCents(day.total)} en {day.orders} pedido{day.orders === 1 ? '' : 's'} cobrado{day.orders === 1 ? '' : 's'}.
-                      </Text>
-                    ) : null}
-                  </Card>
+                  <CashSummaryCard
+                    headline={
+                      day
+                        ? { label: 'Vendido hoy', cents: day.total, note: `${day.orders} pedido${day.orders === 1 ? '' : 's'} cobrado${day.orders === 1 ? '' : 's'} hasta las ${formatTime(new Date(dashboard.dataUpdatedAt))}` }
+                        : { label: 'Ventas de esta sesión', cents: s.sales_total, note: `${s.payments_count} cobro${s.payments_count === 1 ? '' : 's'}` }
+                    }
+                    stats={[
+                      ...(day
+                        ? [
+                            { label: 'Ventas de sesión', cents: s.sales_total },
+                            { label: 'Ticket promedio', cents: day.average },
+                          ]
+                        : []),
+                      { label: 'Fondo inicial', cents: s.session.initialAmount },
+                      { label: 'Efectivo esperado', cents: s.expected_by_method?.EFECTIVO ?? s.expected_amount },
+                    ]}
+                  />
 
                   {canWrite ? (
                     <View style={{ gap: 10 }}>
@@ -121,7 +152,6 @@ export function CashScreen() {
                       {quickSale ? <Button label="Venta rápida" icon="flash-outline" variant="secondary" size="lg" fullWidth onPress={() => router.push('/quick-sale')} testID="cash-quick-sale" /> : null}
                       <Button
                         label="Hacer arqueo y cerrar caja"
-                        variant="strong"
                         size="lg"
                         fullWidth
                         onPress={() => router.push({ pathname: '/cash/close', params: { sessionId: String(s.session!.id) } })}

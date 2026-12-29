@@ -7,11 +7,11 @@ import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { registerPushDevice } from '@/features/notifications/push';
 import { usePushNavigation } from '@/features/notifications/usePushNavigation';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
-import { fontStyle, useTheme } from '@/ui';
+import { StackHeader } from '@/features/navigation/StackHeader';
+import { Backdrop, Surface } from '@/ui';
 
 /** Grupo protegido: solo con sesión iniciada y sucursal elegida (guard en app/_layout.tsx). */
 export default function AppLayout() {
-  const t = useTheme();
   const userId = useSessionStore((s) => s.user?.id);
   const branchId = useSessionStore((s) => s.user?.restaurant_id);
 
@@ -22,16 +22,11 @@ export default function AppLayout() {
   usePushNavigation(!!userId);
 
   return (
+    <Surface>
     <View style={{ flex: 1 }}>
     <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: t.colors.surface },
-        headerTintColor: t.colors.text,
-        headerTitleStyle: { ...fontStyle(t, '700'), fontSize: 17 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: t.colors.background },
-        headerBackButtonDisplayMode: 'minimal',
-      }}
+      screenLayout={({ children }) => <Backdrop>{children}</Backdrop>}
+      screenOptions={{ header: ({ navigation, options, back }) => <StackHeader navigation={navigation} options={options} back={back} /> }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: getEnv().brand.name }} />
       <Stack.Screen name="profile" options={{ title: 'Mi perfil' }} />
@@ -105,5 +100,6 @@ export default function AppLayout() {
     </Stack>
     <OfflineBanner />
     </View>
+    </Surface>
   );
 }

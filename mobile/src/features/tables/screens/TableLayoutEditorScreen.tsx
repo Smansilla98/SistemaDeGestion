@@ -4,7 +4,7 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { qk } from '@/services/query/keys';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { Button, ChipGroup, EmptyState, QueryView, Text, useTheme } from '@/ui';
+import { Button, ChipGroup, EmptyState, QueryView, Text, useTheme, Surface } from '@/ui';
 
 import { tablesApi } from '../api';
 import { useTablesLayout } from '../hooks';
@@ -45,7 +45,7 @@ export function TableLayoutEditorScreen() {
   const sectors = useMemo(() => (layout.data?.sectors ?? []).map((s) => ({ value: s.id as number | null, label: s.name })), [layout.data]);
 
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md }}>
       <QueryView query={layout}>
         {(l) => {
           const scale = canvasWidth / Math.max(l.canvas.width, 1);
@@ -90,9 +90,11 @@ export function TableLayoutEditorScreen() {
                         justifyContent: 'center',
                       }}
                     >
-                      <Text variant="label" numberOfLines={2} align="center">
-                        {tb.number}
-                      </Text>
+                      <Surface>
+                        <Text variant="label" numberOfLines={2} align="center">
+                          {tb.number}
+                        </Text>
+                      </Surface>
                     </Pressable>
                   );
                 })}

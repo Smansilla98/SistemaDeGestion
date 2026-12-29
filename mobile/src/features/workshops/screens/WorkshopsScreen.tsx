@@ -11,7 +11,7 @@ export function WorkshopsScreen() {
   const router = useRouter();
   const list = useQuery({ queryKey: ['workshops', 'list'], queryFn: workshopsApi.list });
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={list} loadingLabel="Cargando talleres…">
         {(rows) => (
           <FlatList

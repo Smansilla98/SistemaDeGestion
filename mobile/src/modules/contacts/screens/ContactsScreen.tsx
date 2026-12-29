@@ -23,7 +23,7 @@ export function ContactsScreen() {
   const rows = query.data?.pages.flatMap((p) => p.data) ?? [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background, padding: t.spacing.md }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen, padding: t.spacing.md }}>
       <FlatList
         data={rows}
         keyExtractor={(c) => String(c.id)}

@@ -80,7 +80,7 @@ function Matrix({
   const dirty = Object.keys(values).some((k) => !!values[k] !== !!initial[k]);
   const save = useApiMutation(() => onSave(values), { invalidate: [['users']], success: (r) => r.message ?? 'Permisos guardados' });
   return (
-    <ScrollView style={{ backgroundColor: t.colors.background }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
+    <ScrollView style={{ backgroundColor: t.colors.screen }} contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 900, width: '100%', alignSelf: 'center' }}>
       <Text variant="title">{title}</Text>
       <Text tone="muted">{subtitle}</Text>
       {header}

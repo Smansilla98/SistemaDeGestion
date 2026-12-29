@@ -37,6 +37,12 @@ export type BrandColors = {
   primaryStrong?: string;
   /** Fondo suave del primario (pastilla de pestaña activa). Si falta, se deriva. */
   primarySoft?: string;
+  /** Primario para texto sobre blanco. Si falta, se usa `primary`. */
+  link?: string;
+  /** Degradé de fondo de todas las pantallas (155°). Si falta, el fondo es liso. */
+  backdrop?: { colors: readonly [string, string, ...string[]]; locations: readonly [number, number, ...number[]] };
+  /** Franja de la barra de estado y menú lateral, cuando hay `backdrop`. */
+  chrome?: { statusBar: string; drawer: string };
 };
 
 export type Brand = {
@@ -54,6 +60,8 @@ export type Brand = {
   /** URL de la API por entorno. `undefined` = obligatorio pasarla por EXPO_PUBLIC_API_URL. */
   apiUrl: Partial<Record<AppEnv, string>>;
   colors: BrandColors;
+  /** `light`: la app se ve siempre clara aunque el celular esté en modo oscuro. */
+  appearance: 'automatic' | 'light';
   splashBackground: string;
   adaptiveIconBackground: string;
   assets: { icon: string; adaptiveIcon: string; splash: string };
@@ -74,6 +82,7 @@ export const BRANDS: Record<Variant, Brand> = {
     easProjectIdEnv: 'EAS_PROJECT_ID_BASE',
     apiUrl: {},
     colors: { primary: '#1e293b', onPrimary: '#ffffff', secondary: '#334155', accent: '#0ea5e9' },
+    appearance: 'automatic',
     splashBackground: '#1e293b',
     adaptiveIconBackground: '#1e293b',
     assets: {
@@ -98,7 +107,19 @@ export const BRANDS: Record<Variant, Brand> = {
       staging: 'https://conurbaniabar.up.railway.app/api',
       production: 'https://conurbaniabar.up.railway.app/api',
     },
-    colors: { primary: '#1e8081', onPrimary: '#ffffff', secondary: '#22565e', accent: '#c94a2d', primaryStrong: '#17494e', primarySoft: '#d5ece9' },
+    // Valores del prototipo aprobado por el cliente (dic/2026).
+    colors: {
+      primary: '#0d9488',
+      onPrimary: '#ffffff',
+      secondary: '#22565e',
+      accent: '#c94a2d',
+      primaryStrong: '#115e59',
+      primarySoft: '#ccfbf1',
+      link: '#0f766e',
+      backdrop: { colors: ['#115e59', '#1d4e4a', '#2f5755', '#3d5a58'], locations: [0, 0.35, 0.7, 1] },
+      chrome: { statusBar: '#0f4a46', drawer: '#1e4341' },
+    },
+    appearance: 'light',
     splashBackground: '#082822',
     adaptiveIconBackground: '#1e8081',
     assets: {
@@ -129,6 +150,7 @@ export const BRANDS: Record<Variant, Brand> = {
       production: 'https://patuka.up.railway.app/api',
     },
     colors: { primary: '#111111', onPrimary: '#ffffff', secondary: '#000000', accent: '#5c5c5c' },
+    appearance: 'automatic',
     splashBackground: '#000000',
     adaptiveIconBackground: '#000000',
     assets: {

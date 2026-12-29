@@ -30,7 +30,7 @@ export function ReportsScreen() {
 
   return (
     <ScrollView
-      style={{ backgroundColor: t.colors.background }}
+      style={{ backgroundColor: t.colors.screen }}
       contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.md, maxWidth: 1100, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={active.isRefetching} onRefresh={() => void active.refetch()} />}
     >
@@ -72,11 +72,11 @@ export function ReportsScreen() {
                 </Card>
               </View>
               <View style={{ flexDirection: tablet ? 'row' : 'column', gap: t.spacing.md }}>
-                <Card style={{ flex: 1 }}>
+                <Card style={tablet ? { flex: 1 } : undefined}>
                   <Text variant="subtitle">Por día</Text>
                   <BarList rows={s.sales_by_day.map((d) => ({ label: `${d.day.slice(8, 10)}/${d.day.slice(5, 7)} · ${d.count} pedidos`, value: d.total, money: true }))} empty="Sin ventas en el rango." />
                 </Card>
-                <Card style={{ flex: 1 }}>
+                <Card style={tablet ? { flex: 1 } : undefined}>
                   <Text variant="subtitle">Por medio de pago</Text>
                   <BarList rows={s.sales_by_method.map((m) => ({ label: paymentLabel(m.payment_method), value: m.total, money: true }))} empty="Sin cobros." />
                 </Card>

@@ -44,6 +44,12 @@ export const dashboardSchema = z.looseObject({
 });
 export type Dashboard = z.infer<typeof dashboardSchema>;
 
+/** Productos bajo mínimo o sin stock según el resumen. */
+export function lowStockCount(d: Dashboard | undefined): number {
+  if (!d) return 0;
+  return (d.management?.low_stock_products ?? d.operational.low_stock_products) + (d.insights?.out_of_stock_list.length ?? 0);
+}
+
 export const dashboardApi = {
   show: () => http.get('/dashboard', dashboardSchema),
 };

@@ -14,7 +14,7 @@ export function CashSessionsScreen() {
     <QueryView query={sessions}>
       {(list) => (
         <FlatList
-          style={{ backgroundColor: t.colors.background }}
+          style={{ backgroundColor: t.colors.screen }}
           contentContainerStyle={{ padding: t.spacing.lg, gap: t.spacing.sm }}
           data={list}
           keyExtractor={(s) => String(s.id)}

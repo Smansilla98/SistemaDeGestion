@@ -21,7 +21,7 @@ export function CatalogAdminScreen({ initial = 'categories' }: { initial?: Catal
   const meta = CATALOG_KINDS[kind];
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={list}>
         {(rows) => (
           <FlatList

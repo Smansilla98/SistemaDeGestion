@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { usePermission } from '@/features/access/useCapabilities';
 import { canManageFloor } from '@/features/auth/roles';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
-import { Button, ChipGroup, EmptyState, PageHeader, QueryView, Select, Text, useIsTablet, useTheme } from '@/ui';
+import { Button, Card, ChipGroup, EmptyState, PageHeader, QueryView, Select, Text, useIsTablet, useTheme } from '@/ui';
 
 import { TABLE_SORTS, TABLE_STATUS_LABEL, type TableSort, type TableStatus } from '../api';
 import { billLook, TableCard, tableLook } from '../components/TableCard';
@@ -52,13 +52,28 @@ export function TablesScreen() {
   const open = (id: number) => router.push({ pathname: '/tables/[id]', params: { id: String(id) } });
   const sectorName = sectors.find((s) => s.value === sectorId)?.label;
 
+  const toggle = (
+    <Button
+      label={mode === 'grid' ? 'Plano' : 'Grilla'}
+      icon={mode === 'grid' ? 'map-outline' : 'grid-outline'}
+      variant="secondary"
+      onPress={() => setMode(mode === 'grid' ? 'plan' : 'grid')}
+      accessibilityHint={mode === 'grid' ? 'Muestra el plano del salón' : 'Muestra la grilla de mesas'}
+      testID="tables-toggle-view"
+    />
+  );
+
   const header = (
-    <View style={{ gap: t.spacing.md, paddingBottom: t.spacing.sm }}>
-      <PageHeader title={sectorName ?? 'Salón'} subtitle={tablesSummary(inSector)} />
+    <View style={{ gap: t.spacing.md }}>
+      <PageHeader title={sectorName ?? 'Mesas'} subtitle={tablesSummary(inSector)} action={toggle} />
       {sectors.length > 1 ? (
         <ChipGroup testIDPrefix="sector" value={sectorId} onChange={setSectorId} options={[{ value: null, label: 'Todas', count: all.data?.length ?? 0 }, ...sectors]} />
       ) : null}
-      {/* Leyenda: cada estado se puede tocar para filtrar (el estado también va como texto en la celda). */}
+    </View>
+  );
+
+  // Cada estado se puede tocar para filtrar (el estado también va como texto en la celda).
+  const legend = (
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.xs }} accessibilityLabel="Filtrar por estado">
         {LEGEND.map((s) => {
           const look = s === 'CUENTA' ? billLook(t) : tableLook(t, s);
@@ -90,64 +105,67 @@ export function TablesScreen() {
           );
         })}
       </View>
+  );
+
+  const controls = (
       <View style={{ flexDirection: 'row', gap: t.spacing.sm, alignItems: 'flex-end', flexWrap: 'wrap' }}>
         <View style={{ flexGrow: 1, minWidth: 150 }}>
           <Select label="Ordenar por" value={sort} options={TABLE_SORTS.map((s) => ({ value: s.value, label: s.label }))} onChange={setSort} />
         </View>
-        <Button
-          label={mode === 'grid' ? 'Plano' : 'Grilla'}
-          icon={mode === 'grid' ? 'map-outline' : 'grid-outline'}
-          variant="secondary"
-          onPress={() => setMode(mode === 'grid' ? 'plan' : 'grid')}
-          accessibilityHint={mode === 'grid' ? 'Muestra el plano del salón' : 'Muestra la grilla de mesas'}
-          testID="tables-toggle-view"
-        />
         {canEdit ? <Button label="Editar" icon="construct-outline" variant="secondary" accessibilityHint="Editar el salón" onPress={() => router.push('/tables/editor')} testID="tables-editor" /> : null}
       </View>
-    </View>
   );
 
+  const refreshing = mode === 'plan' ? layout.isRefetching : all.isRefetching;
+  const rows: (typeof visible)[] = [];
+  for (let i = 0; i < visible.length; i += columns) rows.push(visible.slice(i, i + columns));
+
   return (
-    <View style={{ flex: 1, backgroundColor: t.colors.background }}>
+    <View style={{ flex: 1, backgroundColor: t.colors.screen }}>
       <QueryView query={all} loadingLabel="Cargando mesas…">
-        {() =>
-          mode === 'plan' ? (
-            <ScrollView contentContainerStyle={{ padding: pad }} refreshControl={<RefreshControl refreshing={layout.isRefetching} onRefresh={() => void layout.refetch()} />}>
-              {header}
-              <QueryView query={layout}>
-                {(l) => {
-                  const ids = new Set(visible.map((v) => v.id));
-                  const tables = l.tables.map((lt) => inSector.find((x) => x.id === lt.id) ?? lt).filter((x) => ids.has(x.id));
-                  return tables.length ? (
-                    <TablePlan tables={tables} canvas={l.canvas} width={width - pad * 2} onPressTable={(tb) => open(tb.id)} />
-                  ) : (
-                    <EmptyState title="Sin mesas en el plano" message="Elegí un sector o cambiá el filtro." />
-                  );
-                }}
-              </QueryView>
-            </ScrollView>
-          ) : (
-            <FlatList
-              key={columns}
-              data={visible}
-              numColumns={columns}
-              keyExtractor={(tb) => String(tb.id)}
-              ListHeaderComponent={header}
-              columnWrapperStyle={{ gap: 10 }}
-              contentContainerStyle={{ padding: pad, gap: 10, paddingBottom: t.spacing.xxl }}
-              refreshControl={<RefreshControl refreshing={all.isRefetching} onRefresh={() => void all.refetch()} />}
-              renderItem={({ item, index }) => (
-                <>
-                  <TableCard table={item} onPress={() => open(item.id)} />
-                  {index === visible.length - 1 && visible.length % columns
-                    ? Array.from({ length: columns - (visible.length % columns) }, (_, i) => <View key={i} style={{ flex: 1 }} />)
-                    : null}
-                </>
+        {() => (
+          <ScrollView
+            contentContainerStyle={{ padding: pad, gap: t.spacing.md, paddingBottom: t.spacing.xl }}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void (mode === 'plan' ? layout.refetch() : all.refetch())} />}
+          >
+            {header}
+            <Card style={{ gap: t.spacing.md }}>
+              <Text variant="label" tone="muted">
+                Tocá una mesa para ver su cuenta o abrir un pedido
+              </Text>
+              {legend}
+              {mode === 'plan' ? (
+                <QueryView query={layout}>
+                  {(l) => {
+                    const ids = new Set(visible.map((v) => v.id));
+                    const tables = l.tables.map((lt) => inSector.find((x) => x.id === lt.id) ?? lt).filter((x) => ids.has(x.id));
+                    return tables.length ? (
+                      <TablePlan tables={tables} canvas={l.canvas} width={width - pad * 2 - t.spacing.lg * 2 - 2} onPressTable={(tb) => open(tb.id)} />
+                    ) : (
+                      <EmptyState compact title="Sin mesas en el plano" message="Elegí un sector o cambiá el filtro." />
+                    );
+                  }}
+                </QueryView>
+              ) : rows.length ? (
+                <View style={{ gap: 10 }}>
+                  {rows.map((row) => (
+                    <View key={row[0]!.id} style={{ flexDirection: 'row', gap: 10 }}>
+                      {row.map((tb) => (
+                        <TableCard key={tb.id} table={tb} onPress={() => open(tb.id)} />
+                      ))}
+                      {Array.from({ length: columns - row.length }, (_, i) => (
+                        <View key={`pad-${i}`} style={{ flex: 1 }} />
+                      ))}
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <EmptyState compact title="No hay mesas" message={status ? 'Ninguna mesa en este estado.' : 'Este local todavía no tiene mesas cargadas.'} />
               )}
-              ListEmptyComponent={<EmptyState title="No hay mesas" message={status ? 'Ninguna mesa en este estado.' : 'Este local todavía no tiene mesas cargadas.'} icon="grid-outline" />}
-            />
-          )
-        }
+              {controls}
+            </Card>
+          </ScrollView>
+        )}
       </QueryView>
     </View>
   );
