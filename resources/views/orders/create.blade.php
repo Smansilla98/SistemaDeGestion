@@ -2,6 +2,20 @@
 
 @section('title', 'Nuevo Pedido')
 
+@push('styles')
+<style>
+.pp-tile__desc { display: block; padding: .1rem .7rem 0; font-size: 13px; color: var(--g600, #4a5e59); }
+/* El pedido queda a la vista mientras se recorren los productos. */
+@media (min-width: 768px) {
+    .pedido-resumen { position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+}
+/* En el celular el pedido está debajo de los productos: el aviso flota para que se vea. */
+@media (max-width: 767.98px) {
+    #pedidoAviso { position: fixed; left: 1rem; right: 1rem; bottom: 5.5rem; z-index: 1050; margin: 0; }
+}
+</style>
+@endpush
+
 @section('content')
 @include('partials.variant-picker')
 <div class="row mb-4">
@@ -21,13 +35,15 @@
                     'addFn' => 'addProduct',
                     'colClass' => 'col-md-4 mb-3',
                     'sectionClass' => 'category-section',
+                    'layout' => 'mosaico',
+                    'showDescription' => true,
                 ])
             </div>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card">
+        <div class="card pedido-resumen">
             <div class="card-header">
                 <h5 class="mb-0">Pedido</h5>
             </div>
@@ -47,9 +63,10 @@
 
                     <div id="orderItems" class="mb-3">
                         <h6>Items del Pedido</h6>
+                        <div id="pedidoAviso" class="quick-order-aviso" role="status" aria-live="polite"></div>
                         <div id="itemsList"></div>
                         <div id="order-items-data"></div>
-                        <p class="text-muted" id="emptyMessage">No hay items en el pedido</p>
+                        <p class="text-muted" id="emptyMessage">Tocá un producto para sumarlo.</p>
                     </div>
 
                     <div class="d-grid">
@@ -129,17 +146,35 @@ async function addProduct(productId, productName, productPrice) {
     const choice = await AlToqueVariants.resolve(productId, productName, productPrice);
     if (!choice) return;
 
-    itemCounter++;
-    const item = {
-        id: itemCounter,
-        product_id: productId,
-        variant_id: choice.variantId,
-        name: choice.name,
-        price: choice.price,
-        quantity: choice.quantity || 1
-    };
-    orderItems.push(item);
+    // Igual que en pedido rápido: tocar otra vez el mismo producto (y sabor) suma cantidad.
+    let item = orderItems.find(i => i.product_id === productId && i.variant_id === choice.variantId);
+    if (item) {
+        item.quantity += (choice.quantity || 1);
+    } else {
+        itemCounter++;
+        item = {
+            id: itemCounter,
+            product_id: productId,
+            variant_id: choice.variantId,
+            name: choice.name,
+            price: choice.price,
+            quantity: choice.quantity || 1
+        };
+        orderItems.push(item);
+    }
     updateItemsList();
+    avisarAgregado(item.name, item.quantity);
+}
+
+// Confirmación visible y para lectores de pantalla de cada producto sumado.
+let avisoTimer = null;
+function avisarAgregado(nombre, cantidad) {
+    const aviso = document.getElementById('pedidoAviso');
+    if (!aviso) return;
+    aviso.textContent = `Agregado: ${nombre}${cantidad > 1 ? ' (x' + cantidad + ')' : ''}`;
+    aviso.classList.add('is-visible');
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => aviso.classList.remove('is-visible'), 1800);
 }
 
 function removeItem(itemId) {

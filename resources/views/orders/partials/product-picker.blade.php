@@ -7,6 +7,7 @@
     $colClass — clases de columna Bootstrap
     $sectionClass — clase de sección de categoría
     $layout — 'lista' (tarjetas con botón) o 'mosaico' (fotos grandes para tablet: se toca toda la tarjeta)
+    $showDescription — en 'mosaico', muestra la descripción corta debajo del nombre
 --}}
 @php
     $searchId = $searchId ?? 'productSearch';
@@ -15,6 +16,7 @@
     $sectionClass = $sectionClass ?? 'category-section';
     $showSearch = $showSearch ?? true;
     $layout = $layout ?? 'lista';
+    $showDescription = $showDescription ?? false;
     $restaurantId = auth()->user()->restaurant_id;
 @endphp
 
@@ -72,6 +74,7 @@
                             @endif
                         </span>
                         <span class="pp-tile__nombre">{{ $product->name }}</span>
+                        @if($showDescription && $product->description)<span class="pp-tile__desc">{{ \Illuminate\Support\Str::limit($product->description, 60) }}</span>@endif
                         <span class="pp-tile__precio">{{ $precioTexto }}</span>
                         @if($nVariantes)<span class="pp-tile__opciones">{{ $nVariantes }} opciones</span>@endif
                     </button>

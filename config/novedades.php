@@ -7,10 +7,15 @@
 */
 return [
     [
-        'id' => '2026-12-29-c',
+        'id' => '2026-12-29-d',
         'fecha' => '29 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-hand-index-thumb', 'titulo' => 'Nuevo Pedido: tocá y se agrega',
+                'texto' => 'Igual que en Pedido rápido: tocás el producto y ya queda en el pedido. Si lo tocás de nuevo, suma otra unidad.',
+                'ruta' => 'orders.create', 'accion' => 'Crear un pedido', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
             [
                 'icono' => 'bi-calendar-range', 'titulo' => 'Talleres con la duración y la cuota que quieras',
                 'texto' => 'Elegí si dura 1 mes, 2 meses, todo el año o no tiene fin, y si se cobra por mes o en un solo pago. En cada inscripción ves cuánto debe y cuántas cuotas son.',
