@@ -49,7 +49,7 @@
 
 @push('styles')
 <style>
-    .pl, #tableActions { --pl-libre: #2f9e6e; --pl-ocupada: var(--conurbania-primary); --pl-reservada: #d99a1e; --pl-cerrada: #8a9397; }
+    .pl, #tableActions { --pl-libre: #217a53; --pl-ocupada: var(--conurbania-primary); --pl-reservada: #946200; --pl-cerrada: #646d71; }
     .pl-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
     .pl-head h1 { color: #fff; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); margin: 0; }
     .pl-head p { color: rgba(255,255,255,.85); margin: .25rem 0 0; }
@@ -82,11 +82,11 @@
     .pl-table.libre { background: var(--pl-libre); }
     .pl-table.ocupada { background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary)); }
     .pl-table.reservada { background: var(--pl-reservada); }
-    .pl-table.cuenta { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .pl-table.cuenta { background: #b45309; }
     .pl-table .cuenta-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #fff; color: #b45309; border-radius: 999px; font-size: .62rem; font-weight: 800; padding: .15rem .45rem; box-shadow: 0 3px 8px rgba(0,0,0,.2); white-space: nowrap; }
     .pl-table:hover, .pl-table:focus-visible { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 28px rgba(15,23,42,.24); outline: none; }
     .pl-table .n { font-size: 1.3rem; line-height: 1; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pl-table .s { font-size: .68rem; font-weight: 700; opacity: .92; letter-spacing: .02em; }
+    .pl-table .s { font-size: .68rem; font-weight: 700; letter-spacing: .02em; }
     .pl-table .ready { position: absolute; top: -8px; right: -8px; background: #fff; color: #217a53; border-radius: 999px; font-size: .66rem; padding: .2rem .45rem; box-shadow: 0 3px 8px rgba(0,0,0,.2); animation: plPulse 1.6s ease-in-out infinite; }
     @keyframes plPulse { 50% { transform: scale(1.08); } }
     .pl.is-editing .pl-table.auto { outline: 3px dashed rgba(217,154,30,.9); outline-offset: 3px; }
@@ -101,6 +101,47 @@
     .pl-seat { width: 40px; height: 40px; border-radius: 50%; border: 0; color: #fff; font-weight: 800; background: var(--pl-cerrada); }
     .pl-seat.libre { background: var(--pl-libre); } .pl-seat.ocupada { background: var(--conurbania-primary); } .pl-seat.reservada { background: var(--pl-reservada); }
     .pl-empty { padding: 3rem 1rem; text-align: center; color: #6c6e75; }
+
+    /* Tres formas de ver las mesas: plano, por tamaño y por estado */
+    .pl-tab small { font-weight: 600; font-size: .8rem; }
+    .pl-vistas { display: inline-flex; flex-wrap: wrap; gap: .25rem; margin-top: .75rem; padding: .25rem; background: #eef2f3; border-radius: 24px; }
+    .pl-vista { border: 0; background: transparent; color: #33403f; border-radius: 999px; padding: .5rem 1rem; min-height: 44px; font-weight: 700; }
+    .pl-vista[aria-pressed="true"] { background: #fff; color: var(--conurbania-dark); box-shadow: 0 2px 8px rgba(15,23,42,.16); }
+    .pl-vista:focus-visible, .pl-card:focus-visible { outline: 3px solid var(--conurbania-primary); outline-offset: 2px; }
+    .pl[data-vista="tamano"] .pl-board, .pl[data-vista="estado"] .pl-board { display: none; }
+    .pl-grupo { background: #fff; color: #1a2326; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 1rem; min-width: 0; }
+    #plRoot .pl-grupo h2 { font-size: 1.1rem; font-weight: 800; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; }
+    .pl-grupo h2 small { margin-left: auto; white-space: nowrap; font-weight: 600; font-size: .85rem; color: #4a5b5f; }
+    .pl-punto { width: 14px; height: 14px; border-radius: 5px; flex: none; background: var(--c); }
+    .pl-card { --c: var(--pl-cerrada); border: 0; border-left: 7px solid var(--c); border-radius: 16px; background: #f3f6f6; color: #1a2326; text-align: left; width: 100%; padding: .75rem .85rem; min-height: 64px; }
+    .pl-card:hover { background: #e7eeee; }
+    .pl-card.libre, .pl-punto.libre { --c: var(--pl-libre); } .pl-card.ocupada, .pl-punto.ocupada { --c: var(--conurbania-primary); }
+    .pl-card.reservada, .pl-punto.reservada { --c: var(--pl-reservada); } .pl-card.cuenta, .pl-punto.cuenta { --c: #b45309; } .pl-punto.cerrada { --c: var(--pl-cerrada); }
+    .pl-card b { display: block; font-size: 1.15rem; line-height: 1.2; overflow-wrap: anywhere; }
+    .pl-card span { display: block; font-size: .9rem; font-weight: 600; color: #4a5b5f; }
+    .pl-card .pl-listo { color: #176844; font-weight: 800; }
+    .pl[data-vista="tamano"] .pl-grupos { display: grid; gap: 1rem; }
+    .pl[data-vista="tamano"] .pl-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--ancho, 150px), 1fr)); gap: .75rem; }
+    .pl[data-vista="tamano"] .pl-card b { font-size: 1.5rem; }
+    .pl[data-vista="estado"] .pl-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; align-items: start; }
+    .pl[data-vista="estado"] .pl-items { display: grid; gap: .6rem; }
+    .pl .pl-items--barra { display: flex !important; flex-wrap: wrap; gap: .5rem; }
+    .pl .pl-items--barra .pl-seat { width: 46px; height: 46px; }
+    .pl .pl-grupos[hidden] { display: none; }
+    html[data-tema="oscuro"] :is(.pl-panel, .pl-board, .pl-grupo) { background: var(--osc-panel); color: var(--osc-ink); }
+    html[data-tema="oscuro"] #plCanvas { background-color: var(--osc-panel-2); }
+    html[data-tema="oscuro"] .pl-tab:not(.is-active) { background: var(--osc-panel-2); border-color: var(--osc-line); color: var(--osc-ink); }
+    html[data-tema="oscuro"] :is(.pl-legend, .pl-grupo h2 small, .pl-card span) { color: var(--osc-muted); }
+    html[data-tema="oscuro"] body.conurbania-app .page #plRoot .pl-tabs a.pl-tab.is-active, html[data-tema="oscuro"] .pl .pl-tab.is-active small { color: #fff !important; }
+    html[data-tema="oscuro"] .pl .pl-tab.is-active { background: #0f5f66; border-color: #0f5f66; }
+    html[data-tema="oscuro"] .pl .pl-btn { background: var(--osc-panel-2); color: var(--osc-ink) !important; }
+    html[data-tema="oscuro"] .pl-sub { background: var(--osc-panel); border-color: var(--osc-line); }
+    html[data-tema="oscuro"] .pl-vistas { background: var(--osc-panel-2); }
+    html[data-tema="oscuro"] .pl-vista { color: var(--osc-ink); }
+    html[data-tema="oscuro"] .pl-vista[aria-pressed="true"] { background: var(--conurbania-primary); color: #fff; }
+    html[data-tema="oscuro"] .pl-card { background: var(--osc-panel-2); color: var(--osc-ink); }
+    html[data-tema="oscuro"] .pl-card:hover { background: #26363b; }
+    html[data-tema="oscuro"] .pl-card .pl-listo { color: #7fe0b0; }
 
     #tableActions .modal-content { border: 0; border-radius: 20px; }
     .ta-head { display: flex; align-items: center; gap: .85rem; }
@@ -144,9 +185,16 @@
         @else
         <nav class="pl-tabs" aria-label="Sectores">
             @foreach($sectors as $sector)
-            <a href="{{ route('tables.layout', $sector->id) }}" class="pl-tab {{ $selectedSector && $selectedSector->id === $sector->id ? 'is-active' : '' }}" @if($selectedSector && $selectedSector->id === $sector->id) aria-current="page" @endif>{{ $sector->name }}</a>
+            <a href="{{ route('tables.layout', $sector->id) }}" class="pl-tab {{ $selectedSector && $selectedSector->id === $sector->id ? 'is-active' : '' }}" @if($selectedSector && $selectedSector->id === $sector->id) aria-current="page" @endif>{{ $sector->name }} <small>· {{ $sector->lugares }} {{ $sector->lugares === 1 ? 'lugar' : 'lugares' }}</small></a>
             @endforeach
         </nav>
+        @if($tables->isNotEmpty())
+        <div class="pl-vistas" role="group" aria-label="Forma de ver las mesas">
+            <button type="button" class="pl-vista" data-vista="plano" aria-pressed="true"><i class="bi bi-map" aria-hidden="true"></i> Plano</button>
+            <button type="button" class="pl-vista" data-vista="tamano" aria-pressed="false"><i class="bi bi-people" aria-hidden="true"></i> Por tamaño</button>
+            <button type="button" class="pl-vista" data-vista="estado" aria-pressed="false"><i class="bi bi-kanban" aria-hidden="true"></i> Por estado</button>
+        </div>
+        @endif
         <div class="pl-legend" id="plLegend">
             <span><i style="background: var(--pl-libre)"></i> Libres <strong data-count="LIBRE">{{ $counts['LIBRE'] }}</strong></span>
             <span><i style="background: var(--conurbania-primary)"></i> Ocupadas <strong data-count="OCUPADA">{{ $counts['OCUPADA'] }}</strong></span>
@@ -176,6 +224,7 @@
         $fixtures = is_array($selectedSector->layout_config) ? ($selectedSector->layout_config['fixtures'] ?? []) : [];
         $subsectors = $selectedSector->subsectors ?? collect();
     @endphp
+    <div class="pl-grupos" id="plGrupos" hidden></div>
     <div class="pl-board">
         <div class="pl-scroll">
             <div id="plCanvas" style="width: {{ $canvasW }}px; height: {{ $canvasH }}px;" data-grid="{{ $grid }}">
@@ -293,7 +342,7 @@
     function openActions(t) {
         const d = t.dataset;
         const num = document.getElementById('taNum');
-        num.textContent = t.querySelector('.n')?.textContent || '';
+        num.textContent = d.numero || t.querySelector('.n')?.textContent || '';
         num.className = 'ta-num ' + d.status.toLowerCase();
         document.getElementById('taTitle').textContent = d.label;
         document.getElementById('taMeta').textContent = [d.statusLabel, `${d.capacity} lugares`, d.waiter, elapsed(d.since), d.total].filter(Boolean).join(' · ');
@@ -321,15 +370,108 @@
         actionsModal().show();
     }
 
-    canvas.addEventListener('click', (e) => {
+    const alTocar = (e) => {
         if (editing) return;
-        const t = e.target.closest('.pl-table');
+        const t = e.target.closest('.pl-table, .pl-card');
         if (t) return openActions(t);
         const seat = e.target.closest('.pl-seat');
         if (seat && window.TakeOrder && ['LIBRE', 'OCUPADA'].includes(seat.dataset.seatStatus)) {
             window.TakeOrder.open(`/tables/subsector-items/${seat.dataset.seatId}/orders`, seat.dataset.seatLabel);
         }
-    });
+    };
+    canvas.addEventListener('click', alTocar);
+
+    // ===== Formas de ver: plano, por tamaño y por estado =====
+    // Las tarjetas salen de las mesas del plano, así las acciones y la actualización en vivo son las mismas.
+    const grupos = document.getElementById('plGrupos');
+    grupos.addEventListener('click', alTocar);
+    const VISTAS = ['plano', 'tamano', 'estado'];
+    const CLAVE_VISTA = 'plano-vista';
+    let vista = 'plano';
+    const lugares = (n) => `${n} ${n === 1 ? 'lugar' : 'lugares'}`;
+    const cap = (t) => Number(t.dataset.capacity) || 0;
+    const porTamano = (a, b) => cap(b) - cap(a) || a.dataset.label.localeCompare(b.dataset.label, 'es', { numeric: true });
+    const porEspera = (a, b) => (a.dataset.since || '9').localeCompare(b.dataset.since || '9') || porTamano(a, b);
+    const esCuenta = (t) => t.dataset.pidioCuenta === '1';
+    const esEstado = (s) => (t) => t.dataset.status === s && !esCuenta(t);
+
+    function tarjeta(t) {
+        const d = t.dataset;
+        const c = document.createElement('button');
+        c.type = 'button';
+        Object.assign(c.dataset, d, { numero: t.querySelector('.n').textContent });
+        c.className = `pl-card ${esCuenta(t) ? 'cuenta' : d.status.toLowerCase()}`;
+        const estado = esCuenta(t) ? 'Pidió la cuenta' : d.statusLabel;
+        const detalle = [d.waiter, elapsed(d.since), d.total].filter(Boolean).join(' · ');
+        const lineas = vista === 'estado' ? [lugares(cap(t)), detalle] : [lugares(cap(t)), estado];
+        c.innerHTML = `<b>${esc(vista === 'estado' ? d.label : t.querySelector('.n').textContent)}</b>`
+            + lineas.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')
+            + (t.querySelector('.ready') ? '<span class="pl-listo">Pedido listo</span>' : '');
+        c.setAttribute('aria-label', [d.label, estado, ...lineas.filter((l) => l && l !== estado), t.querySelector('.ready') ? 'pedido listo' : ''].filter(Boolean).join(', '));
+        return c;
+    }
+
+    function dibujarGrupos() {
+        grupos.hidden = vista === 'plano';
+        if (vista === 'plano') return grupos.replaceChildren();
+        const enfocada = grupos.contains(document.activeElement) ? document.activeElement.dataset.id : null;
+        const mesas = [...canvas.querySelectorAll('.pl-table')];
+        const definicion = vista === 'tamano'
+            ? [
+                { titulo: 'Grandes (6 lugares o más)', filtro: (t) => cap(t) >= 6, ancho: '210px' },
+                { titulo: 'Medianas (3 a 5 lugares)', filtro: (t) => cap(t) >= 3 && cap(t) < 6, ancho: '140px' },
+                { titulo: 'Chicas (1 o 2 lugares)', filtro: (t) => cap(t) < 3, ancho: '120px' },
+            ]
+            : [
+                { titulo: 'Pidieron la cuenta', punto: 'cuenta', filtro: esCuenta, orden: porEspera },
+                { titulo: 'Ocupadas', punto: 'ocupada', filtro: esEstado('OCUPADA'), orden: porEspera },
+                { titulo: 'Reservadas', punto: 'reservada', filtro: esEstado('RESERVADA') },
+                { titulo: 'Libres', punto: 'libre', filtro: esEstado('LIBRE') },
+                { titulo: 'Cerradas', punto: 'cerrada', filtro: esEstado('CERRADA') },
+            ];
+        const seccion = (titulo, resumen, punto) => {
+            const s = document.createElement('section');
+            s.className = 'pl-grupo';
+            s.innerHTML = `<h2>${punto ? `<i class="pl-punto ${punto}" aria-hidden="true"></i>` : ''}${esc(titulo)} <small>${esc(resumen)}</small></h2><div class="pl-items"></div>`;
+            return s;
+        };
+        const secciones = [];
+        definicion.forEach((g) => {
+            const suyas = mesas.filter(g.filtro).sort(g.orden || porTamano);
+            if (!suyas.length) return;
+            const s = seccion(g.titulo, `${suyas.length} ${suyas.length === 1 ? 'mesa' : 'mesas'} · ${lugares(suyas.reduce((n, t) => n + cap(t), 0))}`, g.punto);
+            if (g.ancho) s.style.setProperty('--ancho', g.ancho);
+            s.lastElementChild.append(...suyas.map(tarjeta));
+            secciones.push(s);
+        });
+        canvas.querySelectorAll('.pl-sub').forEach((b) => {
+            const asientos = [...b.querySelectorAll('.pl-seat')];
+            if (!asientos.length) return;
+            const s = seccion(b.querySelector('.pl-sub-title').firstChild.textContent.trim(), lugares(asientos.length));
+            s.lastElementChild.classList.add('pl-items--barra');
+            s.lastElementChild.append(...asientos.map((a) => a.cloneNode(true)));
+            secciones.push(s);
+        });
+        grupos.replaceChildren(...secciones);
+        if (enfocada) grupos.querySelector(`[data-id="${enfocada}"]`)?.focus();
+    }
+
+    function verComo(nueva, recordar) {
+        vista = VISTAS.includes(nueva) ? nueva : 'plano';
+        root.dataset.vista = vista;
+        document.querySelectorAll('[data-vista][aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === vista)));
+        dibujarGrupos();
+        if (recordar) { try { localStorage.setItem(CLAVE_VISTA, vista); } catch (e) { /* sin almacenamiento: no se recuerda */ } }
+    }
+    const botonesVista = document.querySelectorAll('.pl-vista');
+    if (botonesVista.length) {
+        let guardada = null;
+        try { guardada = localStorage.getItem(CLAVE_VISTA); } catch (e) { /* idem */ }
+        verComo(guardada, false);
+    }
+    @unless($canEdit)
+    botonesVista.forEach((b) => b.addEventListener('click', () => verComo(b.dataset.vista, true)));
+    @endunless
 
     // ===== Actualización en vivo (solo en modo servicio) =====
     async function refresh() {
@@ -339,7 +481,7 @@
             if (!res.ok || res.redirected) return;
             const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
             const fresh = doc.getElementById('plCanvas');
-            if (fresh && !editing) canvas.innerHTML = fresh.innerHTML;
+            if (fresh && !editing) { canvas.innerHTML = fresh.innerHTML; dibujarGrupos(); }
             doc.querySelectorAll('[data-count]').forEach((n) => {
                 const mine = document.querySelector(`[data-count="${n.dataset.count}"]`);
                 if (mine) mine.textContent = n.textContent;
@@ -363,7 +505,14 @@
         toggle.classList.toggle('is-on', on);
         toggle.querySelector('span').textContent = on ? 'Editando…' : 'Editar plano';
     }
-    toggle.addEventListener('click', () => setEditing(!editing));
+    toggle.addEventListener('click', () => {
+        if (!editing) verComo('plano', false); // Para mover mesas hace falta verlas en su lugar.
+        setEditing(!editing);
+    });
+    botonesVista.forEach((b) => b.addEventListener('click', () => {
+        if (editing) return Swal.fire({ icon: 'info', title: 'Estás editando el plano', text: 'Guardá o cancelá antes de cambiar la vista.' });
+        verComo(b.dataset.vista, true);
+    }));
     document.getElementById('plCancel').addEventListener('click', () => window.location.reload());
 
     let drag = null;

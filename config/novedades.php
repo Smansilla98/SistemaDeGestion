@@ -7,10 +7,15 @@
 */
 return [
     [
-        'id' => '2026-12-28-c',
+        'id' => '2026-12-28-d',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
+            [
+                'icono' => 'bi-map', 'titulo' => 'Tres formas de ver el salón',
+                'texto' => 'En el plano elegí «Plano», «Por tamaño» (las mesas grandes primero) o «Por estado» (cuentas pedidas y ocupadas con mozo, tiempo y total). Se abre siempre el sector con más lugares.',
+                'ruta' => 'tables.layout', 'accion' => 'Ver el plano', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
             [
                 'icono' => 'bi-pencil-square', 'titulo' => 'Editar varios productos juntos',
                 'texto' => 'En Productos, tildá los que quieras o buscá «mila» y cambiá precio, categoría, nombre o estado de todos a la vez. Ves el antes y el después antes de guardar.',

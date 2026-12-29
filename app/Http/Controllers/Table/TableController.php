@@ -302,13 +302,19 @@ class TableController extends Controller
             ->where('is_active', true)
             ->where('type', Sector::TYPE_SECTOR)
             ->whereNull('parent_id')
+            ->withSum('tables as lugares_mesas', 'capacity')
+            ->withSum(['subsectors as lugares_barras' => fn ($q) => $q->where('is_active', true)], 'capacity')
             ->orderBy('name')
-            ->get();
+            ->get()
+            // Primero el sector con más lugares (mesas + barras); a igualdad, por nombre.
+            ->each(fn (Sector $s) => $s->setAttribute('lugares', (int) $s->getAttribute('lugares_mesas') + (int) $s->getAttribute('lugares_barras')))
+            ->sortByDesc('lugares')
+            ->values();
 
         $selectedSector = null;
         $tables = collect();
 
-        // Sin sector elegido, se abre el primero en vez de una pantalla vacía.
+        // Sin sector elegido, se abre el más grande en vez de una pantalla vacía.
         $sectorId = $sectorId ?: $sectors->first()?->id;
 
         if ($sectorId) {

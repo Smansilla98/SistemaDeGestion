@@ -321,7 +321,8 @@ class UserManual
                 'route' => 'tables.layout',
                 'intro' => 'El plano muestra las mesas como están en el local, con el mismo color de estado.',
                 'steps' => [
-                    'En Mesas tocá «Plano». Arriba elegís el sector.',
+                    'En Mesas tocá «Plano». Se abre el sector con más lugares; arriba elegís otro.',
+                    'Elegí cómo verlo: «Plano» (cada mesa en su lugar), «Por tamaño» (las grandes primero) o «Por estado» (cuentas pedidas y ocupadas con mozo, tiempo y total).',
                     'Tocá una mesa para ver sus acciones: tomar o agregar pedido, ver pedidos, cobrar, cambiar estado.',
                     'En las barras con banquetas, tocá un asiento libre u ocupado para tomarle el pedido.',
                     'Con «Ver como lista» volvés a la vista de tarjetas.',

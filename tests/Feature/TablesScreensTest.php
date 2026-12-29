@@ -89,3 +89,19 @@ it('el mozo recibe el aviso de pedidos listos', function () {
         ->assertOk()
         ->assertJsonPath('success', true);
 });
+
+it('el plano abre el sector con más lugares y ofrece tres vistas', function () {
+    $grande = Sector::create(['restaurant_id' => $this->sector->restaurant_id, 'name' => 'Zona grande', 'type' => 'SECTOR', 'is_active' => true]);
+    foreach ([60, 70] as $i => $lugares) {
+        Table::create(['restaurant_id' => $grande->restaurant_id, 'sector_id' => $grande->id, 'number' => 'G'.$i, 'capacity' => $lugares, 'status' => 'LIBRE']);
+    }
+
+    $r = ($this->as)('MOZO')->get(route('tables.layout'))->assertOk()
+        ->assertSee('130 lugares')
+        ->assertSeeInOrder(['data-vista="plano"', 'data-vista="tamano"', 'data-vista="estado"'], false);
+
+    expect($r->viewData('selectedSector')->id)->toBe($grande->id)
+        ->and($r->viewData('sectors')->first()->id)->toBe($grande->id);
+    // Elegir otro sector sigue funcionando.
+    expect(($this->as)('MOZO')->get(route('tables.layout', $this->sector->id))->viewData('selectedSector')->id)->toBe($this->sector->id);
+});
