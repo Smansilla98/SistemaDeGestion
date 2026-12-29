@@ -123,7 +123,7 @@
             @if($logo = \App\Support\Branding::logoUrl($settings))
                 <img src="{{ $logo }}" alt="">
             @else
-                <img src="{{ asset('icons/icon-192.png') }}" alt="">
+                <img src="{{ asset('icons/icon-192.png?v=2') }}" alt="">
             @endif
             <span>{{ $brand }}</span>
         </a>

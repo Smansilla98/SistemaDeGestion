@@ -7,7 +7,7 @@
 */
 return [
     [
-        'id' => '2026-12-29-b',
+        'id' => '2026-12-29-c',
         'fecha' => '29 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
@@ -111,6 +111,10 @@ return [
             [
                 'icono' => 'bi-fonts', 'titulo' => 'Todo más claro',
                 'texto' => 'Letra Lato en todo el sistema, textos más cortos y estados de pedido simples: En curso, Entregado y Cerrado.',
+            ],
+            [
+                'icono' => 'bi-image', 'titulo' => 'Un solo ícono para la web y la app',
+                'texto' => 'La pestaña del navegador ahora muestra la C blanca sobre verde, igual que la app del celular.',
             ],
         ],
     ],
