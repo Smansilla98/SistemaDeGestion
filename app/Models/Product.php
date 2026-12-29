@@ -22,6 +22,8 @@ class Product extends Model
     use Concerns\BelongsToRestaurant;
     use HasFactory;
 
+    public const MENSAJE_INACTIVO_STOCK = 'El producto está inactivo: activalo para registrarle ingresos o egresos de stock.';
+
     protected $fillable = [
         'restaurant_id',
         'category_id',

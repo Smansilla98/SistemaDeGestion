@@ -66,6 +66,9 @@ class StockController extends Controller
         if (! $product->isInsumo()) {
             return back()->withInput()->with('error', 'Solo podés registrar ingresos de insumos.');
         }
+        if (! $product->is_active) {
+            return back()->withInput()->with('error', Product::MENSAJE_INACTIVO_STOCK);
+        }
         if (! $product->has_stock) {
             return back()->withInput()->with('error', 'Este insumo no tiene control de stock activado.');
         }
@@ -216,6 +219,11 @@ class StockController extends Controller
             $product = Product::findOrFail($validated['product_id']);
             if ($product->restaurant_id !== auth()->user()->restaurant_id) {
                 abort(403);
+            }
+            if (! $product->is_active) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'product_id' => [Product::MENSAJE_INACTIVO_STOCK],
+                ]);
             }
             if (auth()->user()->role === User::ROLE_MOZO) {
                 if (! $product->isProduct()) {

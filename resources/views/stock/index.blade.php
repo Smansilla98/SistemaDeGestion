@@ -83,9 +83,13 @@
                             @endif
                         </td>
                         <td data-label="" class="rtbl-actions">
+                            @if($product->is_active)
                             <x-button size="sm" type="button" icon="bi-plus-circle" onclick="openMovementModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ (int) $product->current_stock }})">
                                 Movimiento
                             </x-button>
+                            @else
+                            <span class="badge bg-secondary" title="{{ \App\Models\Product::MENSAJE_INACTIVO_STOCK }}">Inactivo</span>
+                            @endif
                         </td>
                     </tr>
                     @empty
