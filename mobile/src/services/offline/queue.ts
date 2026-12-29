@@ -4,6 +4,7 @@ import { isApiError } from '@/services/api/errors';
  * Cola offline de escrituras idempotentes (ARCHITECTURE §7).
  * - Solo acciones con clave de idempotencia del servidor (crear pedido, agregar ítem, estado de ítem en cocina).
  * - Persistida; flush single-flight; máximo 5 intentos con backoff; después pasa a "fallidos" visibles.
+ * - Sin red o con la sesión vencida no se gastan intentos: queda pendiente hasta que se pueda enviar.
  * - Un 4xx de negocio no se reintenta: va directo a fallidos con el mensaje del servidor.
  * - Cada ítem es de la sesión (usuario + sucursal) que lo creó: otra sesión no lo envía.
  * Nunca encolar cobros, caja, transferencias, descuentos ni puesta a punto.
@@ -31,11 +32,15 @@ export type Executor = (args: unknown, idempotencyKey: string) => Promise<unknow
 
 export const MAX_ATTEMPTS = 5;
 
+/** Espera entre intentos sin red (al volver la conexión se envía igual, sin esperar el próximo ciclo). */
+export const OFFLINE_RETRY_MS = 10_000;
+
 export function backoffMs(attempts: number): number {
   return Math.min(5 * 60_000, 2_000 * 2 ** Math.max(0, attempts - 1));
 }
 
 const isOffline = (e: unknown) => isApiError(e) && (e.kind === 'network' || e.kind === 'timeout');
+const isSessionExpired = (e: unknown) => isApiError(e) && e.kind === 'unauthorized';
 
 export function createOfflineQueue(deps: {
   storage: QueueStorage;
@@ -92,18 +97,23 @@ export function createOfflineQueue(deps: {
         sent += 1;
         await persist();
       } catch (e) {
+        const reason = e instanceof Error ? e.message : String(e);
+        // Sin red o sesión vencida: el pedido no tiene nada malo. Queda pendiente, sin gastar intentos,
+        // y se corta acá para conservar el orden.
+        if (isOffline(e) || isSessionExpired(e)) {
+          state = { ...state, pending: state.pending.map((i) => (i.id === item.id ? { ...i, lastError: reason, nextAttemptAt: now() + (isOffline(e) ? OFFLINE_RETRY_MS : 0) } : i)) };
+          await persist();
+          break;
+        }
         const attempts = item.attempts + 1;
-        const message = e instanceof Error ? e.message : String(e);
         const transient = isApiError(e) ? e.isTransient : true;
         if (!transient || attempts >= MAX_ATTEMPTS) {
-          state = { pending: state.pending.filter((i) => i.id !== item.id), failed: [...state.failed, { ...item, attempts, lastError: message }] };
+          state = { pending: state.pending.filter((i) => i.id !== item.id), failed: [...state.failed, { ...item, attempts, lastError: reason }] };
           failed += 1;
         } else {
-          state = { ...state, pending: state.pending.map((i) => (i.id === item.id ? { ...i, attempts, lastError: message, nextAttemptAt: now() + backoffMs(attempts) } : i)) };
+          state = { ...state, pending: state.pending.map((i) => (i.id === item.id ? { ...i, attempts, lastError: reason, nextAttemptAt: now() + backoffMs(attempts) } : i)) };
         }
         await persist();
-        // Sin red: no tiene sentido seguir con el resto ahora (conserva el orden de los pedidos).
-        if (isOffline(e)) break;
       }
     }
     return { sent, failed };
@@ -127,7 +137,7 @@ export function createOfflineQueue(deps: {
     async retryFailed(id: string) {
       const item = state.failed.find((i) => i.id === id);
       if (!item) return;
-      state = { pending: [...state.pending, { ...item, attempts: 0, nextAttemptAt: 0, owner: deps.owner() ?? item.owner }], failed: state.failed.filter((i) => i.id !== id) };
+      state = { pending: [...state.pending, { ...item, attempts: 0, nextAttemptAt: 0 }], failed: state.failed.filter((i) => i.id !== id) };
       await persist();
     },
     async discard(id: string) {

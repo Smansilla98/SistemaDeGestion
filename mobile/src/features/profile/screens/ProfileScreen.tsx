@@ -1,3 +1,4 @@
+import { PrivacyLink } from '@/features/auth/components/PrivacyLink';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -100,6 +101,7 @@ export function ProfileScreen() {
         ) : null}
       </Card>
 
+      <PrivacyLink />
       <Button
         testID="profile-logout"
         label="Cerrar sesión"

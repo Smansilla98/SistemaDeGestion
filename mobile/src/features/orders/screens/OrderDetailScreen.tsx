@@ -6,6 +6,7 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { formatDateTime, formatTime } from '@/core/format/dates';
 import { useFeature, usePermission } from '@/features/access/useCapabilities';
 import { OrderPaySheet } from '@/features/cash/components/OrderPaySheet';
+import { canEditOrders, canManageFloor } from '@/features/auth/roles';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { useDiscountTypes } from '@/features/catalog/hooks';
 import { ProductPicker } from '@/features/catalog/components/ProductPicker';
@@ -28,11 +29,11 @@ export function OrderDetailScreen() {
   const order = useOrder(id);
   const a = useOrderActions(id);
   const canWrite = usePermission('orders.write');
-  const canDiscount = usePermission('catalog.read');
   const canCash = usePermission('cash.write');
   const cashEnabled = useFeature('cash');
   const [payOpen, setPayOpen] = useState(false);
   const role = useSessionStore((s) => s.user?.role);
+  const canDiscount = canManageFloor(role);
   const discounts = useDiscountTypes(canDiscount);
   const [sheet, setSheet] = useState<null | 'item' | 'replace' | 'discount' | 'cancel'>(null);
   const [item, setItem] = useState<OrderItem | null>(null);
@@ -56,7 +57,7 @@ export function OrderDetailScreen() {
       >
         <QueryView query={order} loadingLabel="Cargando pedido…">
           {(o) => {
-            const editable = canWrite && orderAllowsEditing(o.status);
+            const editable = canWrite && canEditOrders(role) && orderAllowsEditing(o.status);
             const closed = orderIsClosed(o.status);
             const next = ORDER_NEXT[o.status].filter((s) => s in NEXT_LABEL);
             return (
@@ -113,6 +114,7 @@ export function OrderDetailScreen() {
                     <Text variant="subtitle">Total</Text>
                     <PriceDisplay cents={o.total} variant="title" />
                   </View>
+                  {o.paid > 0 && !closed ? <Line label="Ya pagado" cents={o.paid} /> : null}
                 </Card>
 
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
@@ -157,7 +159,8 @@ export function OrderDetailScreen() {
                   </Card>
                 ) : null}
 
-                <OrderPaySheet orderId={o.id} total={o.total} visible={payOpen} onClose={() => setPayOpen(false)} />
+                {/* Se monta al abrir: así arranca siempre con el saldo actual del pedido. */}
+                {payOpen ? <OrderPaySheet orderId={o.id} total={o.total} paid={o.paid} visible onClose={() => setPayOpen(false)} /> : null}
                 <BottomSheet visible={sheet === 'item'} onClose={() => setSheet(null)} title={item ? `${item.quantity}× ${item.name}` : 'Ítem'}>
                   {editable ? <ListRow title="Quitar del pedido" subtitle="Si ya estaba en cocina, se avisa." onPress={() => { setSheet(null); setConfirm('remove-item'); }} testID="item-remove" /> : null}
                   {editable ? <ListRow title="Reemplazar por otro producto" onPress={() => setSheet('replace')} testID="item-replace" /> : null}

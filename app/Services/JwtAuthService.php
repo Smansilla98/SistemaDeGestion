@@ -28,6 +28,8 @@ use Illuminate\Support\Str;
  */
 final class JwtAuthService
 {
+    private const REFRESH_GRACE_SECONDS = 60;
+
     public function __construct(
         private readonly UserRepository $users,
         private readonly JwtTokenService $jwt,
@@ -125,7 +127,9 @@ final class JwtAuthService
             throw new ApiException('Cuenta no disponible.', 403, 'ACCOUNT_DISABLED');
         }
 
-        $row->forceFill(['revoked_at' => now()])->save();
+        // Rotación con gracia: si la respuesta se pierde (señal cortada) o dos pedidos renuevan a la vez,
+        // el token anterior sirve unos segundos más y la persona no queda afuera a mitad de un pedido.
+        $row->forceFill(['expires_at' => $row->expires_at->min(now()->addSeconds(self::REFRESH_GRACE_SECONDS))])->save();
 
         // La sucursal elegida sobrevive al refresh mientras el usuario siga teniendo acceso.
         $branchId = $row->restaurant_id !== null ? (int) $row->restaurant_id : null;

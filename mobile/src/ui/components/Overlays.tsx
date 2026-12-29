@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal as RNModal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../theme/ThemeProvider';
@@ -24,15 +24,11 @@ export function Modal({
   const t = useTheme();
   return (
     <RNModal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Cerrar"
-        onPress={onClose}
-        style={{ flex: 1, backgroundColor: t.colors.overlay, justifyContent: 'center', padding: t.spacing.xl }}
-      >
-        <Pressable
+      <View style={{ flex: 1, justifyContent: 'center', padding: t.spacing.xl }}>
+        {/* Fondo aparte del diálogo: si lo envuelve, el lector de pantalla lee todo como un solo botón. */}
+        <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: t.colors.overlay }]} />
+        <View
           accessibilityViewIsModal
-          onPress={() => undefined}
           style={{
             backgroundColor: t.colors.surface,
             borderRadius: t.radius.lg,
@@ -48,8 +44,8 @@ export function Modal({
           </Text>
           {children}
           {actions ? <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: t.spacing.sm }}>{actions}</View> : null}
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </RNModal>
   );
 }

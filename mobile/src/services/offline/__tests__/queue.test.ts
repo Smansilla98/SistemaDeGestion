@@ -1,12 +1,14 @@
 import { ApiError } from '@/services/api/errors';
 
-import { backoffMs, createOfflineQueue, MAX_ATTEMPTS, type QueueState } from '../queue';
+import { createOfflineQueue, MAX_ATTEMPTS, OFFLINE_RETRY_MS, type QueueState } from '../queue';
 
 function memoryStorage(initial: QueueState | null = null) {
   let saved = initial;
   return { load: async () => saved, save: async (s: QueueState) => void (saved = s), get: () => saved };
 }
 const netError = () => new ApiError({ kind: 'network', status: 0, message: 'Sin conexión' });
+const serverError = () => new ApiError({ kind: 'server', status: 500, message: 'Error del servidor' });
+const expiredError = () => new ApiError({ kind: 'unauthorized', status: 401, message: 'Tu sesión venció' });
 const bizError = () => new ApiError({ kind: 'validation', status: 422, code: 'TABLE_BUSY', message: 'La mesa está ocupada' });
 
 function setup(exec: jest.Mock, owner: string | null = 'u1@r1') {
@@ -32,23 +34,23 @@ describe('cola offline', () => {
     expect(q.getState().pending).toHaveLength(0);
   });
 
-  it('sin red: reintenta con backoff y corta el resto para mantener el orden', async () => {
+  it('sin red: espera sin gastar intentos y corta el resto para mantener el orden', async () => {
     const exec = jest.fn().mockRejectedValue(netError());
     const { q, advance } = setup(exec);
     await q.enqueue('orders.create', 'A', {}, 'K1');
     await q.enqueue('orders.create', 'B', {}, 'K2');
     await q.flush();
     expect(exec).toHaveBeenCalledTimes(1);
-    expect(q.getState().pending[0]).toMatchObject({ attempts: 1, lastError: 'Sin conexión' });
+    expect(q.getState().pending[0]).toMatchObject({ attempts: 0, lastError: 'Sin conexión' });
     await q.flush();
-    expect(exec).toHaveBeenCalledTimes(1); // todavía en backoff
-    advance(backoffMs(1));
+    expect(exec).toHaveBeenCalledTimes(1); // todavía en espera
+    advance(OFFLINE_RETRY_MS);
     await q.flush();
     expect(exec).toHaveBeenCalledTimes(2);
   });
 
   it(`después de ${MAX_ATTEMPTS} intentos pasa a fallidos; se puede reintentar o descartar`, async () => {
-    const exec = jest.fn().mockRejectedValue(netError());
+    const exec = jest.fn().mockRejectedValue(serverError());
     const { q } = setup(exec);
     await q.enqueue('orders.create', 'A', {}, 'K1');
     for (let i = 0; i < MAX_ATTEMPTS; i++) await q.flush(true);
@@ -58,6 +60,38 @@ describe('cola offline', () => {
     await q.retryFailed(q.getState().failed[0]!.id);
     await q.flush();
     expect(q.getState()).toEqual({ pending: [], failed: [] });
+  });
+
+  it('sin red por mucho tiempo nunca pasa a fallidos', async () => {
+    const exec = jest.fn().mockRejectedValue(netError());
+    const { q } = setup(exec);
+    await q.enqueue('orders.create', 'A', {}, 'K1');
+    for (let i = 0; i < MAX_ATTEMPTS * 3; i++) await q.flush(true);
+    expect(q.getState().failed).toHaveLength(0);
+    expect(q.getState().pending).toHaveLength(1);
+  });
+
+  it('con la sesión vencida corta y deja todo pendiente', async () => {
+    const exec = jest.fn().mockRejectedValue(expiredError());
+    const { q } = setup(exec);
+    await q.enqueue('orders.create', 'A', {}, 'K1');
+    await q.enqueue('orders.create', 'B', {}, 'K2');
+    expect(await q.flush()).toEqual({ sent: 0, failed: 0 });
+    expect(exec).toHaveBeenCalledTimes(1);
+    expect(q.getState().pending).toHaveLength(2);
+  });
+
+  it('reintentar un fallido no lo pasa a nombre de otra persona', async () => {
+    let owner = 'u1@r1';
+    const exec = jest.fn().mockRejectedValue(bizError());
+    const q = createOfflineQueue({ storage: memoryStorage(), executors: { 'orders.create': exec }, owner: () => owner });
+    await q.enqueue('orders.create', 'A', {}, 'K1');
+    await q.flush();
+    owner = 'u2@r1';
+    await q.retryFailed(q.getState().failed[0]!.id);
+    await q.flush(true);
+    expect(exec).toHaveBeenCalledTimes(1);
+    expect(q.getState().pending[0]!.owner).toBe('u1@r1');
   });
 
   it('un 4xx de negocio va directo a fallidos con el mensaje del servidor', async () => {

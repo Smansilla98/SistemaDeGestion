@@ -59,6 +59,9 @@ export async function unregisterPushDevice(): Promise<void> {
   if (!token) return;
   try {
     await api.devices.unregister(token);
+  } catch {
+    // Sin red el servidor sigue teniendo el token: se invalida en el teléfono para que no lleguen avisos ajenos.
+    await Notifications.unregisterForNotificationsAsync().catch(() => undefined);
   } finally {
     await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => undefined);
   }

@@ -53,10 +53,10 @@ it('refresh rota el token y logout revoca', function () {
     $refresh->assertOk()->assertJsonPath('success', true);
     expect($refresh->json('data.refresh_token'))->not->toBe($login['refresh_token']);
 
-    // token viejo ya no sirve
-    $this->postJson('/api/auth/refresh', [
-        'refresh_token' => $login['refresh_token'],
-    ])->assertStatus(401);
+    // El token viejo sirve unos segundos más (respuesta perdida o dos renovaciones a la vez) y después no.
+    $this->postJson('/api/auth/refresh', ['refresh_token' => $login['refresh_token']])->assertOk();
+    $this->travel(61)->seconds();
+    $this->postJson('/api/auth/refresh', ['refresh_token' => $login['refresh_token']])->assertStatus(401);
 
     $newRefresh = $refresh->json('data.refresh_token');
     $this->postJson('/api/auth/logout', [
@@ -92,4 +92,19 @@ it('login demo responde mensaje amable sin tokens', function () {
         ->assertJsonPath('message', 'hola, gracias por probar la app :)');
 
     expect(RefreshToken::count())->toBe(0);
+});
+
+it('después de cerrar sesión el token no tiene gracia', function () {
+    $login = $this->postJson('/api/auth/login', ['username' => 'mozo_api', 'password' => 'password123'])->json('data');
+    $this->postJson('/api/auth/logout', ['refresh_token' => $login['refresh_token']])->assertOk();
+    $this->postJson('/api/auth/refresh', ['refresh_token' => $login['refresh_token']])->assertStatus(401);
+});
+
+it('quien cobra mesas puede ver los descuentos, y cocina no', function () {
+    $token = $this->postJson('/api/auth/login', ['username' => 'mozo_api', 'password' => 'password123'])->json('data.access_token');
+    $this->withToken($token)->getJson('/api/catalog/discounts')->assertOk();
+
+    User::query()->where('username', 'mozo_api')->update(['role' => 'COCINA']);
+    $token = $this->postJson('/api/auth/login', ['username' => 'mozo_api', 'password' => 'password123'])->json('data.access_token');
+    $this->withToken($token)->getJson('/api/catalog/discounts')->assertForbidden();
 });

@@ -5,6 +5,7 @@ import type { SessionEndReason } from '@/services/api/client';
 import { Card, Screen, Text, useTheme } from '@/ui';
 
 import { LoginFormView } from '../components/LoginForm';
+import { PrivacyLink } from '../components/PrivacyLink';
 import { useLogin } from '../hooks/useAuth';
 import { useSessionStore } from '../store/sessionStore';
 
@@ -55,6 +56,7 @@ export function LoginScreen() {
           }}
         />
       </Card>
+      <PrivacyLink />
     </Screen>
   );
 }

@@ -150,7 +150,7 @@ final class ApiRouter
             ['methods' => ['POST'], 'uri' => 'catalog/sectors', 'action' => [CatalogOpsController::class, 'storeSector'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'catalog/sectors/{id}', 'action' => [CatalogOpsController::class, 'updateSector'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],
             ['methods' => ['DELETE'], 'uri' => 'catalog/sectors/{id}', 'action' => [CatalogOpsController::class, 'destroySector'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],
-            ['methods' => ['GET'], 'uri' => 'catalog/discounts', 'action' => [CatalogOpsController::class, 'discountTypes'], 'middleware' => array_merge($jwt, ['permission:catalog.read'])],
+            ['methods' => ['GET'], 'uri' => 'catalog/discounts', 'action' => [CatalogOpsController::class, 'discountTypes'], 'middleware' => array_merge($jwt, ['permission:catalog.read,tables.pay'])],
             ['methods' => ['POST'], 'uri' => 'catalog/discounts', 'action' => [CatalogOpsController::class, 'storeDiscountType'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],
             ['methods' => ['PUT', 'PATCH'], 'uri' => 'catalog/discounts/{id}', 'action' => [CatalogOpsController::class, 'updateDiscountType'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],
             ['methods' => ['DELETE'], 'uri' => 'catalog/discounts/{id}', 'action' => [CatalogOpsController::class, 'destroyDiscountType'], 'middleware' => array_merge($jwt, ['permission:catalog.write'])],

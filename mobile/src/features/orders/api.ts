@@ -90,6 +90,7 @@ const orderBase = z
     discount_cents: z.number().optional(),
     total: z.unknown().optional(),
     total_cents: z.number().optional(),
+    paid: z.unknown().optional(),
     sent_at: zStr,
     closed_at: zStr,
     created_at: zStr,
@@ -108,6 +109,8 @@ const orderBase = z
     subtotal: pickCents(o.subtotal, o.subtotal_cents) ?? 0,
     discount: pickCents(o.discount, o.discount_cents) ?? 0,
     total: pickCents(o.total, o.total_cents) ?? 0,
+    /** Ya cobrado (pagos parciales). Sólo viene en el detalle. */
+    paid: pickCents(o.paid, undefined) ?? 0,
     sentAt: o.sent_at,
     closedAt: o.closed_at,
     createdAt: o.created_at,

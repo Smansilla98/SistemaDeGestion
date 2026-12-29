@@ -11,10 +11,11 @@ import { usePaymentMethods } from '../hooks';
 import { MoneyInput } from './MoneyInput';
 
 /** Pago (total o parcial) de un pedido sin mesa (`POST orders/{id}/payments`). */
-export function OrderPaySheet({ orderId, total, visible, onClose }: { orderId: number; total: Cents; visible: boolean; onClose: () => void }) {
+export function OrderPaySheet({ orderId, total, paid, visible, onClose }: { orderId: number; total: Cents; paid: Cents; visible: boolean; onClose: () => void }) {
   const methods = usePaymentMethods();
   const [method, setMethod] = useState('EFECTIVO');
-  const [amount, setAmount] = useState<Cents | null>(total);
+  const balance = Math.max(0, total - paid);
+  const [amount, setAmount] = useState<Cents | null>(balance);
   const [reference, setReference] = useState('');
   const key = useIdempotencyKey();
   const pay = useApiMutation(
@@ -33,7 +34,9 @@ export function OrderPaySheet({ orderId, total, visible, onClose }: { orderId: n
   );
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Cobrar pedido">
-      <Text tone="muted">Total del pedido {formatCents(total)}. Podés registrar un pago parcial.</Text>
+      <Text tone="muted">
+        {paid > 0 ? `Falta cobrar ${formatCents(balance)} (total ${formatCents(total)}, ya pagado ${formatCents(paid)}).` : `Total del pedido ${formatCents(total)}.`} Podés registrar un pago parcial.
+      </Text>
       <ChipGroup value={method} onChange={setMethod} options={(methods.data ?? [{ type: 'EFECTIVO', label: 'Efectivo' }]).map((m) => ({ value: m.type, label: m.label }))} />
       <MoneyInput label="Importe" value={amount} onChange={setAmount} testID="order-pay-amount" />
       {method !== 'EFECTIVO' ? <Input label="Referencia (opcional)" value={reference} onChangeText={setReference} maxLength={255} /> : null}

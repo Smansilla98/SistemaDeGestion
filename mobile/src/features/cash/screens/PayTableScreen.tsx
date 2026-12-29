@@ -28,7 +28,7 @@ export function PayTableScreen() {
   const cuenta = useCuenta(tableId);
   const methods = usePaymentMethods();
   const summary = useCashSummary(null);
-  const canDiscount = usePermission('catalog.read');
+  const canDiscount = usePermission(['catalog.read', 'tables.pay']);
   const discounts = useDiscountTypes(canDiscount);
   const { printCuenta } = useTableActions();
   const [discountId, setDiscountId] = useState<number>(0);
