@@ -6,9 +6,9 @@ import { POLL, usePollInterval } from '@/services/query/polling';
 
 import { cashApi } from './api';
 
-export function useCashSummary(sessionId: number | null) {
+export function useCashSummary(sessionId: number | null, enabled = true) {
   const refetchInterval = usePollInterval(POLL.cash);
-  return useQuery({ queryKey: qk.cashSummary(sessionId), queryFn: () => cashApi.summary(sessionId), refetchInterval });
+  return useQuery({ queryKey: qk.cashSummary(sessionId), queryFn: () => cashApi.summary(sessionId), refetchInterval, enabled });
 }
 
 export function useRegisters() {

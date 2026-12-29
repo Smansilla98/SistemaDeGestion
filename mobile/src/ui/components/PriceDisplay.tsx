@@ -20,6 +20,7 @@ export function PriceDisplay({
       variant={variant}
       tone={cents < 0 ? 'danger' : 'default'}
       style={[{ fontVariant: ['tabular-nums'] }, strike ? { textDecorationLine: 'line-through' } : null]}
+      accessibilityRole="text"
       accessibilityLabel={text.replace('$', 'pesos')}
     >
       {text}

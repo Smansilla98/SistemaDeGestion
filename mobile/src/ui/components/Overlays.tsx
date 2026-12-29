@@ -89,7 +89,8 @@ export function ConfirmDialog({
 }
 
 /** Hoja inferior (selectores, acciones). Se cierra tocando afuera o con "atrás" en Android. */
-export function BottomSheet({ visible, onClose, title, children }: OverlayProps) {
+/** Sin `title` (p. ej. la hoja "Más"), conviene pasar `accessibilityLabel`. */
+export function BottomSheet({ visible, onClose, title, children, accessibilityLabel }: Omit<OverlayProps, 'title'> & { title?: string; accessibilityLabel?: string }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -98,10 +99,11 @@ export function BottomSheet({ visible, onClose, title, children }: OverlayProps)
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={{ flex: 1, backgroundColor: t.colors.overlay }} />
         <View
           accessibilityViewIsModal
+          accessibilityLabel={accessibilityLabel ?? title}
           style={{
             backgroundColor: t.colors.surface,
-            borderTopLeftRadius: t.radius.lg,
-            borderTopRightRadius: t.radius.lg,
+            borderTopLeftRadius: t.radius.sheet,
+            borderTopRightRadius: t.radius.sheet,
             paddingTop: t.spacing.md,
             paddingHorizontal: t.spacing.lg,
             paddingBottom: Math.max(insets.bottom, t.spacing.lg),
@@ -109,10 +111,12 @@ export function BottomSheet({ visible, onClose, title, children }: OverlayProps)
             gap: t.spacing.md,
           }}
         >
-          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.colors.border }} />
-          <Text variant="subtitle" accessibilityRole="header">
-            {title}
-          </Text>
+          <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: t.colors.borderStrong }} />
+          {title ? (
+            <Text variant="section" accessibilityRole="header">
+              {title}
+            </Text>
+          ) : null}
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </View>
       </KeyboardAvoidingView>

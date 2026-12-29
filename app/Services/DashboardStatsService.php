@@ -133,6 +133,8 @@ class DashboardStatsService
      *     open_cash_session_labels: array<int, string>,
      *     recent_stock_movements: Collection,
      *     ventas_hoy: float,
+     *     pedidos_cobrados_hoy: int,
+     *     ticket_promedio_hoy: float,
      *     ventas_sesion: float,
      *     tiene_sesion_abierta: bool,
      *     pedidos_pendientes: int
@@ -147,6 +149,8 @@ class DashboardStatsService
             'open_cash_session_labels' => [],
             'recent_stock_movements' => collect(),
             'ventas_hoy' => 0.0,
+            'pedidos_cobrados_hoy' => 0,
+            'ticket_promedio_hoy' => 0.0,
             'ventas_sesion' => 0.0,
             'tiene_sesion_abierta' => false,
             'pedidos_pendientes' => 0,
@@ -179,10 +183,14 @@ class DashboardStatsService
             ->get();
 
         // Misma lógica que el dashboard web / reportes del día
-        $ventasHoy = (float) Order::where('restaurant_id', $restaurantId)
+        $cerradosHoy = Order::where('restaurant_id', $restaurantId)
             ->where('status', 'CERRADO')
             ->whereDate('created_at', Carbon::today())
-            ->sum('total');
+            ->toBase()
+            ->selectRaw('COUNT(*) AS cantidad, COALESCE(SUM(total), 0) AS vendido')
+            ->first();
+        $ventasHoy = (float) $cerradosHoy->vendido;
+        $cobradosHoy = (int) $cerradosHoy->cantidad;
 
         return [
             'low_stock_products' => $lowStock,
@@ -194,6 +202,8 @@ class DashboardStatsService
                 ->all(),
             'recent_stock_movements' => $recentMovements,
             'ventas_hoy' => $ventasHoy,
+            'pedidos_cobrados_hoy' => $cobradosHoy,
+            'ticket_promedio_hoy' => $cobradosHoy > 0 ? round($ventasHoy / $cobradosHoy, 2) : 0.0,
             'ventas_sesion' => $ops['ventas_sesion'],
             'tiene_sesion_abierta' => $ops['tiene_sesion_abierta'],
             'pedidos_pendientes' => $ops['pedidos_pendientes'],

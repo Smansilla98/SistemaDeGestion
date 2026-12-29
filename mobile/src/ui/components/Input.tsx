@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 import { MIN_TOUCH } from '../theme/tokens';
-import { Text } from './Text';
+import { fontStyle, Text } from './Text';
 
 export type InputProps = TextInputProps & {
   label: string;
@@ -14,7 +14,7 @@ export type InputProps = TextInputProps & {
 export const Input = forwardRef<TextInput, InputProps>(function Input({ label, error, hint, style, onFocus, onBlur, ...rest }, ref) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? t.colors.danger : focused ? t.colors.focus : t.colors.border;
+  const borderColor = error ? t.colors.danger : focused ? t.colors.focus : t.colors.borderStrong;
 
   return (
     <View style={{ gap: t.spacing.xs }}>
@@ -40,6 +40,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input({ label, e
             backgroundColor: t.colors.surface,
             color: t.colors.text,
             fontSize: t.fontSize.md,
+            ...fontStyle(t),
             paddingHorizontal: t.spacing.md,
             borderWidth: focused || error ? 2 : 1,
           },

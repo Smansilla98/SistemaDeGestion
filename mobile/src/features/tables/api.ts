@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { type Cents, toCents } from '@/core/format/money';
 import { zMoney, zNum, zStr } from '@/core/schemas/common';
 import { http } from '@/services/api/http';
 
@@ -32,6 +33,9 @@ export const tableSchema = z
     waiter: z.union([z.string(), z.looseObject({ name: z.string() })]).nullable().optional(),
     position_x: zNum.nullable().optional(),
     position_y: zNum.nullable().optional(),
+    occupied_since: z.string().nullable().optional(),
+    bill_requested_at: z.string().nullable().optional(),
+    open_total: z.union([z.number(), z.string()]).nullable().optional(),
   })
   .transform((t) => ({
     id: t.id,
@@ -45,6 +49,12 @@ export const tableSchema = z
     waiter: typeof t.waiter === 'string' ? t.waiter : (t.waiter?.name ?? null),
     x: t.position_x ?? 50,
     y: t.position_y ?? 50,
+    /** Inicio de la sesión actual (ISO) o null si la mesa no está ocupada. */
+    occupiedSince: t.occupied_since ?? null,
+    /** Cuándo pidió la cuenta (ISO) o null. */
+    billRequestedAt: t.bill_requested_at ?? null,
+    /** Lo consumido y sin cobrar en la sesión actual. */
+    openTotal: t.open_total == null ? null : ((toCents(t.open_total) ?? 0) as Cents),
   }));
 export type Table = z.infer<typeof tableSchema>;
 

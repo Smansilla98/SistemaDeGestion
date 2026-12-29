@@ -142,11 +142,17 @@ const anyData = z.unknown();
 const orderPaymentResultSchema = z.looseObject({ order_id: z.number(), status: z.string(), total: zMoney, paid: zMoney });
 
 export const ordersApi = {
-  list: (params: { status?: OrderStatus | null; page?: number; perPage?: number } = {}) =>
+  /** `statuses` filtra por varios estados a la vez; `date` (YYYY-MM-DD) por día de creación. */
+  list: (params: { status?: OrderStatus | null; statuses?: readonly OrderStatus[]; date?: string; page?: number; perPage?: number } = {}) =>
     http
       .request('/orders', {
         schema: z.array(orderSchema),
-        query: { status: params.status ?? undefined, page: params.page, per_page: params.perPage ?? 30 },
+        query: {
+          status: params.statuses?.length ? params.statuses.join(',') : (params.status ?? undefined),
+          date: params.date,
+          page: params.page,
+          per_page: params.perPage ?? 30,
+        },
         conditional: true,
       })
       .then((r) => ({ data: r.data, meta: r.meta ? paginationMetaSchema.parse(r.meta) : undefined })),

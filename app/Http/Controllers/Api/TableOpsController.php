@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\PaymentMethodConfiguration;
 use App\Models\Sector;
@@ -41,7 +42,18 @@ final class TableOpsController extends ApiController
 
         // Mismo orden que la web: número natural por defecto, o el criterio que elija el usuario.
         $referencias = Table::referenciasPorSector(Sector::where('restaurant_id', $restaurantId)->get());
-        $tables = Table::sortCollection($query->get(), $request->query('sort'), $referencias)->map(fn (Table $t) => [
+        $mesas = $query->get();
+
+        // Lo que la mesa lleva consumido en su sesión actual: pedidos no cobrados ni cancelados.
+        $abiertoPorSesion = Order::query()
+            ->where('restaurant_id', $restaurantId)
+            ->whereIn('table_session_id', $mesas->pluck('current_session_id')->filter()->all())
+            ->whereNotIn('status', [OrderStatus::CERRADO->value, OrderStatus::CANCELADO->value])
+            ->groupBy('table_session_id')
+            ->selectRaw('table_session_id, SUM(total) AS abierto')
+            ->pluck('abierto', 'table_session_id');
+
+        $tables = Table::sortCollection($mesas, $request->query('sort'), $referencias)->map(fn (Table $t) => [
             'id' => $t->id,
             'number' => $t->number,
             'status' => $t->status,
@@ -53,6 +65,9 @@ final class TableOpsController extends ApiController
             'waiter' => $t->currentSession?->waiter?->name,
             'position_x' => (int) ($t->position_x ?? 50),
             'position_y' => (int) ($t->position_y ?? 50),
+            'occupied_since' => $t->currentSession?->started_at?->toIso8601String(),
+            'bill_requested_at' => $t->currentSession?->bill_requested_at?->toIso8601String(),
+            'open_total' => $t->current_session_id ? round((float) ($abiertoPorSesion[$t->current_session_id] ?? 0), 2) : null,
         ]);
 
         return ApiResponse::success($tables->values()->all());

@@ -3,6 +3,8 @@ import { Pressable, View } from 'react-native';
 import { Text, useTheme } from '@/ui';
 
 import { TABLE_STATUS_LABEL, type Table } from '../api';
+import { billLook, tableLook } from './TableCard';
+import { pideCuenta } from '../status';
 
 const BOX = 64;
 
@@ -25,8 +27,6 @@ export function TablePlan({
 }) {
   const t = useTheme();
   const scale = Math.min(1.6, width / Math.max(canvas.width, 1));
-  const color = (s: Table['status']) => ({ LIBRE: t.colors.success, OCUPADA: t.colors.danger, RESERVADA: t.colors.warning, CERRADA: t.colors.textMuted })[s];
-  const bg = (s: Table['status']) => ({ LIBRE: t.colors.successBg, OCUPADA: t.colors.dangerBg, RESERVADA: t.colors.warningBg, CERRADA: t.colors.surfaceAlt })[s];
   return (
     <View
       accessibilityLabel="Plano del salón"
@@ -34,13 +34,15 @@ export function TablePlan({
         width: canvas.width * scale,
         height: canvas.height * scale,
         backgroundColor: t.colors.surface,
-        borderRadius: t.radius.md,
+        borderRadius: t.radius.lg,
         borderWidth: 1,
         borderColor: t.colors.border,
         alignSelf: 'center',
       }}
     >
-      {tables.map((table) => (
+      {tables.map((table) => {
+        const look = pideCuenta(table) ? billLook(t) : tableLook(t, table.status);
+        return (
         <Pressable
           key={table.id}
           testID={`plan-table-${table.id}`}
@@ -57,18 +59,19 @@ export function TablePlan({
             minHeight: 44,
             borderRadius: t.radius.md,
             borderWidth: selectedId === table.id ? 3 : 2,
-            borderColor: selectedId === table.id ? t.colors.primary : color(table.status),
-            backgroundColor: bg(table.status),
+            borderColor: selectedId === table.id ? t.colors.primaryStrong : look.border,
+            backgroundColor: look.bg,
             alignItems: 'center',
             justifyContent: 'center',
             padding: 2,
           }}
         >
-          <Text variant="label" numberOfLines={2} align="center" style={{ color: t.colors.text }}>
+          <Text variant="label" numberOfLines={2} align="center" style={{ color: look.fg, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
             {table.number}
           </Text>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }

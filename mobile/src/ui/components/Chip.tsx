@@ -25,7 +25,7 @@ export function Chip({
   testID?: string;
 }) {
   const t = useTheme();
-  const fg = selected ? t.colors.onPrimary : t.colors.text;
+  const fg = selected ? t.colors.onPrimaryStrong : t.colors.text;
   return (
     <Pressable
       testID={testID}
@@ -35,12 +35,12 @@ export function Chip({
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => ({
-        minHeight: MIN_TOUCH - 8,
-        paddingHorizontal: t.spacing.md,
+        minHeight: 40,
+        paddingHorizontal: t.spacing.lg,
         borderRadius: t.radius.pill,
         borderWidth: 1,
-        borderColor: selected ? t.colors.primary : t.colors.border,
-        backgroundColor: selected ? t.colors.primary : t.colors.surface,
+        borderColor: selected ? t.colors.primaryStrong : t.colors.borderStrong,
+        backgroundColor: selected ? t.colors.primaryStrong : t.colors.surface,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
@@ -48,9 +48,9 @@ export function Chip({
       })}
     >
       {icon ? <Ionicons name={icon} size={16} color={fg} /> : null}
-      <Text variant="label" style={{ color: fg }}>
+      <Text variant="label" style={{ color: fg, fontSize: 15, fontVariant: ['tabular-nums'] }}>
         {label}
-        {count != null ? ` · ${count}` : ''}
+        {count != null ? ` ${count}` : ''}
       </Text>
     </Pressable>
   );
@@ -114,7 +114,7 @@ export function Stepper({
         height: MIN_TOUCH,
         borderRadius: t.radius.md,
         borderWidth: 1,
-        borderColor: t.colors.border,
+        borderColor: t.colors.borderStrong,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.4 : 1,
@@ -141,28 +141,61 @@ export function ListRow({
   subtitle,
   right,
   onPress,
+  divider = false,
+  inset = false,
+  chevron,
+  icon,
   testID,
 }: {
   title: string;
+  /** Ícono a la izquierda (Ionicons), en el color de marca. */
+  icon?: IconName;
   subtitle?: string | null;
+  /** Nodo a la derecha; si es texto se muestra secundario y con números tabulares. */
   right?: React.ReactNode;
   onPress?: () => void;
+  /** Línea divisoria inferior (listas dentro de una tarjeta). */
+  divider?: boolean;
+  /** Padding horizontal propio (cuando la tarjeta contenedora no tiene padding). */
+  inset?: boolean;
+  /** Flecha a la derecha. Por defecto, si la fila es tocable y no tiene `right`. */
+  chevron?: boolean;
   testID?: string;
 }) {
   const t = useTheme();
+  const showChevron = chevron ?? (!!onPress && right == null);
   const content = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.md, paddingVertical: t.spacing.sm, minHeight: MIN_TOUCH }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: t.spacing.md,
+        paddingVertical: inset ? 14 : t.spacing.sm,
+        paddingHorizontal: inset ? t.spacing.lg : 0,
+        minHeight: MIN_TOUCH,
+        borderBottomWidth: divider ? 1 : 0,
+        borderBottomColor: t.colors.divider,
+      }}
+    >
+      {icon ? <Ionicons name={icon} size={22} color={t.colors.link} /> : null}
       <View style={{ flex: 1 }}>
         <Text variant="body" style={{ fontWeight: '600' }}>
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="caption" tone="muted">
+          <Text variant="label" tone="muted" style={{ fontWeight: '400' }}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {right}
+      {typeof right === 'string' || typeof right === 'number' ? (
+        <Text tone="muted" style={{ fontVariant: ['tabular-nums'] }}>
+          {right}
+        </Text>
+      ) : (
+        right
+      )}
+      {showChevron ? <Ionicons name="chevron-forward" size={18} color={t.colors.textMuted} /> : null}
     </View>
   );
   if (!onPress) return <View testID={testID}>{content}</View>;

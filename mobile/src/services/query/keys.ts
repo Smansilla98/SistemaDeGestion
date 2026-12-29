@@ -11,6 +11,8 @@ export const qk = {
 
   orders: ['orders'] as const,
   ordersList: (status: string | null) => ['orders', 'list', status] as const,
+  ordersOpen: ['orders', 'open'] as const,
+  ordersClosedOn: (date: string) => ['orders', 'closed', date] as const,
   order: (id: number) => ['orders', 'detail', id] as const,
 
   catalog: ['catalog'] as const,

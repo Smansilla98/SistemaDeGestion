@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { useTheme } from '../theme/ThemeProvider';
 import { MIN_TOUCH } from '../theme/tokens';
+import { fontStyle } from './Text';
 
 export function SearchBar({
   value,
@@ -25,7 +26,9 @@ export function SearchBar({
         gap: t.spacing.sm,
         paddingHorizontal: t.spacing.md,
         borderRadius: t.radius.pill,
-        backgroundColor: t.colors.surfaceAlt,
+        borderWidth: 1,
+        borderColor: t.colors.border,
+        backgroundColor: t.colors.surface,
       }}
     >
       <Ionicons name="search" size={18} color={t.colors.textMuted} />
@@ -38,7 +41,7 @@ export function SearchBar({
         returnKeyType="search"
         autoCorrect={false}
         autoCapitalize="none"
-        style={{ flex: 1, color: t.colors.text, fontSize: t.fontSize.md, minHeight: MIN_TOUCH }}
+        style={{ flex: 1, color: t.colors.text, fontSize: t.fontSize.md, minHeight: MIN_TOUCH, ...fontStyle(t) }}
       />
       {value ? (
         <Pressable accessibilityRole="button" accessibilityLabel="Borrar búsqueda" onPress={() => onChangeText('')} hitSlop={12}>

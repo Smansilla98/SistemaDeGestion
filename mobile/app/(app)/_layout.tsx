@@ -1,20 +1,17 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { getEnv } from '@/core/config/env';
-import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { OfflineBanner } from '@/features/offline/OfflineBanner';
 import { registerPushDevice } from '@/features/notifications/push';
 import { usePushNavigation } from '@/features/notifications/usePushNavigation';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
-import { useTheme } from '@/ui';
+import { fontStyle, useTheme } from '@/ui';
 
 /** Grupo protegido: solo con sesión iniciada y sucursal elegida (guard en app/_layout.tsx). */
 export default function AppLayout() {
   const t = useTheme();
-  const router = useRouter();
   const userId = useSessionStore((s) => s.user?.id);
   const branchId = useSessionStore((s) => s.user?.restaurant_id);
 
@@ -30,44 +27,23 @@ export default function AppLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: t.colors.surface },
         headerTintColor: t.colors.text,
+        headerTitleStyle: { ...fontStyle(t, '700'), fontSize: 17 },
+        headerShadowVisible: false,
         contentStyle: { backgroundColor: t.colors.background },
         headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Stack.Screen
-        name="index"
-        options={{
-          title: getEnv().brand.name,
-          headerRight: () => (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm }}>
-            <NotificationsBell />
-            <Pressable
-              testID="open-profile"
-              accessibilityRole="button"
-              accessibilityLabel="Mi perfil"
-              hitSlop={12}
-              onPress={() => router.push('/profile')}
-              style={{ padding: t.spacing.xs }}
-            >
-              <Ionicons name="person-circle-outline" size={30} color={t.colors.primary} />
-            </Pressable>
-            </View>
-          ),
-        }}
-      />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: getEnv().brand.name }} />
       <Stack.Screen name="profile" options={{ title: 'Mi perfil' }} />
       <Stack.Screen name="switch-branch" options={{ title: 'Sucursal', presentation: 'modal' }} />
       <Stack.Screen name="feature/[id]" options={{ title: '' }} />
-      <Stack.Screen name="tables/index" options={{ title: 'Mesas' }} />
       <Stack.Screen name="tables/[id]/index" options={{ title: 'Mesa' }} />
       <Stack.Screen name="tables/[id]/edit" options={{ title: 'Mesa', presentation: 'modal' }} />
       <Stack.Screen name="tables/[id]/reserve" options={{ title: 'Reserva', presentation: 'modal' }} />
       <Stack.Screen name="tables/editor" options={{ title: 'Editar salón' }} />
-      <Stack.Screen name="orders/index" options={{ title: 'Pedidos' }} />
       <Stack.Screen name="orders/new" options={{ title: 'Nuevo pedido' }} />
       <Stack.Screen name="orders/[id]" options={{ title: 'Pedido' }} />
       <Stack.Screen name="kitchen/index" options={{ title: 'Cocina' }} />
-      <Stack.Screen name="cash/index" options={{ title: 'Caja' }} />
       <Stack.Screen name="cash/pay/[tableId]" options={{ title: 'Cobrar mesa' }} />
       <Stack.Screen name="cash/close" options={{ title: 'Cierre de caja', presentation: 'modal' }} />
       <Stack.Screen name="cash/sessions/index" options={{ title: 'Historial de cajas' }} />

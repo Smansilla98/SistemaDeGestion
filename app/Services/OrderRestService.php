@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Core\Logger;
 use App\DTO\Pagination\PaginationQueryDto;
 use App\Models\Order;
+use App\Models\Table;
+use App\Models\User;
 use App\Repositories\OrderRepository;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -35,7 +37,7 @@ final class OrderRestService
     public function paginateForRestaurant(int $restaurantId, array $filters, PaginationQueryDto $pagination): LengthAwarePaginator
     {
         $total = $this->orders->countByRestaurant($restaurantId, $filters);
-        $items = $this->orders->findPageByRestaurant($restaurantId, $filters, $pagination->page, $pagination->perPage);
+        $items = $this->conMesaYMozo($this->orders->findPageByRestaurant($restaurantId, $filters, $pagination->page, $pagination->perPage));
 
         return new LengthAwarePaginator(
             $items,
@@ -47,6 +49,23 @@ final class OrderRestService
                 'pageName' => 'page',
             ]
         );
+    }
+
+    /**
+     * Suma el número de mesa (`table`) y el nombre de quien lo tomó (`user`): el listado los muestra.
+     *
+     * @param  list<array<string, mixed>>  $pedidos
+     * @return list<array<string, mixed>>
+     */
+    private function conMesaYMozo(array $pedidos): array
+    {
+        $mesas = Table::query()->whereIn('id', array_filter(array_column($pedidos, 'table_id')))->pluck('number', 'id');
+        $personas = User::query()->whereIn('id', array_filter(array_column($pedidos, 'user_id')))->pluck('name', 'id');
+
+        return array_map(fn (array $p): array => $p + [
+            'table' => isset($p['table_id']) ? $mesas->get($p['table_id']) : null,
+            'user' => isset($p['user_id']) ? $personas->get($p['user_id']) : null,
+        ], $pedidos);
     }
 
     /**

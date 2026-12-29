@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { Text } from './Text';
 
-export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'primary';
 
 const ICONS: Record<StatusTone, ComponentProps<typeof Ionicons>['name']> = {
   success: 'checkmark-circle',
@@ -13,6 +13,7 @@ const ICONS: Record<StatusTone, ComponentProps<typeof Ionicons>['name']> = {
   danger: 'close-circle',
   info: 'information-circle',
   neutral: 'ellipse',
+  primary: 'ellipse',
 };
 
 /** Estado con ícono + texto (nunca solo color, accesibilidad). */
@@ -24,6 +25,7 @@ export function StatusIndicator({ label, tone = 'neutral' }: { label: string; to
     danger: t.colors.danger,
     info: t.colors.info,
     neutral: t.colors.textMuted,
+    primary: t.colors.link,
   }[tone];
   return (
     <View

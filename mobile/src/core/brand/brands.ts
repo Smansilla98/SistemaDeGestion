@@ -33,6 +33,10 @@ export type BrandColors = {
   onPrimary: string;
   secondary: string;
   accent: string;
+  /** Variante profunda del primario (tarjeta de resumen, pestaña activa). Si falta, se deriva. */
+  primaryStrong?: string;
+  /** Fondo suave del primario (pastilla de pestaña activa). Si falta, se deriva. */
+  primarySoft?: string;
 };
 
 export type Brand = {
@@ -94,7 +98,7 @@ export const BRANDS: Record<Variant, Brand> = {
       staging: 'https://conurbaniabar.up.railway.app/api',
       production: 'https://conurbaniabar.up.railway.app/api',
     },
-    colors: { primary: '#1e8081', onPrimary: '#ffffff', secondary: '#22565e', accent: '#c94a2d' },
+    colors: { primary: '#1e8081', onPrimary: '#ffffff', secondary: '#22565e', accent: '#c94a2d', primaryStrong: '#17494e', primarySoft: '#d5ece9' },
     splashBackground: '#082822',
     adaptiveIconBackground: '#1e8081',
     assets: {

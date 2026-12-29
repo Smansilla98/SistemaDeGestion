@@ -1,19 +1,55 @@
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
-import { formatDateTime } from '@/core/format/dates';
-import type { Cents } from '@/core/format/money';
+import { formatTime } from '@/core/format/dates';
+import { type Cents, formatCents } from '@/core/format/money';
 import { useFeature, usePermission } from '@/features/access/useCapabilities';
+import { dashboardApi } from '@/features/dashboard/api';
 import { useTables } from '@/features/tables/hooks';
 import { useIdempotencyKey } from '@/services/api/idempotency';
 import { qk } from '@/services/query/keys';
 import { useApiMutation } from '@/services/query/useApiMutation';
-import { BottomSheet, Button, Card, ChipGroup, Input, ListRow, PriceDisplay, QueryView, Select, Text, useIsTablet, useTheme } from '@/ui';
+import {
+  BottomSheet,
+  Button,
+  Card,
+  ChipGroup,
+  EmptyState,
+  Input,
+  ListCard,
+  ListRow,
+  PageHeader,
+  PriceDisplay,
+  QueryView,
+  Section,
+  Select,
+  Text,
+  useIsTablet,
+  useTheme,
+} from '@/ui';
 
-import { cashApi, paymentLabel } from '../api';
+import { cashApi, type CashSession, paymentLabel } from '../api';
 import { MoneyInput } from '../components/MoneyInput';
-import { useCashSummary, usePaymentMethods, useRegisters } from '../hooks';
+import { useCashSessionDetail, useCashSummary, usePaymentMethods, useRegisters } from '../hooks';
+
+type MovementType = 'INGRESO' | 'EGRESO';
+
+const MOVEMENTS_PREVIEW = 5;
+
+/** Estado de la caja con punto de color: "Abierta · Caja 1 · desde las 09:12". */
+function CashStatus({ session }: { session: CashSession | null }) {
+  const t = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: session ? t.colors.primary : t.colors.textMuted }} />
+      <Text tone="muted" style={{ fontSize: 15 }}>
+        {session ? `Abierta · ${session.register} · desde las ${formatTime(session.openedAt)}${session.user ? ` · ${session.user}` : ''}` : 'Cerrada'}
+      </Text>
+    </View>
+  );
+}
 
 export function CashScreen() {
   const t = useTheme();
@@ -22,10 +58,14 @@ export function CashScreen() {
   const canWrite = usePermission('cash.write');
   const canPayTables = usePermission('tables.pay');
   const quickSale = useFeature('quickSale');
+  const hasDashboard = useFeature('dashboard');
   const [sessionId, setSessionId] = useState<number | null>(null);
   const summary = useCashSummary(sessionId);
   const tables = useTables(null, 'oldest');
-  const [sheet, setSheet] = useState(false);
+  // Mismo cache que Inicio: solo para la línea "El día lleva…" (ADMIN/GERENTE).
+  const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: dashboardApi.show, enabled: hasDashboard });
+  const [sheet, setSheet] = useState<MovementType | null>(null);
+  const session = summary.data?.session ?? null;
 
   return (
     <ScrollView
@@ -33,74 +73,98 @@ export function CashScreen() {
       contentContainerStyle={{ padding: isTablet ? t.spacing.xl : t.spacing.lg, gap: t.spacing.lg, maxWidth: 1000, width: '100%', alignSelf: 'center' }}
       refreshControl={<RefreshControl refreshing={summary.isRefetching} onRefresh={() => void summary.refetch()} />}
     >
+      <PageHeader title="Caja" subtitle={summary.data ? <CashStatus session={session} /> : undefined} />
       <QueryView query={summary} loadingLabel="Cargando caja…">
         {(s) => {
-          const session = s.session;
-          const toCharge = (tables.data ?? []).filter((x) => x.status === 'OCUPADA');
+          // Primero las que pidieron la cuenta.
+          const toCharge = (tables.data ?? []).filter((x) => x.status === 'OCUPADA').sort((a, b) => Number(b.billRequestedAt !== null) - Number(a.billRequestedAt !== null));
+          const day = dashboard.data?.management ? { total: dashboard.data.management.ventas_hoy, orders: dashboard.data.management.pedidos_cobrados_hoy } : null;
           return (
             <>
               {s.open_sessions.length > 1 ? (
-                <ChipGroup value={sessionId ?? session?.id ?? null} onChange={setSessionId} options={s.open_sessions.map((o) => ({ value: o.id as number | null, label: `${o.register}${o.user ? ` · ${o.user}` : ''}` }))} />
+                <ChipGroup
+                  value={sessionId ?? s.session?.id ?? null}
+                  onChange={setSessionId}
+                  options={s.open_sessions.map((o) => ({ value: o.id as number | null, label: `${o.register}${o.user ? ` · ${o.user}` : ''}` }))}
+                />
               ) : null}
-              {!session ? (
-                canWrite ? <OpenCash /> : <Card><Text variant="subtitle">Caja cerrada</Text><Text tone="muted">Pedile a quien tenga permiso que abra la caja.</Text></Card>
+              {!s.session ? (
+                canWrite ? (
+                  <OpenCash />
+                ) : (
+                  <EmptyState compact title="La caja está cerrada" message="Pedile a quien tenga permiso que la abra." />
+                )
               ) : (
                 <>
-                  <Card>
-                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: t.spacing.sm }}>
-                      <View>
-                        <Text variant="title">{session.register}</Text>
-                        <Text variant="caption" tone="muted">
-                          Abierta {formatDateTime(session.openedAt)}
-                          {session.user ? ` por ${session.user}` : ''}
-                        </Text>
-                      </View>
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Text variant="caption" tone="muted">Fondo inicial</Text>
-                        <PriceDisplay cents={session.initialAmount} variant="subtitle" />
-                      </View>
-                    </View>
-                  </Card>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
-                    <Kpi label="Ventas" cents={s.sales_total} />
-                    <Kpi label="Efectivo esperado" cents={s.expected_by_method?.EFECTIVO ?? s.expected_amount} />
-                    <Kpi label="Cobros" value={String(s.payments_count)} />
-                  </View>
-                  {s.payment_breakdown && Object.keys(s.payment_breakdown).length ? (
-                    <Card>
-                      <Text variant="subtitle">Por medio de pago</Text>
-                      {Object.entries(s.payment_breakdown).map(([m, v]) => (
-                        <View key={m} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                          <Text>{paymentLabel(m)}</Text>
-                          <PriceDisplay cents={v} />
-                        </View>
-                      ))}
-                    </Card>
-                  ) : null}
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.sm }}>
-                    {canWrite && quickSale ? <Button label="Venta rápida" icon="flash-outline" onPress={() => router.push('/quick-sale')} testID="cash-quick-sale" /> : null}
-                    {canWrite ? <Button label="Ingreso / egreso" icon="swap-vertical-outline" variant="secondary" onPress={() => setSheet(true)} testID="cash-movement" /> : null}
-                    {canWrite ? (
-                      <Button label="Cerrar caja" icon="lock-closed-outline" variant="secondary" onPress={() => router.push({ pathname: '/cash/close', params: { sessionId: String(session.id) } })} testID="cash-close" />
+                  <Card style={{ padding: 20, gap: 2 }} accessibilityLabel={`Ventas de esta sesión: ${formatCents(s.sales_total)}`}>
+                    <Text variant="label" tone="muted" style={{ fontWeight: '400' }}>
+                      Ventas de esta sesión
+                    </Text>
+                    <PriceDisplay cents={s.sales_total} variant="display" />
+                    <Text variant="label" tone="muted" style={{ fontWeight: '400', marginTop: 6 }}>
+                      {s.payments_count} cobro{s.payments_count === 1 ? '' : 's'} · fondo inicial {formatCents(s.session.initialAmount)} · efectivo esperado{' '}
+                      {formatCents(s.expected_by_method?.EFECTIVO ?? s.expected_amount)}
+                    </Text>
+                    {day ? (
+                      <Text variant="label" tone="muted" style={{ fontWeight: '400' }}>
+                        El día lleva {formatCents(day.total)} en {day.orders} pedido{day.orders === 1 ? '' : 's'} cobrado{day.orders === 1 ? '' : 's'}.
+                      </Text>
                     ) : null}
-                    <Button label="Ver movimientos" icon="list-outline" variant="ghost" onPress={() => router.push({ pathname: '/cash/sessions/[id]', params: { id: String(session.id) } })} />
-                  </View>
-                  {canPayTables && toCharge.length ? (
-                    <Card>
-                      <Text variant="subtitle">Mesas por cobrar</Text>
-                      {toCharge.map((x) => (
-                        <ListRow
-                          key={x.id}
-                          testID={`charge-table-${x.id}`}
-                          title={`Mesa ${x.number}`}
-                          subtitle={[x.sector, x.waiter].filter(Boolean).join(' · ')}
-                          onPress={() => router.push({ pathname: '/cash/pay/[tableId]', params: { tableId: String(x.id) } })}
-                          right={<Text tone="primary">Cobrar</Text>}
-                        />
-                      ))}
-                    </Card>
+                  </Card>
+
+                  {canWrite ? (
+                    <View style={{ gap: 10 }}>
+                      <View style={{ flexDirection: 'row', gap: 10 }}>
+                        <Button label="Ingreso" icon="arrow-down-outline" variant="secondary" size="lg" style={{ flex: 1 }} onPress={() => setSheet('INGRESO')} testID="cash-movement-in" />
+                        <Button label="Egreso" icon="arrow-up-outline" variant="secondary" size="lg" style={{ flex: 1 }} onPress={() => setSheet('EGRESO')} testID="cash-movement" />
+                      </View>
+                      {quickSale ? <Button label="Venta rápida" icon="flash-outline" variant="secondary" size="lg" fullWidth onPress={() => router.push('/quick-sale')} testID="cash-quick-sale" /> : null}
+                      <Button
+                        label="Hacer arqueo y cerrar caja"
+                        variant="strong"
+                        size="lg"
+                        fullWidth
+                        onPress={() => router.push({ pathname: '/cash/close', params: { sessionId: String(s.session!.id) } })}
+                        testID="cash-close"
+                      />
+                    </View>
                   ) : null}
-                  <MovementSheet visible={sheet} onClose={() => setSheet(false)} sessionId={session.id} />
+
+                  {canPayTables && toCharge.length ? (
+                    <Section title="Mesas por cobrar">
+                      <ListCard>
+                        {toCharge.map((x, i) => (
+                          <ListRow
+                            key={x.id}
+                            inset
+                            divider={i < toCharge.length - 1}
+                            testID={`charge-table-${x.id}`}
+                            title={`Mesa ${x.number}`}
+                            subtitle={[x.billRequestedAt ? 'Pide la cuenta' : null, x.sector, x.waiter].filter(Boolean).join(' · ')}
+                            onPress={() => router.push({ pathname: '/cash/pay/[tableId]', params: { tableId: String(x.id) } })}
+                            right={
+                              <Text tone="primary" style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                                {x.openTotal ? `Cobrar ${formatCents(x.openTotal)}` : 'Cobrar'}
+                              </Text>
+                            }
+                          />
+                        ))}
+                      </ListCard>
+                    </Section>
+                  ) : null}
+
+                  {s.payment_breakdown && Object.keys(s.payment_breakdown).length ? (
+                    <Section title="Por medio de pago">
+                      <ListCard>
+                        {Object.entries(s.payment_breakdown).map(([m, v], i, arr) => (
+                          <ListRow key={m} inset divider={i < arr.length - 1} title={paymentLabel(m)} right={<PriceDisplay cents={v} variant="label" />} />
+                        ))}
+                      </ListCard>
+                    </Section>
+                  ) : null}
+
+                  <Movements sessionId={s.session.id} onSeeAll={() => router.push({ pathname: '/cash/sessions/[id]', params: { id: String(s.session!.id) } })} />
+                  {sheet ? <MovementSheet key={sheet} initialType={sheet} visible onClose={() => setSheet(null)} sessionId={s.session.id} /> : null}
                 </>
               )}
               <Button label="Historial de cajas" icon="time-outline" variant="ghost" onPress={() => router.push('/cash/sessions')} />
@@ -112,16 +176,31 @@ export function CashScreen() {
   );
 }
 
-function Kpi({ label, cents, value }: { label: string; cents?: Cents; value?: string }) {
-  const t = useTheme();
+/** Ingresos y egresos de la sesión (`GET cash/sessions/{id}`), con estado vacío claro. */
+function Movements({ sessionId, onSeeAll }: { sessionId: number; onSeeAll: () => void }) {
+  const detail = useCashSessionDetail(sessionId);
+  const movements = detail.data?.movements ?? [];
   return (
-    <Card style={{ flexGrow: 1, minWidth: 150 }}>
-      <Text variant="caption" tone="muted">
-        {label}
-      </Text>
-      {cents != null ? <PriceDisplay cents={cents} variant="title" /> : <Text variant="title">{value}</Text>}
-      <View style={{ height: t.spacing.xxs }} />
-    </Card>
+    <Section title="Movimientos" actionLabel={movements.length ? 'Ver todo' : undefined} onAction={onSeeAll}>
+      {detail.isPending && !detail.data ? (
+        <Text tone="muted">Cargando movimientos…</Text>
+      ) : movements.length === 0 ? (
+        <EmptyState compact title="Sin movimientos en esta sesión" message="Los ingresos y egresos que cargues aparecen acá." testID="cash-movements-empty" />
+      ) : (
+        <ListCard>
+          {movements.slice(0, MOVEMENTS_PREVIEW).map((m, i, arr) => (
+            <ListRow
+              key={m.id}
+              inset
+              divider={i < arr.length - 1}
+              title={`${m.type === 'INGRESO' ? 'Ingreso' : 'Egreso'} · ${m.description ?? ''}`}
+              subtitle={[m.payment_method ? paymentLabel(m.payment_method) : null, formatTime(m.created_at)].filter(Boolean).join(' · ')}
+              right={<PriceDisplay cents={m.type === 'EGRESO' ? -m.amount : m.amount} variant="label" />}
+            />
+          ))}
+        </ListCard>
+      )}
+    </Section>
   );
 }
 
@@ -138,20 +217,21 @@ function OpenCash() {
     onSuccess: () => key.reset(),
   });
   return (
-    <Card>
-      <Text variant="title">Caja cerrada</Text>
-      <Text tone="muted">Elegí la caja y contá el fondo inicial.</Text>
+    <Card style={{ padding: 20, gap: t.spacing.md }}>
+      <View style={{ gap: t.spacing.xs }}>
+        <Text variant="title">Abrir caja</Text>
+        <Text tone="muted">Elegí la caja y contá el fondo inicial.</Text>
+      </View>
       <Select label="Caja" value={reg} options={(registers.data ?? []).filter((r) => r.is_active !== false).map((r) => ({ value: r.id, label: r.name }))} onChange={setRegisterId} />
       <MoneyInput label="Fondo inicial" value={initial} onChange={setInitial} testID="cash-initial" />
-      <View style={{ height: t.spacing.xs }} />
-      <Button label="Abrir caja" icon="lock-open-outline" fullWidth disabled={reg == null || initial == null} loading={open.isPending} onPress={() => open.mutate(undefined)} testID="cash-open" />
+      <Button label="Abrir caja" icon="lock-open-outline" size="lg" fullWidth disabled={reg == null || initial == null} loading={open.isPending} onPress={() => open.mutate(undefined)} testID="cash-open" />
     </Card>
   );
 }
 
-function MovementSheet({ visible, onClose, sessionId }: { visible: boolean; onClose: () => void; sessionId: number }) {
+function MovementSheet({ visible, onClose, sessionId, initialType }: { visible: boolean; onClose: () => void; sessionId: number; initialType: MovementType }) {
   const methods = usePaymentMethods();
-  const [type, setType] = useState<'INGRESO' | 'EGRESO'>('EGRESO');
+  const [type, setType] = useState<MovementType>(initialType);
   const [method, setMethod] = useState('EFECTIVO');
   const [amount, setAmount] = useState<Cents | null>(null);
   const [description, setDescription] = useState('');
@@ -173,8 +253,15 @@ function MovementSheet({ visible, onClose, sessionId }: { visible: boolean; onCl
     },
   );
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Ingreso o egreso de caja">
-      <ChipGroup value={type} onChange={setType} options={[{ value: 'EGRESO', label: 'Egreso (sale plata)' }, { value: 'INGRESO', label: 'Ingreso (entra plata)' }]} />
+    <BottomSheet visible={visible} onClose={onClose} title={type === 'INGRESO' ? 'Ingreso de caja' : 'Egreso de caja'}>
+      <ChipGroup
+        value={type}
+        onChange={setType}
+        options={[
+          { value: 'EGRESO', label: 'Egreso (sale plata)' },
+          { value: 'INGRESO', label: 'Ingreso (entra plata)' },
+        ]}
+      />
       <ChipGroup value={method} onChange={setMethod} options={(methods.data ?? [{ type: 'EFECTIVO', label: 'Efectivo' }]).map((m) => ({ value: m.type, label: m.label }))} />
       <MoneyInput label="Importe" value={amount} onChange={setAmount} testID="movement-amount" />
       <Input label="Detalle" value={description} onChangeText={setDescription} maxLength={255} placeholder="Hielo, cambio, proveedor…" testID="movement-description" />

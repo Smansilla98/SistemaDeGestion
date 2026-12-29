@@ -4,11 +4,29 @@ import { qk } from '@/services/query/keys';
 import { POLL, usePollInterval } from '@/services/query/polling';
 import { useApiMutation } from '@/services/query/useApiMutation';
 
+import { toApiDate } from '@/core/format/dates';
+
 import { type OrderStatus, ordersApi } from './api';
 
-export function useOrders(status: OrderStatus | null) {
+export function useOrders(status: OrderStatus | null, enabled = true) {
   const refetchInterval = usePollInterval(POLL.orders);
-  return useQuery({ queryKey: qk.ordersList(status), queryFn: () => ordersApi.list({ status, perPage: 50 }), refetchInterval });
+  return useQuery({ queryKey: qk.ordersList(status), queryFn: () => ordersApi.list({ status, perPage: 50 }), refetchInterval, enabled });
+}
+
+/** Estados que siguen en curso (sin cobrar ni anular). */
+export const OPEN_STATUSES: readonly OrderStatus[] = ['ABIERTO', 'ENVIADO', 'EN_PREPARACION', 'LISTO', 'ENTREGADO'];
+
+/** Todos los pedidos en curso, filtrados en el servidor. */
+export function useOpenOrders(enabled = true) {
+  const refetchInterval = usePollInterval(POLL.orders);
+  return useQuery({ queryKey: qk.ordersOpen, queryFn: () => ordersApi.list({ statuses: OPEN_STATUSES, perPage: 100 }), refetchInterval, enabled });
+}
+
+/** Pedidos cobrados hoy (CERRADO y creados hoy, el criterio de `ventas_hoy`); `meta.total` es la cantidad. */
+export function useClosedToday(enabled = true) {
+  const refetchInterval = usePollInterval(POLL.orders);
+  const date = toApiDate(new Date());
+  return useQuery({ queryKey: qk.ordersClosedOn(date), queryFn: () => ordersApi.list({ status: 'CERRADO', date, perPage: 50 }), refetchInterval, enabled });
 }
 
 export function useOrder(id: number) {

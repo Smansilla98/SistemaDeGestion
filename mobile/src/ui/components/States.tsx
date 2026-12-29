@@ -47,8 +47,8 @@ function StateBox({
   const t = useTheme();
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', gap: t.spacing.md, padding: t.spacing.xl }}>
-      <Ionicons name={icon} size={44} color={tone === 'danger' ? t.colors.danger : t.colors.textMuted} />
-      <Text variant="subtitle" align="center">
+      <Ionicons name={icon} size={40} color={tone === 'danger' ? t.colors.danger : t.colors.textMuted} />
+      <Text variant="section" align="center">
         {title}
       </Text>
       {message ? (
@@ -61,7 +61,47 @@ function StateBox({
   );
 }
 
-export function EmptyState(props: { title: string; message?: string; icon?: IconName; actionLabel?: string; onAction?: () => void }) {
+/**
+ * Estado vacío. `compact`: versión para dentro de una sección (tarjeta punteada, sin ícono grande),
+ * como "Sin movimientos en esta sesión".
+ */
+export function EmptyState(props: {
+  title: string;
+  message?: string;
+  icon?: IconName;
+  actionLabel?: string;
+  onAction?: () => void;
+  compact?: boolean;
+  testID?: string;
+}) {
+  const t = useTheme();
+  if (props.compact) {
+    return (
+      <View
+        testID={props.testID}
+        style={{
+          backgroundColor: t.colors.surface,
+          borderColor: t.colors.borderStrong,
+          borderStyle: 'dashed',
+          borderWidth: 1,
+          borderRadius: t.radius.lg,
+          padding: 20,
+          alignItems: 'center',
+          gap: t.spacing.xs,
+        }}
+      >
+        <Text style={{ fontWeight: '600', fontSize: 15 }} align="center">
+          {props.title}
+        </Text>
+        {props.message ? (
+          <Text variant="label" tone="muted" style={{ fontWeight: '400' }} align="center">
+            {props.message}
+          </Text>
+        ) : null}
+        {props.actionLabel && props.onAction ? <Button label={props.actionLabel} onPress={props.onAction} variant="secondary" style={{ marginTop: t.spacing.sm }} /> : null}
+      </View>
+    );
+  }
   return <StateBox icon={props.icon ?? 'file-tray-outline'} tone="muted" {...props} />;
 }
 

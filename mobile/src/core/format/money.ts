@@ -27,8 +27,9 @@ export function toCents(value: unknown): Cents | null {
 
 /** Prefiere el entero `*_cents` si viene; si no, convierte el decimal. */
 export function pickCents(decimal: unknown, cents: unknown): Cents | null {
-  if (typeof cents === 'number' && Number.isInteger(cents)) return cents;
-  return toCents(decimal);
+  if (typeof cents === 'number' && Number.isInteger(cents) && cents !== 0) return cents;
+  // Centavos en 0 con importe cargado: registro viejo sin centavos; vale el importe.
+  return toCents(decimal) ?? (cents === 0 ? 0 : null);
 }
 
 function groupThousands(digits: string): string {

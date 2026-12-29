@@ -30,7 +30,11 @@ final class OrderController extends ApiController
             return $restaurantId;
         }
 
-        $filters = $request->only(['status', 'table_id']);
+        $request->validate([
+            'status' => ['nullable', 'string', 'regex:/^[A-Z_]+(,[A-Z_]+)*$/'],
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $filters = $request->only(['status', 'table_id', 'date']);
         $pagination = PaginationQueryDto::fromRequest(
             $request->query('page') !== null ? (int) $request->query('page') : null,
             $request->query('per_page') !== null ? (int) $request->query('per_page') : null,

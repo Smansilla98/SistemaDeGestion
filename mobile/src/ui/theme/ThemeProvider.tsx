@@ -10,16 +10,19 @@ const ThemeContext = createContext<Theme | null>(null);
 export function ThemeProvider({
   brandColors,
   scheme,
+  customFonts = false,
   children,
 }: {
   brandColors: BrandColors;
   /** Fuerza un esquema (tests); por defecto sigue al sistema. */
   scheme?: ColorScheme;
+  /** Figtree/Lobster Two cargadas (ver `useAppFonts`). */
+  customFonts?: boolean;
   children: ReactNode;
 }) {
   const system = useColorScheme();
   const resolved: ColorScheme = scheme ?? (system === 'dark' ? 'dark' : 'light');
-  const theme = useMemo(() => buildTheme(brandColors, resolved), [brandColors, resolved]);
+  const theme = useMemo(() => buildTheme(brandColors, resolved, customFonts), [brandColors, resolved, customFonts]);
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 

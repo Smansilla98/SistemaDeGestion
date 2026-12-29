@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Core\Database;
+use Carbon\CarbonImmutable;
 use PDO;
 
 /**
@@ -86,13 +87,27 @@ class OrderRepository
         $params = ['rid' => $restaurantId];
 
         if (! empty($filters['status'])) {
-            $sql .= ' AND status = :status';
-            $params['status'] = $filters['status'];
+            // Uno o varios estados separados por coma (status=ABIERTO,ENVIADO).
+            $estados = array_values(array_filter(array_map('trim', explode(',', (string) $filters['status']))));
+            $marcas = [];
+            foreach ($estados as $i => $estado) {
+                $marcas[] = ':status'.$i;
+                $params['status'.$i] = $estado;
+            }
+            $sql .= ' AND status IN ('.implode(', ', $marcas).')';
         }
 
         if (isset($filters['table_id']) && $filters['table_id'] !== '') {
             $sql .= ' AND table_id = :tid';
             $params['tid'] = (int) $filters['table_id'];
+        }
+
+        // Día de creación (Y-m-d), el mismo criterio que ventas_hoy del resumen.
+        if (! empty($filters['date'])) {
+            $sql .= ' AND created_at >= :desde AND created_at < :hasta';
+            $dia = CarbonImmutable::createFromFormat('!Y-m-d', (string) $filters['date']);
+            $params['desde'] = $dia->format('Y-m-d H:i:s');
+            $params['hasta'] = $dia->addDay()->format('Y-m-d H:i:s');
         }
 
         return [$sql, $params];

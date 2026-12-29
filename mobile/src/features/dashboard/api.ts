@@ -25,6 +25,8 @@ export const dashboardSchema = z.looseObject({
       open_cash_session_labels: z.array(z.string()).catch([]),
       recent_stock_movements: z.array(z.looseObject({ id: z.number(), type: z.string(), quantity: zNum, product: zStr, user: zStr, created_at: zStr })).catch([]),
       ventas_hoy: zMoney.catch(0),
+      pedidos_cobrados_hoy: zNum.catch(0),
+      ticket_promedio_hoy: zMoney.catch(0),
     })
     .nullable()
     .catch(null),

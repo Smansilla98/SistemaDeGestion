@@ -27,7 +27,8 @@ describe('componentes de salón y pedidos', () => {
     await renderWithTheme(<OrderCard order={order} onPress={jest.fn()} />);
     expect(screen.getByText('Mesa Barra 1')).toBeTruthy();
     expect(screen.getByText('$ 2.700')).toBeTruthy();
-    expect(screen.getByText('Abierto')).toBeTruthy();
+    // Estado + antigüedad en el chip ámbar ("Abierto hace 3 d").
+    expect(screen.getByText(/^Abierto (hace|recién)/)).toBeTruthy();
   });
 
   it('CartPanel: stepper cambia cantidades y muestra total', async () => {
