@@ -42,7 +42,7 @@
     .po-chip.is-active { background: var(--conurbania-primary); border-color: var(--conurbania-primary); color: #fff; }
     .po-chip.is-active small { color: rgba(255,255,255,.8); }
     .po-scroll { overflow-y: auto; padding: .25rem 1rem 1rem; flex: 1; min-height: 0; }
-    .po-cat-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #7b7d84; margin: .9rem 0 .5rem; }
+    .po-cat-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: .9rem 0 .5rem; }
     .po-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .55rem; }
     .po-prod { position: relative; text-align: left; border: 1.5px solid #e6e8ea; background: #fff; border-radius: 14px; padding: .7rem .75rem; min-height: 86px; display: flex; flex-direction: column; justify-content: space-between; gap: .35rem; transition: border-color .12s, transform .12s; }
     .po-prod:hover:not(:disabled) { border-color: var(--conurbania-primary); transform: translateY(-1px); }

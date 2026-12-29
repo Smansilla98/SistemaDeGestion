@@ -81,6 +81,20 @@
     <script>
         // Para meter texto cargado por personas (nombres, notas) dentro de HTML armado en JS.
         window.escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        // Une cada etiqueta sin «for» con su campo: tocarla lo enfoca y el lector de pantalla la lee.
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('label:not([for])').forEach((label, i) => {
+                if (label.control) return;
+                const campo = label.nextElementSibling?.matches('input, select, textarea')
+                    ? label.nextElementSibling
+                    : label.parentElement?.querySelector('input:not([type=hidden]), select, textarea');
+                if (!campo || campo.labels?.length) return;
+                campo.id ||= `campo-${i}`;
+                label.htmlFor = campo.id;
+            });
+        });
+        // Pesos como los muestra el resto del sistema: $1.234,50
+        window.pesos = (n) => '$' + (Number(n) || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     </script>
 </head>
 <body class="conurbania-app">
@@ -199,7 +213,7 @@
             @endif
             @if($canRecurring)
             <a href="{{ route('recurring-activities.index') }}" class="sb-link {{ request()->routeIs('recurring-activities.*') ? 'active' : '' }}" data-tip="{{ \App\Support\NavegacionPatuka::descripcion('recurring-activities.index') }}">
-                <i class="bi bi-calendar-repeat sb-ico"></i>
+                <i class="bi bi-arrow-repeat sb-ico"></i>
                 <span class="sb-name">Actividades recurrentes</span>
             </a>
             @endif

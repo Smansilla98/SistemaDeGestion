@@ -51,7 +51,7 @@
                 <div class="card bg-primary text-white">
                     <div class="card-body">
                         <h5>Total de Ventas</h5>
-                        <h2>${{ number_format($totalSales, 2) }}</h2>
+                        <h2>@money($totalSales)</h2>
                     </div>
                 </div>
             </div>
@@ -78,7 +78,7 @@
                     @foreach($salesByMethod as $sale)
                     <tr>
                         <td>{{ $sale->payment_method }}</td>
-                        <td><strong>${{ number_format($sale->total, 2) }}</strong></td>
+                        <td><strong>@money($sale->total)</strong></td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -98,7 +98,7 @@
                     @foreach($salesByDay as $sale)
                     <tr>
                         <td>{{ \Carbon\Carbon::parse($sale->date)->format('d/m/Y') }}</td>
-                        <td><strong>${{ number_format($sale->total, 2) }}</strong></td>
+                        <td><strong>@money($sale->total)</strong></td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -137,10 +137,10 @@
                         <td class="small text-muted">{{ $session->user->name ?? '—' }}</td>
                         <td class="small">{{ $session->opened_at->format('d/m/Y H:i') }}</td>
                         <td><span class="badge bg-{{ $session->status === 'ABIERTA' ? 'success' : 'secondary' }}">{{ $session->status }}</span></td>
-                        <td class="text-end font-monospace">${{ number_format($sumV, 2) }}</td>
-                        <td class="text-end font-monospace text-success">${{ number_format($sumI, 2) }}</td>
-                        <td class="text-end font-monospace text-danger">${{ number_format($sumE, 2) }}</td>
-                        <td class="text-end font-monospace fw-semibold">${{ number_format($netMov, 2) }}</td>
+                        <td class="text-end font-monospace">@money($sumV)</td>
+                        <td class="text-end font-monospace text-success">@money($sumI)</td>
+                        <td class="text-end font-monospace text-danger">@money($sumE)</td>
+                        <td class="text-end font-monospace fw-semibold">@money($netMov)</td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#session-detail-{{ $session->id }}" aria-expanded="false">
                                 Ver detalle
@@ -222,12 +222,12 @@
             <div class="collapse" id="session-detail-{{ $session->id }}">
                 <div class="card-body">
                     <div class="row g-2 mb-3">
-                        <div class="col-auto"><span class="badge bg-light text-dark">Inicial: ${{ number_format($session->initial_amount, 2) }}</span></div>
-                        <div class="col-auto"><span class="badge bg-success">Ventas: ${{ number_format($totalVentas, 2) }}</span></div>
-                        <div class="col-auto"><span class="badge bg-info">Ingresos: ${{ number_format($totalIngresos, 2) }}</span></div>
-                        <div class="col-auto"><span class="badge bg-danger">Egresos: ${{ number_format($totalEgresos, 2) }}</span></div>
+                        <div class="col-auto"><span class="badge bg-light text-dark">Inicial: @money($session->initial_amount)</span></div>
+                        <div class="col-auto"><span class="badge bg-success">Ventas: @money($totalVentas)</span></div>
+                        <div class="col-auto"><span class="badge bg-info">Ingresos: @money($totalIngresos)</span></div>
+                        <div class="col-auto"><span class="badge bg-danger">Egresos: @money($totalEgresos)</span></div>
                         @if($session->closed_at && $session->final_amount !== null)
-                        <div class="col-auto"><span class="badge bg-primary">Cierre: ${{ number_format($session->final_amount, 2) }}</span></div>
+                        <div class="col-auto"><span class="badge bg-primary">Cierre: @money($session->final_amount)</span></div>
                         @endif
                     </div>
                     <div class="table-responsive rtbl-scroll">
@@ -267,7 +267,7 @@
                                             {{ $row->description }}
                                         @endif
                                     </td>
-                                    <td class="text-end fw-bold">${{ number_format($row->amount, 2) }}</td>
+                                    <td class="text-end fw-bold">@money($row->amount)</td>
                                     @if(auth()->user()->isAdminLevel())
                                     <td class="text-center">
                                         @if(!empty($row->cash_movement_id))

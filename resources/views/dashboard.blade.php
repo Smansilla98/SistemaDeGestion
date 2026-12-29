@@ -74,6 +74,29 @@
 
 @include('dashboard._enrollments')
 
+{{-- Cuentas sin agenda, resumen ni barra: que Inicio no quede vacío. --}}
+@if($agendaWeek === null && $culture === null && ! $showBar && $recentEnrollments->isEmpty())
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-1">Hola, {{ auth()->user()->name }}</h2>
+        <p class="text-muted">Desde acá podés entrar a lo que tenés habilitado.</p>
+        <div class="row g-3">
+            @foreach(\App\Support\NavegacionPatuka::porGrupo(auth()->user()) as $items)
+                @foreach($items as $item)
+                    @continue($item['ruta'] === 'dashboard')
+                    <div class="col-md-6 col-xl-4">
+                        <a href="{{ route($item['ruta']) }}" class="d-block border rounded p-3 h-100 text-decoration-none">
+                            <strong>{{ $item['nombre'] }}</strong>
+                            <span class="d-block small text-muted">{{ $item['descripcion'] }}</span>
+                        </a>
+                    </div>
+                @endforeach
+            @endforeach
+        </div>
+    </div>
+</div>
+@endif
+
 @if($showBar)
 {{-- La barra queda en segundo plano: plegada, con lo esencial a la vista. --}}
 <details class="bar-summary mt-2" @if($culture === null && $agendaWeek === null) open @endif>
@@ -84,32 +107,33 @@
 </summary>
 <div class="pt-2">
     @php
+        $enlace = fn (string $ruta) => \App\Support\NavegacionPatuka::puedeAbrir(auth()->user(), $ruta) ? route($ruta) : null;
         $kpisProps = [
             'mesasLibres' => $stats['mesas_libres'],
             'totalMesas' => $stats['total_tables'],
             'mesasOcupadas' => $stats['mesas_ocupadas'],
             'pedidosPendientes' => $stats['pedidos_pendientes'],
-            'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0),
+            'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0, ',', '.'),
             'sesionAbierta' => (bool) ($stats['tiene_sesion_abierta'] ?? false),
             'urls' => [
-                'mesas' => route('tables.index'),
-                'pedidos' => route('orders.index'),
-                'caja' => route('cash-register.index'),
+                'mesas' => $enlace('tables.index'),
+                'pedidos' => $enlace('orders.index'),
+                'caja' => $enlace('cash-register.index'),
             ],
         ];
     @endphp
     <div class="sg" data-react-island="dashboard-kpis" data-react-props="{{ json_encode($kpisProps) }}">
         {{-- Sin JS la isla no se monta: se muestran las mismas tarjetas en HTML del servidor. --}}
         <noscript>
-            <x-card href="{{ route('tables.index') }}" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
+            <x-card :href="$enlace('tables.index')" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
                 <x-badge tone="green" :dot="true">{{ $stats['mesas_ocupadas'] }} ocupadas</x-badge>
             </x-card>
-            <x-card href="{{ route('orders.index') }}" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
+            <x-card :href="$enlace('orders.index')" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
                 <x-badge tone="teal">En proceso</x-badge>
             </x-card>
-            <x-card href="{{ route('cash-register.index') }}" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0)">
-                <x-badge tone="green" :dot="true">
-                    {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Sesión abierta' : 'Sin sesión' }}
+            <x-card :href="$enlace('cash-register.index')" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0, ',', '.')">
+                <x-badge :tone="($stats['tiene_sesion_abierta'] ?? false) ? 'green' : 'gray'" :dot="true">
+                    {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Caja abierta' : 'Caja cerrada' }}
                 </x-badge>
             </x-card>
         </noscript>
@@ -185,7 +209,7 @@
                                 </td>
                                 <td>{{ $order->user->name }}</td>
                                 <td><span class="badge {{ $order->status === 'CERRADO' ? 'bg-gray' : ($order->status === 'LISTO' ? 'bg-blue' : 'bg-amber') }}">{{ $order->status }}</span></td>
-                                <td class="td-amt">${{ number_format($order->total, 2) }}</td>
+                                <td class="td-amt">@money($order->total)</td>
                                 <td class="td-mono text-sm">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                             </tr>
                             @endforeach
@@ -244,7 +268,7 @@
                             <div style="font-size: 13px; font-weight: 500; color: var(--gray-800);">{{ $waiter->name }}</div>
                             <div style="font-size: 11px; color: var(--gray-400);">{{ $waiter->payment_count }} pagos</div>
                         </div>
-                        <span class="badge bg-teal font-mono">${{ number_format($waiter->total_sales, 2) }}</span>
+                        <span class="badge bg-teal font-mono">@money($waiter->total_sales)</span>
                     </div>
                     @endforeach
                 </div>
@@ -272,7 +296,7 @@
                             @endif
                             {{ $method->payment_method }}
                         </div>
-                        <span class="badge bg-green font-mono">${{ number_format($method->total, 2) }}</span>
+                        <span class="badge bg-green font-mono">@money($method->total)</span>
                     </div>
                     @endforeach
                 </div>
@@ -288,7 +312,7 @@
                     <i class="bi bi-table"></i>
                     Mesas Activas
                 </div>
-                <a href="{{ route('tables.index') }}" class="btn btn-o btn-sm">Ver todas</a>
+                @if($enlace('tables.index'))<a href="{{ $enlace('tables.index') }}" class="btn btn-o btn-sm">Ver todas</a>@endif
             </div>
             <div class="cb">
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">

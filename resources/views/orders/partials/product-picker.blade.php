@@ -62,7 +62,7 @@
                             @if($product->description)
                                 <p class="card-text text-muted small mb-2">{{ \Illuminate\Support\Str::limit($product->description, 60) }}</p>
                             @endif
-                            <p class="card-text mb-2"><strong>${{ number_format($product->price, 2) }}</strong></p>
+                            <p class="card-text mb-2"><strong>@money($product->price)</strong></p>
                             <button type="button"
                                     class="btn btn-sm btn-primary"
                                     onclick="{{ $addFn }}({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"

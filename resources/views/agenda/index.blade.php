@@ -15,9 +15,9 @@
 @php $keep = array_filter(['tipo' => $filters['types'] ?: null, 'categoria' => $filters['category_id']]); @endphp
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <div class="btn-group">
-        <a href="{{ route('agenda.index', ['vista' => $view, 'desde' => $prev->toDateString()] + $keep) }}" class="btn btn-outline-light"><i class="bi bi-chevron-left"></i></a>
+        <a href="{{ route('agenda.index', ['vista' => $view, 'desde' => $prev->toDateString()] + $keep) }}" class="btn btn-outline-light" aria-label="Período anterior"><i class="bi bi-chevron-left"></i></a>
         <a href="{{ route('agenda.index', ['vista' => $view] + $keep) }}" class="btn btn-outline-light">Hoy</a>
-        <a href="{{ route('agenda.index', ['vista' => $view, 'desde' => $next->toDateString()] + $keep) }}" class="btn btn-outline-light"><i class="bi bi-chevron-right"></i></a>
+        <a href="{{ route('agenda.index', ['vista' => $view, 'desde' => $next->toDateString()] + $keep) }}" class="btn btn-outline-light" aria-label="Período siguiente"><i class="bi bi-chevron-right"></i></a>
     </div>
     <strong class="text-white">{{ $from->locale('es')->translatedFormat('d M') }} – {{ $to->locale('es')->translatedFormat('d M Y') }}</strong>
     <div class="btn-group">
@@ -32,7 +32,7 @@
     <label class="form-check-label small d-flex align-items-center gap-1"><input type="checkbox" class="form-check-input mt-0" name="tipo[]" value="{{ $k }}" @checked(in_array($k, $filters['types'], true))> {{ $label }}</label>
     @endforeach
     @if($categories->isNotEmpty())
-    <select name="categoria" class="form-select form-select-sm w-auto">
+    <select name="categoria" aria-label="Categoría" class="form-select form-select-sm w-auto">
         <option value="">Todas las categorías</option>
         @foreach($categories as $c)<option value="{{ $c->id }}" @selected($filters['category_id'] === $c->id)>{{ $c->name }}</option>@endforeach
     </select>
@@ -81,11 +81,11 @@
             <div class="card-body">
                 <form method="POST" action="{{ route('agenda.notices.store') }}" class="row g-2">
                     @csrf
-                    <div class="col-12"><select name="kind" class="form-select">@foreach(\App\Models\AgendaNotice::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
+                    <div class="col-12"><select name="kind" class="form-select" aria-label="Tipo de aviso">@foreach(\App\Models\AgendaNotice::KINDS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></div>
                     <div class="col-12"><input name="title" class="form-control" placeholder="Título (ej. Menú especial 25 de Mayo)" required></div>
                     <div class="col-12"><textarea name="body" class="form-control" rows="2" placeholder="Detalle (opcional)"></textarea></div>
                     @if($categories->isNotEmpty())
-                    <div class="col-12"><select name="activity_category_id" class="form-select"><option value="">Sin categoría</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+                    <div class="col-12"><select name="activity_category_id" aria-label="Categoría" class="form-select"><option value="">Sin categoría</option>@foreach($categories as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
                     @endif
                     <div class="col-6"><label class="form-label small">Fecha</label><input type="date" name="date" class="form-control" required></div>
                     <div class="col-6"><label class="form-label small">Hasta (opcional)</label><input type="date" name="end_date" class="form-control"></div>

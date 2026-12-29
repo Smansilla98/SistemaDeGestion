@@ -8,7 +8,7 @@
  */
 :root {
     /* Marca */
-    --ds-brand: var(--conurbania-primary, #4e8d99);
+    --ds-brand: var(--conurbania-primary, #111111);
     --ds-brand-strong: var(--conurbania-secondary, #2a5c68);
     --ds-accent: var(--conurbania-accent, #c94a2d);
 

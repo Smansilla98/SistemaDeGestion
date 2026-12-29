@@ -56,7 +56,7 @@
         <div class="card border-success h-100">
             <div class="card-body">
                 <h6 class="text-success mb-1"><i class="bi bi-arrow-up-circle"></i> Ingresos fijos</h6>
-                <h3 class="text-success mb-0">${{ number_format($summary['ingresos'], 2) }}</h3>
+                <h3 class="text-success mb-0">@money($summary['ingresos'])</h3>
                 <small class="text-muted">{{ $summary['month_label'] }}</small>
             </div>
         </div>
@@ -65,7 +65,7 @@
         <div class="card border-danger h-100">
             <div class="card-body">
                 <h6 class="text-danger mb-1"><i class="bi bi-arrow-down-circle"></i> Gastos fijos</h6>
-                <h3 class="text-danger mb-0">${{ number_format($summary['gastos'], 2) }}</h3>
+                <h3 class="text-danger mb-0">@money($summary['gastos'])</h3>
                 <small class="text-muted">{{ $summary['month_label'] }}</small>
             </div>
         </div>
@@ -75,7 +75,7 @@
             <div class="card-body">
                 <h6 class="text-primary mb-1"><i class="bi bi-graph-up-arrow"></i> Balance neto</h6>
                 <h3 class="text-{{ $summary['neto'] >= 0 ? 'primary' : 'warning' }} mb-0">
-                    ${{ number_format($summary['neto'], 2) }}
+                    @money($summary['neto'])
                 </h3>
                 <small class="text-muted">Ingresos − gastos del mes</small>
             </div>
@@ -127,15 +127,15 @@
                                         <small class="text-muted">—</small>
                                     @endif
                                 </td>
-                                <td data-label="Mes" class="text-end text-success"><strong>${{ number_format($row['amount'], 2) }}</strong></td>
-                                <td data-label="Ref. mensual" class="text-end text-muted">${{ number_format($row['monthly_equivalent'], 2) }}</td>
+                                <td data-label="Mes" class="text-end text-success"><strong>@money($row['amount'])</strong></td>
+                                <td data-label="Ref. mensual" class="text-end text-muted">@money($row['monthly_equivalent'])</td>
                             </tr>
                             @endforeach
                         </tbody>
                         <tfoot>
                             <tr class="table-success">
                                 <th colspan="3">Total ingresos</th>
-                                <th class="text-end">${{ number_format($summary['ingresos'], 2) }}</th>
+                                <th class="text-end">@money($summary['ingresos'])</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -182,15 +182,15 @@
                                         <small class="text-muted">—</small>
                                     @endif
                                 </td>
-                                <td data-label="Mes" class="text-end text-danger"><strong>${{ number_format($row['amount'], 2) }}</strong></td>
-                                <td data-label="Ref. mensual" class="text-end text-muted">${{ number_format($row['monthly_equivalent'], 2) }}</td>
+                                <td data-label="Mes" class="text-end text-danger"><strong>@money($row['amount'])</strong></td>
+                                <td data-label="Ref. mensual" class="text-end text-muted">@money($row['monthly_equivalent'])</td>
                             </tr>
                             @endforeach
                         </tbody>
                         <tfoot>
                             <tr class="table-danger">
                                 <th colspan="3">Total gastos</th>
-                                <th class="text-end">${{ number_format($summary['gastos'], 2) }}</th>
+                                <th class="text-end">@money($summary['gastos'])</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -214,7 +214,7 @@
                 @foreach($incomeByCategory as $label => $total)
                 <li class="list-group-item d-flex justify-content-between">
                     <span>{{ $label }}</span>
-                    <strong class="text-success">${{ number_format($total, 2) }}</strong>
+                    <strong class="text-success">@money($total)</strong>
                 </li>
                 @endforeach
             </ul>
@@ -229,7 +229,7 @@
                 @foreach($expenseByCategory as $label => $total)
                 <li class="list-group-item d-flex justify-content-between">
                     <span>{{ $label }}</span>
-                    <strong class="text-danger">${{ number_format($total, 2) }}</strong>
+                    <strong class="text-danger">@money($total)</strong>
                 </li>
                 @endforeach
             </ul>
@@ -275,14 +275,14 @@
                             </span>
                         </td>
                         <td data-label="Categoría">{{ $expense->getCategoryLabel() }}</td>
-                        <td data-label="Por ocurrencia" class="text-end">${{ number_format($expense->amount, 2) }}</td>
+                        <td data-label="Por ocurrencia" class="text-end">@money($expense->amount)</td>
                         <td data-label="Frecuencia">{{ $expense->getFrequencyLabel() }}</td>
                         <td data-label="En {{ $month->locale('es')->translatedFormat('M Y') }}" class="text-end">
                             <strong class="text-{{ $expense->type === 'GASTO' ? 'danger' : 'success' }}">
-                                ${{ number_format($expense->monthly_projected, 2) }}
+                                @money($expense->monthly_projected)
                             </strong>
                         </td>
-                        <td data-label="Ref. mensual" class="text-end text-muted">${{ number_format($expense->monthly_equivalent, 2) }}</td>
+                        <td data-label="Ref. mensual" class="text-end text-muted">@money($expense->monthly_equivalent)</td>
                         <td data-label="Cobro/Pago">
                             @if($expense->due_day)
                                 <small>Día {{ $expense->due_day }}</small>

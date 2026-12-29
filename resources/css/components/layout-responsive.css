@@ -64,3 +64,14 @@ body {
     .btn:hover { transform: none; }
     .table tbody tr:hover { transform: none; }
 }
+
+/* Tablet: la barra superior no entra completa. El rol y el nombre ya están en el menú de usuario. */
+@media (max-width: 1099.98px) {
+    .conurbania-app .topbar :is(.tb-badge, .tb-user-label, .tb-search__kbd) { display: none !important; }
+    .conurbania-app .topbar .tb-search { min-width: 0; flex-shrink: 1; }
+}
+/* Con el dedo: 44 px como mínimo, también en tablet. */
+@media (pointer: coarse) {
+    .conurbania-app :is(.btn, .btn-sm, .form-control-sm, .form-select-sm) { min-height: 44px; }
+    .conurbania-app .topbar .btn { min-width: 44px; }
+}

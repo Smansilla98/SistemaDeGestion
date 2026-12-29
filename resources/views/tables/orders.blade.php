@@ -69,16 +69,16 @@
                                 <td data-label="Estado">
                                     @php
                                         $displayStatus = $order->status === 'CERRADO'
-                                            ? 'Se cierra la mesa'
-                                            : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                                            ? 'Cerrado'
+                                            : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                                         $badgeClass = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
                                     @endphp
                                     <span class="badge bg-{{ $badgeClass }}">{{ $displayStatus }}</span>
                                 </td>
                                 <td data-label="Items">{{ $order->items->count() }}</td>
-                                <td data-label="Subtotal">${{ number_format($order->subtotal, 2) }}</td>
-                                <td data-label="Descuento" class="rtbl-secondary">${{ number_format($order->discount, 2) }}</td>
-                                <td data-label="Total"><strong>${{ number_format($order->total, 2) }}</strong></td>
+                                <td data-label="Subtotal">@money($order->subtotal)</td>
+                                <td data-label="Descuento" class="rtbl-secondary">@money($order->discount)</td>
+                                <td data-label="Total"><strong>@money($order->total)</strong></td>
                                 <td data-label="Fecha Creación" class="rtbl-secondary">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                                 <td data-label="Fecha Cierre" class="rtbl-secondary">
                                     @if($order->closed_at)
@@ -102,8 +102,8 @@
                                                     @csrf
                                                     @method('PUT')
                                                     <input type="hidden" name="status" value="ENTREGADO">
-                                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Se entrega el producto?')">
-                                                        <i class="bi bi-check-circle"></i> Se entrega el producto
+                                                    <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('¿Marcar el pedido como entregado?')">
+                                                        <i class="bi bi-check-circle"></i> Marcar entregado
                                                     </button>
                                                 </form>
                                             @endif
@@ -117,9 +117,9 @@
                             <tr class="table-info">
                                 <th colspan="3">TOTALES</th>
                                 <th>{{ $orders->sum(function($order) { return $order->items->count(); }) }}</th>
-                                <th>${{ number_format($orders->sum('subtotal'), 2) }}</th>
-                                <th>${{ number_format($orders->sum('discount'), 2) }}</th>
-                                <th><strong>${{ number_format($orders->sum('total'), 2) }}</strong></th>
+                                <th>@money($orders->sum('subtotal'))</th>
+                                <th>@money($orders->sum('discount'))</th>
+                                <th><strong>@money($orders->sum('total'))</strong></th>
                                 <th colspan="3"></th>
                             </tr>
                         </tfoot>

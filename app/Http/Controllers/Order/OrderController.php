@@ -54,7 +54,7 @@ class OrderController extends Controller
         if ($request->has('status') && $request->status !== '') {
             $statusFilter = $request->status;
             $statusMap = [
-                // "Se toma el pedido" (incluye intermedios para que el usuario no vea más estados)
+                // "En curso" (incluye intermedios para que el usuario no vea más estados)
                 'ABIERTO' => ['ABIERTO', 'ENVIADO', 'EN_PREPARACION', 'LISTO'],
                 'ENTREGADO' => ['ENTREGADO'],
                 'CERRADO' => ['CERRADO'],
@@ -97,7 +97,9 @@ class OrderController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('orders.index', compact('orders'));
+        $mesas = Table::query()->where('restaurant_id', auth()->user()->restaurant_id)->orderByRaw('LENGTH(number), number')->get(['id', 'number']);
+
+        return view('orders.index', compact('orders', 'mesas'));
     }
 
     /**

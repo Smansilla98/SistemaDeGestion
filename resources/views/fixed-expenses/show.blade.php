@@ -33,7 +33,7 @@
                     <dd class="col-sm-8">{{ $fixedExpense->getCategoryLabel() }}</dd>
 
                     <dt class="col-sm-4">Monto por ocurrencia:</dt>
-                    <dd class="col-sm-8"><strong>${{ number_format($fixedExpense->amount, 2) }}</strong></dd>
+                    <dd class="col-sm-8"><strong>@money($fixedExpense->amount)</strong></dd>
 
                     <dt class="col-sm-4">Frecuencia:</dt>
                     <dd class="col-sm-8">{{ $fixedExpense->getFrequencyLabel() }}</dd>
@@ -41,7 +41,7 @@
                     <dt class="col-sm-4">Equivalente mensual:</dt>
                     <dd class="col-sm-8">
                         <strong class="text-{{ $fixedExpense->type === 'GASTO' ? 'danger' : 'success' }}">
-                            ${{ number_format($fixedExpense->getMonthlyEquivalent(), 2) }}
+                            @money($fixedExpense->getMonthlyEquivalent())
                         </strong>
                         <small class="text-muted"> (referencia para planificación)</small>
                     </dd>
@@ -99,7 +99,7 @@
                     $dueThisMonth = $fixedExpense->getDueDateForMonth(now()->startOfMonth());
                 @endphp
                 <h3 class="text-{{ $fixedExpense->type === 'GASTO' ? 'danger' : 'success' }} mb-1">
-                    ${{ number_format($currentMonthAmount, 2) }}
+                    @money($currentMonthAmount)
                 </h3>
                 <p class="text-muted mb-0">
                     @if($dueThisMonth)
@@ -130,7 +130,7 @@
                                 <td>{{ $projection['month_name'] }}</td>
                                 <td class="text-end">
                                     <strong class="text-{{ $fixedExpense->type === 'GASTO' ? 'danger' : 'success' }}">
-                                        ${{ number_format($projection['amount'], 2) }}
+                                        @money($projection['amount'])
                                     </strong>
                                 </td>
                             </tr>
@@ -140,7 +140,7 @@
                             <tr class="table-light">
                                 <th>Total anual</th>
                                 <th class="text-end">
-                                    ${{ number_format(collect($projections)->sum('amount'), 2) }}
+                                    @money(collect($projections)->sum('amount'))
                                 </th>
                             </tr>
                         </tfoot>

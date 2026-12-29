@@ -16,8 +16,8 @@
             Cliente: <strong>{{ $order->customer_name }}</strong> | 
             @php
                 $displayStatus = $order->status === 'CERRADO'
-                    ? 'Se cierra el pedido'
-                    : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                    ? 'Cerrado'
+                    : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                 $badgeClass = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
             @endphp
             Estado: <span class="badge bg-{{ $badgeClass }}" id="order-status-badge">{{ $displayStatus }}</span> |
@@ -45,7 +45,7 @@
                         <h6 class="mb-1"><i class="bi bi-list-check"></i> Progreso del Pedido</h6>
                         <div class="progress" style="height: 25px;">
                             <div class="progress-bar {{ $completedItems === $totalItems ? 'bg-success' : 'bg-primary' }}" 
-                                 role="progressbar" 
+                                 role="progressbar" aria-label="Avance del pedido" 
                                  style="width: {{ $totalItems > 0 ? ($completedItems / $totalItems * 100) : 0 }}%"
                                  aria-valuenow="{{ $completedItems }}" 
                                  aria-valuemin="0" 
@@ -99,8 +99,8 @@
                                     @endif
                                 </td>
                                 <td>{{ $item->quantity }}</td>
-                                <td>${{ number_format($item->unit_price, 2) }}</td>
-                                <td><strong>${{ number_format($item->subtotal, 2) }}</strong></td>
+                                <td>@money($item->unit_price)</td>
+                                <td><strong>@money($item->subtotal)</strong></td>
                                 <td>
                                     @php
                                         $itemStatusDisplay = strtoupper(trim($item->status ?? 'EN_PREPARACION'));
@@ -159,19 +159,19 @@
                         <tfoot>
                             <tr>
                                 <th colspan="3" class="text-end">Subtotal:</th>
-                                <th>${{ number_format($order->subtotal, 2) }}</th>
+                                <th>@money($order->subtotal)</th>
                                 <th colspan="2"></th>
                             </tr>
                             @if($order->discount > 0)
                             <tr>
                                 <th colspan="3" class="text-end">Descuento:</th>
-                                <th class="text-danger">-${{ number_format($order->discount, 2) }}</th>
+                                <th class="text-danger">-@money($order->discount)</th>
                                 <th colspan="2"></th>
                             </tr>
                             @endif
                             <tr class="table-primary">
                                 <th colspan="3" class="text-end">Total:</th>
-                                <th class="fs-5">${{ number_format($order->total, 2) }}</th>
+                                <th class="fs-5">@money($order->total)</th>
                                 <th colspan="2"></th>
                             </tr>
                         </tfoot>
@@ -199,8 +199,8 @@
                 <p><strong>Estado:</strong> 
                     @php
                         $displayStatusInfo = $order->status === 'CERRADO'
-                            ? 'Se cierra el pedido'
-                            : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                            ? 'Cerrado'
+                            : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                         $badgeClassInfo = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
                     @endphp
                     <span class="badge bg-{{ $badgeClassInfo }}" id="order-status-badge-info">{{ $displayStatusInfo }}</span>
@@ -240,7 +240,7 @@
                                         {{ $payment->payment_method }}
                                     </span>
                                 </td>
-                                <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
+                                <td><strong>@money($payment->amount)</strong></td>
                                 <td>{{ $payment->created_at->format('d/m H:i') }}</td>
                             </tr>
                             @endforeach
@@ -248,7 +248,7 @@
                         <tfoot>
                             <tr>
                                 <th>Total pagado:</th>
-                                <th>${{ number_format($order->payments->sum('amount'), 2) }}</th>
+                                <th>@money($order->payments->sum('amount'))</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -271,8 +271,8 @@
                             @csrf
                             @method('PUT')
                             <input type="hidden" name="status" value="ENTREGADO">
-                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Se entrega el producto?')">
-                                <i class="bi bi-check-circle"></i> Se entrega el producto
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Marcar el pedido como entregado?')">
+                                <i class="bi bi-check-circle"></i> Marcar entregado
                             </button>
                         </form>
                     @endif
@@ -380,7 +380,7 @@
                                                             @endif
                                                         </div>
                                                         <div class="text-muted small mb-1">{{ $categoryName }}</div>
-                                                        <div class="fw-bold text-primary">${{ number_format($product->price, 2) }}</div>
+                                                        <div class="fw-bold text-primary">@money($product->price)</div>
                                                     </div>
                                                     <div class="d-flex flex-column align-items-end gap-1">
                                                         <button type="button" 
@@ -411,7 +411,7 @@
                             <div class="border-top pt-3 pb-2">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div>
-                                        <strong class="fs-5">Total a Agregar:</strong> <span id="addItemsTotal" class="fs-4 fw-bold text-primary">$0.00</span>
+                                        <strong class="fs-5">Total a Agregar:</strong> <span id="addItemsTotal" class="fs-4 fw-bold text-primary">$0,00</span>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-success w-100" id="addItemsConfirmBtn" disabled style="min-height: 52px; font-size: 1.125rem; font-weight: 700;">
@@ -753,7 +753,7 @@ function renderAddItemsList() {
     if (addItemsList.length === 0) {
         container.innerHTML = '';
         emptyMsg.style.display = 'block';
-        totalEl.textContent = '$0.00';
+        totalEl.textContent = '$0,00';
         confirmBtn.disabled = true;
         return;
     }
@@ -775,7 +775,7 @@ function renderAddItemsList() {
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
                             <strong>${escHtml(item.name)}</strong>
-                            <div class="text-muted small">$${price.toFixed(2)} c/u</div>
+                            <div class="text-muted small">${pesos(price)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateAddItemsQuantity(${index}, -1)">
@@ -791,7 +791,7 @@ function renderAddItemsList() {
                         </div>
                     </div>
                     <div class="text-end">
-                        <strong>Subtotal: $${subtotal.toFixed(2)}</strong>
+                        <strong>Subtotal: ${pesos(subtotal)}</strong>
                     </div>
                 </div>
             </div>
@@ -799,7 +799,7 @@ function renderAddItemsList() {
     });
     
     container.innerHTML = html;
-    totalEl.textContent = `$${(Number(total)).toFixed(2)}`;
+    totalEl.textContent = `${pesos((Number(total)))}`;
     confirmBtn.disabled = false;
 }
 

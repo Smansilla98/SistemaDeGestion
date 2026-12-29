@@ -13,7 +13,7 @@
         // [etiqueta, ruta, ícono, visible, palabras clave]
         ['Nuevo taller', 'workshops.create', 'bi-easel', ($canWorkshops ?? false) && $csCan('workshops.create'), 'crear taller curso clase'],
         ['Nuevo evento', 'events.create', 'bi-calendar-plus', $csEventos, 'crear evento show fecha agenda'],
-        ['Nueva actividad recurrente', 'recurring-activities.create', 'bi-calendar-repeat', ($canRecurring ?? false) && $csCan('recurring-activities.create'), 'actividad fija semanal'],
+        ['Nueva actividad recurrente', 'recurring-activities.create', 'bi-arrow-repeat', ($canRecurring ?? false) && $csCan('recurring-activities.create'), 'actividad fija semanal'],
         ['Nuevo contacto', 'contacts.create', 'bi-person-plus', ($canContacts ?? false) && $csCan('contacts.create'), 'crear persona alumno publico'],
         ['Nueva comunicación', 'campaigns.create', 'bi-megaphone', ($canCampaigns ?? false), 'campaña difusion mail whatsapp'],
         ['Nuevo pedido', 'orders.create', 'bi-plus-circle', ($canOrders ?? false) && $csCan('orders.create'), 'comanda mesa barra'],

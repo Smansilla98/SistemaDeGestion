@@ -78,7 +78,7 @@
                                             <small class="badge bg-info me-1">
                                                 {{ $modifier->name }}
                                                 @if($modifier->price_modifier != 0)
-                                                    ({{ $modifier->price_modifier > 0 ? '+' : '' }}${{ number_format($modifier->price_modifier, 2) }})
+                                                    ({{ $modifier->price_modifier > 0 ? '+' : '' }}@money($modifier->price_modifier))
                                                 @endif
                                             </small>
                                             @endforeach
@@ -90,8 +90,8 @@
                                         </div>
                                         @endif
                                     </td>
-                                    <td class="text-end">${{ number_format($item['unit_price'], 2) }}</td>
-                                    <td class="text-end"><strong>${{ number_format($item['subtotal'], 2) }}</strong></td>
+                                    <td class="text-end">@money($item['unit_price'])</td>
+                                    <td class="text-end"><strong>@money($item['subtotal'])</strong></td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -112,18 +112,18 @@
                         <div class="border rounded p-3 bg-light">
                             <div class="d-flex justify-content-between mb-2">
                                 <span>Subtotal:</span>
-                                <strong>${{ number_format($order->subtotal, 2) }}</strong>
+                                <strong>@money($order->subtotal)</strong>
                             </div>
                             @if($order->discount > 0)
                             <div class="d-flex justify-content-between mb-2 text-danger">
                                 <span>Descuento:</span>
-                                <strong>-${{ number_format($order->discount, 2) }}</strong>
+                                <strong>-@money($order->discount)</strong>
                             </div>
                             @endif
                             <hr>
                             <div class="d-flex justify-content-between">
                                 <h4 class="mb-0">TOTAL:</h4>
-                                <h4 class="mb-0 text-primary">${{ number_format($order->total, 2) }}</h4>
+                                <h4 class="mb-0 text-primary">@money($order->total)</h4>
                             </div>
                         </div>
                     </div>
@@ -150,7 +150,7 @@
                                             {{ $payment->payment_method }}
                                         </span>
                                     </td>
-                                    <td class="text-end"><strong>${{ number_format($payment->amount, 2) }}</strong></td>
+                                    <td class="text-end"><strong>@money($payment->amount)</strong></td>
                                     <td>{{ $payment->created_at->format('d/m/Y H:i') }}</td>
                                 </tr>
                                 @endforeach
@@ -158,7 +158,7 @@
                             <tfoot class="table-light">
                                 <tr>
                                     <th>Total Pagado:</th>
-                                    <th class="text-end">${{ number_format($order->payments->sum('amount'), 2) }}</th>
+                                    <th class="text-end">@money($order->payments->sum('amount'))</th>
                                     <th></th>
                                 </tr>
                             </tfoot>

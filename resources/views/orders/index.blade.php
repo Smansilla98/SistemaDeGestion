@@ -42,15 +42,18 @@
                 </div>
             </div>
             <div class="col-md-2">
-                <select name="status" class="form-select" data-tutorial="orders-status-filter">
+                <select name="status" aria-label="Estado" class="form-select" data-tutorial="orders-status-filter">
                     <option value="">Todos los estados</option>
-                    <option value="ABIERTO" {{ request('status') === 'ABIERTO' ? 'selected' : '' }}>Se toma el pedido</option>
-                    <option value="ENTREGADO" {{ request('status') === 'ENTREGADO' ? 'selected' : '' }}>Se entrega el producto</option>
-                    <option value="CERRADO" {{ request('status') === 'CERRADO' ? 'selected' : '' }}>Se cierra la mesa</option>
+                    <option value="ABIERTO" {{ request('status') === 'ABIERTO' ? 'selected' : '' }}>En curso</option>
+                    <option value="ENTREGADO" {{ request('status') === 'ENTREGADO' ? 'selected' : '' }}>Entregado</option>
+                    <option value="CERRADO" {{ request('status') === 'CERRADO' ? 'selected' : '' }}>Cerrado</option>
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="number" name="table_id" class="form-control" placeholder="ID Mesa" value="{{ request('table_id') }}">
+                <select name="table_id" class="form-select" aria-label="Mesa">
+                    <option value="">Todas las mesas</option>
+                    @foreach($mesas as $mesa)<option value="{{ $mesa->id }}" @selected((string) request('table_id') === (string) $mesa->id)>Mesa {{ $mesa->number }}</option>@endforeach
+                </select>
             </div>
             <div class="col-md-4">
                 <button type="submit" class="btn btn-primary">
@@ -94,14 +97,14 @@
                         <td data-label="Estado">
                             @php
                                 $displayStatus = $order->status === 'CERRADO'
-                                    ? 'Se cierra la mesa'
-                                    : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                                    ? 'Cerrado'
+                                    : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                                 $badgeTone = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'green' : 'gray';
                             @endphp
                             <x-badge :tone="$badgeTone">{{ $displayStatus }}</x-badge>
                         </td>
                         <td data-label="Items">{{ $order->items->count() }}</td>
-                        <td data-label="Total"><strong>${{ number_format($order->total, 2) }}</strong></td>
+                        <td data-label="Total"><strong>@money($order->total)</strong></td>
                         <td data-label="Fecha">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                         <td data-label="" class="rtbl-actions">
                             <div class="btn-group btn-group-sm" role="group">

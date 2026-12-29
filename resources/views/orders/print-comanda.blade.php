@@ -49,7 +49,7 @@
                                 <div class="item-observations">Nota: {{ $item['observations'] }}</div>
                             @endif
                         </td>
-                        <td style="text-align:right;">${{ number_format($item['subtotal'], 2) }}</td>
+                        <td style="text-align:right;">@money($item['subtotal'])</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -59,17 +59,17 @@
         <div class="totals">
             <div class="total-line">
                 <span>Subtotal:</span>
-                <span>${{ number_format($order->subtotal, 2) }}</span>
+                <span>@money($order->subtotal)</span>
             </div>
             @if($order->discount > 0)
             <div class="total-line">
                 <span>Descuento:</span>
-                <span>-${{ number_format($order->discount, 2) }}</span>
+                <span>-@money($order->discount)</span>
             </div>
             @endif
             <div class="total-line final">
                 <span>TOTAL:</span>
-                <span>${{ number_format($order->total, 2) }}</span>
+                <span>@money($order->total)</span>
             </div>
         </div>
         <div class="dashed-line"></div>

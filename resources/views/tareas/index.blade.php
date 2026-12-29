@@ -22,7 +22,7 @@
 
 @if($encargado && $resumen->isNotEmpty())
 <div class="card mb-4"><div class="card-header"><h5 class="mb-0">Cumplimiento del día</h5></div>
-    <div class="table-responsive"><table class="table mb-0 align-middle">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Tareas"><table class="table mb-0 align-middle">
         <thead><tr><th>Sector</th><th class="text-end">Tareas</th><th class="text-end">Hechas</th><th class="text-end">No hechas</th><th class="text-end">Pendientes</th><th class="text-end">Incumplidas</th></tr></thead>
         <tbody>
         @foreach($resumen as $r)

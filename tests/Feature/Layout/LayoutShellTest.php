@@ -102,7 +102,8 @@ it('el buscador Ctrl+K aparece en la barra y sus accesos directos respetan los p
 it('la tipografía es Lato fija y la paleta de marca se aplica sobre Bootstrap', function () {
     $html = $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()->getContent();
 
-    expect($html)->toContain('family=Lato')
+    expect($html)->toMatch('#build/assets/fonts-|resources/css/fonts\.css#')
+        ->and($html)->not->toContain('fonts.googleapis.com')
         ->and($html)->not->toContain('family=Roboto')
         ->and($html)->toContain('--bs-primary-rgb');
 

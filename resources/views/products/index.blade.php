@@ -20,7 +20,7 @@
             <x-button href="{{ route('products.bulk-pricing') }}" variant="outline" icon="bi-grid-3x3">Editar precios</x-button>
             @endcan
             <x-button href="{{ route('products.create', ['type' => 'PRODUCT']) }}" icon="bi-plus-circle">Nuevo Producto</x-button>
-            <x-button href="{{ route('products.create', ['type' => 'INSUMO']) }}" variant="success" icon="bi-plus-circle">Nuevo Insumo</x-button>
+            <x-button href="{{ route('products.create', ['type' => 'INSUMO']) }}" variant="outline" icon="bi-plus-circle">Nuevo Insumo</x-button>
         </div>
         @endcan
     </div>
@@ -30,14 +30,14 @@
     <div class="card-header">
         <form method="GET" action="{{ route('products.index') }}" class="row g-3">
             <div class="col-md-3">
-                <select name="type" class="form-select" onchange="this.form.submit()">
+                <select name="type" aria-label="Productos o insumos" class="form-select" onchange="this.form.submit()">
                     <option value="PRODUCT" {{ $selectedType === 'PRODUCT' ? 'selected' : '' }}>Productos Vendibles</option>
                     <option value="INSUMO" {{ $selectedType === 'INSUMO' ? 'selected' : '' }}>Insumos</option>
                 </select>
             </div>
             @if($selectedType === 'PRODUCT')
             <div class="col-md-3">
-                <select name="category_id" class="form-select" onchange="this.form.submit()">
+                <select name="category_id" aria-label="Categoría" class="form-select" onchange="this.form.submit()">
                     <option value="">Todas las categorías</option>
                     @foreach($categories as $category)
                     <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
@@ -94,13 +94,13 @@
                         @can('managePricing', App\Models\Product::class)
                         <td data-label="Costo">
                             @if($product->cost_price !== null)
-                                ${{ number_format($product->cost_price, 2) }}
+                                @money($product->cost_price)
                             @else
                                 <span class="text-muted">Sin cargar</span>
                             @endif
                         </td>
                         @endcan
-                        <td data-label="Valor de venta"><strong>${{ number_format($product->price, 2) }}</strong></td>
+                        <td data-label="Valor de venta"><strong>@money($product->price)</strong></td>
                         @can('managePricing', App\Models\Product::class)
                         <td data-label="Ganancia">
                             @if($product->profit_margin !== null)
@@ -114,7 +114,7 @@
                         @endcan
                         @else
                         <td data-label="Unidad">{{ $product->unit ?? '-' }}</td>
-                        <td data-label="Costo Unitario"><strong>${{ number_format($product->unit_cost ?? 0, 2) }}</strong></td>
+                        <td data-label="Costo Unitario"><strong>@money($product->unit_cost ?? 0)</strong></td>
                         <td data-label="Proveedor">{{ $product->supplier->name ?? '-' }}</td>
                         @endif
                         <td data-label="Stock">
@@ -152,11 +152,11 @@
                         </td>
                         <td data-label="" class="rtbl-actions">
                             <div class="btn-group btn-group-sm">
-                                <a href="{{ route('products.show', $product) }}" class="btn btn-outline-primary">
+                                <a href="{{ route('products.show', $product) }}" class="btn btn-outline-primary" title="Ver" aria-label="Ver {{ $product->name }}">
                                     <i class="bi bi-eye"></i>
                                 </a>
                                 @can('update', $product)
-                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary">
+                                <a href="{{ route('products.edit', $product) }}" class="btn btn-outline-secondary" title="Editar" aria-label="Editar {{ $product->name }}">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 @endcan
@@ -167,7 +167,7 @@
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
                                             onclick="confirmDeleteProduct({{ $product->id }}, {{ Js::from($product->name) }})"
-                                            title="Eliminar">
+                                            title="Eliminar" aria-label="Eliminar {{ $product->name }}">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>

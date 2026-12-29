@@ -19,7 +19,7 @@
             <div class="card bg-dark border-0 text-white h-100">
                 <div class="card-body py-3">
                     <div class="small text-white-50">Ventas</div>
-                    <div class="fw-bold fs-5">${{ number_format($totals['payments'] ?? 0, 2) }}</div>
+                    <div class="fw-bold fs-5">@money($totals['payments'] ?? 0)</div>
                 </div>
             </div>
         </div>
@@ -27,7 +27,7 @@
             <div class="card bg-dark border-0 text-white h-100">
                 <div class="card-body py-3">
                     <div class="small text-white-50">Neto</div>
-                    <div class="fw-bold fs-5">${{ number_format($totals['neto'] ?? 0, 2) }}</div>
+                    <div class="fw-bold fs-5">@money($totals['neto'] ?? 0)</div>
                 </div>
             </div>
         </div>
@@ -35,7 +35,7 @@
             <div class="card bg-dark border-0 text-white h-100">
                 <div class="card-body py-3">
                     <div class="small text-white-50">Ingresos</div>
-                    <div class="fw-bold fs-5">${{ number_format($totals['ingresos'] ?? 0, 2) }}</div>
+                    <div class="fw-bold fs-5">@money($totals['ingresos'] ?? 0)</div>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
             <div class="card bg-dark border-0 text-white h-100">
                 <div class="card-body py-3">
                     <div class="small text-white-50">Egresos</div>
-                    <div class="fw-bold fs-5">${{ number_format($totals['egresos'] ?? 0, 2) }}</div>
+                    <div class="fw-bold fs-5">@money($totals['egresos'] ?? 0)</div>
                 </div>
             </div>
         </div>
@@ -79,19 +79,19 @@
                                 <div class="row g-2 mt-2">
                                     <div class="col-6">
                                         <div class="small text-white-50">Ventas</div>
-                                        <div class="fw-semibold">${{ number_format($s->total_payments ?? 0, 2) }}</div>
+                                        <div class="fw-semibold">@money($s->total_payments ?? 0)</div>
                                     </div>
                                     <div class="col-6">
                                         <div class="small text-white-50">Esperado</div>
-                                        <div class="fw-semibold">${{ number_format($s->expected_amount ?? 0, 2) }}</div>
+                                        <div class="fw-semibold">@money($s->expected_amount ?? 0)</div>
                                     </div>
                                     <div class="col-6">
                                         <div class="small text-white-50">Ingresos</div>
-                                        <div class="fw-semibold">${{ number_format($s->total_ingresos ?? 0, 2) }}</div>
+                                        <div class="fw-semibold">@money($s->total_ingresos ?? 0)</div>
                                     </div>
                                     <div class="col-6">
                                         <div class="small text-white-50">Egresos</div>
-                                        <div class="fw-semibold">${{ number_format($s->total_egresos ?? 0, 2) }}</div>
+                                        <div class="fw-semibold">@money($s->total_egresos ?? 0)</div>
                                     </div>
                                 </div>
                             </div>

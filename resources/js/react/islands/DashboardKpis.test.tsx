@@ -37,7 +37,7 @@ describe('DashboardKpis', () => {
         expect(screen.getByText('6 ocupadas')).toBeInTheDocument();
         expect(screen.getByText('3')).toBeInTheDocument();
         expect(screen.getByText('$1.250')).toBeInTheDocument();
-        expect(screen.getByText('Sesión abierta')).toBeInTheDocument();
+        expect(screen.getByText('Caja abierta')).toBeInTheDocument();
     });
 
     it('enlaza cada tarjeta a su ruta', () => {
@@ -46,6 +46,13 @@ describe('DashboardKpis', () => {
         expect(screen.getByRole('link', { name: 'Mesas disponibles' })).toHaveAttribute('href', '/mesas');
         expect(screen.getByRole('link', { name: 'Pedidos pendientes' })).toHaveAttribute('href', '/pedidos');
         expect(screen.getByRole('link', { name: 'Ventas de sesión' })).toHaveAttribute('href', '/caja');
+    });
+
+    it('sin permiso la tarjeta no lleva a una pantalla prohibida y la caja cerrada va en gris', () => {
+        render(<DashboardKpis {...props} sesionAbierta={false} urls={{ mesas: null, pedidos: '/pedidos', caja: null }} />);
+
+        expect(screen.getAllByRole('link')).toHaveLength(1);
+        expect(screen.getByText('Caja cerrada')).toHaveClass('bg-gray');
     });
 
     it('oculta el monto al tocar el ojo y guarda la preferencia', () => {

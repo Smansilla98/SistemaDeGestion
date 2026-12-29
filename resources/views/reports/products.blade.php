@@ -50,7 +50,7 @@
                         <td>
                             <span class="badge bg-primary">{{ $product->total_quantity }}</span>
                         </td>
-                        <td><strong>${{ number_format($product->total_revenue, 2) }}</strong></td>
+                        <td><strong>@money($product->total_revenue)</strong></td>
                     </tr>
                     @empty
                     <tr>

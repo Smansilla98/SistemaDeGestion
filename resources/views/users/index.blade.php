@@ -67,7 +67,7 @@
                     @foreach($users as $user)
                     <tr>
                         <td data-label="Nombre">
-                            <div class="d-flex align-items-center justify-content-end">
+                            <div class="d-flex align-items-center">
                                 <div class="avatar-circle me-2" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #111111, #000000); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
                                     {{ strtoupper(substr($user->name, 0, 1)) }}
                                 </div>

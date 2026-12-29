@@ -53,7 +53,7 @@
         filter: invert(1) hue-rotate(180deg);
     }
     /* Sombras: invertidas serían halos claros; en noche se apagan. */
-    html[data-tema="noche"] :is(.card, .dropdown-menu, .modal-content, .shadow, .shadow-sm, .shadow-lg, .swal2-popup) {
+    html[data-tema="noche"] body *:not(:focus):not(:focus-visible) {
         box-shadow: none !important;
     }
     .tema-ico-dia { display: none; }

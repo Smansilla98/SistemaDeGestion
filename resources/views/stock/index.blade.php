@@ -32,8 +32,8 @@
         <div class="d-flex align-items-center gap-2 flex-grow-1">
             <h5 class="mb-0">Productos con Stock</h5>
             <form method="GET" action="{{ route('stock.index') }}" class="d-flex gap-2 ms-2">
-                <input type="text" name="search" class="form-control form-control-sm" style="max-width: 200px;" placeholder="Buscar producto..." value="{{ old('search', request('search')) }}">
-                <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-search"></i></button>
+                <input type="text" name="search" class="form-control form-control-sm" style="max-width: 200px;" placeholder="Buscar producto..." aria-label="Buscar producto" value="{{ old('search', request('search')) }}">
+                <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Buscar"><i class="bi bi-search"></i></button>
             </form>
         </div>
         @if(in_array(auth()->user()->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO'], true))

@@ -159,7 +159,7 @@
         </div>
         <div class="receipt-info-item">
             <span class="receipt-info-label">Total</span>
-            <span class="receipt-info-value">${{ number_format($totalAmount, 2) }}</span>
+            <span class="receipt-info-value">@money($totalAmount)</span>
         </div>
     </div>
 
@@ -192,8 +192,8 @@
                     </div>
                     @endif
                 </td>
-                <td class="text-end">${{ number_format($item['unit_price'], 2) }}</td>
-                <td class="text-end"><strong>${{ number_format($item['subtotal'], 2) }}</strong></td>
+                <td class="text-end">@money($item['unit_price'])</td>
+                <td class="text-end"><strong>@money($item['subtotal'])</strong></td>
             </tr>
             @endforeach
         </tbody>
@@ -202,17 +202,17 @@
     <div class="totals-section">
         <div class="total-line">
             <span>Subtotal:</span>
-            <strong>${{ number_format($totalSubtotal, 2) }}</strong>
+            <strong>@money($totalSubtotal)</strong>
         </div>
         @if($totalDiscount > 0)
         <div class="total-line">
             <span>Descuento:</span>
-            <strong class="text-danger">-${{ number_format($totalDiscount, 2) }}</strong>
+            <strong class="text-danger">-@money($totalDiscount)</strong>
         </div>
         @endif
         <div class="total-line final">
             <span>TOTAL:</span>
-            <strong>${{ number_format($totalAmount, 2) }}</strong>
+            <strong>@money($totalAmount)</strong>
         </div>
     </div>
 
@@ -242,7 +242,7 @@
                             <span class="badge bg-secondary"><i class="bi bi-bank"></i> Transferencia</span>
                         @endif
                     </td>
-                    <td><strong>${{ number_format($payment->entregado, 2) }}</strong></td>
+                    <td><strong>@money($payment->entregado)</strong></td>
                     <td>{{ $payment->operation_number ?? '-' }}</td>
                     <td>{{ $payment->notes ?? '-' }}</td>
                 </tr>
@@ -258,12 +258,12 @@
                 @endphp
                 <tr>
                     <th>Total Pagado:</th>
-                    <th colspan="3" class="text-end">${{ number_format($totalPaid, 2) }}</th>
+                    <th colspan="3" class="text-end">@money($totalPaid)</th>
                 </tr>
                 @if($change > 0.01)
                 <tr class="table-success">
                     <th><i class="bi bi-cash-coin"></i> Cambio:</th>
-                    <th colspan="3" class="text-end">${{ number_format($change, 2) }}</th>
+                    <th colspan="3" class="text-end">@money($change)</th>
                 </tr>
                 @endif
             </tfoot>

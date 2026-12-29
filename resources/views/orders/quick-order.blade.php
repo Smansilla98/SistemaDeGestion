@@ -142,7 +142,7 @@
                                         <div class="d-flex justify-content-between align-items-center mb-3">
                                             <div>
                                                 <strong class="fs-5">Total:</strong> 
-                                                <span id="quickOrderTotal" class="fs-3 fw-bold text-primary">$0.00</span>
+                                                <span id="quickOrderTotal" class="fs-3 fw-bold text-primary">$0,00</span>
                                             </div>
                                         </div>
                                         <button type="submit" class="btn btn-success btn-lg w-100" id="quickOrderConfirmBtn" disabled style="min-height: 60px; font-size: 1.25rem; font-weight: 700;">
@@ -263,7 +263,7 @@ function renderQuickOrderItems() {
     if (quickOrderItems.length === 0) {
         container.innerHTML = '';
         emptyMsg.style.display = 'block';
-        totalEl.textContent = '$0.00';
+        totalEl.textContent = '$0,00';
         confirmBtn.disabled = true;
         return;
     }
@@ -285,7 +285,7 @@ function renderQuickOrderItems() {
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
                             <strong>${escHtml(item.name)}</strong>
-                            <div class="text-muted small">$${price.toFixed(2)} c/u</div>
+                            <div class="text-muted small">${pesos(price)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, -1)">
@@ -301,7 +301,7 @@ function renderQuickOrderItems() {
                         </div>
                     </div>
                     <div class="text-end">
-                        <strong>Subtotal: $${subtotal.toFixed(2)}</strong>
+                        <strong>Subtotal: ${pesos(subtotal)}</strong>
                     </div>
                 </div>
             </div>
@@ -309,7 +309,7 @@ function renderQuickOrderItems() {
     });
     
     container.innerHTML = html;
-    totalEl.textContent = `$${(Number(total)).toFixed(2)}`;
+    totalEl.textContent = `${pesos((Number(total)))}`;
     
     validateQuickOrderForm();
 }
@@ -548,9 +548,14 @@ function renderOrders(orders) {
             <div class="text-center py-5">
                 <i class="bi bi-inbox" style="font-size: 3rem; color: var(--conurbania-medium);"></i>
                 <p class="text-muted mt-3">No hay pedidos rápidos activos</p>
+                @if($activeSession)
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newQuickOrderModal">
-                    <i class="bi bi-plus-circle"></i> Crear Primer Pedido Rápido
+                    <i class="bi bi-plus-circle"></i> Crear el primer pedido rápido
                 </button>
+                @else
+                <p class="small text-muted">Para tomar pedidos primero hay que abrir la caja.</p>
+                <a href="{{ route('cash-register.index') }}" class="btn btn-primary"><i class="bi bi-cash-stack"></i> Ir a Caja</a>
+                @endif
             </div>
         `;
         return;
@@ -593,7 +598,7 @@ function renderOrders(orders) {
                 <td>${escHtml(order.customer_name || 'Sin nombre')}</td>
                 <td>${escHtml(order.user_name)}</td>
                 <td>${order.items_count}</td>
-                <td><strong>$${parseFloat(order.total).toFixed(2)}</strong></td>
+                <td><strong>${pesos(parseFloat(order.total))}</strong></td>
                 <td>${statusBadge}</td>
                 <td>${order.created_at}</td>
                 <td>
@@ -663,17 +668,17 @@ function confirmDeleteQuickOrder(orderId, orderNumber) {
 
 // Función para obtener el badge de estado
 function getStatusBadge(status) {
-    // Vista simplificada: colapsamos todos los estados intermedios a "Se toma el pedido"
+    // Vista simplificada: colapsamos todos los estados intermedios a "En curso"
     if (status === 'CERRADO') {
-        return `<span class="badge bg-success">Se cierra el pedido</span>`;
+        return `<span class="badge bg-success">Cerrado</span>`;
     }
     if (status === 'ENTREGADO') {
-        return `<span class="badge bg-success">Se entrega el producto</span>`;
+        return `<span class="badge bg-success">Entregado</span>`;
     }
     if (status === 'CANCELADO') {
         return `<span class="badge bg-danger">Cancelado</span>`;
     }
-    return `<span class="badge bg-secondary">Se toma el pedido</span>`;
+    return `<span class="badge bg-secondary">En curso</span>`;
 }
 
 // Inicializar carga de pedidos

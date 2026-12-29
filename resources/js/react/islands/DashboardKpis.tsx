@@ -11,7 +11,8 @@ export interface DashboardKpisProps {
     /** Monto ya formateado por el servidor (number_format): React no vuelve a formatear dinero. */
     ventasSesionTexto: string;
     sesionAbierta: boolean;
-    urls: { mesas: string; pedidos: string; caja: string };
+    /** null: la cuenta no puede abrir esa pantalla y la tarjeta queda sin enlace. */
+    urls: { mesas: string | null; pedidos: string | null; caja: string | null };
 }
 
 function leerOculto(): boolean {
@@ -64,7 +65,7 @@ export function DashboardKpis({
                     <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
                     {mesasOcupadas} ocupadas
                 </span>
-                <a className="ds-stat-link" href={urls.mesas} aria-label="Mesas disponibles" />
+                {urls.mesas && <a className="ds-stat-link" href={urls.mesas} aria-label="Mesas disponibles" />}
             </div>
 
             <div className="sc">
@@ -72,7 +73,7 @@ export function DashboardKpis({
                 <div className="sl">Pedidos pendientes</div>
                 <div className="sv">{pedidosPendientes}</div>
                 <span className="badge bg-teal">En proceso</span>
-                <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />
+                {urls.pedidos && <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />}
             </div>
 
             <div className="sc">
@@ -92,11 +93,11 @@ export function DashboardKpis({
                 <div className={oculto ? 'sv ds-concealed' : 'sv'} aria-hidden={oculto}>
                     ${ventasSesionTexto}
                 </div>
-                <span className="badge bg-green">
+                <span className={sesionAbierta ? 'badge bg-green' : 'badge bg-gray'}>
                     <i className="bi bi-circle-fill ds-dot" aria-hidden="true" />
-                    {sesionAbierta ? 'Sesión abierta' : 'Sin sesión'}
+                    {sesionAbierta ? 'Caja abierta' : 'Caja cerrada'}
                 </span>
-                <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />
+                {urls.caja && <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />}
             </div>
         </>
     );

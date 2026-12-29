@@ -18,8 +18,8 @@
             Mozo: {{ $order->user->name }} | 
             @php
                 $displayStatus = $order->status === 'CERRADO'
-                    ? 'Se cierra la mesa'
-                    : ($order->status === 'ENTREGADO' ? 'Se entrega el producto' : 'Se toma el pedido');
+                    ? 'Cerrado'
+                    : ($order->status === 'ENTREGADO' ? 'Entregado' : 'En curso');
                 $badgeClass = in_array($order->status, ['CERRADO', 'ENTREGADO'], true) ? 'success' : 'secondary';
             @endphp
             Estado: <span class="badge bg-{{ $badgeClass }}">{{ $displayStatus }}</span>
@@ -39,7 +39,7 @@
                 @endif
             </div>
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive rtbl-cards">
                     <table class="table">
                         <thead>
                             <tr>
@@ -53,7 +53,7 @@
                         <tbody>
                             @foreach($groupedItems as $item)
                             <tr>
-                                <td>
+                                <td data-label="Producto">
                                     <strong>{{ $item['product']->name }}</strong>
                                     @if($item['product']->category)
                                         <br><small class="text-muted">{{ $item['product']->category?->name ?? 'Sin categoría' }}</small>
@@ -69,10 +69,10 @@
                                     <br><small class="text-muted">{{ $item['observations'] }}</small>
                                     @endif
                                 </td>
-                                <td>{{ $item['quantity'] }}</td>
-                                <td>${{ number_format($item['unit_price'], 2) }}</td>
-                                <td><strong>${{ number_format($item['subtotal'], 2) }}</strong></td>
-                                <td>
+                                <td data-label="Cantidad">{{ $item['quantity'] }}</td>
+                                <td data-label="Precio unit.">@money($item['unit_price'])</td>
+                                <td data-label="Subtotal"><strong>@money($item['subtotal'])</strong></td>
+                                <td data-label="" class="rtbl-actions">
                                     @php
                                         $oldIds = implode(',', $item['order_item_ids'] ?? []);
                                         $qty = (int) ($item['quantity'] ?? 1);
@@ -107,19 +107,19 @@
                         <tfoot>
                             <tr>
                                 <th colspan="3">Subtotal</th>
-                                <th>${{ number_format($order->subtotal, 2) }}</th>
+                                <th>@money($order->subtotal)</th>
                                 <th></th>
                             </tr>
                             @if($order->discount > 0)
                             <tr>
                                 <th colspan="3">Descuento</th>
-                                <th>-${{ number_format($order->discount, 2) }}</th>
+                                <th>-@money($order->discount)</th>
                                 <th></th>
                             </tr>
                             @endif
                             <tr>
                                 <th colspan="3">Total</th>
-                                <th>${{ number_format($order->total, 2) }}</th>
+                                <th>@money($order->total)</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -180,8 +180,8 @@
                             @method('PUT')
                             <input type="hidden" name="status" value="ENTREGADO">
                             <input type="hidden" name="lock_version" value="{{ $order->lock_version ?? 0 }}">
-                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Se entrega el producto?')">
-                                <i class="bi bi-check-circle"></i> Se entrega el producto
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('¿Marcar el pedido como entregado?')">
+                                <i class="bi bi-check-circle"></i> Marcar entregado
                             </button>
                         </form>
                     @endif
@@ -192,7 +192,7 @@
                 <form action="{{ route('orders.close', $order) }}" method="POST" class="mb-2">
                     @csrf
                     <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-check-circle"></i> Se cierra la mesa
+                        <i class="bi bi-check-circle"></i> Cerrar pedido
                     </button>
                 </form>
                 @endcan
@@ -219,7 +219,7 @@
                     @foreach($order->payments as $payment)
                     <div class="small mb-2">
                         <strong>{{ $payment->payment_method }}:</strong> 
-                        ${{ number_format($payment->amount, 2) }}
+                        @money($payment->amount)
                     </div>
                     @endforeach
                 </div>

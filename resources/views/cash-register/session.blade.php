@@ -33,7 +33,7 @@
         <div class="card bg-primary text-white">
             <div class="card-body text-center">
                 <h6>Monto Inicial</h6>
-                <h3>${{ number_format($session->initial_amount, 2) }}</h3>
+                <h3>@money($session->initial_amount)</h3>
             </div>
         </div>
     </div>
@@ -41,7 +41,7 @@
         <div class="card bg-success text-white">
             <div class="card-body text-center">
                 <h6>Ventas</h6>
-                <h3>${{ number_format($totalPayments, 2) }}</h3>
+                <h3>@money($totalPayments)</h3>
             </div>
         </div>
     </div>
@@ -49,7 +49,7 @@
         <div class="card bg-info text-white">
             <div class="card-body text-center">
                 <h6>Efectivo esperado</h6>
-                <h3>${{ number_format($expectedAmount, 2) }}</h3>
+                <h3>@money($expectedAmount)</h3>
                 <small class="text-white-50">Solo efectivo — no incluye tarjeta/transferencia/QR</small>
             </div>
         </div>
@@ -76,7 +76,7 @@
                     @foreach($paymentBreakdown as $method => $amount)
                     <div class="col">
                         <div class="text-muted small">{{ $method }}</div>
-                        <div class="fs-5 fw-bold">${{ number_format($amount, 2) }}</div>
+                        <div class="fs-5 fw-bold">@money($amount)</div>
                     </div>
                     @endforeach
                 </div>
@@ -91,15 +91,15 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0">Cerrar Sesión</h5>
+                <h5 class="mb-0">Cerrar caja</h5>
             </div>
             <div class="card-body">
                 <form action="{{ route('cash-register.close-session', $session) }}" method="POST" id="closeSessionForm">
                     @csrf
                     <div class="mb-3">
-                        <label for="final_amount" class="form-label">Monto Final en Caja</label>
-                        <input type="number" step="0.01" class="form-control" id="final_amount" name="final_amount" required min="0" value="{{ number_format($expectedAmount, 2, '.', '') }}">
-                        <small class="text-muted">Efectivo esperado (sin tarjeta/transferencia/QR): <strong>${{ number_format($expectedAmount, 2) }}</strong></small>
+                        <label for="final_amount" class="form-label">Efectivo contado</label>
+                        <input type="number" step="0.01" class="form-control" id="final_amount" name="final_amount" required min="0" inputmode="decimal" placeholder="Contá los billetes" value="{{ old('final_amount') }}">
+                        <small class="text-muted">Contá sólo el efectivo, con el fondo inicial. Al escribir el monto vas a ver si sobra o falta.</small>
                         <div id="differenceAlert" class="mt-2" style="display: none;"></div>
                     </div>
                     <div class="mb-3">
@@ -107,7 +107,7 @@
                         <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Observaciones sobre el cierre..."></textarea>
                     </div>
                     <button type="button" class="btn btn-danger w-100" onclick="confirmCloseSession()">
-                        <i class="bi bi-lock"></i> Cerrar Sesión
+                        <i class="bi bi-lock"></i> Cerrar caja
                     </button>
                 </form>
             </div>
@@ -116,14 +116,14 @@
 </div>
 @endif
 
-<div class="row">
-    <div class="col-md-6">
+<div class="row g-4">
+    <div class="col-xxl-6">
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">Pagos</h5>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="table-responsive rtbl-cards">
                     <table class="table table-sm">
                         <thead>
                             <tr>
@@ -139,45 +139,45 @@
                         <tbody>
                             @forelse($session->payments as $payment)
                             <tr>
-                                <td>
+                                <td data-label="Pedido">
                                     @if($payment->order)
                                         {{ $payment->order->number }}
                                     @else
                                         <span class="text-muted">N/A</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Mesa">
                                     @if($payment->order && $payment->order->table)
                                         Mesa {{ $payment->order->table->number }}
                                     @elseif($payment->notes && str_contains($payment->notes, 'Mesa:'))
                                         @php
                                             preg_match('/Mesa:\s*(\d+)/', $payment->notes, $matches);
-                                            echo isset($matches[1]) ? 'Mesa ' . $matches[1] : 'N/A';
+                                            echo isset($matches[1]) ? 'Mesa '.e($matches[1]) : 'N/A';
                                         @endphp
                                     @else
                                         <span class="text-muted">N/A</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Mozo">
                                     @if($payment->order && $payment->order->user)
                                         {{ $payment->order->user->name }}
                                     @elseif($payment->notes && str_contains($payment->notes, 'Mozo:'))
                                         @php
                                             preg_match('/Mozo:\s*([^|]+)/', $payment->notes, $matches);
-                                            echo isset($matches[1]) ? trim($matches[1]) : 'N/A';
+                                            echo isset($matches[1]) ? e(trim($matches[1])) : 'N/A';
                                         @endphp
                                     @else
                                         <span class="text-muted">N/A</span>
                                     @endif
                                 </td>
-                                <td>
+                                <td data-label="Método">
                                     <span class="badge bg-{{ $payment->payment_method === 'EFECTIVO' ? 'success' : ($payment->payment_method === 'DEBITO' ? 'primary' : ($payment->payment_method === 'CREDITO' ? 'info' : 'secondary')) }}">
                                         {{ $payment->payment_method }}
                                     </span>
                                 </td>
-                                <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
-                                <td>{{ $payment->created_at->format('d/m H:i') }}</td>
-                                <td>
+                                <td data-label="Monto"><strong>@money($payment->amount)</strong></td>
+                                <td data-label="Fecha">{{ $payment->created_at->format('d/m H:i') }}</td>
+                                <td data-label="Notas">
                                     @if($payment->notes && !str_contains($payment->notes, 'Mesa:') && !str_contains($payment->notes, 'Mozo:'))
                                         <small class="text-muted">{{ \Illuminate\Support\Str::limit($payment->notes, 30) }}</small>
                                     @elseif($payment->operation_number)
@@ -199,7 +199,7 @@
                         <tfoot>
                             <tr>
                                 <th colspan="4" class="text-end">Total:</th>
-                                <th>${{ number_format($session->payments->sum('amount'), 2) }}</th>
+                                <th>@money($session->payments->sum('amount'))</th>
                                 <th colspan="2"></th>
                             </tr>
                         </tfoot>
@@ -209,7 +209,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-xxl-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0">Movimientos</h5>
@@ -222,11 +222,11 @@
             <div class="card-body">
                 @if($session->cashMovements->count() > 0)
                 <p class="small text-muted mb-2">
-                    <strong>Ingresos:</strong> ${{ number_format($totalIngresos, 2) }} —
-                    <strong>Egresos:</strong> ${{ number_format($totalEgresos, 2) }}
+                    <strong>Ingresos:</strong> @money($totalIngresos) —
+                    <strong>Egresos:</strong> @money($totalEgresos)
                 </p>
                 @endif
-                <div class="table-responsive">
+                <div class="table-responsive rtbl-cards">
                     <table class="table table-sm">
                         <thead>
                             <tr>
@@ -242,20 +242,20 @@
                         <tbody>
                             @foreach($session->cashMovements as $movement)
                             <tr>
-                                <td>
+                                <td data-label="Tipo">
                                     <span class="badge bg-{{ $movement->type === 'INGRESO' ? 'success' : 'danger' }}">
                                         {{ $movement->type }}
                                     </span>
                                 </td>
-                                <td>{{ $movement->description }}</td>
-                                <td>${{ number_format($movement->amount, 2) }}</td>
-                                <td>{{ $movement->created_at->format('H:i') }}</td>
+                                <td data-label="Descripción">{{ $movement->description }}</td>
+                                <td data-label="Monto">@money($movement->amount)</td>
+                                <td data-label="Fecha">{{ $movement->created_at->format('H:i') }}</td>
                                 @php
                                     $canDeleteMovement = auth()->user()->isAdminLevel()
                                         || ($session->status === 'ABIERTA' && (int) $movement->user_id === (int) auth()->id());
                                 @endphp
                                 @if($canDeleteMovement)
-                                <td>
+                                <td data-label="" class="rtbl-actions">
                                     <form action="{{ route('cash-register.destroy-movement', $movement) }}" 
                                           method="POST" 
                                           class="d-inline" 
@@ -265,7 +265,7 @@
                                         <button type="button" 
                                                 class="btn btn-sm btn-outline-danger" 
                                                 onclick="confirmDeleteMovement({{ $movement->id }}, {{ Js::from($movement->description) }})"
-                                                title="Eliminar">
+                                                title="Eliminar" aria-label="Eliminar movimiento">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -309,7 +309,7 @@
                                     @endif
                                 </div>
                                 <div>
-                                    <strong>Total: ${{ number_format($order->total, 2) }}</strong>
+                                    <strong>Total: @money($order->total)</strong>
                                     <span class="text-muted small"> · {{ $order->created_at->format('d/m H:i') }}</span>
                                 </div>
                             </div>
@@ -335,8 +335,8 @@
                                                 @endif
                                             </td>
                                             <td class="text-center">{{ $item->quantity }}</td>
-                                            <td class="text-end">${{ number_format($item->unit_price, 2) }}</td>
-                                            <td class="text-end">${{ number_format($item->subtotal ?? ($item->unit_price * $item->quantity), 2) }}</td>
+                                            <td class="text-end">@money($item->unit_price)</td>
+                                            <td class="text-end">@money($item->subtotal ?? ($item->unit_price * $item->quantity))</td>
                                         </tr>
                                         @endforeach
                                     </tbody>
@@ -406,14 +406,16 @@ document.getElementById('final_amount').addEventListener('input', function() {
     const difference = finalAmount - expectedAmount;
     const alertDiv = document.getElementById('differenceAlert');
     
-    if (Math.abs(difference) > 0.01) {
+    if (this.value === '') {
+        alertDiv.style.display = 'none';
+    } else if (Math.abs(difference) > 0.01) {
         alertDiv.style.display = 'block';
         if (difference > 0) {
             alertDiv.className = 'alert alert-warning mt-2';
-            alertDiv.innerHTML = `<i class="bi bi-arrow-up-circle"></i> Sobrante: $${Math.abs(difference).toFixed(2)}`;
+            alertDiv.innerHTML = `<i class="bi bi-arrow-up-circle"></i> Sobrante: ${pesos(Math.abs(difference))}`;
         } else {
             alertDiv.className = 'alert alert-danger mt-2';
-            alertDiv.innerHTML = `<i class="bi bi-arrow-down-circle"></i> Faltante: $${Math.abs(difference).toFixed(2)}`;
+            alertDiv.innerHTML = `<i class="bi bi-arrow-down-circle"></i> Faltante: ${pesos(Math.abs(difference))}`;
         }
     } else {
         alertDiv.style.display = 'none';
@@ -421,20 +423,21 @@ document.getElementById('final_amount').addEventListener('input', function() {
 });
 
 function confirmCloseSession() {
+    if (!document.getElementById('closeSessionForm').reportValidity()) return;
     const finalAmount = parseFloat(document.getElementById('final_amount').value) || 0;
     const expectedAmount = {{ $expectedAmount }};
     const difference = finalAmount - expectedAmount;
     const notes = document.getElementById('notes').value;
     
-    let message = `<p>¿Estás seguro de cerrar esta sesión?</p>`;
-    message += `<p><strong>Monto esperado:</strong> $${expectedAmount.toFixed(2)}</p>`;
-    message += `<p><strong>Monto final:</strong> $${finalAmount.toFixed(2)}</p>`;
+    let message = `<p>Revisá los montos antes de cerrar.</p>`;
+    message += `<p><strong>Monto esperado:</strong> ${pesos(expectedAmount)}</p>`;
+    message += `<p><strong>Monto final:</strong> ${pesos(finalAmount)}</p>`;
     
     if (Math.abs(difference) > 0.01) {
         if (difference > 0) {
-            message += `<p class="text-warning"><strong>Sobrante:</strong> $${difference.toFixed(2)}</p>`;
+            message += `<p class="text-warning"><strong>Sobrante:</strong> ${pesos(difference)}</p>`;
         } else {
-            message += `<p class="text-danger"><strong>Faltante:</strong> $${Math.abs(difference).toFixed(2)}</p>`;
+            message += `<p class="text-danger"><strong>Faltante:</strong> ${pesos(Math.abs(difference))}</p>`;
         }
     } else {
         message += `<p class="text-success"><strong>✓ Cuadra perfecto</strong></p>`;
@@ -442,7 +445,7 @@ function confirmCloseSession() {
     
     Swal.fire({
         icon: 'question',
-        title: 'Cerrar Sesión',
+        title: '¿Cerrar la caja?',
         html: message,
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
@@ -463,7 +466,7 @@ function confirmDeleteMovement(movementId, description) {
         title: '¿Eliminar Movimiento?',
         html: `
             <p>¿Estás seguro de eliminar el movimiento:</p>
-            <p><strong>${description}</strong>?</p>
+            <p><strong>${escHtml(description)}</strong>?</p>
             <div class="alert alert-warning mt-3">
                 <small><i class="bi bi-info-circle"></i> Solo administradores. Si la sesión ya está cerrada, el cierre registrado no se recalcula automáticamente.</small>
             </div>

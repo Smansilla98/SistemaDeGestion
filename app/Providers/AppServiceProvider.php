@@ -18,6 +18,7 @@ use App\Support\CurrentRestaurant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -46,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Importes en formato argentino: @money($total) → $1.234,50
+        Blade::directive('money', fn (string $valor) => "<?php echo '\$'.number_format((float) ({$valor}), 2, ',', '.'); ?>");
+
         Carbon::setLocale('es');
         date_default_timezone_set(config('app.timezone'));
 

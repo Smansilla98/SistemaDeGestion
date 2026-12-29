@@ -32,11 +32,11 @@
                 <div class="item-line">
                     <span class="item-quantity">{{ $item['quantity'] ?? 0 }} x</span>
                     <span class="item-name">{{ $item['product_name'] ?? 'Producto' }}</span>
-                    <span class="item-price">${{ number_format($item['subtotal'] ?? 0, 2) }}</span>
+                    <span class="item-price">@money($item['subtotal'] ?? 0)</span>
                 </div>
                 @if(isset($item['unit_price']) && ($item['quantity'] ?? 0) > 1)
                 <div class="item-line item-details" style="margin-left: 26px;">
-                    <span>@ ${{ number_format($item['unit_price'], 2) }} c/u</span>
+                    <span>@ @money($item['unit_price']) c/u</span>
                 </div>
                 @endif
             </div>
@@ -57,17 +57,17 @@
             @endphp
             <div class="total-line">
                 <span>Subtotal:</span>
-                <span>${{ number_format($calculatedSubtotal, 2) }}</span>
+                <span>@money($calculatedSubtotal)</span>
             </div>
             @if($calculatedDiscount > 0)
             <div class="total-line">
                 <span>Descuento:</span>
-                <span>-${{ number_format($calculatedDiscount, 2) }}</span>
+                <span>-@money($calculatedDiscount)</span>
             </div>
             @endif
             <div class="total-line final">
                 <span>TOTAL:</span>
-                <span>${{ number_format($calculatedTotal, 2) }}</span>
+                <span>@money($calculatedTotal)</span>
             </div>
         </div>
         @if($payments && $payments->count() > 0)
@@ -82,7 +82,7 @@
             @foreach($payments as $payment)
             <div class="payment-line">
                 <span>{{ $payment->payment_method }}:</span>
-                <span>${{ number_format($payment->entregado, 2) }}</span>
+                <span>@money($payment->entregado)</span>
             </div>
             @if($payment->operation_number)
             <div class="payment-line" style="font-size: 11px; color: #666;">
@@ -94,13 +94,13 @@
             <div class="payment-total">
                 <div class="payment-line">
                     <span>Total Pagado:</span>
-                    <span>${{ number_format($totalPaid, 2) }}</span>
+                    <span>@money($totalPaid)</span>
                 </div>
             </div>
             @if($change > 0)
             <div class="change-line">
                 <span>Vuelto:</span>
-                <span>${{ number_format($change, 2) }}</span>
+                <span>@money($change)</span>
             </div>
             @endif
         </div>

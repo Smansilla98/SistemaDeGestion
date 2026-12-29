@@ -7,7 +7,7 @@
     <div class="col-12 d-flex justify-content-between align-items-center">
         <div>
             <h1 class="text-white mb-2" style="font-weight: 700; font-size: 2.5rem;">
-                <i class="bi bi-calendar-repeat"></i> Actividades Recurrentes
+                <i class="bi bi-arrow-repeat"></i> Actividades Recurrentes
             </h1>
         </div>
         @can('create', App\Models\RecurringActivity::class)
@@ -87,7 +87,7 @@
                         </td>
                         <td data-label="Ingreso Esperado">
                             @if($activity->expected_revenue)
-                            <strong>${{ number_format($activity->expected_revenue, 2) }}</strong>
+                            <strong>@money($activity->expected_revenue)</strong>
                             @else
                             <span class="text-muted">-</span>
                             @endif

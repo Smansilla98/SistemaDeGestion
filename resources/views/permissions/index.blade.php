@@ -39,7 +39,7 @@
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <h5 class="mb-0"><i class="bi bi-people"></i> Permisos por rol</h5>
                 <div class="d-flex align-items-center gap-2">
-                    <label class="mb-0 me-2 text-nowrap">Rol:</label>
+                    <label class="mb-0 me-2 text-nowrap" for="roleSelect">Rol:</label>
                     @php $permDefaultRole = in_array('ADMIN', $roles, true) ? 'ADMIN' : ($roles[0] ?? 'ADMIN'); @endphp
                     <select class="form-select form-select-sm w-auto" id="roleSelect" style="min-width: 180px;">
                         @foreach($roles as $r)
@@ -81,7 +81,7 @@
                                                     <div class="form-check form-switch d-inline-block justify-content-center role-cell" data-role="{{ $r }}">
                                                         <input class="form-check-input" type="checkbox" role="switch"
                                                             {{ ($matrixByRole[$permissionKey][$r] ?? false) ? 'checked' : '' }}
-                                                            data-role="{{ $r }}" data-key="{{ $permissionKey }}">
+                                                            aria-label="{{ $label }}: {{ $r }}" data-role="{{ $r }}" data-key="{{ $permissionKey }}">
                                                     </div>
                                                 @endforeach
                                             @else
@@ -136,7 +136,7 @@
                     @endforeach
                 </div>
                 @if($users->isEmpty())
-                    <p class="text-muted text-center py-4">No hay usuarios en este restaurante.</p>
+                    <p class="text-muted text-center py-4">No hay usuarios en este espacio.</p>
                 @endif
             </div>
         </div>
