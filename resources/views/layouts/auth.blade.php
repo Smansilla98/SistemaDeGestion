@@ -142,34 +142,11 @@
             color: #fff;
         }
 
-        .auth-title {
-            font-family: var(--font-primary);
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--conurbania-primary), var(--conurbania-secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 0.5rem;
-        }
-
-        .auth-tagline,
-        .auth-modules,
         .auth-subtitle {
             color: var(--mosaic-text-secondary);
             font-family: var(--font-secondary);
             margin: 0;
             line-height: 1.4;
-        }
-
-        .auth-tagline {
-            font-size: 1rem;
-            font-weight: 700;
-            color: var(--mosaic-text-primary);
-        }
-
-        .auth-modules {
-            font-size: 0.875rem;
-            margin-top: 0.35rem;
         }
 
         .auth-subtitle {
@@ -288,7 +265,6 @@
             .auth-card .card-body { padding: 1.25rem 1.5rem; }
             .auth-logo { max-width: 160px; }
             .auth-logo img { max-height: 56px !important; }
-            .auth-modules { display: none; }
             .auth-card .mb-4 { margin-bottom: .85rem !important; }
         }
 
@@ -296,7 +272,6 @@
             .auth-card .card-body {
                 padding: 1.5rem 1.1rem;
             }
-            .auth-title { font-size: 1.5rem; }
             .container { padding-left: 0.75rem; padding-right: 0.75rem; }
         }
         .auth-card .form-control {
@@ -313,9 +288,6 @@
                             <div class="auth-logo">
                                 <x-brand-logo :settings="$settings ?? null" variant="auth" max-height="64px" />
                             </div>
-                            <h2 class="auth-title">{{ \App\Support\Branding::name() }}</h2>
-                            <p class="auth-tagline">{{ \App\Support\Branding::tagline() }}</p>
-                            <p class="auth-modules">{{ \App\Support\Branding::modulesLine() }}</p>
                             <p class="auth-subtitle">@yield('subtitle', 'Ingresá con tu usuario y contraseña')</p>
                         </div>
 
