@@ -153,6 +153,23 @@ html[data-tema="oscuro"] .conurbania-app .alert :is(strong, b, .alert-link) { co
 html[data-tema="oscuro"] .conurbania-app .btn-outline-danger { color: #ff9a9e !important; border-color: #8a3a3e !important; background: transparent !important; }
 html[data-tema="oscuro"] .conurbania-app .btn-outline-success { color: #8fe0ae !important; border-color: #2c6b46 !important; background: transparent !important; }
 
+/* Modo oscuro: cobro y manual */
+html[data-tema="oscuro"] .it-tooltip :is(h3, p) { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] .it-tooltip { background: var(--osc-panel) !important; color: var(--osc-ink) !important; border-color: var(--osc-line) !important; }
+html[data-tema="oscuro"] body.conurbania-app :is(.payment-summary-card, .payment-method-card, .mu-panel, .mu-toc, .mu-sec) { background: var(--osc-panel); border-color: var(--osc-line); box-shadow: none; }
+html[data-tema="oscuro"] body.conurbania-app .payment-method-detail { background: var(--osc-panel-2); border-color: var(--osc-line); }
+html[data-tema="oscuro"] body.conurbania-app .payment-item-row { border-color: var(--osc-line); }
+html[data-tema="oscuro"] body.conurbania-app :is(.payment-total-display, .mu-sec-head h3 i, .mu-steps li::marker, .mu-toc a i) { color: var(--osc-acento); }
+html[data-tema="oscuro"] body.conurbania-app :is(.mu-toc a, .mu-steps, .mu-role:not(.is-active), .mu-faq summary) { color: var(--osc-ink) !important; }
+html[data-tema="oscuro"] body.conurbania-app .mu-role:not(.is-active) { background: var(--osc-panel-2) !important; border-color: var(--osc-line) !important; }
+html[data-tema="oscuro"] body.conurbania-app .mu-role.is-active { background: var(--osc-panel) !important; border-color: var(--osc-acento) !important; }
+html[data-tema="oscuro"] body.conurbania-app :is(.mu-intro, .mu-faq details p, .mu-toc p) { color: var(--osc-muted); }
+html[data-tema="oscuro"] body.conurbania-app .mu-toc a:hover { background: var(--osc-panel-2); }
+html[data-tema="oscuro"] body.conurbania-app .mu-tip { background: #3a2f12; border-color: #5c4a1c; color: #ffe2a3; }
+html[data-tema="oscuro"] body.conurbania-app .mu-go { border-color: var(--osc-line); }
+html[data-tema="oscuro"] body.conurbania-app .text-danger:not(.bi):not(.badge) { color: #ff8a8f !important; }
+html[data-tema="oscuro"] body.conurbania-app .btn-outline-info { color: var(--osc-acento) !important; }
+
 /* Agrupar en variantes */
 .av-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem; }
 .av-item { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border: 1px solid var(--g200, #d1ddd9); border-radius: 16px; cursor: pointer; transition: border-color .2s, box-shadow .2s; }

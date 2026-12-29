@@ -467,14 +467,14 @@ function renderPayments() {
             <div class="payment-method-card" data-payment-id="${payment.id}">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <h5><i class="bi ${methodInfo.icon}"></i> ${methodInfo.label}</h5>
-                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="removePaymentMethod('${payment.id}')">
+                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="Quitar este pago" onclick="removePaymentMethod('${payment.id}')">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
                 
                 <div class="mb-3">
                     <label class="form-label">Método de Pago</label>
-                    <select class="form-select" onchange="updatePaymentMethod('${payment.id}', 'method', this.value)">
+                    <select class="form-select" aria-label="Método de pago" onchange="updatePaymentMethod('${payment.id}', 'method', this.value)">
                         ${Object.entries(paymentMethodOptions).map(([key, info]) =>
                             `<option value="${key}" ${payment.method === key ? 'selected' : ''}>${info.label}</option>`
                         ).join('')}
@@ -485,7 +485,7 @@ function renderPayments() {
                 <div class="mb-3">
                     <label class="form-label">Monto <span class="text-danger">*</span></label>
                     <input type="number" 
-                           class="form-control payment-amount-input" 
+                           class="form-control payment-amount-input" aria-label="Monto" 
                            step="0.01" 
                            min="0.01"
                            value="${payment.amount.toFixed(2)}"

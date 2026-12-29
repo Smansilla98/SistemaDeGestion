@@ -36,13 +36,6 @@ return [
                 'texto' => 'En Pedidos, el filtro ahora es una lista con las mesas. Y todos los importes se leen igual: $1.234,50.',
                 'ruta' => 'orders.index', 'accion' => 'Ir a Pedidos', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
             ],
-        ],
-    ],
-    [
-        'id' => '2026-12-28-f',
-        'fecha' => '28 de diciembre de 2026',
-        'titulo' => 'Novedades en Conurbania',
-        'items' => [
             [
                 'icono' => 'bi-wifi', 'titulo' => 'Pedidos a prueba de cortes de internet',
                 'texto' => 'Si se corta la conexión al confirmar, el sistema reintenta solo y no pierde lo cargado. Si igual avisa que no hay conexión, tocá Confirmar de nuevo sin cambiar el pedido: no se duplica.',

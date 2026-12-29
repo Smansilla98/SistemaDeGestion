@@ -68,10 +68,10 @@
             @php $rows = $schedules->map(fn ($s) => ['weekday' => $s->weekday, 'start_time' => substr($s->start_time, 0, 5), 'end_time' => substr($s->end_time, 0, 5)])->values()->all(); @endphp
             @for($i = 0; $i < max(3, count($rows) + 1); $i++)
             <div class="row g-2 mb-2">
-                <div class="col-5"><select name="schedules[{{ $i }}][weekday]" class="form-select"><option value="">Día</option>
+                <div class="col-5"><select name="schedules[{{ $i }}][weekday]" class="form-select" aria-label="Día del horario {{ $i + 1 }}"><option value="">Día</option>
                     @foreach(\App\Models\WorkshopSchedule::WEEKDAYS as $n => $d)<option value="{{ $n }}" @selected(($rows[$i]['weekday'] ?? null) === $n)>{{ $d }}</option>@endforeach</select></div>
-                <div class="col-3"><input type="time" name="schedules[{{ $i }}][start_time]" class="form-control" value="{{ $rows[$i]['start_time'] ?? '' }}"></div>
-                <div class="col-3"><input type="time" name="schedules[{{ $i }}][end_time]" class="form-control" value="{{ $rows[$i]['end_time'] ?? '' }}"></div>
+                <div class="col-3"><input type="time" name="schedules[{{ $i }}][start_time]" class="form-control" aria-label="Empieza, horario {{ $i + 1 }}" value="{{ $rows[$i]['start_time'] ?? '' }}"></div>
+                <div class="col-3"><input type="time" name="schedules[{{ $i }}][end_time]" class="form-control" aria-label="Termina, horario {{ $i + 1 }}" value="{{ $rows[$i]['end_time'] ?? '' }}"></div>
             </div>
             @endfor
             <div class="form-text">Cambiar un horario no borra las clases ya creadas ni su asistencia.</div>
