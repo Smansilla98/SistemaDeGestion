@@ -284,7 +284,7 @@ function renderQuickOrderItems() {
                 <div class="card-body p-2">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
-                            <strong>${item.name}</strong>
+                            <strong>${escHtml(item.name)}</strong>
                             <div class="text-muted small">$${price.toFixed(2)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
@@ -517,7 +517,7 @@ async function loadQuickOrders(showLoading = false) {
         } else {
             container.innerHTML = `
                 <div class="alert alert-warning">
-                    <i class="bi bi-exclamation-triangle"></i> ${data.message || 'Error al cargar pedidos'}
+                    <i class="bi bi-exclamation-triangle"></i> ${escHtml(data.message || 'Error al cargar pedidos')}
                 </div>
             `;
         }
@@ -590,8 +590,8 @@ function renderOrders(orders) {
         html += `
             <tr data-order-id="${order.id}" class="${isNew ? 'table-success' : ''}" style="transition: all 0.3s ease;">
                 <td><strong>${order.number}</strong></td>
-                <td>${order.customer_name || 'Sin nombre'}</td>
-                <td>${order.user_name}</td>
+                <td>${escHtml(order.customer_name || 'Sin nombre')}</td>
+                <td>${escHtml(order.user_name)}</td>
                 <td>${order.items_count}</td>
                 <td><strong>$${parseFloat(order.total).toFixed(2)}</strong></td>
                 <td>${statusBadge}</td>

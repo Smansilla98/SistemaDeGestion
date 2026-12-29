@@ -12,6 +12,7 @@ declare(strict_types=1);
  *   desde la app (venta rápida y pago de pedido), igual que en Conurbania.
  * - workshops.write: inscripciones, clases y evaluaciones (web: workshops.create/update → COORDINADOR).
  * - contacts.*: contactos y formularios (web: contacts.view/create/update/delete → COORDINADOR, MARKETING).
+ * - permissions.write y cash.registers: matriz de permisos y alta/baja de cajas, sólo ADMIN (como en la web).
  */
 return [
     'permissions' => [
@@ -25,12 +26,14 @@ return [
         'clients.write',
         'users.read',
         'users.write',
+        'permissions.write',
         'tables.read',
         'tables.write',
         'kitchen.read',
         'kitchen.write',
         'cash.read',
         'cash.write',
+        'cash.registers',
         'payment-methods.read',
         'payment-methods.write',
         'stock.read',

@@ -78,6 +78,10 @@
             --font-secondary: '{{ $fonts['secondary'] }}', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
     </style>
+    <script>
+        // Para meter texto cargado por personas (nombres, notas) dentro de HTML armado en JS.
+        window.escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    </script>
 </head>
 <body class="conurbania-app">
     <div class="layout">

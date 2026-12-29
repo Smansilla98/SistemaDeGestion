@@ -75,6 +75,11 @@ final class UserController extends ApiController
             return $restaurantId;
         }
 
+        $target = User::query()->where('restaurant_id', $restaurantId)->find($id);
+        if ($target !== null && ! $target->isSuperAdmin() && ! $request->user()->canManageAccount($target)) {
+            return ApiResponse::error('Sólo la administración puede modificar esta cuenta', 403, 'FORBIDDEN');
+        }
+
         try {
             $row = $users->update($id, $restaurantId, $request->validated(), $request->user()->isSuperAdmin());
         } catch (InvalidArgumentException $e) {
@@ -91,6 +96,11 @@ final class UserController extends ApiController
         $restaurantId = $this->requireRestaurantId($request);
         if ($restaurantId instanceof JsonResponse) {
             return $restaurantId;
+        }
+
+        $target = User::query()->where('restaurant_id', $restaurantId)->find($id);
+        if ($target !== null && ! $target->isSuperAdmin() && ! $request->user()->canManageAccount($target)) {
+            return ApiResponse::error('Sólo la administración puede modificar esta cuenta', 403, 'FORBIDDEN');
         }
 
         try {

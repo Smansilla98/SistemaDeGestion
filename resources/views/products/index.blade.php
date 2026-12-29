@@ -166,7 +166,7 @@
                                     @method('DELETE')
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
-                                            onclick="confirmDeleteProduct({{ $product->id }}, '{{ addslashes($product->name) }}')"
+                                            onclick="confirmDeleteProduct({{ $product->id }}, {{ Js::from($product->name) }})"
                                             title="Eliminar">
                                         <i class="bi bi-trash"></i>
                                     </button>

@@ -9,10 +9,10 @@ type Section = { title: string; description: string; icon: React.ComponentProps<
 
 export const ADMIN_SECTIONS: Section[] = [
   { title: 'Usuarios', description: 'Equipo, roles y contraseñas.', icon: 'people-outline', route: '/users', any: ['users.read'] },
-  { title: 'Permisos por rol', description: 'Qué puede hacer cada rol.', icon: 'key-outline', route: '/users/permissions', any: ['users.write'] },
+  { title: 'Permisos por rol', description: 'Qué puede hacer cada rol.', icon: 'key-outline', route: '/users/permissions', any: ['permissions.write'] },
   { title: 'Productos', description: 'Catálogo, variantes y precios.', icon: 'pricetags-outline', route: '/products', any: ['products.write'] },
   { title: 'Catálogo', description: 'Categorías, sectores y descuentos.', icon: 'albums-outline', route: '/catalog', any: ['catalog.write'] },
-  { title: 'Cajas', description: 'Cajas registradoras.', icon: 'wallet-outline', route: '/admin/registers', any: ['cash.write'] },
+  { title: 'Cajas', description: 'Cajas registradoras.', icon: 'wallet-outline', route: '/admin/registers', any: ['cash.registers'] },
   { title: 'Medios de cobro', description: 'Activos, alias y CVU.', icon: 'card-outline', route: '/admin/payment-methods', any: ['payment-methods.write'] },
   { title: 'Clientes', description: 'Clientes frecuentes.', icon: 'person-outline', route: '/admin/clients', any: ['clients.read'] },
   { title: 'Eventos', description: 'Eventos con fecha.', icon: 'calendar-outline', route: '/admin/events', any: ['events.read'] },

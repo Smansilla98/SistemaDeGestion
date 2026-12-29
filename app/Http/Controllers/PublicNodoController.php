@@ -61,7 +61,9 @@ class PublicNodoController extends Controller
             'CLIENTE', (bool) ($data['accepts_marketing'] ?? false));
 
         // Desde la web no se pisa un pedido existente: cualquiera podría escribir el teléfono de otra persona.
-        if (CycleOrder::query()->where('order_cycle_id', $model->id)->where('contact_id', $contact->id)->exists()) {
+        if (CycleOrder::query()->where('order_cycle_id', $model->id)->where('status', '!=', 'CANCELADO')
+            ->where(fn ($q) => $q->where('contact_id', $contact->id)->orWhereHas('contact', fn ($c) => $c->where('phone', trim($data['phone']))))
+            ->exists()) {
             throw ValidationException::withMessages(['phone' => 'Ya tenemos un pedido con ese teléfono en este ciclo. Si querés cambiarlo, escribinos.']);
         }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\Contact;
 use App\Models\Entrepreneur;
 use App\Models\User;
 use App\Services\Community\ContactService;
@@ -72,7 +73,11 @@ class AuthController extends Controller
             // Alumnos, profes, artistas y emprendedores quedan en Contactos, ligados a su cuenta
             // (así el profe ve sus talleres y el alumno sus clases).
             if (! $isStaff) {
-                $contact = $contacts->findOrCreate((int) $org->id, $validated['name'], $validated['email'] ?? null, $validated['phone'] ?? null, $role);
+                // Sin mail ni teléfono que coincida no se liga a una ficha que ya existe: con sólo poner el
+                // nombre de otra persona se accedería a sus clases, su stock y sus consignaciones.
+                $contact = filled($validated['email'] ?? null) || filled($validated['phone'] ?? null)
+                    ? $contacts->findOrCreate((int) $org->id, $validated['name'], $validated['email'] ?? null, $validated['phone'] ?? null, $role)
+                    : Contact::query()->create(['restaurant_id' => $org->id, 'name' => $validated['name'], 'kind' => $role]);
                 if ($contact->user_id === null) {
                     $contact->forceFill(['user_id' => $user->id])->save();
                 }

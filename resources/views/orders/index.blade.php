@@ -114,7 +114,7 @@
                                     @method('DELETE')
                                     <button type="button" 
                                             class="btn btn-outline-danger" 
-                                            onclick="confirmDeleteOrder({{ $order->id }}, '{{ $order->number }}')"
+                                            onclick="confirmDeleteOrder({{ $order->id }}, {{ Js::from($order->number) }})"
                                             title="Eliminar"
                                             aria-label="Eliminar pedido {{ $order->number }}">
                                         <i class="bi bi-trash" aria-hidden="true"></i>

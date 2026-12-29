@@ -77,7 +77,7 @@
                                         <form action="{{ route('cash-register.destroy', $cashRegister) }}" method="POST" class="d-inline" id="deleteCashRegisterForm{{ $cashRegister->id }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" class="btn btn-outline-danger" onclick="confirmDeleteCashRegister({{ $cashRegister->id }}, '{{ addslashes($cashRegister->name) }}')" title="Eliminar">
+                                            <button type="button" class="btn btn-outline-danger" onclick="confirmDeleteCashRegister({{ $cashRegister->id }}, {{ Js::from($cashRegister->name) }})" title="Eliminar">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>

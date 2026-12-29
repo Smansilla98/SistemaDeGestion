@@ -100,7 +100,7 @@
                     <form action="{{ route('categories.destroy', $category) }}" method="POST" id="deleteCategoryForm{{ $category->id }}">
                         @csrf
                         @method('DELETE')
-                        <button type="button" class="btn btn-danger w-100" onclick="confirmDeleteCategory({{ $category->id }}, '{{ $category->name }}')">
+                        <button type="button" class="btn btn-danger w-100" onclick="confirmDeleteCategory({{ $category->id }}, {{ Js::from($category->name) }})">
                             <i class="bi bi-trash"></i> Eliminar Categoría
                         </button>
                     </form>
@@ -117,7 +117,7 @@ function confirmDeleteCategory(categoryId, categoryName) {
     Swal.fire({
         icon: 'warning',
         title: '¿Eliminar Categoría?',
-        html: `¿Estás seguro de eliminar la categoría <strong>${categoryName}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
+        html: `¿Estás seguro de eliminar la categoría <strong>${escHtml(categoryName)}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
         showCancelButton: true,
         confirmButtonColor: '#b3261e',
         cancelButtonColor: '#7b7d84',

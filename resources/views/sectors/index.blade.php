@@ -72,7 +72,7 @@
                                 <form action="{{ route('sectors.destroy', $sector) }}" method="POST" class="d-inline" id="deleteSectorForm{{ $sector->id }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSector({{ $sector->id }}, '{{ addslashes($sector->name) }}')" title="Eliminar">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteSector({{ $sector->id }}, {{ Js::from($sector->name) }})" title="Eliminar">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>

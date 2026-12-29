@@ -72,7 +72,7 @@
                                 <form action="{{ route('discount-types.destroy', $discountType) }}" method="POST" class="d-inline" id="deleteDiscountTypeForm{{ $discountType->id }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteDiscountType({{ $discountType->id }}, '{{ $discountType->name }}')">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeleteDiscountType({{ $discountType->id }}, {{ Js::from($discountType->name) }})">
                                         <i class="bi bi-trash"></i> Eliminar
                                     </button>
                                 </form>
@@ -109,7 +109,7 @@ function confirmDeleteDiscountType(discountTypeId, discountTypeName) {
     Swal.fire({
         icon: 'warning',
         title: '¿Eliminar Tipo de Descuento?',
-        html: `¿Estás seguro de eliminar el descuento <strong>${discountTypeName}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
+        html: `¿Estás seguro de eliminar el descuento <strong>${escHtml(discountTypeName)}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
         showCancelButton: true,
         confirmButtonColor: '#b3261e',
         cancelButtonColor: '#7b7d84',

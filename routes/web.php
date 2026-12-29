@@ -134,9 +134,9 @@ Route::post('/nodo/{cycle}', [PublicNodoController::class, 'store'])->whereNumbe
     ->middleware('throttle:6,1')->name('public.nodo.order');
 
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Elección de sucursal: paso posterior al login para quien opera más de una.

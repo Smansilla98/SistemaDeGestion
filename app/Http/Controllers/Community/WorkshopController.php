@@ -58,7 +58,8 @@ class WorkshopController extends Controller
             $q->where('activity_category_id', $request->integer('categoria'));
         }
 
-        return view('workshops.index', ['workshops' => $q->with('category')->get(), 'canCreate' => $this->can('workshops.create'),
+        return view('workshops.index', ['workshops' => $q->with('category')->get(), 'canFinance' => $this->can('finance.view'),
+            'canCreate' => $this->can('workshops.create'),
             'categories' => ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get()]);
     }
 
@@ -129,7 +130,7 @@ class WorkshopController extends Controller
     /** Rentabilidad por taller: cuánto le queda al espacio, con colores y franjas semanales. */
     public function rentabilidad(RentabilidadTallerService $rentabilidad): View
     {
-        $this->requirePermission('workshops.view');
+        $this->requirePermission('finance.view');
 
         return view('workshops.rentabilidad', [
             'datos' => $rentabilidad->calcular($this->org()),

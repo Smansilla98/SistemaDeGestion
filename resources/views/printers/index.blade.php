@@ -95,7 +95,7 @@
                                 <form action="{{ route('printers.destroy', $printer) }}" method="POST" class="d-inline" id="deletePrinterForm{{ $printer->id }}">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeletePrinter({{ $printer->id }}, '{{ $printer->name }}')">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDeletePrinter({{ $printer->id }}, {{ Js::from($printer->name) }})">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
@@ -127,7 +127,7 @@ function confirmDeletePrinter(printerId, printerName) {
     Swal.fire({
         icon: 'warning',
         title: '¿Eliminar Impresora?',
-        html: `¿Estás seguro de eliminar la impresora <strong>${printerName}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
+        html: `¿Estás seguro de eliminar la impresora <strong>${escHtml(printerName)}</strong>?<br><small class="text-muted">Esta acción no se puede deshacer.</small>`,
         showCancelButton: true,
         confirmButtonColor: '#b3261e',
         cancelButtonColor: '#7b7d84',

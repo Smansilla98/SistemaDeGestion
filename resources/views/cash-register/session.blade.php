@@ -264,7 +264,7 @@
                                         @method('DELETE')
                                         <button type="button" 
                                                 class="btn btn-sm btn-outline-danger" 
-                                                onclick="confirmDeleteMovement({{ $movement->id }}, '{{ addslashes($movement->description) }}')"
+                                                onclick="confirmDeleteMovement({{ $movement->id }}, {{ Js::from($movement->description) }})"
                                                 title="Eliminar">
                                             <i class="bi bi-trash"></i>
                                         </button>

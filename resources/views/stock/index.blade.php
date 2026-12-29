@@ -84,7 +84,7 @@
                         </td>
                         <td data-label="" class="rtbl-actions">
                             @if($product->is_active)
-                            <x-button size="sm" type="button" icon="bi-plus-circle" onclick="openMovementModal({{ $product->id }}, '{{ addslashes($product->name) }}', {{ (int) $product->current_stock }})">
+                            <x-button size="sm" type="button" icon="bi-plus-circle" onclick="openMovementModal({{ $product->id }}, {{ Js::from($product->name) }}, {{ (int) $product->current_stock }})">
                                 Movimiento
                             </x-button>
                             @else

@@ -6,6 +6,7 @@ use App\Exceptions\StockInsuficienteException;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Stock;
+use App\Models\User;
 use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,12 @@ class StockEspacioController extends Controller
             'quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
             'reason' => ['nullable', 'string', 'max:255'],
         ]);
+
+        // Misma regla que en Stock y en la app: el mozo mueve productos a la venta y no ajusta.
+        if (Auth::user()->role === User::ROLE_MOZO
+            && ($data['type'] === 'AJUSTE' || ! Product::findOrFail($data['product_id'])->isProduct())) {
+            return back()->withErrors(['type' => 'Sólo podés registrar entradas o salidas de productos a la venta.'])->withInput();
+        }
 
         if ($data['type'] !== 'AJUSTE' && $data['quantity'] < 1) {
             return back()->withErrors(['quantity' => 'La cantidad tiene que ser mayor a cero.'])->withInput();
@@ -48,6 +55,7 @@ class StockEspacioController extends Controller
 
     public function minimo(Request $request, Product $product): RedirectResponse
     {
+        abort_if(Auth::user()->role === User::ROLE_MOZO, 403);
         abort_unless((int) $product->restaurant_id === (int) Auth::user()->restaurant_id, 403);
 
         $data = $request->validate(['stock_minimum' => ['nullable', 'integer', 'min:0', 'max:1000000']]);

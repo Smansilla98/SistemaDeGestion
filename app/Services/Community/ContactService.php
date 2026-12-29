@@ -130,6 +130,15 @@ final class ContactService
         return $result;
     }
 
+    /** Mismo nombre sin importar acentos ni mayúsculas, o uno contiene al otro («Ana» y «Ana Pérez»). */
+    public static function mismaPersona(string $a, string $b): bool
+    {
+        $partes = fn (string $n) => array_values(array_filter(preg_split('/[^a-z0-9]+/', Str::lower(Str::ascii($n))) ?: []));
+        [$x, $y] = [$partes($a), $partes($b)];
+
+        return $x !== [] && $y !== [] && (array_diff($x, $y) === [] || array_diff($y, $x) === []);
+    }
+
     /**
      * Busca el contacto por email o teléfono (o por nombre si no hay ninguno) y si no existe lo crea.
      * A uno existente sólo le completa lo que falta: no pisa lo que cargó la organización.
@@ -140,11 +149,14 @@ final class ContactService
         $phone = filled($phone) ? mb_substr(trim((string) $phone), 0, 40) : null;
         $name = mb_substr(trim($name), 0, 255);
 
-        $contact = Contact::query()->where('restaurant_id', $restaurantId)
-            ->where(fn ($q) => ($email || $phone)
-                ? $q->when($email, fn ($w) => $w->orWhere('email', $email))->when($phone, fn ($w) => $w->orWhere('phone', $phone))
-                : $q->where('name', $name))
-            ->first();
+        // Un teléfono o un mail se comparten en familia: tiene que coincidir también el nombre,
+        // si no se anotaría a la hermana en lugar de a quien completó el formulario.
+        $contact = ($email || $phone)
+            ? Contact::query()->where('restaurant_id', $restaurantId)
+                ->where(fn ($q) => $q->when($email, fn ($w) => $w->orWhere('email', $email))->when($phone, fn ($w) => $w->orWhere('phone', $phone)))
+                ->orderBy('id')->get()
+                ->first(fn (Contact $c) => self::mismaPersona($c->name, $name))
+            : Contact::query()->where('restaurant_id', $restaurantId)->where('name', $name)->first();
 
         $attrs = array_filter(['email' => $email, 'phone' => $phone], fn ($v) => $v !== null);
         if ($acceptsMarketing) {

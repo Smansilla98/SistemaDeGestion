@@ -194,10 +194,10 @@ function updateItemsList() {
             <div class="border rounded p-2 mb-2" data-item-id="${item.id}">
                 <div class="d-flex justify-content-between align-items-start">
                     <div class="flex-grow-1">
-                        <strong>${item.name}</strong><br>
+                        <strong>${escHtml(item.name)}</strong><br>
                         <small class="text-muted">$${item.price.toFixed(2)} c/u</small>
                     </div>
-                    <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${item.id})" aria-label="Quitar ${item.name}">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${item.id})" aria-label="Quitar ${escHtml(item.name)}">
                         <i class="bi bi-trash" aria-hidden="true"></i>
                     </button>
                 </div>
