@@ -589,7 +589,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
     Route::prefix('configuration')->name('configuration.')->middleware('role:ADMIN,GERENTE')->group(function () {
         Route::get('/', [ConfigurationController::class, 'index'])->name('index');
         Route::post('/visual', [ConfigurationController::class, 'updateVisual'])->name('update-visual');
-        Route::post('/reset-database', [ConfigurationController::class, 'resetDatabase'])->name('reset-database');
+        Route::post('/reset-database', [ConfigurationController::class, 'resetDatabase'])->middleware('role:ADMIN')->name('reset-database');
         Route::get('/respaldo-excel', [RespaldoExcelController::class, 'download'])->name('respaldo-excel')->middleware('role:ADMIN');
         Route::post('/backups', [BackupController::class, 'store'])->name('backups.store')->middleware('throttle:3,10');
         Route::get('/backups/{file}', [BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9._-]+');

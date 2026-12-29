@@ -6,7 +6,7 @@
 
 @section('content')
 @include('community._head', ['icon' => 'bi-easel', 'title' => $workshop->name, 'back' => route('workshops.index'),
-    'subtitle' => ($workshop->teacher?->name ?? 'Sin profe').($workshop->room ? ' · '.$workshop->room : '').' · '.(\App\Models\Workshop::STATUSES[$workshop->status] ?? $workshop->status),
+    'subtitle' => ($workshop->teacher?->name ?? 'Sin profe').($workshop->room ? ' · '.$workshop->room : '').' · '.(\App\Models\Workshop::STATUSES[$workshop->status] ?? $workshop->status).' · '.$workshop->feeLabel(),
     'actions' => ($canManage ? '<a href="'.route('workshops.edit', $workshop).'" class="btn btn-outline-light"><i class="bi bi-pencil"></i> Editar</a>' : '')
         .($canFinance ? ' <a href="'.route('finance.activity', ['workshop', $workshop->id]).'" class="btn btn-outline-light"><i class="bi bi-pie-chart"></i> Finanzas</a>' : '')])
 
@@ -50,7 +50,7 @@
                             @if($e->contact->phone)<div class="small text-muted">{{ $e->contact->phone }}</div>@endif</td>
                         <td><span class="badge bg-{{ ['ACTIVA' => 'success', 'EN_ESPERA' => 'warning', 'CANCELADA' => 'secondary', 'FINALIZADA' => 'info'][$e->status] ?? 'secondary' }}">
                             {{ \App\Models\WorkshopEnrollment::LABELS[$e->status] ?? $e->status }}{{ $e->waitlist_position ? ' #'.$e->waitlist_position : '' }}</span></td>
-                        @if($workshop->fee_cents > 0)<td>@isset($balances[$e->id]){{ $balances[$e->id]['pending_cents'] > 0 ? 'Debe '.$money($balances[$e->id]['pending_cents']) : 'Al día' }}@endisset</td>@endif
+                        @if($workshop->fee_cents > 0)<td>@isset($balances[$e->id]){{ $balances[$e->id]['pending_cents'] > 0 ? 'Debe '.$money($balances[$e->id]['pending_cents']) : 'Al día' }}@if($balances[$e->id]['installments_due'] > 1)<div class="small text-muted">{{ $balances[$e->id]['installments_due'] }} cuotas</div>@endif@endisset</td>@endif
                         <td class="text-end text-nowrap">
                             @if($canManage)
                             <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#enr-edit-{{ $e->id }}" aria-expanded="false" aria-controls="enr-edit-{{ $e->id }}">

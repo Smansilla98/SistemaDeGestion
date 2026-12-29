@@ -204,6 +204,7 @@
 </div>
 @endif
 
+@if(auth()->user()->isSuperAdmin() || auth()->user()->role === 'ADMIN')
 <!-- Mantenimiento del Sistema -->
 <div class="row">
     <div class="col-12">
@@ -260,6 +261,7 @@
         </div>
     </div>
 </div>
+@endif
 
 @push('scripts')
 <script>

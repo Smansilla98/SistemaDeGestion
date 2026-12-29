@@ -45,7 +45,11 @@ final class WorkshopService
             'name' => ['required', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:5000'],
             'teacher_contact_id' => ['nullable', 'integer', Rule::exists('contacts', 'id')->where('restaurant_id', $restaurantId)],
             'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
+            'fee' => ['nullable', 'string', 'max:20'], 'fee_fix' => ['nullable', 'boolean'],
+            'fee_type' => ['nullable', Rule::in(array_keys(Workshop::FEE_TYPES))], 'billing_from' => ['nullable', 'date'],
+            // Meses, «fechas» (vale la fecha de fin cargada) o vacío (sin fecha de fin).
+            'duration' => ['nullable', 'string', 'regex:/^(fechas|[1-9]|1[0-9]|2[0-4])$/'],
+            'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
             'status' => ['required', Rule::in(array_keys(Workshop::STATUSES))],
             'distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $restaurantId)],
             'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $restaurantId)],
@@ -66,7 +70,11 @@ final class WorkshopService
     public function save(?Workshop $workshop, int $restaurantId, array $data, array $schedules): array
     {
         $data['fee_cents'] = ActivityFinanceService::toCents($data['fee'] ?? 0);
-        unset($data['fee'], $data['schedules']);
+        $data = $this->withDuration($data, $workshop);
+        if ($workshop !== null) {
+            $data += $this->feeHistory($workshop, $data['fee_cents'], (bool) ($data['fee_fix'] ?? false));
+        }
+        unset($data['fee'], $data['fee_fix'], $data['duration'], $data['schedules']);
 
         if ($workshop === null) {
             $workshop = Workshop::query()->create($data + ['restaurant_id' => $restaurantId]);
@@ -76,6 +84,54 @@ final class WorkshopService
         $this->syncSchedules($workshop, $schedules);
 
         return [$workshop, $this->syncUpcomingSessions($workshop)];
+    }
+
+    /**
+     * Duración elegida en meses: calcula la fecha de fin. «fechas» respeta la que se cargó
+     * y vacío es un taller sin fecha de fin. Sin el dato (app anterior) no se toca nada.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withDuration(array $data, ?Workshop $workshop): array
+    {
+        $data['fee_type'] ??= $workshop->fee_type ?? Workshop::PAGO_MENSUAL;
+        if (array_key_exists('duration', $data)) {
+            $duration = (string) $data['duration'];
+            if ($duration === '') {
+                $data['ends_on'] = null;
+            } elseif ($duration !== 'fechas') {
+                if (empty($data['starts_on'])) {
+                    throw ValidationException::withMessages(['starts_on' => 'Para calcular cuándo termina hace falta la fecha de inicio.']);
+                }
+                $data['ends_on'] = CarbonImmutable::parse($data['starts_on'])->addMonthsNoOverflow((int) $duration)->subDay()->toDateString();
+            }
+        }
+        $startsOn = array_key_exists('starts_on', $data) ? $data['starts_on'] : $workshop?->starts_on;
+        $endsOn = array_key_exists('ends_on', $data) ? $data['ends_on'] : $workshop?->ends_on;
+        if ($data['fee_type'] === Workshop::PAGO_UNICO && $data['fee_cents'] > 0 && (empty($startsOn) || empty($endsOn))) {
+            throw ValidationException::withMessages(['duration' => 'Con un solo pago hace falta saber cuánto dura: elegí la duración y la fecha de inicio.']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Cambio de arancel: el anterior queda para las cuotas que ya empezaron, salvo que se esté
+     * corrigiendo un error de carga.
+     *
+     * @return array{fee_history?: list<array{fee_cents: int, until: string}>|null}
+     */
+    private function feeHistory(Workshop $workshop, int $newFeeCents, bool $fix): array
+    {
+        if ((int) $workshop->fee_cents === $newFeeCents) {
+            return [];
+        }
+        if ($fix) {
+            return ['fee_history' => null];
+        }
+
+        return ['fee_history' => [...array_values($workshop->fee_history ?? []), ['fee_cents' => (int) $workshop->fee_cents, 'until' => today()->toDateString()]]];
     }
 
     /**
@@ -335,7 +391,8 @@ final class WorkshopService
             $waitlist = $data['status'] === WorkshopEnrollment::EN_ESPERA
                 ? (int) WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::EN_ESPERA)->max('waitlist_position') + 1
                 : null;
-            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist, 'cancelled_at' => null]);
+            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist,
+                'cancelled_at' => $data['status'] === WorkshopEnrollment::FINALIZADA ? now() : null]);
             $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
             if ($data['status'] === WorkshopEnrollment::ACTIVA && $workshop->capacity !== null && $active > $workshop->capacity) {
                 $extra = " Ojo: el taller quedó con {$active} inscriptos para {$workshop->capacity} lugares.";

@@ -655,7 +655,9 @@ class UserManual
                 'icon' => 'bi-easel',
                 'route' => 'workshops.index',
                 'steps' => [
-                    'Talleres → «Nuevo taller»: nombre, profe, sala, cupo, arancel y horarios semanales.',
+                    'Talleres → «Nuevo taller»: nombre, profe, sala, cupo y horarios semanales.',
+                    'Elegí cuánto dura (1 mes, 2 meses, anual, sin fecha de fin…) y cómo se cobra: por mes o un solo pago por todo el taller.',
+                    'Si cambiás la cuota, el importe nuevo vale para las cuotas que empiecen desde ese día; las anteriores quedan como estaban.',
                     'Con el estado «Inscripción abierta» o «En curso», las clases de las próximas 8 semanas se crean solas.',
                     'Para cubrir más adelante, en la tarjeta «Clases» elegí el rango y tocá «+».',
                     'Una clase se puede suspender o reprogramar desde su menú (⋯): a los inscriptos les llega el aviso.',

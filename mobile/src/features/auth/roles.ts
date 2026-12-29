@@ -33,6 +33,9 @@ export const canEditOrders = (role: string | undefined): boolean => canTakeOrder
 /** Crear o eliminar mesas y editar el salón. También, aplicar descuentos a un pedido. */
 export const canManageFloor = (role: string | undefined): boolean => !!role && FLOOR_MANAGE_ROLES.includes(role);
 
+/** El mozo sólo cierra pedidos ya cobrados (misma regla que el servidor). */
+export const canCloseUnpaid = (role: string | undefined): boolean => role !== 'MOZO';
+
 export function roleLabel(role: string): string {
   return ROLE_LABELS[role] ?? role.charAt(0) + role.slice(1).toLowerCase().replace(/_/g, ' ');
 }

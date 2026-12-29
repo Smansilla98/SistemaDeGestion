@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToRestaurant;
+use App\Services\Finance\ActivityFinanceService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,10 +18,19 @@ class Workshop extends Model
 
     public const STATUSES = ['PROPUESTA' => 'Propuesta (a evaluar)', 'ABIERTO' => 'Inscripción abierta', 'EN_CURSO' => 'En curso', 'CERRADO' => 'Cerrado', 'FINALIZADO' => 'Finalizado'];
 
-    protected $fillable = ['restaurant_id', 'name', 'description', 'teacher_contact_id', 'room', 'capacity', 'fee_cents',
+    public const PAGO_MENSUAL = 'MENSUAL';
+
+    public const PAGO_UNICO = 'UNICO';
+
+    public const FEE_TYPES = [self::PAGO_MENSUAL => 'Por mes', self::PAGO_UNICO => 'Un solo pago por todo el taller'];
+
+    protected $attributes = ['fee_type' => self::PAGO_MENSUAL];
+
+    protected $fillable = ['restaurant_id', 'name', 'description', 'teacher_contact_id', 'room', 'capacity', 'fee_cents', 'fee_type', 'billing_from', 'fee_history', 'closed_on',
         'starts_on', 'ends_on', 'status', 'distribution_rule_id', 'activity_category_id'];
 
-    protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'capacity' => 'integer', 'fee_cents' => 'integer'];
+    protected $casts = ['starts_on' => 'date', 'ends_on' => 'date', 'capacity' => 'integer', 'fee_cents' => 'integer',
+        'billing_from' => 'date', 'fee_history' => 'array', 'closed_on' => 'date'];
 
     /** @return BelongsTo<Contact, $this> */
     public function teacher(): BelongsTo
@@ -91,5 +101,60 @@ class Workshop extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(ActivityCategory::class, 'activity_category_id');
+    }
+
+    /** Al cerrarlo se anota el día (dejan de correr las cuotas); al reabrirlo se borra. */
+    protected static function booted(): void
+    {
+        static::saving(function (Workshop $workshop) {
+            if ($workshop->isDirty('status')) {
+                $workshop->closed_on = in_array($workshop->status, ['CERRADO', 'FINALIZADO'], true) ? ($workshop->closed_on ?? today()) : null;
+            }
+        });
+    }
+
+    /** Cuántos meses dura (null si no tiene fecha de inicio y de fin). */
+    public function months(): ?int
+    {
+        if ($this->starts_on === null || $this->ends_on === null) {
+            return null;
+        }
+        $months = 1;
+        while ($this->starts_on->copy()->addMonthsNoOverflow($months)->lessThanOrEqualTo($this->ends_on)) {
+            $months++;
+        }
+
+        return $months;
+    }
+
+    public function durationLabel(): ?string
+    {
+        return match ($months = $this->months()) {
+            null => null,
+            1 => '1 mes',
+            12 => 'anual',
+            default => "{$months} meses",
+        };
+    }
+
+    /** «$15.000,00 por mes», «$40.000,00 por todo el taller (2 meses)» o «Gratuito». */
+    public function feeLabel(): string
+    {
+        if ((int) $this->fee_cents <= 0) {
+            return 'Gratuito';
+        }
+        $duration = $this->durationLabel();
+
+        return ActivityFinanceService::money((int) $this->fee_cents)
+            .($this->fee_type === self::PAGO_UNICO ? ' por todo el taller' : ' por mes')
+            .($duration !== null ? " ({$duration})" : '');
+    }
+
+    /** Lo que representa el arancel por mes (un pago único se divide por los meses que dura). */
+    public function monthlyFeeCents(): int
+    {
+        return $this->fee_type === self::PAGO_UNICO
+            ? (int) round((int) $this->fee_cents / ($this->months() ?? 1))
+            : (int) $this->fee_cents;
     }
 }

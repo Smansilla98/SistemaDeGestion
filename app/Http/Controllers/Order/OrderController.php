@@ -420,8 +420,11 @@ class OrderController extends Controller
     {
         Gate::authorize('update', $order);
 
-        // Cerrar el pedido
-        $this->orderService->closeOrder($order);
+        try {
+            $this->orderService->closeOrder($order, true, auth()->user());
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         // Redirigir al resumen
         return redirect()->route('orders.summary', $order)

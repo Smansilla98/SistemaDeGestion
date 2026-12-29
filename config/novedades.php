@@ -7,6 +7,38 @@
 */
 return [
     [
+        'id' => '2026-12-29-a',
+        'fecha' => '29 de diciembre de 2026',
+        'titulo' => 'Novedades en Conurbania',
+        'items' => [
+            [
+                'icono' => 'bi-calendar-range', 'titulo' => 'Talleres con la duración y la cuota que quieras',
+                'texto' => 'Elegí si dura 1 mes, 2 meses, todo el año o no tiene fin, y si se cobra por mes o en un solo pago. En cada inscripción ves cuánto debe y cuántas cuotas son.',
+                'ruta' => 'workshops.index', 'accion' => 'Ir a Talleres', 'roles' => ['ADMIN', 'GERENTE', 'COORDINADOR'],
+            ],
+            [
+                'icono' => 'bi-tag', 'titulo' => 'Aumentos que no tocan lo anterior',
+                'texto' => 'Si cambiás la cuota de un taller, el importe nuevo vale desde la próxima cuota. Si el anterior estaba mal cargado, marcá la casilla para corregir también las pasadas.',
+                'roles' => ['ADMIN', 'GERENTE', 'COORDINADOR'],
+            ],
+            [
+                'icono' => 'bi-cash-coin', 'titulo' => 'Primero se cobra, después se cierra',
+                'texto' => 'Los mozos ya no pueden cerrar un pedido con saldo pendiente: en su lugar aparece «Cobrar y cerrar», que lleva directo al cobro.',
+                'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
+            [
+                'icono' => 'bi-shield-lock', 'titulo' => 'Borrar datos, sólo administración',
+                'texto' => 'La opción de borrar todos los datos desde Configuración ahora la ve y la usa únicamente el administrador.',
+                'roles' => ['ADMIN', 'GERENTE'],
+            ],
+            [
+                'icono' => 'bi-funnel', 'titulo' => 'Pedidos por número de mesa',
+                'texto' => 'En Pedidos, el filtro ahora es una lista con las mesas. Y todos los importes se leen igual: $1.234,50.',
+                'ruta' => 'orders.index', 'accion' => 'Ir a Pedidos', 'roles' => ['ADMIN', 'GERENTE', 'ENCARGADO', 'CAJERO', 'MOZO'],
+            ],
+        ],
+    ],
+    [
         'id' => '2026-12-28-f',
         'fecha' => '28 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',

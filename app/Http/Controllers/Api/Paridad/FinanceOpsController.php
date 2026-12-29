@@ -72,7 +72,7 @@ final class FinanceOpsController extends ApiController
             'enrollments' => $activity instanceof Workshop
                 ? $activity->enrollments()->with('contact')->whereIn('status', ['ACTIVA', 'FINALIZADA'])->get()
                     ->map(fn ($e) => ['id' => $e->id, 'contact_id' => $e->contact_id, 'name' => $e->contact?->name, 'status' => $e->status]
-                        + ($balances[$e->id] ?? ['fee_cents' => (int) $activity->fee_cents, 'paid_cents' => 0, 'pending_cents' => (int) $activity->fee_cents]))
+                        + ($balances[$e->id] ?? ['fee_cents' => 0, 'paid_cents' => 0, 'pending_cents' => 0, 'installments' => 0, 'installments_due' => 0]))
                     ->values()->all()
                 : [],
             'stages' => $activity instanceof Event ? $this->service->stagesSummary($activity) : null,

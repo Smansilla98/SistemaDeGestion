@@ -217,18 +217,29 @@ final class ActivityFinanceService
     }
 
     /**
-     * Saldo de cada inscripción activa contra el arancel del taller (pagos parciales).
+     * Saldo de cada inscripción: las cuotas que ya corresponden menos lo pagado (acepta pagos parciales).
      *
-     * @return array<int, array{fee_cents: int, paid_cents: int, pending_cents: int}> enrollment_id => saldo
+     * @return array<int, array{fee_cents: int, paid_cents: int, pending_cents: int, installments: int, installments_due: int}> enrollment_id => saldo
      */
     public function enrollmentBalances(Workshop $workshop): array
     {
+        $from = $workshop->fee_type === Workshop::PAGO_MENSUAL ? $workshop->billing_from?->toDateString() : null;
         $paid = $workshop->entries()->whereNull('voided_at')->where('type', 'INGRESO')->whereNotNull('workshop_enrollment_id')
+            ->when($from !== null, fn ($q) => $q->whereDate('date', '>=', $from))
             ->get()->groupBy('workshop_enrollment_id')->map(fn ($g) => (int) $g->sum('amount_cents'));
         $out = [];
         foreach ($workshop->enrollments()->whereIn('status', [WorkshopEnrollment::ACTIVA, WorkshopEnrollment::FINALIZADA])->get() as $e) {
             $p = (int) ($paid[$e->id] ?? 0);
-            $out[$e->id] = ['fee_cents' => (int) $workshop->fee_cents, 'paid_cents' => $p, 'pending_cents' => max(0, (int) $workshop->fee_cents - $p)];
+            $installments = CuotasTaller::vencidas($workshop, $e);
+            $rest = $p;
+            $due = 0;
+            foreach ($installments as $cents) {
+                $due += $rest < $cents ? 1 : 0;
+                $rest = max(0, $rest - $cents);
+            }
+            $out[$e->id] = ['fee_cents' => array_sum($installments), 'paid_cents' => $p,
+                'pending_cents' => max(0, array_sum($installments) - $p),
+                'installments' => count($installments), 'installments_due' => $due];
         }
 
         return $out;

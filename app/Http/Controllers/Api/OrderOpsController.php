@@ -330,7 +330,7 @@ final class OrderOpsController extends ApiController
         Gate::authorize('update', $order);
 
         try {
-            $fresh = $orders->closeOrder($order);
+            $fresh = $orders->closeOrder($order, true, $request->user());
         } catch (\Throwable $e) {
             return ApiResponse::fromException($e, 422, 'CLOSE_ERROR');
         }
