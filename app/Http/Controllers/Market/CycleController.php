@@ -44,14 +44,18 @@ class CycleController extends Controller
     {
         $this->ensureOrg($cycle);
         $this->requirePermission('market.view');
+        // El emprendedor ve lo suyo: sus productos y cuánto le pidieron, no los pedidos ni los datos de cada vecino.
+        $own = $this->ownEntrepreneurId();
+        $canManage = $this->can('market.update');
 
         return view('market.cycles.show', [
             'cycle' => $cycle,
-            'orders' => $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get(),
-            'consolidated' => $this->service->consolidated($cycle),
-            'products' => MarketProduct::query()->where('restaurant_id', $this->org())->where('is_active', true)->with('entrepreneur')->orderBy('category')->orderBy('name')->get(),
-            'contacts' => Contact::query()->where('restaurant_id', $this->org())->where('is_active', true)->orderBy('name')->get(['id', 'name']),
-            'canManage' => $this->can('market.update'),
+            'ownOnly' => $own !== null,
+            'orders' => $own !== null ? collect() : $cycle->orders()->with(['contact', 'items.product'])->orderByRaw(OrdenPorLista::sql('status', ['PENDIENTE', 'ENTREGADO', 'CANCELADO']))->get(),
+            'consolidated' => $this->service->consolidated($cycle)->when($own !== null, fn ($rows) => $rows->filter(fn ($r) => (int) $r['product']->entrepreneur_id === $own)->values()),
+            'products' => $canManage ? MarketProduct::query()->where('restaurant_id', $this->org())->where('is_active', true)->with('entrepreneur')->orderBy('category')->orderBy('name')->get() : collect(),
+            'contacts' => $canManage ? Contact::query()->where('restaurant_id', $this->org())->where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'canManage' => $canManage,
         ]);
     }
 

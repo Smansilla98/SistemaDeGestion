@@ -173,7 +173,9 @@
                         <div class="d-flex gap-1">
                             @if($canAttend && $s->status !== 'CANCELADA')<a href="{{ route('workshops.attendance', [$workshop, $s]) }}" class="btn btn-sm btn-outline-primary" title="Asistencia"><i class="bi bi-check2-square"></i></a>@endif
                             @if($canManage && $s->status !== 'CANCELADA')
-                            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#s{{ $s->id }}" title="Reprogramar o suspender"><i class="bi bi-three-dots"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#s{{ $s->id }}" title="Reprogramar o suspender" aria-label="Reprogramar o suspender"><i class="bi bi-three-dots"></i></button>
+                            @elseif($canManage)
+                            <form method="POST" action="{{ route('workshops.sessions.update', [$workshop, $s]) }}">@csrf<button name="action" value="reactivate" class="btn btn-sm btn-outline-secondary">Volver a programar</button></form>
                             @endif
                         </div>
                     </div>

@@ -95,7 +95,12 @@
             </div>
             @endif
             @if($payouts->isNotEmpty())
-            <ul class="list-group list-group-flush small">@foreach($payouts as $po)<li class="list-group-item d-flex justify-content-between"><span>{{ $po->paid_on->format('d/m/Y') }} · {{ $po->party }} {{ $po->note }}</span><span>{{ $money($po->amount_cents) }}</span></li>@endforeach</ul>
+            <ul class="list-group list-group-flush small">@foreach($payouts as $po)<li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                <span class="{{ $po->voided_at ? 'text-muted text-decoration-line-through' : '' }}">{{ $po->paid_on->format('d/m/Y') }} · {{ $po->party }} {{ $po->note }}</span>
+                <span class="d-flex align-items-center gap-2"><span class="{{ $po->voided_at ? 'text-muted text-decoration-line-through' : '' }}">{{ $money($po->amount_cents) }}</span>
+                    @if($po->voided_at)<span class="badge bg-secondary">Anulado</span>
+                    @elseif($canSettle)<form method="POST" action="{{ route('finance.payouts.void', $po) }}" onsubmit="return confirm('¿Anular este pago? El importe vuelve a quedar pendiente.')">@csrf<button class="btn btn-sm btn-outline-danger" title="Anular pago" aria-label="Anular pago a {{ $po->party }}"><i class="bi bi-x"></i></button></form>@endif</span>
+            </li>@endforeach</ul>
             @endif
             @else
             <div class="card-body text-muted small">Asigná una regla para calcular cuánto le toca a cada parte.</div>

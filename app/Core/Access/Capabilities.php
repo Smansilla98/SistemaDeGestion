@@ -17,11 +17,11 @@ use App\Services\PermissionService;
  */
 final class Capabilities
 {
-    public const PRODUCTOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'CAJERO', 'COCINA'];
+    public const PRODUCTOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'SUPERVISOR', 'MOZO', 'CAJERO', 'COCINA'];
 
-    public const PEDIDOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO'];
+    public const PEDIDOS_VER = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO', 'SUPERVISOR'];
 
-    public const PEDIDOS_CREAR = ['SUPERADMIN', 'ADMIN', 'ENCARGADO', 'MOZO'];
+    public const PEDIDOS_CREAR = ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO'];
 
     /**
      * Operar pedidos desde la app (orders.write): quienes crean pedidos, más CAJERO (venta rápida,

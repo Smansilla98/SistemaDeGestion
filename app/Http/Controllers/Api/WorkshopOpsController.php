@@ -146,7 +146,7 @@ final class WorkshopOpsController extends ApiController
             return $this->notFound('Clase no encontrada');
         }
         $data = $request->validate([
-            'action' => ['required', Rule::in(['reschedule', 'cancel'])],
+            'action' => ['required', Rule::in(['reschedule', 'cancel', 'reactivate'])],
             'date' => ['required_if:action,reschedule', 'nullable', 'date'],
             'start_time' => ['required_if:action,reschedule', 'nullable', 'date_format:H:i'],
             'end_time' => ['required_if:action,reschedule', 'nullable', 'date_format:H:i', 'after:start_time'],
@@ -157,6 +157,9 @@ final class WorkshopOpsController extends ApiController
             $updated = $workshops->cancelSession($model, $data['note'] ?? null);
 
             return ApiResponse::success($this->sessionRow($updated), 200, 'Clase suspendida. Se avisó a las personas inscriptas.');
+        }
+        if ($data['action'] === 'reactivate') {
+            return ApiResponse::success($this->sessionRow($workshops->reactivateSession($model)), 200, 'La clase vuelve a estar programada.');
         }
         $updated = $workshops->reschedule($model, $data['date'], $data['start_time'], $data['end_time'], $data['note'] ?? null);
 
@@ -218,7 +221,7 @@ final class WorkshopOpsController extends ApiController
 
     /** @return array{0: Workshop|null, 1: WorkshopEnrollment|null} */
     /** Borra una inscripción cargada por error (no es una baja: no avisa a la persona). Con pagos registrados, no. */
-    public function destroyEnrollment(Request $request, int $id, int $enrollment): JsonResponse
+    public function destroyEnrollment(Request $request, WorkshopService $workshops, int $id, int $enrollment): JsonResponse
     {
         [$workshop, $model] = $this->enrollmentFor($request, $id, $enrollment);
         if ($model === null) {
@@ -228,9 +231,10 @@ final class WorkshopOpsController extends ApiController
             return ApiResponse::error('Esta inscripción tiene pagos registrados: anulalos primero o cancelala.', 422, 'HAS_PAYMENTS');
         }
         $name = $model->contact?->name;
-        $model->delete();
+        $promoted = $workshops->removeEnrollment($model);
 
-        return ApiResponse::success(null, 200, "Se borró la inscripción de {$name}.");
+        return ApiResponse::success(null, 200, "Se borró la inscripción de {$name}."
+            .($promoted ? " {$promoted->contact->name} pasó de la lista de espera a inscripto/a." : ''));
     }
 
     public function updateEvaluation(Request $request, WorkshopService $workshops, int $id, int $evaluation): JsonResponse

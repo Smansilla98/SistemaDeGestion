@@ -91,7 +91,7 @@ final class FinanceOpsController extends ApiController
             return $this->notFound();
         }
         $data = $request->validate(ActivityFinanceService::setRuleRules((int) $activity->restaurant_id));
-        $activity->update(['distribution_rule_id' => $data['distribution_rule_id'] ?? null]);
+        $this->service->assignRule($activity, isset($data['distribution_rule_id']) ? (int) $data['distribution_rule_id'] : null);
 
         return ApiResponse::success($this->activityRow($type, $activity->fresh('distributionRule')), 200, 'Regla de reparto asignada.');
     }

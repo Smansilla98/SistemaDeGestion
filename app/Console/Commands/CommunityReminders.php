@@ -9,6 +9,7 @@ use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopSession;
 use App\Services\Community\OrganizationDirectory;
+use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\ConsignmentService;
 use App\Services\Notifier;
@@ -33,7 +34,7 @@ class CommunityReminders extends Command
         $sessions = WorkshopSession::query()->with('workshop')->whereDate('date', $tomorrow)->where('status', '!=', WorkshopSession::CANCELADA)->get();
         foreach ($sessions as $s) {
             $workshop = Workshop::withoutGlobalScopes()->find($s->workshop_id);
-            if (! $workshop) {
+            if (! $workshop || ! in_array($workshop->status, WorkshopService::ACTIVE_STATUSES, true)) {
                 continue;
             }
             $users = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)

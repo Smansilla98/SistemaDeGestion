@@ -113,9 +113,28 @@ final class MarketStockService
             'VENTA' => $this->sell($product, $quantity, $by, $note),
             'INGRESO' => $this->move($product, 'INGRESO', $quantity, $by, $note),
             'AJUSTE_MAS' => $this->move($product, 'AJUSTE', $quantity, $by, $note ?? 'Ajuste'),
-            'AJUSTE_MENOS' => $this->move($product, 'AJUSTE', -$quantity, $by, $note ?? 'Ajuste'),
+            'AJUSTE_MENOS' => $this->adjustDown($product, $quantity, $by, $note ?? 'Ajuste'),
             default => throw ValidationException::withMessages(['type' => 'Tipo de movimiento inválido.']),
         };
+    }
+
+    /**
+     * Baja por rotura, pérdida o conteo. Sólo sobre mercadería que no está en una consignación abierta:
+     * la consignada se da de baja desde su planilla, para que las unidades y el dinero cierren.
+     */
+    public function adjustDown(MarketProduct $product, float $quantity, ?User $by, ?string $note = null): MarketStockMovement
+    {
+        return DB::transaction(function () use ($product, $quantity, $by, $note) {
+            $locked = MarketProduct::withoutGlobalScopes()->whereKey($product->id)->lockForUpdate()->firstOrFail();
+            $consigned = round((float) ConsignmentItem::query()->where('market_product_id', $locked->id)
+                ->whereHas('consignment', fn ($q) => $q->withoutGlobalScopes()->where('status', 'ABIERTA'))
+                ->get()->sum(fn (ConsignmentItem $i) => $i->pending()), 3);
+            if ($consigned > 0 && $quantity > (float) $locked->stock_quantity - $consigned + 0.0005) {
+                throw ValidationException::withMessages(['quantity' => 'Hay '.self::qty($consigned)." {$locked->unit} en consignación: registrá la venta o la devolución desde la consignación."]);
+            }
+
+            return $this->move($product, 'AJUSTE', -$quantity, $by, $note);
+        });
     }
 
     /** Devuelve al emprendedor mercadería consignada que no se vendió. */

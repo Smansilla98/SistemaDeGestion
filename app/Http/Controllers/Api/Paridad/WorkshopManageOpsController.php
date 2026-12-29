@@ -62,6 +62,7 @@ final class WorkshopManageOpsController extends ApiController
         }
         $rid = (int) $workshop->restaurant_id;
         [$workshop, $created] = $this->service->save($workshop, $rid, $request->validate(WorkshopService::rules($rid)), (array) $request->input('schedules', []));
+        $this->service->promoteWaitlist($workshop);
 
         return ApiResponse::success($this->row($workshop->fresh()) + ['sessions_created' => $created], 200,
             'Taller actualizado.'.$this->service->sessionsNote($workshop, $created));

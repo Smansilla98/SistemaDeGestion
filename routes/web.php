@@ -820,6 +820,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/', [$f, 'index'])->name('index');
         Route::post('/reglas', [$f, 'storeRule'])->name('rules.store');
         Route::post('/movimientos/{entry}/anular', [$f, 'voidEntry'])->name('entries.void');
+        Route::post('/pagos/{payout}/anular', [$f, 'voidPayout'])->name('payouts.void');
         Route::get('/{type}/{id}', [$f, 'show'])->whereIn('type', ['workshop', 'event'])->whereNumber('id')->name('activity');
         Route::post('/{type}/{id}/regla', [$f, 'setRule'])->whereIn('type', ['workshop', 'event'])->whereNumber('id')->name('activity.rule');
         Route::post('/{type}/{id}/movimientos', [$f, 'storeEntry'])->whereIn('type', ['workshop', 'event'])->whereNumber('id')->name('activity.entries.store');

@@ -12,6 +12,7 @@ use App\Models\FormSource;
 use App\Models\FormSourceRow;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
+use App\Services\Community\ContactService;
 use App\Services\Community\OrganizationDirectory;
 use App\Services\Community\WorkshopService;
 use App\Services\Notifier;
@@ -465,7 +466,8 @@ final class FormImportService
 
         $contact = ($email || $phone) ? Contact::query()->where('restaurant_id', $org)
             ->where(fn ($q) => $q->when($email, fn ($w) => $w->orWhere('email', $email))->when($phone, fn ($w) => $w->orWhere('phone', $phone)))
-            ->first() : Contact::query()->where('restaurant_id', $org)->where('name', $name)->first();
+            // Un teléfono o un mail se comparten en familia: tiene que coincidir también el nombre.
+            ->orderBy('id')->get()->first(fn (Contact $c) => ContactService::mismaPersona($c->name, $name)) : Contact::query()->where('restaurant_id', $org)->where('name', $name)->first();
 
         $attrs = array_filter(['email' => $email, 'phone' => $phone, 'document' => $v['document'] ?? null,
             'birth_date' => self::parseDate($v['birth_date'] ?? ''), 'notes' => $v['notes'] ?? null], fn ($x) => $x !== null && $x !== '');

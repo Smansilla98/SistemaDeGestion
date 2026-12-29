@@ -12,7 +12,7 @@ class OrderPolicy
      */
     public function viewAny(User $user): bool
     {
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO']);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO', 'SUPERVISOR']);
     }
 
     /**
@@ -25,7 +25,7 @@ class OrderPolicy
             return false;
         }
 
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO']);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO', 'COCINA', 'CAJERO', 'SUPERVISOR']);
     }
 
     /**
@@ -33,7 +33,7 @@ class OrderPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'ENCARGADO', 'MOZO']);
+        return in_array($user->role, ['SUPERADMIN', 'ADMIN', 'GERENTE', 'ENCARGADO', 'MOZO']);
     }
 
     /**

@@ -13,8 +13,8 @@ class DiscountTypeController extends Controller
      */
     public function index(Request $request)
     {
-        // ADMIN y superadmin pueden gestionar descuentos
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        // Solo ADMIN puede gestionar descuentos
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 
@@ -61,7 +61,7 @@ class DiscountTypeController extends Controller
      */
     public function create()
     {
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 
@@ -73,7 +73,7 @@ class DiscountTypeController extends Controller
      */
     public function store(Request $request)
     {
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 
@@ -98,7 +98,7 @@ class DiscountTypeController extends Controller
      */
     public function edit(DiscountType $discountType)
     {
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 
@@ -115,7 +115,7 @@ class DiscountTypeController extends Controller
      */
     public function update(Request $request, DiscountType $discountType)
     {
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 
@@ -144,7 +144,7 @@ class DiscountTypeController extends Controller
      */
     public function destroy(DiscountType $discountType)
     {
-        if (! in_array(auth()->user()->role, ['ADMIN', 'SUPERADMIN'], true)) {
+        if (! auth()->user()->isAdminLevel()) {
             abort(403, 'No tienes permiso para acceder a esta sección');
         }
 

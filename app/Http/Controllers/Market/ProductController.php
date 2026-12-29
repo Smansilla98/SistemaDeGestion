@@ -35,7 +35,7 @@ class ProductController extends Controller
 
         return view('market.products.index', [
             'products' => $q->paginate(40)->withQueryString(),
-            'entrepreneurs' => Entrepreneur::query()->where('restaurant_id', $this->org())->orderBy('business_name')->get(['id', 'business_name']),
+            'entrepreneurs' => Entrepreneur::query()->where('restaurant_id', $this->org())->when($own !== null, fn ($q) => $q->whereKey($own))->orderBy('business_name')->get(['id', 'business_name']),
             'canCreate' => $this->can('market.create'),
         ]);
     }

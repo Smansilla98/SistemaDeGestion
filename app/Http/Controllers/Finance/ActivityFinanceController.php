@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityEntry;
 use App\Models\Contact;
+use App\Models\DistributionPayout;
 use App\Models\DistributionRule;
 use App\Models\Event;
 use App\Models\Workshop;
@@ -70,7 +71,7 @@ class ActivityFinanceController extends Controller
         $this->requirePermission('finance.create');
         $activity = $this->activity($type, $id);
         $data = $request->validate(ActivityFinanceService::setRuleRules($this->org()));
-        $activity->update(['distribution_rule_id' => $data['distribution_rule_id'] ?? null]);
+        $this->service->assignRule($activity, isset($data['distribution_rule_id']) ? (int) $data['distribution_rule_id'] : null);
 
         return back()->with('success', 'Regla de reparto asignada.');
     }
@@ -103,6 +104,16 @@ class ActivityFinanceController extends Controller
         $this->service->payout($activity, $data['party'], ActivityFinanceService::toCents($data['amount']), $data['paid_on'], $this->user(), $data['note'] ?? null);
 
         return back()->with('success', "Pago a «{$data['party']}» registrado.");
+    }
+
+    /** Anula un pago de reparto cargado por error: vuelve a quedar pendiente para esa parte. */
+    public function voidPayout(DistributionPayout $payout): RedirectResponse
+    {
+        $this->ensureOrg($payout);
+        $this->requirePermission('finance.settle');
+        $this->service->voidPayout($payout);
+
+        return back()->with('success', "Pago a «{$payout->party}» anulado. El importe volvió a quedar pendiente.");
     }
 
     private function activity(string $type, int $id): Workshop|Event

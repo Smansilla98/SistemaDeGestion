@@ -176,11 +176,11 @@ final class ConsignmentService
         return $settlement;
     }
 
-    /** Cierra una consignación sin unidades pendientes ni dinero adeudado. */
+    /** Cierra una consignación sin unidades pendientes ni dinero adeudado (de ninguno de los dos lados). */
     public function closeIfDone(Consignment $consignment): bool
     {
         $b = $this->balance($consignment);
-        if ($b['pending_qty'] <= 0 && $b['owed_cents'] <= 0) {
+        if ($b['pending_qty'] <= 0 && $b['owed_cents'] === 0) {
             $consignment->update(['status' => 'CERRADA']);
 
             return true;
