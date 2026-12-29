@@ -130,8 +130,8 @@ export const BRANDS: Record<Variant, Brand> = {
     },
     appearance: 'light',
     splashBackground: '#115e59',
-    // Negro del ícono de la web (public/icons/icon-512.png).
-    adaptiveIconBackground: '#0d0d0d',
+    // Verde de la marca, detrás del emblema blanco.
+    adaptiveIconBackground: '#115e59',
     assets: {
       icon: './assets/brands/conurbania/icon.png',
       adaptiveIcon: './assets/brands/conurbania/android-icon-foreground.png',
