@@ -24,13 +24,13 @@
                     <dd class="col-sm-9">{{ $product->category?->name ?? 'Sin categoría' }}</dd>
 
                     <dt class="col-sm-3">Valor de venta:</dt>
-                    <dd class="col-sm-9"><strong>${{ number_format($product->price, 2) }}</strong></dd>
+                    <dd class="col-sm-9"><strong>@money($product->price)</strong></dd>
 
                     @if($product->isProduct())
                     @can('managePricing', App\Models\Product::class)
                     <dt class="col-sm-3">Costo:</dt>
                     <dd class="col-sm-9">
-                        {{ $product->cost_price !== null ? '$'.number_format($product->cost_price, 2) : 'Sin cargar' }}
+                        {{ $product->cost_price !== null ? '$'.number_format($product->cost_price, 2, ',', '.') : 'Sin cargar' }}
                     </dd>
 
                     <dt class="col-sm-3">Ganancia:</dt>
@@ -40,7 +40,7 @@
                                 {{ number_format($product->profit_margin, 2) }}%
                             </x-badge>
                             <span class="text-muted ms-2">
-                                ${{ number_format((float) $product->price - (float) $product->cost_price, 2) }} por unidad
+                                @money((float) $product->price - (float) $product->cost_price) por unidad
                             </span>
                         @else
                             <span class="text-muted">Cargá el costo para calcularla.</span>

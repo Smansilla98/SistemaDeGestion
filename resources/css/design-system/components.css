@@ -195,7 +195,13 @@
 /* Botón secundario sobre tarjetas blancas: borde visible */
 .card .btn-o { border-color: var(--ds-border-strong); color: var(--ds-ink); }
 /* Selects de filtro: que no se corte el texto de la opción elegida (barras de filtro y tarjetas) */
-select.form-select { min-width: 12rem; }
+select.form-select { min-width: 0; }
+@media (min-width: 768px) {
+    form[method='GET' i] .d-flex > select.form-select,
+    form[method='GET' i].d-flex > select.form-select { min-width: 12rem; }
+}
 
 /* Badge teal: .badge fija texto blanco y pisaba el de .bg-teal (texto ilegible sobre fondo claro) */
 .badge.bg-teal { color: var(--ds-brand-strong); }
+/* Mismo caso con el gris: el estado del pedido salía blanco sobre papel. */
+.badge.bg-gray { color: var(--ink); }

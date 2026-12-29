@@ -136,13 +136,13 @@
                         @can('managePricing', App\Models\Product::class)
                         <td data-label="Costo">
                             @if($product->cost_price !== null)
-                                ${{ number_format($product->cost_price, 2) }}
+                                @money($product->cost_price)
                             @else
                                 <span class="text-muted text-nowrap">Sin cargar</span>
                             @endif
                         </td>
                         @endcan
-                        <td data-label="Precio"><strong>${{ number_format($product->price, 2) }}</strong></td>
+                        <td data-label="Precio"><strong>@money($product->price)</strong></td>
                         @can('managePricing', App\Models\Product::class)
                         <td data-label="Ganancia">
                             @if($product->profit_margin !== null)
@@ -156,7 +156,7 @@
                         @endcan
                         @else
                         <td data-label="Unidad">{{ $product->unit ?? '-' }}</td>
-                        <td data-label="Costo unitario"><strong>${{ number_format($product->unit_cost ?? 0, 2) }}</strong></td>
+                        <td data-label="Costo unitario"><strong>@money($product->unit_cost ?? 0)</strong></td>
                         <td data-label="Proveedor">{{ $product->supplier->name ?? '-' }}</td>
                         @endif
                         <td data-label="Stock">

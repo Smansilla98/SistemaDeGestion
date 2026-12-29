@@ -116,3 +116,8 @@
         box-shadow: 1px 0 0 var(--g200, #d1ddd9);
     }
 }
+
+/* Formulario de movimiento dentro de la fila: ancho cómodo en escritorio, libre en el celular */
+@media (min-width: 769px) {
+    .mp-mov { min-width: 300px; }
+}

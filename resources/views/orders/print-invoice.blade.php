@@ -33,7 +33,7 @@
                 <div class="item-line">
                     <span class="item-quantity">{{ $item['quantity'] }} x</span>
                     <span class="item-name">{{ $item['product_name'] }}</span>
-                    <span class="item-price">${{ number_format($item['subtotal'], 2) }}</span>
+                    <span class="item-price">@money($item['subtotal'])</span>
                 </div>
             </div>
             @endforeach
@@ -42,17 +42,17 @@
         <div class="totals">
             <div class="total-line">
                 <span>Subtotal:</span>
-                <span>${{ number_format($order->subtotal, 2) }}</span>
+                <span>@money($order->subtotal)</span>
             </div>
             @if($order->discount > 0)
             <div class="total-line">
                 <span>Descuento:</span>
-                <span>-${{ number_format($order->discount, 2) }}</span>
+                <span>-@money($order->discount)</span>
             </div>
             @endif
             <div class="total-line final">
                 <span>TOTAL A PAGAR:</span>
-                <span>${{ number_format($order->total, 2) }}</span>
+                <span>@money($order->total)</span>
             </div>
         </div>
         @if($order->payments && $order->payments->count() > 0)
@@ -64,7 +64,7 @@
             @foreach($order->payments as $payment)
             <div class="payment-line">
                 <span>{{ $payment->payment_method }}:</span>
-                <span>${{ number_format($payment->entregado, 2) }}</span>
+                <span>@money($payment->entregado)</span>
             </div>
             @if($payment->operation_number)
             <div class="payment-line" style="font-size: 11px; color: #666;">
@@ -76,13 +76,13 @@
             <div class="payment-total">
                 <div class="payment-line">
                     <span>Total Pagado:</span>
-                    <span>${{ number_format($totalPaid, 2) }}</span>
+                    <span>@money($totalPaid)</span>
                 </div>
             </div>
             @if($change > 0)
             <div class="change-line">
                 <span>Vuelto:</span>
-                <span>${{ number_format($change, 2) }}</span>
+                <span>@money($change)</span>
             </div>
             @endif
         </div>

@@ -88,4 +88,10 @@ describe('DashboardKpis', () => {
         expect(monto).not.toHaveClass('ds-concealed');
         expect(window.localStorage.getItem(OCULTO_STORAGE_KEY)).toBe('0');
     });
+
+    it('sin permiso la tarjeta no lleva a una pantalla prohibida', () => {
+        render(<DashboardKpis {...props} urls={{ mesas: null, pedidos: '/pedidos', caja: null }} />);
+
+        expect(screen.getAllByRole('link')).toHaveLength(1);
+    });
 });

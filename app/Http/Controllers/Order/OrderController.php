@@ -96,7 +96,9 @@ class OrderController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('orders.index', compact('orders'));
+        $mesas = Table::query()->where('restaurant_id', auth()->user()->restaurant_id)->orderByRaw('LENGTH(number), number')->get(['id', 'number']);
+
+        return view('orders.index', compact('orders', 'mesas'));
     }
 
     /**

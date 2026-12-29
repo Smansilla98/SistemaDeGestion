@@ -13,7 +13,8 @@ export interface DashboardKpisProps {
     sesionAbierta: boolean;
     /** Productos con stock en o por debajo del mínimo. */
     bajoStock?: number;
-    urls: { mesas: string; pedidos: string; caja: string; stock?: string };
+    /** null: la cuenta no puede abrir esa pantalla y la tarjeta queda sin enlace. */
+    urls: { mesas: string | null; pedidos: string | null; caja: string | null; stock?: string | null };
 }
 
 function leerOculto(): boolean {
@@ -69,7 +70,7 @@ export function DashboardKpis({
                 <div className="sv">
                     {mesasLibres} <span>de {totalMesas}</span>
                 </div>
-                <a className="ds-stat-link" href={urls.mesas} aria-label="Mesas disponibles" />
+                {urls.mesas && <a className="ds-stat-link" href={urls.mesas} aria-label="Mesas disponibles" />}
             </div>
 
             <div className="sc pos-kpi">
@@ -79,7 +80,7 @@ export function DashboardKpis({
                 </div>
                 <div className="sl">Pedidos pendientes</div>
                 <div className="sv">{pedidosPendientes}</div>
-                <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />
+                {urls.pedidos && <a className="ds-stat-link" href={urls.pedidos} aria-label="Pedidos pendientes" />}
             </div>
 
             <div className="sc pos-kpi">
@@ -105,7 +106,7 @@ export function DashboardKpis({
                         {sesionAbierta ? 'Caja abierta' : 'Caja cerrada'}
                     </span>
                 </div>
-                <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />
+                {urls.caja && <a className="ds-stat-link" href={urls.caja} aria-label="Ventas de sesión" />}
             </div>
 
             {bajoStock !== undefined ? (

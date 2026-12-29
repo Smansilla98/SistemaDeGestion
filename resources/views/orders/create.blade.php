@@ -194,7 +194,7 @@ function updateItemsList() {
                 <div class="d-flex justify-content-between align-items-start">
                     <div class="flex-grow-1">
                         <strong>${escHtml(item.name)}</strong><br>
-                        <small class="text-muted">$${item.price.toFixed(2)} c/u</small>
+                        <small class="text-muted">${pesos(item.price)} c/u</small>
                     </div>
                     <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${item.id})" aria-label="Quitar ${escHtml(item.name)}">
                         <i class="bi bi-trash" aria-hidden="true"></i>
@@ -213,7 +213,7 @@ function updateItemsList() {
                     </div>
                 </div>
                 <div class="mt-2 text-end">
-                    <strong>Subtotal: $${itemTotal.toFixed(2)}</strong>
+                    <strong>Subtotal: ${pesos(itemTotal)}</strong>
                 </div>
             </div>
         `;
@@ -223,7 +223,7 @@ function updateItemsList() {
         <div class="border-top pt-2 mt-2">
             <div class="d-flex justify-content-between">
                 <strong>Total:</strong>
-                <strong>$${total.toFixed(2)}</strong>
+                <strong>${pesos(total)}</strong>
             </div>
         </div>
     `;

@@ -25,37 +25,38 @@
 
 <div class="page">
     @php
+        $enlace = fn (string $ruta, string $permiso) => \App\Support\AccesoPantalla::permite(auth()->user(), $ruta, $permiso) ? route($ruta) : null;
         $kpisProps = [
             'mesasLibres' => $stats['mesas_libres'],
             'totalMesas' => $stats['total_tables'],
             'mesasOcupadas' => $stats['mesas_ocupadas'],
             'pedidosPendientes' => $stats['pedidos_pendientes'],
-            'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0),
+            'ventasSesionTexto' => number_format($stats['ventas_sesion'] ?? 0, 0, ',', '.'),
             'sesionAbierta' => (bool) ($stats['tiene_sesion_abierta'] ?? false),
             'bajoStock' => (int) ($stats['low_stock_products'] ?? 0),
             'urls' => [
-                'mesas' => route('tables.index'),
-                'pedidos' => route('orders.index'),
-                'caja' => route('cash-register.index'),
-                'stock' => route('stock.index'),
+                'mesas' => $enlace('tables.index', 'tables.view'),
+                'pedidos' => $enlace('orders.index', 'orders.view'),
+                'caja' => $enlace('cash-register.index', 'cash-register.view'),
+                'stock' => $enlace('stock.index', 'stock.view'),
             ],
         ];
     @endphp
     <div class="sg pos-kpis" data-react-island="dashboard-kpis" data-react-props="{{ json_encode($kpisProps) }}">
         {{-- Sin JS la isla no se monta: se muestran las mismas tarjetas en HTML del servidor. --}}
         <noscript>
-            <x-card href="{{ route('tables.index') }}" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
+            <x-card :href="$enlace('tables.index', 'tables.view')" icon="bi-table" label="Mesas disponibles" :value="$stats['mesas_libres']" :subvalue="'de '.$stats['total_tables']">
                 <x-badge tone="green" :dot="true">{{ $stats['mesas_ocupadas'] }} ocupadas</x-badge>
             </x-card>
-            <x-card href="{{ route('orders.index') }}" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
+            <x-card :href="$enlace('orders.index', 'orders.view')" icon="bi-receipt" label="Pedidos pendientes" :value="$stats['pedidos_pendientes']">
                 <x-badge tone="teal">En curso ahora</x-badge>
             </x-card>
-            <x-card href="{{ route('cash-register.index') }}" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0)">
+            <x-card :href="$enlace('cash-register.index', 'cash-register.view')" icon="bi-currency-dollar" label="Ventas de sesión" :value="'$'.number_format($stats['ventas_sesion'] ?? 0, 0, ',', '.')">
                 <x-badge tone="green" :dot="true">
                     {{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Caja abierta' : 'Caja cerrada' }}
                 </x-badge>
             </x-card>
-            <x-card href="{{ route('stock.index') }}" icon="bi-exclamation-triangle" label="Productos bajo stock" :value="$stats['low_stock_products'] ?? 0">
+            <x-card :href="$enlace('stock.index', 'stock.view')" icon="bi-exclamation-triangle" label="Productos bajo stock" :value="$stats['low_stock_products'] ?? 0">
                 <x-badge :tone="($stats['low_stock_products'] ?? 0) > 0 ? 'red' : 'green'">{{ ($stats['low_stock_products'] ?? 0) > 0 ? 'Requiere atención' : 'Todo en orden' }}</x-badge>
             </x-card>
         </noscript>
@@ -128,7 +129,7 @@
                                 </td>
                                 <td>{{ $order->user->name }}</td>
                                 <td><span class="badge {{ $order->status === 'CERRADO' ? 'bg-gray' : ($order->status === 'LISTO' ? 'bg-blue' : 'bg-amber') }}">{{ \App\Support\DashboardPanels::estadoTexto((string) $order->status) }}</span></td>
-                                <td class="td-amt">${{ number_format($order->total, 2) }}</td>
+                                <td class="td-amt">@money($order->total)</td>
                                 <td class="td-mono text-sm">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                             </tr>
                             @endforeach
@@ -187,7 +188,7 @@
                             <div style="font-size: 13px; font-weight: 500; color: var(--gray-800);">{{ $waiter->name }}</div>
                             <div style="font-size: 11px; color: var(--gray-400);">{{ $waiter->payment_count }} pagos</div>
                         </div>
-                        <span class="badge bg-teal font-mono">${{ number_format($waiter->total_sales, 2) }}</span>
+                        <span class="badge bg-teal font-mono">@money($waiter->total_sales)</span>
                     </div>
                     @endforeach
                 </div>
@@ -215,7 +216,7 @@
                             @endif
                             {{ $method->payment_method }}
                         </div>
-                        <span class="badge bg-green font-mono">${{ number_format($method->total, 2) }}</span>
+                        <span class="badge bg-green font-mono">@money($method->total)</span>
                     </div>
                     @endforeach
                 </div>

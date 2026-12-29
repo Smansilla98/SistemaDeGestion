@@ -10,7 +10,7 @@
         </a>
         <div class="alert alert-success">
             <h2 class="mb-0"><i class="bi bi-check-circle-fill"></i> Mesa Cerrada Exitosamente</h2>
-            <p class="mb-0 mt-2">Mesa: <strong>{{ $table->number }}</strong> - Total: <strong>${{ number_format($totalAmount, 2) }}</strong></p>
+            <p class="mb-0 mt-2">Mesa: <strong>{{ $table->number }}</strong> - Total: <strong>@money($totalAmount)</strong></p>
         </div>
     </div>
 </div>
@@ -44,7 +44,7 @@
                                 </p>
                             </div>
                             <div class="text-end">
-                                <h4 class="mb-0 text-primary">${{ number_format($order->total, 2) }}</h4>
+                                <h4 class="mb-0 text-primary">@money($order->total)</h4>
                                 <a href="{{ route('orders.show', $order) }}" class="btn btn-sm btn-outline-primary mt-2">
                                     <i class="bi bi-eye"></i> Ver Detalles
                                 </a>
@@ -78,25 +78,25 @@
                                             <div><small class="text-muted"><em>{{ $item->observations }}</em></small></div>
                                             @endif
                                         </td>
-                                        <td class="text-end">${{ number_format($item->unit_price, 2) }}</td>
-                                        <td class="text-end">${{ number_format($item->subtotal, 2) }}</td>
+                                        <td class="text-end">@money($item->unit_price)</td>
+                                        <td class="text-end">@money($item->subtotal)</td>
                                     </tr>
                                     @endforeach
                                 </tbody>
                                 <tfoot class="table-light">
                                     <tr>
                                         <th colspan="3" class="text-end">Subtotal:</th>
-                                        <th class="text-end">${{ number_format($order->subtotal, 2) }}</th>
+                                        <th class="text-end">@money($order->subtotal)</th>
                                     </tr>
                                     @if($order->discount > 0)
                                     <tr>
                                         <th colspan="3" class="text-end">Descuento:</th>
-                                        <th class="text-end text-danger">-${{ number_format($order->discount, 2) }}</th>
+                                        <th class="text-end text-danger">-@money($order->discount)</th>
                                     </tr>
                                     @endif
                                     <tr>
                                         <th colspan="3" class="text-end">Total:</th>
-                                        <th class="text-end">${{ number_format($order->total, 2) }}</th>
+                                        <th class="text-end">@money($order->total)</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -107,7 +107,7 @@
                             <small class="text-muted"><strong>Pagos:</strong></small>
                             @foreach($order->payments as $payment)
                             <span class="badge bg-{{ $payment->payment_method === 'EFECTIVO' ? 'success' : 'primary' }} me-1">
-                                {{ $payment->payment_method }}: ${{ number_format($payment->amount, 2) }}
+                                {{ $payment->payment_method }}: @money($payment->amount)
                             </span>
                             @endforeach
                         </div>
@@ -154,7 +154,7 @@
                 <div class="mb-3">
                     <h4 class="mb-0">
                         <strong>Total General:</strong>
-                        <span class="text-success float-end">${{ number_format($totalAmount, 2) }}</span>
+                        <span class="text-success float-end">@money($totalAmount)</span>
                     </h4>
                 </div>
             </div>

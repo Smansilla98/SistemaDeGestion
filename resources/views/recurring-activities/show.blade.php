@@ -9,7 +9,7 @@
             <i class="bi bi-arrow-left"></i> Volver
         </a>
         <h1 class="text-white mb-2">
-            <i class="bi bi-calendar-repeat"></i> {{ $recurringActivity->name }}
+            <i class="bi bi-arrow-repeat"></i> {{ $recurringActivity->name }}
         </h1>
     </div>
 </div>
@@ -42,7 +42,7 @@
 
                     @if($recurringActivity->expected_revenue)
                     <dt class="col-sm-4">Ingreso Esperado:</dt>
-                    <dd class="col-sm-8"><strong>${{ number_format($recurringActivity->expected_revenue, 2) }}</strong></dd>
+                    <dd class="col-sm-8"><strong>@money($recurringActivity->expected_revenue)</strong></dd>
                     @endif
 
                     <dt class="col-sm-4">Fecha de Inicio:</dt>

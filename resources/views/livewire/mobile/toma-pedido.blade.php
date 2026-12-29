@@ -36,7 +36,7 @@
                             class="btn w-100 text-start {{ $productoSeleccionado === $producto->id ? 'btn-primary' : 'btn-outline-light' }}"
                             style="min-height: 64px;">
                         <div class="fw-semibold text-truncate">{{ $producto->name }}</div>
-                        <small>${{ number_format($producto->price, 2) }}</small>
+                        <small>@money($producto->price)</small>
                     </button>
                 </div>
             @empty
@@ -53,7 +53,7 @@
                                 wire:click="selectVariante({{ $variante['id'] }})"
                                 class="btn {{ $varianteSeleccionada === $variante['id'] ? 'btn-primary' : 'btn-outline-light' }}"
                                 style="min-height: 48px;">
-                            {{ $variante['name'] }} · ${{ number_format($variante['price'], 2) }}
+                            {{ $variante['name'] }} · @money($variante['price'])
                         </button>
                     @endforeach
                 </div>
@@ -76,7 +76,7 @@
         </div>
         @if($precioActual)
             <div class="small text-muted mt-1">
-                ${{ number_format($precioActual, 2) }}
+                @money($precioActual)
                 @if(!is_null($stockDisponible)) · stock {{ $stockDisponible }} @endif
             </div>
         @endif
@@ -95,7 +95,7 @@
                     <li class="d-flex justify-content-between align-items-center py-2 border-bottom">
                         <div class="me-2">
                             <div class="fw-semibold">{{ $item['name'] }}</div>
-                            <small class="text-muted">${{ number_format($item['price'], 2) }}</small>
+                            <small class="text-muted">@money($item['price'])</small>
                         </div>
                         <div class="d-flex align-items-center gap-1">
                             <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="bumpQty({{ $index }}, -1)">−</button>
@@ -108,7 +108,7 @@
             </ul>
             <div class="d-flex justify-content-between mb-2">
                 <strong>Total</strong>
-                <strong class="fs-5">${{ number_format($total, 2) }}</strong>
+                <strong class="fs-5">@money($total)</strong>
             </div>
         @endif
 

@@ -46,8 +46,8 @@
                         <td>
                             <span class="badge bg-info">{{ $sale->total_orders }}</span>
                         </td>
-                        <td><strong>${{ number_format($sale->total_sales, 2) }}</strong></td>
-                        <td>${{ number_format($sale->total_sales / ($sale->total_orders ?: 1), 2) }}</td>
+                        <td><strong>@money($sale->total_sales)</strong></td>
+                        <td>@money($sale->total_sales / ($sale->total_orders ?: 1))</td>
                     </tr>
                     @empty
                     <tr>

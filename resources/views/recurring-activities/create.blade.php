@@ -6,7 +6,7 @@
 <div class="row mb-4">
     <div class="col-12">
         <h1 class="text-white mb-2">
-            <i class="bi bi-calendar-repeat"></i> Nueva Actividad Recurrente
+            <i class="bi bi-arrow-repeat"></i> Nueva Actividad Recurrente
         </h1>
     </div>
 </div>

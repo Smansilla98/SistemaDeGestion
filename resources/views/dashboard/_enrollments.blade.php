@@ -5,7 +5,7 @@
         <h5 class="mb-0"><i class="bi bi-person-plus"></i> Últimas inscripciones</h5>
         <a href="{{ route('workshops.index') }}" class="small">Ver talleres</a>
     </div>
-    <ul class="list-group list-group-flush">
+    <div class="list-group list-group-flush">
         @foreach($recentEnrollments as $e)
         <a href="{{ route('workshops.show', $e->workshop_id) }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center flex-wrap gap-2">
             <span>
@@ -18,6 +18,6 @@
             </span>
         </a>
         @endforeach
-    </ul>
+    </div>
 </div>
 @endif

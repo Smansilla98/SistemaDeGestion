@@ -301,7 +301,7 @@ function renderQuickOrderItems() {
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
                             <strong>${escHtml(item.name)}</strong>
-                            <div class="text-muted small">$${price.toFixed(2)} c/u</div>
+                            <div class="text-muted small">${pesos(price)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateQuickOrderQuantity(${index}, -1)" aria-label="Quitar uno">
@@ -317,7 +317,7 @@ function renderQuickOrderItems() {
                         </div>
                     </div>
                     <div class="text-end">
-                        <strong>Subtotal: $${subtotal.toFixed(2)}</strong>
+                        <strong>Subtotal: ${pesos(subtotal)}</strong>
                     </div>
                 </div>
             </div>
@@ -325,7 +325,7 @@ function renderQuickOrderItems() {
     });
     
     container.innerHTML = html;
-    totalEl.textContent = `$${(Number(total)).toFixed(2)}`;
+    totalEl.textContent = `${pesos((Number(total)))}`;
     
     validateQuickOrderForm();
 }
@@ -614,7 +614,7 @@ function renderOrders(orders) {
                 <td>${escHtml(order.customer_name || 'Sin nombre')}</td>
                 <td>${escHtml(order.user_name)}</td>
                 <td>${order.items_count}</td>
-                <td><strong>$${parseFloat(order.total).toFixed(2)}</strong></td>
+                <td><strong>${pesos(parseFloat(order.total))}</strong></td>
                 <td>${statusBadge}</td>
                 <td>${order.created_at}</td>
                 <td>

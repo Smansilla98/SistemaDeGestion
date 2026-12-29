@@ -157,7 +157,7 @@
                     <div>
                         <strong>{{ $item['product_name'] }}</strong>
                         <div class="text-muted small">
-                            {{ $item['quantity'] }} x ${{ number_format($item['unit_price'], 2) }}
+                            {{ $item['quantity'] }} x @money($item['unit_price'])
                         </div>
                         @if(!empty($item['observations']))
                             <div class="text-muted small">
@@ -166,7 +166,7 @@
                         @endif
                     </div>
                     <div class="text-end">
-                        <strong>${{ number_format($item['subtotal'], 2) }}</strong>
+                        <strong>@money($item['subtotal'])</strong>
                     </div>
                 </div>
                 @endforeach
@@ -194,19 +194,19 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="text-muted">Subtotal:</div>
-                        <div class="fs-5"><strong id="displaySubtotal">${{ number_format($totalSubtotal, 2) }}</strong></div>
+                        <div class="fs-5"><strong id="displaySubtotal">@money($totalSubtotal)</strong></div>
                     </div>
                     <div class="col-6">
                         <div class="text-muted">Descuento:</div>
-                        <div class="fs-5"><strong id="displayDiscount" class="text-danger">${{ number_format($totalDiscount, 2) }}</strong></div>
+                        <div class="fs-5"><strong id="displayDiscount" class="text-danger">@money($totalDiscount)</strong></div>
                     </div>
                 </div>
                 <hr>
                 <div class="payment-total-display">
                     @if($yaPagado > 0)
-                        <div class="fs-6 text-muted">Ya pagado: ${{ number_format($yaPagado, 2) }}</div>
+                        <div class="fs-6 text-muted">Ya pagado: @money($yaPagado)</div>
                     @endif
-                    Total a Pagar: $<span id="displayTotal">{{ number_format(max(0, $totalAmount - $yaPagado), 2) }}</span>
+                    Total a Pagar: <span id="displayTotal">@money(max(0, $totalAmount - $yaPagado))</span>
                 </div>
             </div>
         </div>
@@ -243,7 +243,7 @@
                         <div class="fs-4" id="totalPaid">$0.00</div>
                     </div>
                     <div id="paymentRemaining" class="payment-remaining zero">
-                        Restante: ${{ number_format(max(0, $totalAmount - $yaPagado), 2) }}
+                        Restante: @money(max(0, $totalAmount - $yaPagado))
                     </div>
                 </div>
 
@@ -534,8 +534,8 @@ document.getElementById('discount_type_id').addEventListener('change', function(
     totalAmount = Math.max(0, Math.round((baseSubtotal - currentDiscount - yaPagado) * 100) / 100);
     
     // Actualizar display
-    document.getElementById('displayDiscount').textContent = '$' + currentDiscount.toFixed(2);
-    document.getElementById('displayTotal').textContent = totalAmount.toFixed(2);
+    document.getElementById('displayDiscount').textContent = pesos(currentDiscount);
+    document.getElementById('displayTotal').textContent = pesos(totalAmount);
     
     // Actualizar el campo de restante si ya hay pagos
     if (paymentMethods.length > 0) {
@@ -547,17 +547,17 @@ function updatePaymentSummary() {
     const totalPaid = paymentMethods.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
     const remaining = totalAmount - totalPaid;
     
-    document.getElementById('totalPaid').textContent = `$${totalPaid.toFixed(2)}`;
+    document.getElementById('totalPaid').textContent = `${pesos(totalPaid)}`;
     
     const remainingEl = document.getElementById('paymentRemaining');
     if (Math.abs(remaining) < 0.01) {
         remainingEl.textContent = '✓ Pago completo';
         remainingEl.className = 'payment-remaining zero';
     } else if (remaining > 0) {
-        remainingEl.textContent = `Restante: $${remaining.toFixed(2)}`;
+        remainingEl.textContent = `Restante: ${pesos(remaining)}`;
         remainingEl.className = 'payment-remaining positive';
     } else {
-        remainingEl.textContent = `Vuelto: $${Math.abs(remaining).toFixed(2)}`;
+        remainingEl.textContent = `Vuelto: ${pesos(Math.abs(remaining))}`;
         remainingEl.className = 'payment-remaining negative';
     }
 
@@ -582,7 +582,7 @@ document.getElementById('paymentForm').addEventListener('submit', function(e) {
         Swal.fire({
             icon: 'warning',
             title: 'Pago incompleto',
-            text: `Falta pagar $${remaining.toFixed(2)}. El total pagado debe ser igual o mayor al total a pagar.`,
+            text: `Falta pagar ${pesos(remaining)}. El total pagado debe ser igual o mayor al total a pagar.`,
             confirmButtonColor: '#c9822d',
             confirmButtonText: 'Entendido'
         });
@@ -625,9 +625,9 @@ document.getElementById('paymentForm').addEventListener('submit', function(e) {
     Swal.fire({
         title: '¿Confirmar pago?',
         html: `
-            <p>Total a pagar: <strong>$${totalAmount.toFixed(2)}</strong></p>
-            <p>Total pagado: <strong>$${totalPaid.toFixed(2)}</strong></p>
-            ${remaining < 0 ? `<p>Vuelto: <strong>$${Math.abs(remaining).toFixed(2)}</strong></p>` : ''}
+            <p>Total a pagar: <strong>${pesos(totalAmount)}</strong></p>
+            <p>Total pagado: <strong>${pesos(totalPaid)}</strong></p>
+            ${remaining < 0 ? `<p>Vuelto: <strong>${pesos(Math.abs(remaining))}</strong></p>` : ''}
             <p>Se procesará el pago y se cerrará la mesa.</p>
         `,
         icon: 'question',

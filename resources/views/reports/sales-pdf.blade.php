@@ -16,7 +16,7 @@
 <body>
     <h1>Reporte de Ventas</h1>
     <p>Período: {{ $dateFrom }} al {{ $dateTo }}</p>
-    <p><strong>Total ventas: ${{ number_format($totalSales, 2) }}</strong></p>
+    <p><strong>Total ventas: @money($totalSales)</strong></p>
 
     <h2>Ventas por método de pago</h2>
     <table>
@@ -27,7 +27,7 @@
             @foreach($salesByMethod as $s)
             <tr>
                 <td>{{ $s->payment_method }}</td>
-                <td class="text-right">${{ number_format($s->total, 2) }}</td>
+                <td class="text-right">@money($s->total)</td>
             </tr>
             @endforeach
         </tbody>
@@ -42,7 +42,7 @@
             @foreach($salesByDay as $s)
             <tr>
                 <td>{{ $s->date }}</td>
-                <td class="text-right">${{ number_format($s->total, 2) }}</td>
+                <td class="text-right">@money($s->total)</td>
             </tr>
             @endforeach
         </tbody>

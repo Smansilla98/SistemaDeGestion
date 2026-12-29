@@ -61,7 +61,7 @@
                         <p class="mb-1"><strong>Caja abierta</strong></p>
                         <p class="mb-1 small">Abrió: {{ $activeSession->user->name }}</p>
                         <p class="mb-0 small">Desde: {{ $activeSession->opened_at->format('d/m/Y H:i') }}</p>
-                        <p class="mb-0 small">Efectivo inicial: ${{ number_format($activeSession->initial_amount, 2) }}</p>
+                        <p class="mb-0 small">Efectivo inicial: @money($activeSession->initial_amount)</p>
                     </div>
                     <a href="{{ route('cash-register.session', $activeSession) }}" class="btn btn-success w-100">
                         <i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Ir a la caja

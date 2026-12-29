@@ -46,7 +46,7 @@
                                 <td>
                                     <strong>{{ $product->name }}</strong>
                                 </td>
-                                <td>${{ number_format($product->price, 2) }}</td>
+                                <td>@money($product->price)</td>
                                 <td>
                                     @if($product->is_active)
                                     <span class="badge bg-success">Activo</span>

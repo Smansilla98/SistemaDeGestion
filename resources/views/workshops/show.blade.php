@@ -31,7 +31,7 @@
                 <form method="POST" action="{{ route('workshops.enroll', $workshop) }}" class="row g-2 align-items-end">
                     @csrf
                     <div class="col-md-5"><label class="form-label small">Contacto existente</label>
-                        <select name="contact_id" class="form-select"><option value="">— Persona nueva —</option>
+                        <select name="contact_id" class="form-select" aria-label="Persona"><option value="">— Persona nueva —</option>
                             @foreach($contacts as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
                     <div class="col-md-4"><label class="form-label small">o nombre nuevo</label><input name="new_name" class="form-control" placeholder="Nombre y apellido"></div>
                     <div class="col-md-3"><label class="form-label small">Teléfono</label><input name="new_phone" class="form-control"></div>
@@ -102,11 +102,11 @@
             <div class="card-body border-bottom">
                 <form method="POST" action="{{ route('workshops.evaluations.store', $workshop) }}" class="row g-2">
                     @csrf
-                    <div class="col-md-4"><select name="contact_id" class="form-select" required><option value="">Alumno/a</option>
+                    <div class="col-md-4"><select name="contact_id" class="form-select" aria-label="Alumno/a" required><option value="">Alumno/a</option>
                         @foreach($enrollments->where('status', 'ACTIVA') as $e)<option value="{{ $e->contact_id }}">{{ $e->contact->name }}</option>@endforeach</select></div>
                     <div class="col-md-4"><input name="title" class="form-control" placeholder="Instancia (ej. Muestra final)" required></div>
                     <div class="col-md-2"><input name="grade" class="form-control" placeholder="Nota"></div>
-                    <div class="col-md-2"><input type="date" name="evaluated_on" class="form-control" value="{{ today()->toDateString() }}" required></div>
+                    <div class="col-md-2"><input type="date" name="evaluated_on" aria-label="Fecha" class="form-control" value="{{ today()->toDateString() }}" required></div>
                     <div class="col-md-10"><input name="comment" class="form-control" placeholder="Devolución (opcional)"></div>
                     <div class="col-md-2"><button class="btn btn-primary w-100">Guardar</button></div>
                 </form>

@@ -80,8 +80,8 @@
                                 <div>
                                     <strong>{{ $movement->purchase->supplier->name }}</strong><br>
                                     <small class="text-muted">
-                                        Costo: ${{ number_format($movement->purchase->unit_cost, 2) }} c/u<br>
-                                        Total: ${{ number_format($movement->purchase->total_cost, 2) }}<br>
+                                        Costo: @money($movement->purchase->unit_cost) c/u<br>
+                                        Total: @money($movement->purchase->total_cost)<br>
                                         Fecha compra: {{ $movement->purchase->purchase_date->format('d/m/Y') }}
                                     </small>
                                 </div>

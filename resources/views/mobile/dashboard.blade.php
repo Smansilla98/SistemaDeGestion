@@ -60,10 +60,10 @@
     <a href="{{ route('reports.index') }}" class="md-card md-card--wide md-card--teal">
         <i class="bi bi-graph-up" aria-hidden="true"></i>
         <span class="md-label">Ventas del día</span>
-        <span class="md-value md-value--lg">${{ number_format($mgmt['ventas_hoy'] ?? 0, 0) }}</span>
+        <span class="md-value md-value--lg">${{ number_format($mgmt['ventas_hoy'] ?? 0, 0, ',', '.') }}</span>
         <span class="md-sub">
             @if($mgmt['tiene_sesion_abierta'] ?? false)
-                Sesión: ${{ number_format($mgmt['ventas_sesion'] ?? 0, 0) }}
+                Sesión: ${{ number_format($mgmt['ventas_sesion'] ?? 0, 0, ',', '.') }}
             @else
                 Pedidos cerrados hoy
             @endif
@@ -126,7 +126,7 @@
                 <i class="bi bi-eye" id="ventasSesionToggleIconMobile" aria-hidden="true"></i>
             </button>
         </div>
-        <span class="md-value md-value--lg" id="ventasSesionValueMobile">${{ number_format($stats['ventas_sesion'] ?? 0, 0) }}</span>
+        <span class="md-value md-value--lg" id="ventasSesionValueMobile">${{ number_format($stats['ventas_sesion'] ?? 0, 0, ',', '.') }}</span>
         <span class="md-sub">{{ ($stats['tiene_sesion_abierta'] ?? false) ? 'Sesión abierta' : 'Sin sesión' }}</span>
     </a>
 

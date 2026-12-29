@@ -52,7 +52,10 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <input type="number" name="table_id" class="form-control" placeholder="ID de mesa" aria-label="Filtrar por ID de mesa" value="{{ request('table_id') }}">
+                <select name="table_id" class="form-select" aria-label="Filtrar por mesa">
+                    <option value="">Todas las mesas</option>
+                    @foreach($mesas as $mesa)<option value="{{ $mesa->id }}" @selected((string) request('table_id') === (string) $mesa->id)>Mesa {{ $mesa->number }}</option>@endforeach
+                </select>
             </div>
             <div class="col-md-4">
                 <button type="submit" class="btn btn-primary">
@@ -103,7 +106,7 @@
                             <x-badge :tone="$badgeTone">{{ $displayStatus }}</x-badge>
                         </td>
                         <td data-label="Ítems">{{ $order->items->count() }}</td>
-                        <td data-label="Total"><strong>${{ number_format($order->total, 2) }}</strong></td>
+                        <td data-label="Total"><strong>@money($order->total)</strong></td>
                         <td data-label="Fecha">{{ $order->created_at->format('d/m/Y H:i') }}</td>
                         <td data-label="" class="rtbl-actions">
                             <div class="btn-group btn-group-sm" role="group">

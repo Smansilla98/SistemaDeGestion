@@ -27,7 +27,7 @@
                             <small class="text-muted">x{{ $item->quantity }}</small>
                         </div>
                         <div class="text-end">
-                            <div>${{ number_format($item->subtotal, 2) }}</div>
+                            <div>@money($item->subtotal)</div>
                         </div>
                     </li>
                 @endforeach

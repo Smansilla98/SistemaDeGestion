@@ -99,8 +99,8 @@
                                     @endif
                                 </td>
                                 <td>{{ $item->quantity }}</td>
-                                <td>${{ number_format($item->unit_price, 2) }}</td>
-                                <td><strong>${{ number_format($item->subtotal, 2) }}</strong></td>
+                                <td>@money($item->unit_price)</td>
+                                <td><strong>@money($item->subtotal)</strong></td>
                                 <td>
                                     @php
                                         $itemStatusDisplay = strtoupper(trim($item->status ?? 'EN_PREPARACION'));
@@ -159,19 +159,19 @@
                         <tfoot>
                             <tr>
                                 <th colspan="3" class="text-end">Subtotal:</th>
-                                <th>${{ number_format($order->subtotal, 2) }}</th>
+                                <th>@money($order->subtotal)</th>
                                 <th colspan="2"></th>
                             </tr>
                             @if($order->discount > 0)
                             <tr>
                                 <th colspan="3" class="text-end">Descuento:</th>
-                                <th class="text-danger">-${{ number_format($order->discount, 2) }}</th>
+                                <th class="text-danger">-@money($order->discount)</th>
                                 <th colspan="2"></th>
                             </tr>
                             @endif
                             <tr class="table-primary">
                                 <th colspan="3" class="text-end">Total:</th>
-                                <th class="fs-5">${{ number_format($order->total, 2) }}</th>
+                                <th class="fs-5">@money($order->total)</th>
                                 <th colspan="2"></th>
                             </tr>
                         </tfoot>
@@ -240,7 +240,7 @@
                                         {{ $payment->payment_method }}
                                     </span>
                                 </td>
-                                <td><strong>${{ number_format($payment->amount, 2) }}</strong></td>
+                                <td><strong>@money($payment->amount)</strong></td>
                                 <td>{{ $payment->created_at->format('d/m H:i') }}</td>
                             </tr>
                             @endforeach
@@ -248,7 +248,7 @@
                         <tfoot>
                             <tr>
                                 <th>Total pagado:</th>
-                                <th>${{ number_format($order->payments->sum('amount'), 2) }}</th>
+                                <th>@money($order->payments->sum('amount'))</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -380,7 +380,7 @@
                                                             @endif
                                                         </div>
                                                         <div class="text-muted small mb-1">{{ $categoryName }}</div>
-                                                        <div class="fw-bold text-primary">${{ number_format($product->price, 2) }}</div>
+                                                        <div class="fw-bold text-primary">@money($product->price)</div>
                                                     </div>
                                                     <div class="d-flex flex-column align-items-end gap-1">
                                                         <button type="button" 
@@ -775,7 +775,7 @@ function renderAddItemsList() {
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <div class="flex-grow-1">
                             <strong>${escHtml(item.name)}</strong>
-                            <div class="text-muted small">$${price.toFixed(2)} c/u</div>
+                            <div class="text-muted small">${pesos(price)} c/u</div>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="updateAddItemsQuantity(${index}, -1)">
@@ -791,7 +791,7 @@ function renderAddItemsList() {
                         </div>
                     </div>
                     <div class="text-end">
-                        <strong>Subtotal: $${subtotal.toFixed(2)}</strong>
+                        <strong>Subtotal: ${pesos(subtotal)}</strong>
                     </div>
                 </div>
             </div>
@@ -799,7 +799,7 @@ function renderAddItemsList() {
     });
     
     container.innerHTML = html;
-    totalEl.textContent = `$${(Number(total)).toFixed(2)}`;
+    totalEl.textContent = `${pesos((Number(total)))}`;
     confirmBtn.disabled = false;
 }
 

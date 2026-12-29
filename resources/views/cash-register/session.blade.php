@@ -33,7 +33,7 @@
         <div class="card bg-primary text-white">
             <div class="card-body text-center">
                 <h6>Monto Inicial</h6>
-                <h3>${{ number_format($session->initial_amount, 2) }}</h3>
+                <h3>@money($session->initial_amount)</h3>
             </div>
         </div>
     </div>
@@ -41,7 +41,7 @@
         <div class="card bg-success text-white">
             <div class="card-body text-center">
                 <h6>Ventas</h6>
-                <h3>${{ number_format($totalPayments, 2) }}</h3>
+                <h3>@money($totalPayments)</h3>
             </div>
         </div>
     </div>
@@ -49,7 +49,7 @@
         <div class="card bg-info text-white">
             <div class="card-body text-center">
                 <h6>Efectivo esperado</h6>
-                <h3>${{ number_format($expectedAmount, 2) }}</h3>
+                <h3>@money($expectedAmount)</h3>
                 <small class="d-block">Sólo efectivo: no incluye tarjeta, transferencia ni QR</small>
             </div>
         </div>
@@ -76,7 +76,7 @@
                     @foreach($paymentBreakdown as $method => $amount)
                     <div class="col">
                         <div class="text-muted small">{{ $method }}</div>
-                        <div class="fs-5 fw-bold">${{ number_format($amount, 2) }}</div>
+                        <div class="fs-5 fw-bold">@money($amount)</div>
                     </div>
                     @endforeach
                 </div>
@@ -131,7 +131,7 @@
                                         @if($medio === 'EFECTIVO')<br><small class="text-muted">billetes y monedas, con el fondo inicial</small>@endif
                                     </td>
                                     <td class="text-end col-revision">
-                                        ${{ number_format($esperadoMedio, 2) }}
+                                        @money($esperadoMedio)
                                         <input type="hidden" class="arqueo-esperado" value="{{ number_format($esperadoMedio, 2, '.', '') }}">
                                     </td>
                                     <td>
@@ -195,10 +195,10 @@
                         @foreach($conteos as $conteo)
                             <tr>
                                 <td>{{ $arqueoMedios[$conteo->payment_method] ?? $conteo->payment_method }}</td>
-                                <td class="text-end">${{ number_format($conteo->expected_amount, 2) }}</td>
-                                <td class="text-end">${{ number_format($conteo->counted_amount, 2) }}</td>
+                                <td class="text-end">@money($conteo->expected_amount)</td>
+                                <td class="text-end">@money($conteo->counted_amount)</td>
                                 <td class="text-end fw-bold {{ abs($conteo->difference) < 0.01 ? 'text-success' : ($conteo->difference > 0 ? 'text-warning' : 'text-danger') }}">
-                                    {{ abs($conteo->difference) < 0.01 ? 'Cuadra' : (($conteo->difference > 0 ? '+' : '−').'$'.number_format(abs($conteo->difference), 2)) }}
+                                    {{ abs($conteo->difference) < 0.01 ? 'Cuadra' : (($conteo->difference > 0 ? '+' : '−').'$'.number_format(abs($conteo->difference), 2, ',', '.')) }}
                                 </td>
                                 <td>{{ $conteo->reason ?? '—' }}</td>
                             </tr>
@@ -226,8 +226,8 @@
             <div class="card-body">
                 @if($session->cashMovements->count() > 0)
                 <p class="small text-muted mb-2">
-                    <strong>Ingresos:</strong> ${{ number_format($totalIngresos, 2) }} —
-                    <strong>Egresos:</strong> ${{ number_format($totalEgresos, 2) }}
+                    <strong>Ingresos:</strong> @money($totalIngresos) —
+                    <strong>Egresos:</strong> @money($totalEgresos)
                 </p>
                 @endif
                 <div class="table-responsive" tabindex="0" role="region" aria-label="Tabla desplazable">
@@ -254,7 +254,7 @@
                                 </td>
                                 <td>{{ $movement->description }}</td>
                                 <td>{{ $movementMethods->firstWhere('type', $movement->payment_method)->label ?? \App\Models\PaymentMethodConfiguration::defaultLabels()[$movement->payment_method] ?? $movement->payment_method }}</td>
-                                <td>${{ number_format($movement->amount, 2) }}</td>
+                                <td>@money($movement->amount)</td>
                                 <td>{{ $movement->created_at->format('H:i') }}</td>
                                 @php
                                     $canDeleteMovement = auth()->user()->isAdminLevel()
@@ -356,7 +356,7 @@ function actualizarArqueo() {
 
         if (Math.abs(diferencia) > TOLERANCIA) {
             celda.className = 'text-end arqueo-diferencia fw-bold ' + (diferencia > 0 ? 'text-warning' : 'text-danger');
-            celda.textContent = (diferencia > 0 ? '+' : '−') + '$' + Math.abs(diferencia).toFixed(2);
+            celda.textContent = (diferencia > 0 ? '+' : '−') + pesos(Math.abs(diferencia));
             motivo.classList.remove('d-none');
         } else {
             celda.className = 'text-end arqueo-diferencia text-success fw-bold';
@@ -455,8 +455,8 @@ function confirmCloseSession() {
         const diferencia = Math.round((contado - esperado) * 100) / 100;
         const motivo = form.querySelector(`input[name="reasons[${medio}]"]`);
         if (Math.abs(diferencia) > TOLERANCIA && !motivo.value.trim()) faltaMotivo = true;
-        const textoDif = Math.abs(diferencia) > TOLERANCIA ? (diferencia > 0 ? '+' : '−') + '$' + Math.abs(diferencia).toFixed(2) : 'Cuadra';
-        filas += `<tr><td>${escHtml(nombre)}</td><td class="text-end">$${esperado.toFixed(2)}</td><td class="text-end">$${contado.toFixed(2)}</td><td class="text-end">${textoDif}</td></tr>`;
+        const textoDif = Math.abs(diferencia) > TOLERANCIA ? (diferencia > 0 ? '+' : '−') + pesos(Math.abs(diferencia)) : 'Cuadra';
+        filas += `<tr><td>${escHtml(nombre)}</td><td class="text-end">${pesos(esperado)}</td><td class="text-end">${pesos(contado)}</td><td class="text-end">${textoDif}</td></tr>`;
     });
 
     if (faltaMotivo) {

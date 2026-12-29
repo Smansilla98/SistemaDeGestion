@@ -22,7 +22,7 @@
 
                     <!-- Logo -->
                     <div class="mb-4">
-                        <label for="logo" class="form-label">Logo del Restaurante</label>
+                        <label for="logo" class="form-label">Logo del espacio</label>
                         <div class="d-flex align-items-center gap-3 mb-3">
                             @if($logo)
                             <div>

@@ -70,8 +70,8 @@
                                     @endif
                                 </td>
                                 <td>{{ $item['quantity'] }}</td>
-                                <td>${{ number_format($item['unit_price'], 2) }}</td>
-                                <td><strong>${{ number_format($item['subtotal'], 2) }}</strong></td>
+                                <td>@money($item['unit_price'])</td>
+                                <td><strong>@money($item['subtotal'])</strong></td>
                                 <td>
                                     @php
                                         $oldIds = implode(',', $item['order_item_ids'] ?? []);
@@ -107,19 +107,19 @@
                         <tfoot>
                             <tr>
                                 <th colspan="3">Subtotal</th>
-                                <th>${{ number_format($order->subtotal, 2) }}</th>
+                                <th>@money($order->subtotal)</th>
                                 <th></th>
                             </tr>
                             @if($order->discount > 0)
                             <tr>
                                 <th colspan="3">Descuento</th>
-                                <th>-${{ number_format($order->discount, 2) }}</th>
+                                <th>-@money($order->discount)</th>
                                 <th></th>
                             </tr>
                             @endif
                             <tr>
                                 <th colspan="3">Total</th>
-                                <th>${{ number_format($order->total, 2) }}</th>
+                                <th>@money($order->total)</th>
                                 <th></th>
                             </tr>
                         </tfoot>
@@ -219,7 +219,7 @@
                     @foreach($order->payments as $payment)
                     <div class="small mb-2">
                         <strong>{{ $payment->payment_method }}:</strong> 
-                        ${{ number_format($payment->amount, 2) }}
+                        @money($payment->amount)
                     </div>
                     @endforeach
                 </div>

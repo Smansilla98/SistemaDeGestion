@@ -184,7 +184,7 @@
 
                         <!-- Resumen de Costo Total -->
                         <div class="alert alert-info">
-                            <strong>Costo Total:</strong> $<span id="totalCost">0.00</span>
+                            <strong>Costo Total:</strong> <span id="totalCost">$0,00</span>
                             <small class="d-block text-muted">Cantidad × Costo Unitario</small>
                         </div>
                     </div>
@@ -299,7 +299,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const quantity = parseFloat(quantityInput.value) || 0;
         const unitCost = parseFloat(unitCostInput.value) || 0;
         const total = quantity * unitCost;
-        totalCostSpan.textContent = total.toFixed(2);
+        totalCostSpan.textContent = pesos(total);
     }
 
     // Toggle formulario de nuevo proveedor
