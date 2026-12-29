@@ -344,8 +344,8 @@ final class FormImportService
         }
 
         $done = FormSourceRow::query()->where('form_source_id', $source->id)->whereIn('status', ['IMPORTADA', 'OMITIDA'])->pluck('row_hash')->flip();
-        // La primera importación trae respuestas históricas: un solo resumen, sin un aviso por persona.
-        $firstImport = $source->last_synced_at === null;
+        // La primera importación, o una después de varios días, trae respuestas acumuladas: un solo resumen, sin un aviso por persona.
+        $firstImport = $source->last_synced_at === null || $source->last_synced_at->lt(now()->subDays(2));
         $stampHeader = collect($table['headers'])->first(fn ($h) => in_array(Str::lower(Str::ascii(trim($h))), ['marca temporal', 'timestamp'], true));
         $result = ['imported' => 0, 'errors' => 0, 'skipped' => 0];
         foreach ($table['rows'] as $row) {

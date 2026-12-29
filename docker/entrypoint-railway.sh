@@ -79,17 +79,27 @@ if [ -f artisan ]; then
     php artisan route:cache || true
     php artisan view:cache || true
 
+    # Lo pendiente de hace más de una hora no se envía: queda detallado acá y apartado en failed_jobs.
+    if [ "${QUEUE_WORKER_ENABLED:-1}" = "1" ]; then
+        echo "=== Cola: revisando lo pendiente ==="
+        if php artisan cola:apartar-viejos --no-interaction; then
+            COLA_REVISADA=1
+        else
+            echo "✗ No se pudo revisar la cola: no se arranca, para no mandar avisos viejos."
+        fi
+    fi
+
     # Lo que artisan creó como root (logs, cachés) tiene que poder escribirlo php-fpm.
     chown -R www-data:www-data storage bootstrap/cache
 
-    # Cola: avisos push, notificaciones y tickets. Scheduler: recordatorios y sincronización de formularios.
-    # Apagados salvo pedido: al encenderlos sale lo que haya quedado pendiente (avisos y correos a personas reales).
-    # Encender con QUEUE_WORKER_ENABLED=1 y SCHEDULER_ENABLED=1 (el scheduler, en una sola réplica).
-    if [ "${QUEUE_WORKER_ENABLED:-0}" = "1" ]; then
+    # Cola: campana y avisos en la app (sin «printing»: la impresión de comandas sigue como estaba).
+    # Scheduler: backup diario, recordatorios, clases y formularios. Con más de una réplica, dejarlo en una sola.
+    # Se apagan con QUEUE_WORKER_ENABLED=0 y SCHEDULER_ENABLED=0.
+    if [ "${COLA_REVISADA:-0}" = "1" ]; then
         echo "=== Iniciando queue worker ==="
-        su www-data -s /bin/sh -c "while true; do php artisan queue:work --queue=printing,default --sleep=1 --tries=5 --timeout=90 --max-time=3600; sleep 1; done" &
+        su www-data -s /bin/sh -c "while true; do php artisan queue:work --queue=default --sleep=1 --tries=3 --timeout=60 --max-time=3600; sleep 1; done" &
     fi
-    if [ "${SCHEDULER_ENABLED:-0}" = "1" ]; then
+    if [ "${SCHEDULER_ENABLED:-1}" = "1" ]; then
         echo "=== Iniciando scheduler ==="
         su www-data -s /bin/sh -c "while true; do php artisan schedule:work; echo 'El scheduler se cortó: se reinicia.'; sleep 5; done" &
     fi

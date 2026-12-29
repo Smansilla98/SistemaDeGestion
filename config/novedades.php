@@ -7,7 +7,7 @@
 */
 return [
     [
-        'id' => '2026-12-29-a',
+        'id' => '2026-12-29-b',
         'fecha' => '29 de diciembre de 2026',
         'titulo' => 'Novedades en Conurbania',
         'items' => [
@@ -30,6 +30,15 @@ return [
                 'icono' => 'bi-shield-lock', 'titulo' => 'Borrar datos, sólo administración',
                 'texto' => 'La opción de borrar todos los datos desde Configuración ahora la ve y la usa únicamente el administrador.',
                 'roles' => ['ADMIN', 'GERENTE'],
+            ],
+            [
+                'icono' => 'bi-bell', 'titulo' => 'Avisos automáticos',
+                'texto' => 'Vuelven los avisos en la campana y en la app: pedidos, stock bajo, recordatorios de clases y de Conur TV, y saldos pendientes de talleres.',
+            ],
+            [
+                'icono' => 'bi-database-check', 'titulo' => 'Copia de seguridad todos los días',
+                'texto' => 'Cada madrugada a las 3 se guarda una copia completa de los datos. Quedan las últimas 14 en Configuración.',
+                'ruta' => 'configuration.index', 'accion' => 'Ir a Configuración', 'roles' => ['ADMIN'],
             ],
             [
                 'icono' => 'bi-funnel', 'titulo' => 'Pedidos por número de mesa',
