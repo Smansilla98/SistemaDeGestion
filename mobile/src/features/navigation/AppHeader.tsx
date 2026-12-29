@@ -4,12 +4,12 @@ import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getEnv } from '@/core/config/env';
 import { NotificationsBell } from '@/features/notifications/NotificationsBell';
 import { CARD_SHADOW } from '@/ui/theme/tokens';
 import { Text, useTheme } from '@/ui';
 
 import { useCurrentUser } from '../auth/store/sessionStore';
+import { BrandWordmark } from './BrandLogo';
 
 function HeaderButton({ icon, label, onPress, testID }: { icon: ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; testID?: string }) {
   const t = useTheme();
@@ -38,9 +38,7 @@ export function AppHeader({ title, onMenu, onSearch }: { title: string; onMenu: 
       <View style={{ minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 8, paddingRight: 14, backgroundColor: t.colors.surface, boxShadow: CARD_SHADOW }}>
         <HeaderButton icon="menu" label="Abrir menú" onPress={onMenu} testID="open-menu" />
         <View style={{ flex: 1, paddingVertical: 6 }}>
-          <Text variant="logo" numberOfLines={1} style={{ color: t.colors.primary, fontSize: 23, lineHeight: 28 }}>
-            {getEnv().brand.name}
-          </Text>
+          <BrandWordmark height={27} color={t.colors.primary} />
           <Text variant="caption" tone="muted" accessibilityRole="header" numberOfLines={1} style={{ fontWeight: '600' }}>
             {title}
           </Text>

@@ -64,7 +64,16 @@ export type Brand = {
   appearance: 'automatic' | 'light';
   splashBackground: string;
   adaptiveIconBackground: string;
-  assets: { icon: string; adaptiveIcon: string; splash: string };
+  assets: {
+    icon: string;
+    adaptiveIcon: string;
+    splash: string;
+    /** Ícono de un color (Android 13+) y silueta blanca para la barra de avisos. */
+    monochromeIcon?: string;
+    notificationIcon?: string;
+    /** Ancho del logo de arranque en dp. */
+    splashWidth?: number;
+  };
   modules: ClientModuleId[];
   backendFeatures: BackendFeature[];
 };
@@ -120,12 +129,16 @@ export const BRANDS: Record<Variant, Brand> = {
       chrome: { statusBar: '#0f4a46', drawer: '#1e4341' },
     },
     appearance: 'light',
-    splashBackground: '#082822',
-    adaptiveIconBackground: '#1e8081',
+    splashBackground: '#115e59',
+    // Negro del ícono de la web (public/icons/icon-512.png).
+    adaptiveIconBackground: '#0d0d0d',
     assets: {
       icon: './assets/brands/conurbania/icon.png',
       adaptiveIcon: './assets/brands/conurbania/android-icon-foreground.png',
       splash: './assets/brands/conurbania/splash-icon.png',
+      monochromeIcon: './assets/brands/conurbania/android-icon-monochrome.png',
+      notificationIcon: './assets/brands/conurbania/notification-icon.png',
+      splashWidth: 240,
     },
     modules: ['radio', 'contacts', 'market'],
     backendFeatures: [

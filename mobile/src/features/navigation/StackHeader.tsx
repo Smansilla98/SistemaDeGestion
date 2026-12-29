@@ -3,9 +3,10 @@ import type { NativeStackHeaderProps } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getEnv } from '@/core/config/env';
 import { CARD_SHADOW } from '@/ui/theme/tokens';
 import { Text, useTheme } from '@/ui';
+
+import { BrandWordmark } from './BrandLogo';
 
 /** Encabezado de las pantallas internas: mismo blanco y franja teal que las pestañas, con "volver". */
 export function StackHeader({ navigation, options, back }: Pick<NativeStackHeaderProps, 'navigation' | 'options' | 'back'>) {
@@ -27,9 +28,7 @@ export function StackHeader({ navigation, options, back }: Pick<NativeStackHeade
           </Pressable>
         ) : null}
         <View style={{ flex: 1, paddingVertical: 6 }}>
-          <Text variant="logo" numberOfLines={1} style={{ color: t.colors.primary, fontSize: 17, lineHeight: 21 }}>
-            {getEnv().brand.name}
-          </Text>
+          <BrandWordmark height={20} color={t.colors.primary} />
           <Text accessibilityRole="header" numberOfLines={1} style={{ fontSize: 16, fontWeight: '700' }}>
             {options.title ?? ''}
           </Text>

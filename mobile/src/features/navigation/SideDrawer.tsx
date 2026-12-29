@@ -4,7 +4,6 @@ import { type ComponentProps, useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getEnv } from '@/core/config/env';
 import { Button, Text, useTheme, useToast } from '@/ui';
 
 import { useLogout } from '../auth/hooks/useAuth';
@@ -12,6 +11,7 @@ import { roleLabel } from '../auth/roles';
 import { useCurrentUser } from '../auth/store/sessionStore';
 import type { DrawerGroup, DrawerItem } from './navConfig';
 import { TableIcon } from './TableIcon';
+import { BrandWordmark } from './BrandLogo';
 
 const WHITE = '#ffffff';
 const SOFT = '#d3ece8';
@@ -65,9 +65,9 @@ export function SideDrawer({ visible, onClose, groups, badges, current }: { visi
         }}
       >
         <View style={{ paddingTop: insets.top + 14, paddingBottom: 14, paddingLeft: 20, paddingRight: 14, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)' }}>
-          <Text variant="logo" numberOfLines={1} style={{ flex: 1, color: WHITE, fontSize: 30, lineHeight: 38 }}>
-            {getEnv().brand.name}
-          </Text>
+          <View style={{ flex: 1 }}>
+            <BrandWordmark height={40} color={WHITE} />
+          </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={close} hitSlop={8} style={{ width: 36, height: 36, borderRadius: t.radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' }}>
             <Ionicons name="close" size={20} color={WHITE} />
           </Pressable>

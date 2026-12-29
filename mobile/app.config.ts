@@ -47,14 +47,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       adaptiveIcon: {
         foregroundImage: brand.assets.adaptiveIcon,
         backgroundColor: brand.adaptiveIconBackground,
+        ...(brand.assets.monochromeIcon ? { monochromeImage: brand.assets.monochromeIcon } : {}),
       },
     },
     plugins: [
       'expo-router',
       'expo-secure-store',
       'expo-font',
-      ['expo-splash-screen', { backgroundColor: brand.splashBackground, image: brand.assets.splash }],
-      ['expo-notifications', { color: brand.colors.primary, defaultChannel: 'default' }],
+      ['expo-splash-screen', { backgroundColor: brand.splashBackground, image: brand.assets.splash, ...(brand.assets.splashWidth ? { imageWidth: brand.assets.splashWidth } : {}) }],
+      ['expo-notifications', { ...(brand.assets.notificationIcon ? { icon: brand.assets.notificationIcon } : {}), color: brand.colors.primary, defaultChannel: 'default' }],
     ],
     extra: {
       variant: resolved.variant,

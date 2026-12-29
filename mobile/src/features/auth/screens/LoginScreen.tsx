@@ -2,7 +2,8 @@ import { View } from 'react-native';
 
 import { getEnv } from '@/core/config/env';
 import type { SessionEndReason } from '@/services/api/client';
-import { Card, Screen, Text, useTheme } from '@/ui';
+import { BrandEmblem, BrandWordmark } from '@/features/navigation/BrandLogo';
+import { Card, Screen, useTheme } from '@/ui';
 
 import { LoginFormView } from '../components/LoginForm';
 import { PrivacyLink } from '../components/PrivacyLink';
@@ -23,29 +24,8 @@ export function LoginScreen() {
 
   return (
     <Screen edges={['top', 'bottom']} maxWidth={480} contentStyle={{ justifyContent: 'center', flexGrow: 1 }}>
-      <View style={{ alignItems: 'center', gap: t.spacing.sm, marginBottom: t.spacing.md }}>
-        {/* Marca sin assets de otras variantes en el bundle: inicial sobre el color de la marca. */}
-        <View
-          accessible={false}
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: t.radius.lg,
-            backgroundColor: t.colors.primary,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text variant="title" tone="onPrimary" style={{ fontSize: 36 }}>
-            {brand.name.charAt(0)}
-          </Text>
-        </View>
-        <Text variant="logo" align="center" style={{ fontSize: 40, lineHeight: 50, color: t.backdrop ? '#ffffff' : t.colors.primary }}>
-          {brand.name}
-        </Text>
-        <Text tone="muted" align="center">
-          Ingresá con tu usuario del sistema.
-        </Text>
+      <View style={{ alignItems: 'center', marginBottom: t.spacing.md }}>
+        {brand.id === 'conurbania' ? <BrandEmblem size={220} color={t.backdrop ? '#ffffff' : t.colors.primary} /> : <BrandWordmark height={60} color={t.colors.text} />}
       </View>
       <Card>
         <LoginFormView
