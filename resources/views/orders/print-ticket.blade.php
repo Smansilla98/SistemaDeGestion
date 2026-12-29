@@ -32,7 +32,7 @@
             <div class="item">
                 <div class="item-line">
                     <span class="item-quantity">{{ $item['quantity'] }} x</span>
-                    <span class="item-name">{{ $item['product']->name }}</span>
+                    <span class="item-name">{{ $item['product_name'] }}</span>
                     <span class="item-price">${{ number_format($item['subtotal'], 2) }}</span>
                 </div>
             </div>

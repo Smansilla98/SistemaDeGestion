@@ -203,7 +203,10 @@
                 </div>
                 <hr>
                 <div class="payment-total-display">
-                    Total a Pagar: $<span id="displayTotal">{{ number_format($totalAmount, 2) }}</span>
+                    @if($yaPagado > 0)
+                        <div class="fs-6 text-muted">Ya pagado: ${{ number_format($yaPagado, 2) }}</div>
+                    @endif
+                    Total a Pagar: $<span id="displayTotal">{{ number_format(max(0, $totalAmount - $yaPagado), 2) }}</span>
                 </div>
             </div>
         </div>
@@ -240,7 +243,7 @@
                         <div class="fs-4" id="totalPaid">$0.00</div>
                     </div>
                     <div id="paymentRemaining" class="payment-remaining zero">
-                        Restante: ${{ number_format($totalAmount, 2) }}
+                        Restante: ${{ number_format(max(0, $totalAmount - $yaPagado), 2) }}
                     </div>
                 </div>
 
@@ -282,7 +285,9 @@
 let paymentMethods = [];
 let baseSubtotal = {{ $totalSubtotal }};
 let baseDiscount = {{ $totalDiscount }};
-let totalAmount = {{ $totalAmount }};
+const yaPagado = {{ $yaPagado }};
+let totalAmount = Math.max(0, {{ $totalAmount }} - yaPagado);
+const claveCobro = '{{ Str::ulid() }}';
 let currentDiscount = {{ $totalDiscount }};
 let paymentCounter = 0;
 
@@ -522,11 +527,11 @@ document.getElementById('discount_type_id').addEventListener('change', function(
         // Calcular descuento basado en el porcentaje
         const percentage = parseFloat(selectedOption.dataset.percentage);
         const discountAmount = Math.round((baseSubtotal * percentage / 100) * 100) / 100;
-        currentDiscount = discountAmount;
+        currentDiscount = baseDiscount + discountAmount;
     }
     
     // Recalcular total
-    totalAmount = baseSubtotal - currentDiscount;
+    totalAmount = Math.max(0, Math.round((baseSubtotal - currentDiscount - yaPagado) * 100) / 100);
     
     // Actualizar display
     document.getElementById('displayDiscount').textContent = '$' + currentDiscount.toFixed(2);
@@ -651,7 +656,8 @@ document.getElementById('paymentForm').addEventListener('submit', function(e) {
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Idempotency-Key': claveCobro
                 }
             })
             .then(async response => {

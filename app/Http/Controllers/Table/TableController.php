@@ -19,6 +19,7 @@ use App\Services\PaymentMethodConfigurationService;
 use App\Services\PrintService;
 use App\Services\Tables\MozoFloorService;
 use App\Services\TableService;
+use App\Support\AgruparItems;
 use App\Support\EtiquetaMesa;
 use App\Support\MensajeError;
 use App\Support\PlanoSalon;
@@ -46,6 +47,8 @@ class TableController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Table::class);
+
         $restaurantId = auth()->user()->restaurant_id;
         $user = auth()->user();
 
@@ -724,6 +727,11 @@ class TableController extends Controller
 
         // Si el estado cambia a LIBRE, finalizar sesión y limpiar pedido actual
         if ($validated['status'] === 'LIBRE') {
+            // Igual que en la app: una mesa con cuenta abierta no se libera sin cobrar o anular.
+            if (Order::where('table_id', $table->id)->whereNotIn('status', [Order::STATUS_CERRADO, Order::STATUS_CANCELADO])->exists()) {
+                return $this->backToTables($request)
+                    ->with('error', 'La mesa tiene pedidos abiertos. Cobralos o anulalos antes de liberarla.');
+            }
             if ($table->current_session_id) {
                 DB::table('table_sessions')
                     ->where('id', $table->current_session_id)
@@ -883,36 +891,13 @@ class TableController extends Controller
         $totalAmount = 0;
         $totalSubtotal = 0;
         $totalDiscount = 0;
-        $allItems = collect();
-
         foreach ($activeOrders as $order) {
-            $order->load(['items.product.category', 'items.modifiers']);
             $totalAmount += $order->total;
             $totalSubtotal += $order->subtotal;
             $totalDiscount += $order->discount;
-
-            foreach ($order->items as $item) {
-                $existingItem = $allItems->first(function ($i) use ($item) {
-                    return $i['product_id'] === $item->product_id;
-                });
-
-                if ($existingItem) {
-                    $existingItem['quantity'] += $item->quantity;
-                    $existingItem['subtotal'] += $item->subtotal;
-                    $existingItem['unit_price'] = $existingItem['subtotal'] / $existingItem['quantity'];
-                } else {
-                    $allItems->push([
-                        'product_id' => $item->product_id,
-                        'product_name' => $item->product->name,
-                        'quantity' => $item->quantity,
-                        'unit_price' => $item->unit_price,
-                        'subtotal' => $item->subtotal,
-                        'modifiers' => $item->modifiers,
-                        'observations' => $item->observations,
-                    ]);
-                }
-            }
         }
+        $allItems = AgruparItems::agrupar($activeOrders->flatMap->items);
+        $yaPagado = $this->tableService->pagadoDe($activeOrders);
 
         $table->load('currentSession.waiter', 'sector');
 
@@ -924,7 +909,7 @@ class TableController extends Controller
 
         $activeMethods = $this->paymentMethods->active((int) $table->restaurant_id)->values();
 
-        return view('tables.close-payment', compact('table', 'activeOrders', 'totalAmount', 'totalSubtotal', 'totalDiscount', 'allItems', 'discountTypes', 'activeMethods'));
+        return view('tables.close-payment', compact('table', 'activeOrders', 'totalAmount', 'totalSubtotal', 'totalDiscount', 'allItems', 'yaPagado', 'discountTypes', 'activeMethods'));
     }
 
     /**
@@ -1132,93 +1117,13 @@ class TableController extends Controller
                 ->orderBy('closed_at', 'desc')
                 ->get();
 
-            // Consolidar items desde la base de datos
-            $consolidatedItems = collect();
-            $totalItemsProcessed = 0;
-
-            foreach ($closedOrders as $order) {
-                // Asegurar que los items estén cargados
-                if (! $order->relationLoaded('items')) {
-                    $order->load('items.product.category', 'items.modifiers');
-                }
-
-                foreach ($order->items as $item) {
-                    $totalItemsProcessed++;
-
-                    // Buscar si ya existe un item con el mismo product_id
-                    $existingItemIndex = $consolidatedItems->search(function ($i) use ($item) {
-                        return $i['product_id'] === $item->product_id;
-                    });
-
-                    if ($existingItemIndex !== false) {
-                        // Si existe, sumar cantidad y subtotal
-                        $existingItem = $consolidatedItems[$existingItemIndex];
-                        $newQuantity = $existingItem['quantity'] + $item->quantity;
-                        $newSubtotal = $existingItem['subtotal'] + $item->subtotal;
-
-                        // Actualizar el item en la colección
-                        $consolidatedItems[$existingItemIndex] = [
-                            'product_id' => $existingItem['product_id'],
-                            'product_name' => $existingItem['product_name'],
-                            'quantity' => $newQuantity,
-                            'unit_price' => $newSubtotal / $newQuantity, // Recalcular precio unitario promedio
-                            'subtotal' => $newSubtotal,
-                            'modifiers' => $existingItem['modifiers'] ?? $item->modifiers,
-                            'observations' => $existingItem['observations'] ?? $item->observations,
-                        ];
-                    } else {
-                        // Si no existe, agregar nuevo item
-                        $consolidatedItems->push([
-                            'product_id' => $item->product_id,
-                            'product_name' => $item->product->name,
-                            'quantity' => $item->quantity,
-                            'unit_price' => $item->unit_price,
-                            'subtotal' => $item->subtotal,
-                            'modifiers' => $item->modifiers,
-                            'observations' => $item->observations,
-                        ]);
-                    }
-                }
-            }
+            $consolidatedItems = AgruparItems::agrupar($closedOrders->flatMap->items);
 
             // Calcular totales: SIEMPRE usar la suma de los pedidos para el total final
             // Esto asegura que cuando hay múltiples pedidos, el total sea correcto
             $totalSubtotal = $closedOrders->sum('subtotal');
             $totalDiscount = $closedOrders->sum('discount');
             $totalAmount = $closedOrders->sum('total'); // Usar suma directa de totales de pedidos
-
-            // Calcular también desde items consolidados para validación
-            $calculatedSubtotalFromItems = $consolidatedItems->sum('subtotal');
-            $calculatedTotalFromItems = $calculatedSubtotalFromItems - $totalDiscount;
-
-            // Validación adicional: verificar que todos los items se procesaron
-            $totalItemsInOrders = $closedOrders->sum(function ($order) {
-                return $order->items->count();
-            });
-
-            if ($totalItemsProcessed !== $totalItemsInOrders) {
-                Log::warning('Discrepancia en cantidad de items procesados', [
-                    'table_id' => $table->id,
-                    'session_id' => $sessionId,
-                    'items_processed' => $totalItemsProcessed,
-                    'items_in_orders' => $totalItemsInOrders,
-                    'orders_count' => $closedOrders->count(),
-                ]);
-            }
-
-            // Validar que los totales sean consistentes (solo para logging)
-            if (abs($totalAmount - $calculatedTotalFromItems) > 0.01) {
-                Log::info('Diferencia entre total de pedidos y total calculado desde items', [
-                    'table_id' => $table->id,
-                    'session_id' => $sessionId,
-                    'total_from_orders' => $totalAmount,
-                    'total_from_items' => $calculatedTotalFromItems,
-                    'difference' => abs($totalAmount - $calculatedTotalFromItems),
-                    'orders_count' => $closedOrders->count(),
-                    'orders_numbers' => $closedOrders->pluck('number')->toArray(),
-                    'orders_totals' => $closedOrders->pluck('total')->toArray(),
-                ]);
-            }
         }
 
         return view('tables.consolidated-receipt', compact(

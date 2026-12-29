@@ -9,7 +9,7 @@ use App\Models\Stock;
 use App\Models\Table;
 use App\Models\User;
 use App\Services\OrderService;
-use App\Services\PrintService;
+use App\Support\AgruparItems;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -71,11 +71,9 @@ it('el ticket de cocina separa dos sabores de la misma pizza', function () {
         ],
     ]);
 
-    $metodo = new ReflectionMethod(PrintService::class, 'groupOrderItems');
-    $metodo->setAccessible(true);
-    $grupos = $metodo->invoke(app(PrintService::class), Order::with(['items.product', 'items.modifiers'])->find($order->id)->items->sortBy('id')->values());
+    $grupos = AgruparItems::agrupar(Order::with(['items.product', 'items.modifiers'])->find($order->id)->items->sortBy('id')->values());
 
     expect($grupos)->toHaveCount(2)
-        ->and($grupos->pluck('nombre')->all())->toBe(['Pizza · Jamón y queso', 'Pizza · Capresse'])
+        ->and($grupos->pluck('product_name')->all())->toBe(['Pizza · Jamón y queso', 'Pizza · Capresse'])
         ->and($grupos->pluck('quantity')->all())->toBe([2, 2]);
 });

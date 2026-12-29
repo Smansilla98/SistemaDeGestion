@@ -113,7 +113,7 @@ final class OrderRestService
         }
 
         $allowed = array_intersect_key($input, array_flip([
-            'status', 'observations', 'customer_name', 'subtotal', 'discount', 'total',
+            'observations', 'customer_name',
         ]));
 
         if (isset($allowed['observations'])) {
@@ -153,7 +153,6 @@ final class OrderRestService
             }
         }
 
-        $order->items()->delete();
-        $order->delete();
+        $this->orderService->deleteOrder($order, 'Eliminado desde la app');
     }
 }

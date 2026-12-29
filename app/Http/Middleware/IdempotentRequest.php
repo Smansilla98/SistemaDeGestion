@@ -93,7 +93,7 @@ class IdempotentRequest
         } catch (QueryException) {
             $previa = DB::table(self::TABLE)->where($scope)->first();
             $abandonada = $previa && $previa->status === 'processing'
-                && now()->diffInSeconds($previa->created_at) > self::STALE_SECONDS;
+                && now()->subSeconds(self::STALE_SECONDS)->greaterThan($previa->created_at);
 
             if (! $abandonada) {
                 return false;

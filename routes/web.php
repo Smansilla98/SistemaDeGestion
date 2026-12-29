@@ -228,7 +228,7 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/{table}/print-consolidated-receipt-auto', [TableController::class, 'printConsolidatedReceiptAuto'])->name('print-consolidated-receipt-auto');
         Route::get('/{table}/close', [TableController::class, 'showCloseTable'])->name('show-close');
         Route::post('/{table}/close', [TableController::class, 'closeTable'])->name('close');
-        Route::post('/{table}/process-payment', [TableController::class, 'processPayment'])->name('process-payment');
+        Route::post('/{table}/process-payment', [TableController::class, 'processPayment'])->middleware('idempotent')->name('process-payment');
         Route::post('/', [TableController::class, 'store'])->name('store');
         Route::post('/layout', [TableController::class, 'updateLayout'])->name('update-layout');
         Route::post('/{table}/reserve', [TableReservationController::class, 'store'])->name('reserve.store');
@@ -258,12 +258,11 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
             Route::post('/', [OrderController::class, 'storeQuickOrder'])->middleware('idempotent')->name('store');
             Route::get('/{order}', [OrderController::class, 'showQuickOrder'])->name('show');
             Route::get('/{order}/close', [OrderController::class, 'closeQuickOrder'])->name('close');
-            Route::post('/{order}/process-payment', [OrderController::class, 'processQuickPayment'])->name('process-payment');
+            Route::post('/{order}/process-payment', [OrderController::class, 'processQuickPayment'])->middleware('idempotent')->name('process-payment');
         });
 
         // Mantener ruta antigua para compatibilidad
         Route::get('/quick-order', [OrderController::class, 'quickOrder'])->name('quick-order');
-        Route::post('/quick-order', [OrderController::class, 'processQuickOrder'])->name('process-quick-order');
 
         Route::get('/{order}', [OrderController::class, 'show'])->name('show');
         Route::post('/{order}/items', [OrderController::class, 'addItem'])->name('add-item');
@@ -364,7 +363,6 @@ Route::middleware(['auth', 'detect.mobile', 'entry.choice', 'module.license'])->
         Route::get('/sessions/{session}', [CashRegisterController::class, 'session'])->name('session');
         Route::post('/sessions/{session}/close', [CashRegisterController::class, 'closeSession'])->name('close-session');
         Route::post('/sessions/{session}/movements', [CashRegisterController::class, 'storeMovement'])->name('session.store-movement');
-        Route::post('/orders/{order}/payment', [CashRegisterController::class, 'processPayment'])->name('process-payment');
         Route::delete('/movements/{movement}', [CashRegisterController::class, 'destroyMovement'])->name('destroy-movement');
 
         // CRUD de cajas (solo ADMIN)

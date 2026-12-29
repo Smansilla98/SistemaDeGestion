@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\PrintService;
+use App\Support\AgruparItems;
 use App\Support\MensajeError;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class OrderPrintController extends Controller
 {
@@ -17,47 +19,6 @@ class OrderPrintController extends Controller
     public function __construct(PrintService $printService)
     {
         $this->printService = $printService;
-    }
-
-    /**
-     * Agrupar items de un pedido por producto (sumando cantidades y subtotales)
-     */
-    protected function groupOrderItems($items)
-    {
-        $groupedItems = collect();
-
-        foreach ($items as $item) {
-            // Buscar si ya existe un item con el mismo product_id
-            $existingItemIndex = $groupedItems->search(function ($i) use ($item) {
-                return $i['product_id'] === $item->product_id;
-            });
-
-            if ($existingItemIndex !== false) {
-                // Si existe, sumar cantidad y subtotal
-                $existingItem = $groupedItems[$existingItemIndex];
-                $existingItem['quantity'] += $item->quantity;
-                $existingItem['subtotal'] += $item->subtotal;
-                // Mantener el precio unitario del primer item (no promediar)
-                // Si hay observaciones diferentes, combinarlas
-                if ($item->observations && $existingItem['observations'] !== $item->observations) {
-                    $existingItem['observations'] = ($existingItem['observations'] ? $existingItem['observations'].'; ' : '').$item->observations;
-                }
-                $groupedItems[$existingItemIndex] = $existingItem;
-            } else {
-                // Si no existe, agregarlo
-                $groupedItems->push([
-                    'product_id' => $item->product_id,
-                    'product' => $item->product,
-                    'quantity' => $item->quantity,
-                    'unit_price' => $item->unit_price,
-                    'subtotal' => $item->subtotal,
-                    'modifiers' => $item->modifiers,
-                    'observations' => $item->observations,
-                ]);
-            }
-        }
-
-        return $groupedItems;
     }
 
     /** Ancho imprimible Citizen CT-E301: 72 mm en puntos (203 dpi) */
@@ -81,10 +42,12 @@ class OrderPrintController extends Controller
      */
     public function kitchenTicket(Order $order, Request $request)
     {
+        Gate::authorize('view', $order);
+
         $order->load(['table', 'items.product', 'items.modifiers']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         // Si se solicita impresión directa
         if ($request->has('print') && $request->print === 'true') {
@@ -112,8 +75,10 @@ class OrderPrintController extends Controller
      */
     public function kitchenTicketAuto(Order $order)
     {
+        Gate::authorize('view', $order);
+
         $order->load(['table', 'items.product', 'items.modifiers', 'user']);
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         return response()->view('orders.print-kitchen-auto', [
             'order' => $order,
@@ -126,10 +91,12 @@ class OrderPrintController extends Controller
      */
     public function comanda(Order $order)
     {
+        Gate::authorize('view', $order);
+
         $order->load(['table', 'items.product', 'items.modifiers', 'user']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         $pdf = Pdf::loadView('orders.print-comanda', compact('order', 'groupedItems'))
             ->setPaper('a5', 'portrait')
@@ -143,10 +110,12 @@ class OrderPrintController extends Controller
      */
     public function invoice(Order $order)
     {
+        Gate::authorize('view', $order);
+
         $order->load(['table', 'items.product', 'items.modifiers', 'user', 'payments', 'restaurant']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         $extraLines = 0;
         if ($order->payments && $order->payments->count() > 0) {
@@ -166,10 +135,12 @@ class OrderPrintController extends Controller
      */
     public function ticket(Order $order)
     {
+        Gate::authorize('view', $order);
+
         $order->load(['table', 'items.product', 'items.modifiers', 'payments']);
 
         // Agrupar items por producto
-        $groupedItems = $this->groupOrderItems($order->items);
+        $groupedItems = AgruparItems::agrupar($order->items);
 
         $extraLines = ($order->payments && $order->payments->count() > 0) ? $order->payments->count() * 2 + 2 : 0;
         $heightPt = $this->ticketHeightPt($groupedItems->count() + $extraLines, true);
@@ -186,6 +157,8 @@ class OrderPrintController extends Controller
      */
     public function itemTicket(Order $order, OrderItem $item)
     {
+        Gate::authorize('view', $order);
+
         if ($item->order_id !== $order->id) {
             abort(404);
         }
@@ -207,6 +180,8 @@ class OrderPrintController extends Controller
      */
     public function itemTicketAuto(Order $order, OrderItem $item)
     {
+        Gate::authorize('view', $order);
+
         if ($item->order_id !== $order->id) {
             abort(404);
         }

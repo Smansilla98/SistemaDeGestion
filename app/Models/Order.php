@@ -137,6 +137,20 @@ class Order extends Model
         return $this->status === self::STATUS_CERRADO || $this->status === self::STATUS_CANCELADO;
     }
 
+    /** Fija el descuento del pedido y recalcula el total, en pesos y en centavos. */
+    public function aplicarDescuento(float $descuento): void
+    {
+        $subtotal = Money::fromDecimal($this->subtotal)->cents;
+        $descuentoCents = min($subtotal, max(0, Money::fromDecimal($descuento)->cents));
+        $datos = ['discount' => $descuentoCents / 100, 'total' => ($subtotal - $descuentoCents) / 100];
+
+        if (Schema::hasColumn('orders', 'discount_cents')) {
+            $datos += ['subtotal_cents' => $subtotal, 'discount_cents' => $descuentoCents, 'total_cents' => $subtotal - $descuentoCents];
+        }
+
+        $this->forceFill($datos)->save();
+    }
+
     public function calculateTotal(): void
     {
         if (Schema::hasColumn('order_items', 'line_total_cents')) {

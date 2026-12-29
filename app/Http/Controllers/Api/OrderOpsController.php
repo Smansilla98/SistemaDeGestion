@@ -49,7 +49,7 @@ final class OrderOpsController extends ApiController
         return ApiResponse::success($fresh->load(['items.product', 'table'])->toArray(), 200, 'Enviado a cocina');
     }
 
-    public function transition(Request $request, int $id): JsonResponse
+    public function transition(Request $request, int $id, OrderService $orders): JsonResponse
     {
         $restaurantId = $this->requireRestaurantId($request);
         if ($restaurantId instanceof JsonResponse) {
@@ -70,7 +70,11 @@ final class OrderOpsController extends ApiController
 
         try {
             $target = OrderStatus::from($validated['status']);
-            $order->transitionTo($target, $request->user(), $validated['note'] ?? null);
+            if ($target === OrderStatus::CANCELADO) {
+                $orders->cancelOrder($order, $request->user(), $validated['note'] ?? null);
+            } else {
+                $order->transitionTo($target, $request->user(), $validated['note'] ?? null);
+            }
         } catch (\Throwable $e) {
             return ApiResponse::fromException($e, 422, 'TRANSITION_ERROR');
         }
@@ -235,7 +239,7 @@ final class OrderOpsController extends ApiController
 
                 return ApiResponse::success(null, 200, 'Pedido eliminado');
             }
-            $order->transitionTo(OrderStatus::CANCELADO, $request->user(), $validated['reason'] ?? 'Anulado desde mobile');
+            $orders->cancelOrder($order, $request->user(), $validated['reason'] ?? 'Anulado desde mobile');
         } catch (\Throwable $e) {
             return ApiResponse::fromException($e, 422, 'CANCEL_ERROR');
         }
