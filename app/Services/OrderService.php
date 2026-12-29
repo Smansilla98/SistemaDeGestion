@@ -513,12 +513,29 @@ class OrderService
         });
     }
 
-    public function closeOrder(Order $order, bool $freeTable = true): Order
+    /** El mozo sólo cierra pedidos cobrados; una cuenta sin saldo (total 0 o ya paga) la puede cerrar. */
+    public function puedeCerrarSinCobrar(?User $user): bool
     {
-        return DB::transaction(function () use ($order, $freeTable) {
+        return $user === null || $user->role !== User::ROLE_MOZO;
+    }
+
+    public function saldoPendiente(Order $order): float
+    {
+        return round(max(0, (float) $order->total - (float) $order->payments()->sum('amount')), 2);
+    }
+
+    /**
+     * @param  User|null  $closedBy  quien lo cierra a mano, sin pasar por el cobro (null = lo cierra el cobro)
+     */
+    public function closeOrder(Order $order, bool $freeTable = true, ?User $closedBy = null): Order
+    {
+        return DB::transaction(function () use ($order, $freeTable, $closedBy) {
             $order->setRawAttributes(Order::withoutGlobalScopes()->whereKey($order->id)->lockForUpdate()->firstOrFail()->getAttributes(), true);
             if ($order->isClosed()) {
                 throw new \RuntimeException('El pedido ya está cerrado');
+            }
+            if (! $this->puedeCerrarSinCobrar($closedBy) && ($saldo = $this->saldoPendiente($order)) > 0) {
+                throw new \DomainException('Primero hay que cobrar el pedido: quedan $'.number_format($saldo, 2, ',', '.').' sin pagar.');
             }
 
             $from = $order->statusEnum() ?? OrderStatus::ABIERTO;

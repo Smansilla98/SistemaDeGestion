@@ -92,7 +92,8 @@ class WorkshopController extends Controller
     {
         $this->ensureOrg($workshop);
         $this->requirePermission('workshops.update');
-        $workshop->update($this->validated($request));
+        $data = $this->validated($request);
+        $workshop->update($data + $this->feeHistory($workshop, $data['fee_cents'], $request->boolean('fee_fix')));
         $this->syncSchedules($workshop, $request);
         $n = $this->service->syncUpcomingSessions($workshop);
         $entraron = collect($this->service->promoteWaitlist($workshop))->map(fn (WorkshopEnrollment $e) => $e->contact?->name)->filter()->implode(', ');
@@ -418,7 +419,10 @@ class WorkshopController extends Controller
             'new_teacher_phone' => ['nullable', 'string', 'max:40'],
             'room' => ['nullable', 'string', 'max:255'], 'capacity' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'min_students' => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'fee' => ['nullable', 'string', 'max:20'], 'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
+            'fee' => ['nullable', 'string', 'max:20'],
+            'fee_type' => ['nullable', Rule::in(array_keys(Workshop::FEE_TYPES))], 'billing_from' => ['nullable', 'date'],
+            'duration' => ['nullable', 'string', 'regex:/^(fechas|[1-9]|1[0-9]|2[0-4])$/'],
+            'starts_on' => ['nullable', 'date'], 'ends_on' => ['nullable', 'date', 'after_or_equal:starts_on'],
             'status' => ['required', Rule::in(array_keys(Workshop::STATUSES))],
             'distribution_rule_id' => ['nullable', 'integer', Rule::exists('distribution_rules', 'id')->where('restaurant_id', $this->org())],
             'activity_category_id' => ['nullable', 'integer', Rule::exists('activity_categories', 'id')->where('restaurant_id', $this->org())],
@@ -428,15 +432,62 @@ class WorkshopController extends Controller
             'schedules.*.end_time' => ['nullable', 'date_format:H:i'],
         ], ['new_teacher_name.required_if' => 'Escribí el nombre del profe nuevo.']);
         $data['fee_cents'] = ActivityFinanceService::toCents($data['fee'] ?? 0);
+        $data = $this->withDuration($request, $data);
         if ($request->has('teacher')) {
             $choice = (string) ($data['teacher'] ?? '');
             $data['teacher_contact_id'] = $choice === 'new'
                 ? $this->teachers->createNew($this->org(), (string) $data['new_teacher_name'], $data['new_teacher_email'] ?? null, $data['new_teacher_phone'] ?? null)->id
                 : $this->teachers->resolve($this->org(), $choice);
         }
-        unset($data['fee'], $data['schedules'], $data['teacher'], $data['new_teacher_name'], $data['new_teacher_email'], $data['new_teacher_phone']);
+        unset($data['fee'], $data['duration'], $data['schedules'], $data['teacher'], $data['new_teacher_name'], $data['new_teacher_email'], $data['new_teacher_phone']);
 
         return $data;
+    }
+
+    /**
+     * Duración elegida en meses: calcula la fecha de fin. «Según las fechas» respeta la que se cargó
+     * y vacío es un taller sin fecha de fin.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function withDuration(Request $request, array $data): array
+    {
+        $data['fee_type'] ??= Workshop::PAGO_MENSUAL;
+        if ($request->has('duration')) {
+            $duration = (string) ($data['duration'] ?? '');
+            if ($duration === '') {
+                $data['ends_on'] = null;
+            } elseif ($duration !== 'fechas') {
+                if (empty($data['starts_on'])) {
+                    throw ValidationException::withMessages(['starts_on' => 'Para calcular cuándo termina hace falta la fecha de inicio.']);
+                }
+                $data['ends_on'] = CarbonImmutable::parse($data['starts_on'])->addMonthsNoOverflow((int) $duration)->subDay()->toDateString();
+            }
+        }
+        if ($data['fee_type'] === Workshop::PAGO_UNICO && $data['fee_cents'] > 0 && (empty($data['starts_on']) || empty($data['ends_on']))) {
+            throw ValidationException::withMessages(['duration' => 'Con un solo pago hace falta saber cuánto dura: elegí la duración y la fecha de inicio.']);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Cambio de arancel: el anterior queda para las cuotas que ya empezaron, salvo que se esté
+     * corrigiendo un error de carga.
+     *
+     * @return array{fee_history?: list<array{fee_cents: int, until: string}>|null}
+     */
+    private function feeHistory(Workshop $workshop, int $newFeeCents, bool $fix): array
+    {
+        if ((int) $workshop->fee_cents === $newFeeCents) {
+            return [];
+        }
+        if ($fix) {
+            return ['fee_history' => null];
+        }
+
+        return ['fee_history' => [...array_values($workshop->fee_history ?? []), ['fee_cents' => (int) $workshop->fee_cents, 'until' => today()->toDateString()]]];
     }
 
     private function sessionsNote(Workshop $workshop, int $created): string

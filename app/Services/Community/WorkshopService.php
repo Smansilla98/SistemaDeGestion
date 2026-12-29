@@ -245,7 +245,8 @@ final class WorkshopService
             $waitlist = $data['status'] === WorkshopEnrollment::EN_ESPERA
                 ? (int) WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::EN_ESPERA)->max('waitlist_position') + 1
                 : null;
-            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist, 'cancelled_at' => null]);
+            $enrollment->update(['status' => $data['status'], 'waitlist_position' => $waitlist,
+                'cancelled_at' => $data['status'] === WorkshopEnrollment::FINALIZADA ? now() : null]);
             $active = WorkshopEnrollment::query()->where('workshop_id', $workshop->id)->where('status', WorkshopEnrollment::ACTIVA)->count();
             if ($data['status'] === WorkshopEnrollment::ACTIVA && $workshop->capacity !== null && $active > $workshop->capacity) {
                 $extra = " Ojo: el taller quedó con {$active} inscriptos para {$workshop->capacity} lugares.";

@@ -35,7 +35,7 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead><tr>
-                <th>Taller</th><th class="text-end">Alumnos</th><th class="text-end">Arancel</th><th class="text-end">Bruto/mes</th>
+                <th>Taller</th><th class="text-end">Alumnos</th><th class="text-end">Arancel/mes</th><th class="text-end">Bruto/mes</th>
                 <th class="text-end">Docente</th><th class="text-end">Fijos</th><th class="text-end">Neto/mes</th>
                 <th class="text-end">Neto/semana</th><th class="text-end">Por hora</th><th class="text-end">Equilibrio</th><th>Estado</th>
             </tr></thead>
@@ -67,7 +67,7 @@
         </table>
     </div>
     <div class="card-footer small text-muted">
-        Cálculo: arancel mensual × alumnos activos, menos la parte del docente sobre el bruto, menos los costos fijos asignados por horas dictadas.
+        Cálculo: arancel por mes (un pago único se divide por los meses que dura) × alumnos activos, menos la parte del docente sobre el bruto, menos los costos fijos asignados por horas dictadas.
         Equilibrio: alumnos necesarios para que el taller cubra su parte de fijos.
     </div>
 </div>

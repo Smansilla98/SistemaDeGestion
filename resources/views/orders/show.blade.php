@@ -189,12 +189,19 @@
 
                 @if($order->status === 'ENTREGADO' || $order->status === 'CERRADO')
                 @can('update', $order)
+                @inject('orderService', 'App\Services\OrderService')
+                @if($orderService->puedeCerrarSinCobrar(auth()->user()) || $orderService->saldoPendiente($order) <= 0)
                 <form action="{{ route('orders.close', $order) }}" method="POST" class="mb-2">
                     @csrf
                     <button type="submit" class="btn btn-success w-100">
                         <i class="bi bi-check-circle"></i> Cerrar pedido
                     </button>
                 </form>
+                @else
+                <a href="{{ $order->table_id ? route('tables.show-close', $order->table_id) : route('orders.quick.close', $order) }}" class="btn btn-success w-100 mb-2">
+                    <i class="bi bi-cash-coin"></i> Cobrar y cerrar
+                </a>
+                @endif
                 @endcan
                 @endif
 

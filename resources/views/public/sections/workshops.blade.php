@@ -18,7 +18,7 @@
                             @foreach($w->schedules as $sch)<li><i class="bi bi-clock"></i> {{ $sch->label() }}</li>@endforeach
                             @if($w->teacher)<li><i class="bi bi-person"></i> Con {{ $w->teacher->alias ?: $w->teacher->name }}</li>@endif
                             @if($w->starts_on)<li><i class="bi bi-calendar3"></i> Desde el {{ $w->starts_on->format('d/m') }}</li>@endif
-                            <li><i class="bi bi-cash"></i> {{ $w->fee_cents ? \App\Services\Finance\ActivityFinanceService::money((int) $w->fee_cents).' por mes' : 'Gratuito' }}</li>
+                            <li><i class="bi bi-cash"></i> {{ $w->feeLabel() }}</li>
                         </ul>
                         @if($w->description)<p>{{ \Illuminate\Support\Str::limit($w->description, 140) }}</p>@endif
                         <a href="{{ route('public.workshop', $w) }}" class="btn">{{ $left === 0 ? 'Anotarme en lista de espera' : 'Inscribirme' }} <i class="bi bi-arrow-right"></i></a>

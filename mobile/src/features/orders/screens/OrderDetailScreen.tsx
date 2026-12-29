@@ -6,7 +6,7 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { formatDateTime, formatTime } from '@/core/format/dates';
 import { useBackendFeature, useFeature, usePermission } from '@/features/access/useCapabilities';
 import { OrderPaySheet } from '@/features/cash/components/OrderPaySheet';
-import { canManageFloor, canTakeOrders } from '@/features/auth/roles';
+import { canCloseUnpaid, canManageFloor, canTakeOrders } from '@/features/auth/roles';
 import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { useDiscountTypes } from '@/features/catalog/hooks';
 import { ProductPicker } from '@/features/catalog/components/ProductPicker';
@@ -138,7 +138,7 @@ export function OrderDetailScreen() {
                   {canCash && cashEnabled && !o.tableId && !closed ? (
                     <Button testID="order-pay" label="Cobrar" icon="cash-outline" onPress={() => setPayOpen(true)} />
                   ) : null}
-                  {canWrite && !o.tableId && (o.status === 'ENTREGADO' || o.status === 'ABIERTO') ? (
+                  {canWrite && !o.tableId && (o.status === 'ENTREGADO' || o.status === 'ABIERTO') && (canCloseUnpaid(role) || o.paid >= o.total) ? (
                     <Button testID="order-close" label="Cerrar pedido" icon="checkmark-done-outline" variant="secondary" onPress={() => setConfirm('close')} />
                   ) : null}
                   {canWrite && !closed ? <Button testID="order-cancel" label="Anular" icon="close-circle-outline" variant="danger" onPress={() => setSheet('cancel')} /> : null}

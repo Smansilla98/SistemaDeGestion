@@ -62,7 +62,8 @@ class CommunityReminders extends Command
                 $user = WorkshopEnrollment::query()->find($enrollmentId)?->contact()->withoutGlobalScopes()->first()?->user;
                 if ($user instanceof User) {
                     $sent += $notifier->send($user, 'pagos', "Saldo pendiente: {$w->name}",
-                        'Te queda por abonar '.ActivityFinanceService::money($b['pending_cents']).'.', null,
+                        'Te queda por abonar '.ActivityFinanceService::money($b['pending_cents'])
+                            .($b['installments_due'] > 1 ? " ({$b['installments_due']} cuotas)" : '').'.', null,
                         "fee-reminder:{$enrollmentId}:{$month}", (int) $w->restaurant_id) ? 1 : 0;
                 }
             }

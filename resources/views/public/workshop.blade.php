@@ -47,7 +47,7 @@
                     @if($workshop->teacher)<li><i class="bi bi-person"></i> Con {{ $workshop->teacher->alias ?: $workshop->teacher->name }}</li>@endif
                     @if($workshop->starts_on)<li><i class="bi bi-calendar3"></i> Desde el {{ $workshop->starts_on->locale('es')->isoFormat('D [de] MMMM') }}@if($workshop->ends_on) hasta el {{ $workshop->ends_on->locale('es')->isoFormat('D [de] MMMM') }}@endif</li>@endif
                     @if($workshop->room)<li><i class="bi bi-door-open"></i> {{ $workshop->room }}</li>@endif
-                    <li><i class="bi bi-cash"></i> {{ $workshop->fee_cents ? \App\Services\Finance\ActivityFinanceService::money((int) $workshop->fee_cents).' por mes' : 'Gratuito' }}</li>
+                    <li><i class="bi bi-cash"></i> {{ $workshop->feeLabel() }}</li>
                     @if($spotsLeft !== null)<li><i class="bi bi-people"></i> {{ $spotsLeft > 0 ? "Quedan {$spotsLeft} lugares" : 'Cupo completo: te anotamos en lista de espera' }}</li>@endif
                 </ul>
                 @if($workshop->description)<div class="desc">{{ $workshop->description }}</div>@endif

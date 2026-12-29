@@ -588,7 +588,7 @@ Route::middleware(['auth', 'entry.choice', 'module.license'])->group(function ()
             Route::post('/secciones/{section}/duplicar', 'duplicate')->name('duplicate')->where('section', '[a-z0-9]+');
             Route::delete('/secciones/{section}', 'destroy')->name('destroy')->where('section', '[a-z0-9]+');
         });
-        Route::post('/reset-database', [ConfigurationController::class, 'resetDatabase'])->name('reset-database');
+        Route::post('/reset-database', [ConfigurationController::class, 'resetDatabase'])->middleware('role:ADMIN')->name('reset-database');
         Route::post('/backups', [BackupController::class, 'store'])->name('backups.store')->middleware('throttle:3,10');
         Route::get('/backups/{file}', [BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9._-]+');
 

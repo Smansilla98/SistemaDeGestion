@@ -13,7 +13,7 @@ use Carbon\Carbon;
  * Cuánto le queda al espacio por cada taller.
  *
  * Reglas (acordadas con la dirección):
- * - Ingreso bruto = arancel mensual por alumno × alumnos activos.
+ * - Ingreso bruto = arancel mensual por alumno × alumnos activos (un pago único se divide por los meses que dura).
  * - La parte del docente se calcula sobre el bruto (porcentaje de la regla de reparto).
  * - Los costos fijos del espacio (gastos fijos activos, mensualizados) se reparten entre los talleres
  *   según horas dictadas por semana: más horas, más parte.
@@ -133,7 +133,7 @@ class RentabilidadTallerService
     /** @return array<string, mixed> */
     private function fila(Workshop $taller, float $horas, ?float $reparto, int $fijosAsignados, string $color): array
     {
-        $fee = (int) $taller->fee_cents;
+        $fee = $taller->monthlyFeeCents();
         $alumnos = (int) $taller->getAttribute('alumnos');
         $minimo = $taller->min_students;
 
