@@ -100,7 +100,7 @@ class CashRegisterService
         foreach ($movimientos as $movimiento) {
             $signo = $movimiento->type === 'INGRESO' ? 1 : -1;
             $medio = $movimiento->payment_method ?: PaymentMethodConfiguration::TYPE_EFECTIVO;
-            $esperados[$medio] = ($esperados[$medio] ?? 0) + $signo * (float) $movimiento->total;
+            $esperados[$medio] = ($esperados[$medio] ?? 0) + $signo * (float) $movimiento->getAttribute('total');
         }
 
         $efectivo = PaymentMethodConfiguration::TYPE_EFECTIVO;

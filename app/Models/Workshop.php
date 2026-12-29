@@ -40,7 +40,11 @@ class Workshop extends Model
         return $this->hasMany(WorkshopSession::class)->orderBy('date')->orderBy('start_time');
     }
 
-    /** Consumos del espacio durante el taller (movimientos de stock). */
+    /**
+     * Consumos del espacio durante el taller (movimientos de stock).
+     *
+     * @return HasMany<MarketStockMovement, $this>
+     */
     public function consumos(): HasMany
     {
         return $this->hasMany(MarketStockMovement::class)->where('type', 'CONSUMO_TALLER');

@@ -89,7 +89,7 @@ class StockEspacioService
             'id' => $p->id,
             'kind' => 'market',
             'origen' => $origen,
-            'origen_label' => $origen === self::ORIGEN_ESPACIO ? 'Espacio' : 'Emprendedor · '.($p->entrepreneur?->business_name ?? '—'),
+            'origen_label' => $origen === self::ORIGEN_ESPACIO ? 'Espacio' : 'Emprendedor · '.($p->entrepreneur->business_name ?? '—'),
             'nombre' => $p->name,
             'categoria' => $p->category,
             'unidad' => $p->unit,

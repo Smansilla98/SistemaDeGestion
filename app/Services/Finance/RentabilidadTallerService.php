@@ -105,7 +105,7 @@ class RentabilidadTallerService
      */
     public function porcentajeDocente(Workshop $taller): ?float
     {
-        $partes = collect($taller->distributionRule?->parties ?? []);
+        $partes = collect($taller->distributionRule->parties ?? []);
         $docente = $partes->filter(fn ($p) => preg_match(self::PATRON_DOCENTE, (string) ($p['label'] ?? '')))->sum('percent');
 
         return $partes->isEmpty() || $docente <= 0 ? null : (float) $docente;
@@ -134,7 +134,7 @@ class RentabilidadTallerService
     private function fila(Workshop $taller, float $horas, ?float $reparto, int $fijosAsignados, string $color): array
     {
         $fee = (int) $taller->fee_cents;
-        $alumnos = (int) $taller->alumnos;
+        $alumnos = (int) $taller->getAttribute('alumnos');
         $minimo = $taller->min_students;
 
         $calc = fn (int $n) => $this->netoMes($fee, $n, $reparto, $fijosAsignados);

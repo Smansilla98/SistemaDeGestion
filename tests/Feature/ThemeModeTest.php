@@ -2,6 +2,9 @@
 
 use App\Models\Restaurant;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
 
 function temaUsuario(): User
 {
