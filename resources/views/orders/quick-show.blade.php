@@ -345,6 +345,7 @@
                         </div>
 
                         <div id="addItemsProductsAccordion">
+                            @php $stockActual = \App\Models\Stock::cantidades((int) auth()->user()->restaurant_id); @endphp
                             @foreach($products as $categoryName => $categoryProducts)
                                 <div class="category-section-modal mb-4" data-category-name="{{ strtolower($categoryName) }}">
                                     <div class="d-flex align-items-center mb-3" style="background: linear-gradient(135deg, #111111, #2e2e2e); padding: 0.75rem 1rem; border-radius: 8px;">
@@ -356,7 +357,7 @@
                                     <div class="row g-2">
                                         @foreach($categoryProducts as $product)
                                             @php
-                                                $currentStock = $product->has_stock ? $product->getCurrentStock(auth()->user()->restaurant_id) : null;
+                                                $currentStock = $product->has_stock ? ($stockActual[$product->id] ?? 0) : null;
                                                 $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                                                 $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
                                             @endphp

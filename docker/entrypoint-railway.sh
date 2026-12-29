@@ -3,6 +3,9 @@ set -e
 cd /var/www/html
 
 PORT="${PORT:-8080}"
+# Los registros van a la consola de Railway (en disco se pierden en cada deploy).
+export LOG_CHANNEL="${LOG_CHANNEL:-stderr}"
+export LOG_LEVEL="${LOG_LEVEL:-warning}"
 sed "s/__PORT__/${PORT}/" /opt/railway-nginx.conf > /etc/nginx/conf.d/default.conf
 
 if [ -f artisan ]; then
@@ -61,9 +64,34 @@ if [ -f artisan ]; then
     fi
     if [ "${SCHEDULER_ENABLED:-1}" = "1" ]; then
         echo "=== Iniciando scheduler ==="
-        su www-data -s /bin/sh -c "php artisan schedule:work" > /dev/null 2>&1 &
+        su www-data -s /bin/sh -c "while true; do php artisan schedule:work; echo 'El scheduler se cortó: se reinicia.'; sleep 5; done" &
     fi
 fi
 
-php-fpm -D
-exec nginx -g "daemon off;"
+# Procesos PHP simultáneos (el default de la imagen es 5: se satura con la cocina y el salón consultando).
+FPM_MAX="${PHP_FPM_MAX_CHILDREN:-15}"
+cat > /usr/local/etc/php-fpm.d/zz-patuka.conf <<FIN_CONF
+[www]
+pm = dynamic
+pm.max_children = ${FPM_MAX}
+pm.start_servers = 3
+pm.min_spare_servers = 2
+pm.max_spare_servers = 5
+pm.max_requests = 500
+FIN_CONF
+
+php-fpm -F &
+FPM_PID=$!
+nginx -g "daemon off;" &
+NGINX_PID=$!
+
+# Apagado ordenado cuando Railway reemplaza el contenedor.
+trap 'kill -QUIT "$NGINX_PID" "$FPM_PID" 2>/dev/null; wait "$NGINX_PID" "$FPM_PID"; exit 0' TERM INT
+
+# Si uno de los dos se cae, el sitio queda respondiendo errores: se sale con error para que Railway reinicie.
+while kill -0 "$FPM_PID" 2>/dev/null && kill -0 "$NGINX_PID" 2>/dev/null; do
+    sleep 5 &
+    wait $! || true
+done
+echo "✗ Se detuvo PHP-FPM o nginx: se reinicia el contenedor."
+exit 1

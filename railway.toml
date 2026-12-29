@@ -1,0 +1,6 @@
+# Railway usa el Dockerfile de la raíz. Acá sólo se define cuándo un deploy está listo y cuándo reiniciar.
+[deploy]
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10

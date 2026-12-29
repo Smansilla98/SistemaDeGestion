@@ -1,97 +1,47 @@
-const CACHE_NAME = 'restaurante-cache-v1';
-const ASSETS_CACHE = [
-  '/',
-  '/dashboard',
-  '/tables',
-  '/orders',
-  '/m/dashboard',
-  '/m/pedidos',
-];
+/*
+ * Service worker de Patuka.
+ * Sólo guarda archivos de /build/ (llevan hash y no tienen datos) y una página de «sin conexión».
+ * Nunca guarda pantallas: tienen datos de la cuenta y quedarían visibles para la próxima persona
+ * que use el mismo dispositivo, o mostrarían mesas y pedidos viejos como si fueran actuales.
+ */
+const CACHE_NAME = 'patuka-v2';
+const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_CACHE);
-    })
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_URL)));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  // Borra también el caché anterior, que guardaba pantallas.
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
-
-// Simple heuristic helpers
-function isHtmlRequest(request) {
-  return request.mode === 'navigate' ||
-    (request.headers.get('accept') || '').includes('text/html');
-}
-
-function isAssetRequest(request) {
-  const url = new URL(request.url);
-  return (
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.jpg') ||
-    url.pathname.endsWith('.jpeg') ||
-    url.pathname.endsWith('.svg') ||
-    url.pathname.startsWith('/build/')
-  );
-}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  if (request.method !== 'GET') return;
 
-  // Network-first para HTML (páginas)
-  if (isHtmlRequest(request)) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return response;
-        })
-        .catch(() => caches.match(request).then((res) => res || caches.match('/')))
-    );
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     return;
   }
 
-  // Cache-first para assets estáticos
-  if (isAssetRequest(request)) {
+  if (url.pathname.startsWith('/build/')) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) {
-          // Actualizar en background
-          fetch(request)
-            .then((response) => {
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, response));
-            })
-            .catch(() => {});
-          return cached;
+      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
         }
-
-        // No está en caché, ir a red y cachear
-        return fetch(request)
-          .then((response) => {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            return response;
-          })
-          .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
-      })
+        return response;
+      }))
     );
   }
 });
-

@@ -3,13 +3,18 @@
 namespace App\Exports;
 
 use App\Models\Product;
+use App\Models\Stock;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class ProductsExport implements FromQuery, WithHeadings, WithMapping
 {
+    /** @var Collection<int, int>|null stock actual por producto, leído una sola vez */
+    private ?Collection $stock = null;
+
     public function __construct(
         protected int $restaurantId,
         protected ?string $type = 'PRODUCT'
@@ -31,7 +36,7 @@ class ProductsExport implements FromQuery, WithHeadings, WithMapping
 
     public function map($product): array
     {
-        $stockQty = $product->has_stock ? $product->getCurrentStock($this->restaurantId) : null;
+        $stockQty = $product->has_stock ? (($this->stock ??= Stock::cantidades($this->restaurantId))[$product->id] ?? 0) : null;
 
         return [
             $product->name,

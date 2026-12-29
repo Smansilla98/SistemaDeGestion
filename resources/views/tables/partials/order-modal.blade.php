@@ -6,11 +6,12 @@
 --}}
 @php
     $poRestaurantId = auth()->user()->restaurant_id;
-    $poCatalog = $products->map(function ($items, $categoryName) use ($poRestaurantId) {
+    $poStock = \App\Models\Stock::cantidades((int) $poRestaurantId);
+    $poCatalog = $products->map(function ($items, $categoryName) use ($poStock) {
         return [
             'name' => $categoryName ?: 'Sin categoría',
-            'products' => $items->map(function ($product) use ($poRestaurantId) {
-                $stock = $product->has_stock ? $product->getCurrentStock($poRestaurantId) : null;
+            'products' => $items->map(function ($product) use ($poStock) {
+                $stock = $product->has_stock ? ($poStock[$product->id] ?? 0) : null;
 
                 return [
                     'id' => (int) $product->id,

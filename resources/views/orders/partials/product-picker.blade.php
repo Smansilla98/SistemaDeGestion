@@ -31,6 +31,7 @@
     </div>
     @endif
 
+    @php $stockActual = \App\Models\Stock::cantidades((int) $restaurantId); @endphp
     @foreach($products as $categoryName => $categoryProducts)
     <div class="mb-4 {{ $sectionClass }}" data-category-name="{{ strtolower($categoryName) }}">
         <div class="d-flex align-items-center mb-2 border-bottom pb-2">
@@ -40,7 +41,7 @@
         <div class="row g-2">
             @foreach($categoryProducts as $product)
                 @php
-                    $currentStock = $product->has_stock ? $product->getCurrentStock($restaurantId) : null;
+                    $currentStock = $product->has_stock ? ($stockActual[$product->id] ?? 0) : null;
                     $isOutOfStock = $currentStock !== null && $currentStock <= 0;
                     $isLowStock = $currentStock !== null && $currentStock > 0 && $currentStock <= $product->stock_minimum;
                 @endphp
