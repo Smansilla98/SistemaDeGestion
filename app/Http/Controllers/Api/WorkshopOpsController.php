@@ -12,6 +12,7 @@ use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSession;
 use App\Services\Community\WorkshopService;
+use App\Support\OrdenPorLista;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ final class WorkshopOpsController extends ApiController
             return $this->notFound('Taller no encontrado');
         }
         $rows = $workshop->enrollments()->with('contact')
-            ->orderByRaw(\App\Support\OrdenPorLista::sql('status', ['ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA']))
+            ->orderByRaw(OrdenPorLista::sql('status', ['ACTIVA', 'EN_ESPERA', 'FINALIZADA', 'CANCELADA']))
             ->orderBy('waitlist_position')->get();
 
         return ApiResponse::success([

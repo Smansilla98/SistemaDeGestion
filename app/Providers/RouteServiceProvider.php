@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Core\JwtTokenService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
@@ -65,7 +66,7 @@ class RouteServiceProvider extends ServiceProvider
         }
 
         try {
-            $sub = (int) (app(\App\Core\JwtTokenService::class)->decode(trim(substr($header, 7)))->sub ?? 0);
+            $sub = (int) (app(JwtTokenService::class)->decode(trim(substr($header, 7)))->sub ?? 0);
         } catch (\Throwable) {
             return null;
         }

@@ -5,16 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
+use App\Exports\OrdersExport;
+use App\Exports\SalesExport;
+use App\Exports\StaffExport;
+use App\Exports\TopProductsExport;
 use App\Models\Event;
 use App\Models\FixedExpense;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\RecurringActivity;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
 
 final class AdminExtrasOpsController extends ApiController
 {
@@ -157,8 +163,8 @@ final class AdminExtrasOpsController extends ApiController
         }
         [$from, $to] = $this->dateRange($request);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\SalesExport($from->toDateString(), $to->toDateString(), $rid),
+        return Excel::download(
+            new SalesExport($from->toDateString(), $to->toDateString(), $rid),
             'ventas-'.$from->toDateString().'-'.$to->toDateString().'.xlsx'
         );
     }
@@ -171,8 +177,8 @@ final class AdminExtrasOpsController extends ApiController
         }
         [$from, $to] = $this->dateRange($request);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\OrdersExport($rid, $from->toDateString(), $to->toDateString(), $request->input('status')),
+        return Excel::download(
+            new OrdersExport($rid, $from->toDateString(), $to->toDateString(), $request->input('status')),
             'pedidos-'.$from->toDateString().'-'.$to->toDateString().'.xlsx'
         );
     }
@@ -202,7 +208,7 @@ final class AdminExtrasOpsController extends ApiController
             ->whereBetween('created_at', [$from->copy()->startOfDay(), $to->copy()->endOfDay()])
             ->sum('amount');
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.sales-pdf', compact(
+        $pdf = Pdf::loadView('reports.sales-pdf', compact(
             'salesByDay',
             'salesByMethod',
             'totalSales',
@@ -221,8 +227,8 @@ final class AdminExtrasOpsController extends ApiController
         }
         [$from, $to] = $this->dateRange($request);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\TopProductsExport($from->toDateString(), $to->toDateString(), $rid),
+        return Excel::download(
+            new TopProductsExport($from->toDateString(), $to->toDateString(), $rid),
             'productos-'.$from->toDateString().'.xlsx'
         );
     }
@@ -235,8 +241,8 @@ final class AdminExtrasOpsController extends ApiController
         }
         [$from, $to] = $this->dateRange($request);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\StaffExport($from->toDateString(), $to->toDateString(), $rid),
+        return Excel::download(
+            new StaffExport($from->toDateString(), $to->toDateString(), $rid),
             'mozos-'.$from->toDateString().'.xlsx'
         );
     }

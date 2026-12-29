@@ -12,9 +12,10 @@ use App\Models\TableSession;
 use App\Models\User;
 use App\Services\OrderService;
 use App\Services\StockResetService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create(['is_active' => true]);

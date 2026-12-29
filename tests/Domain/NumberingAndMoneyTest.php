@@ -8,9 +8,10 @@ use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\Restaurant;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 it('formatea números ORD-año-sec bajo secuencia', function () {
     $restaurant = Restaurant::factory()->create();

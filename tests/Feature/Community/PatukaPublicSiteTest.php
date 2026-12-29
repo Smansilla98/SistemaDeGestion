@@ -1,16 +1,19 @@
 <?php
 
+use App\Models\ActivityCategory;
 use App\Models\AgendaNotice;
 use App\Models\Contact;
 use App\Models\Event;
 use App\Models\Restaurant;
+use App\Models\User;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Support\Branding;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->org = communityOrg();
@@ -88,12 +91,12 @@ it('patuka:setup deja la organización lista y crea el admin', function () {
     $org = Restaurant::query()->find($this->org->id);
     expect($org->kind)->toBe('ESPACIO_CULTURAL')
         ->and(Branding::palette($org->settings)['primary'])->toBe('#111111')
-        ->and(\App\Models\ActivityCategory::withoutGlobalScopes()->where('restaurant_id', $org->id)->count())->toBe(7)
-        ->and(\App\Models\User::query()->where('username', 'patuka')->value('role'))->toBe('ADMIN');
+        ->and(ActivityCategory::withoutGlobalScopes()->where('restaurant_id', $org->id)->count())->toBe(7)
+        ->and(User::query()->where('username', 'patuka')->value('role'))->toBe('ADMIN');
 
     // Idempotente.
     $this->artisan('patuka:setup', ['--org' => $this->org->id])->assertSuccessful();
-    expect(\App\Models\ActivityCategory::withoutGlobalScopes()->where('restaurant_id', $org->id)->count())->toBe(7);
+    expect(ActivityCategory::withoutGlobalScopes()->where('restaurant_id', $org->id)->count())->toBe(7);
 });
 
 it('la paleta lee los colores de la marca anterior como negro', function () {
@@ -102,16 +105,16 @@ it('la paleta lee los colores de la marca anterior como negro', function () {
 });
 
 it('patuka:setup --first-run configura una sola vez y respeta los cambios posteriores', function () {
-    \App\Models\Restaurant::query()->update(['kind' => 'RESTAURANTE']);
+    Restaurant::query()->update(['kind' => 'RESTAURANTE']);
 
     $this->artisan('patuka:setup', ['--first-run' => true, '--admin-user' => 'patuka', '--admin-password' => 'secreto123'])->assertSuccessful();
-    $org = \App\Models\Restaurant::query()->where('name', 'Patuka')->firstOrFail();
+    $org = Restaurant::query()->where('name', 'Patuka')->firstOrFail();
     expect($org->kind)->toBe('ESPACIO_CULTURAL')
-        ->and(\App\Models\User::query()->where('username', 'patuka')->value('restaurant_id'))->toBe($org->id);
+        ->and(User::query()->where('username', 'patuka')->value('restaurant_id'))->toBe($org->id);
 
     // El admin cambia un color; el siguiente arranque no lo pisa ni crea otra organización.
     $org->update(['settings' => array_merge($org->settings, ['colors' => ['primary' => '#222222']])]);
     $this->artisan('patuka:setup', ['--first-run' => true])->assertSuccessful();
     expect($org->fresh()->settings['colors']['primary'])->toBe('#222222')
-        ->and(\App\Models\Restaurant::query()->where('name', 'Patuka')->count())->toBe(1);
+        ->and(Restaurant::query()->where('name', 'Patuka')->count())->toBe(1);
 });

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Table;
+use App\Services\SpecialMenuService;
 use Illuminate\Http\Request;
 
 class MobilePedidosController extends Controller
@@ -20,7 +21,7 @@ class MobilePedidosController extends Controller
             Table::where('restaurant_id', $restaurantId)->get()
         );
 
-        $products = app(\App\Services\SpecialMenuService::class)->applyPrices(app(\App\Services\SpecialMenuService::class)->restrict(Product::where('restaurant_id', $restaurantId)
+        $products = app(SpecialMenuService::class)->applyPrices(app(SpecialMenuService::class)->restrict(Product::where('restaurant_id', $restaurantId)
             ->where('is_active', true), (int) $restaurantId)
             ->orderBy('name')
             ->get(), (int) $restaurantId);

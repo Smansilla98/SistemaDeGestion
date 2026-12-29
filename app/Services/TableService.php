@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CashRegisterSession;
+use App\Models\DiscountType;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Table;
@@ -247,7 +248,7 @@ class TableService
         $baseDiscount = $activeOrders->sum('discount');
         $additionalDiscount = 0;
         if (! empty($validated['discount_type_id'])) {
-            $discountType = \App\Models\DiscountType::find($validated['discount_type_id']);
+            $discountType = DiscountType::find($validated['discount_type_id']);
             if ($discountType && $discountType->restaurant_id === $table->restaurant_id) {
                 $additionalDiscount = $discountType->calculateDiscount($baseSubtotal);
             }

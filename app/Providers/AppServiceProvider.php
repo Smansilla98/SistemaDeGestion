@@ -5,15 +5,19 @@ namespace App\Providers;
 use App\Core\Database;
 use App\Core\JwtTokenService;
 use App\Core\Logger;
+use App\Models\Event;
 use App\Models\Order;
+use App\Models\Workshop;
 use App\Observers\OrderObserver;
 use App\Repositories\ClientRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\UserRepository;
+use App\Services\SpecialMenuService;
 use App\Support\CurrentRestaurant;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -29,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Logger::class, static fn () => new Logger);
         $this->app->singleton(JwtTokenService::class, static fn () => new JwtTokenService);
         $this->app->singleton(CurrentRestaurant::class);
-        $this->app->scoped(\App\Services\SpecialMenuService::class);
+        $this->app->scoped(SpecialMenuService::class);
 
         $this->app->bind(ProductRepository::class, static fn () => new ProductRepository(Database::connection()));
         $this->app->bind(UserRepository::class, static fn () => new UserRepository(Database::connection()));
@@ -46,9 +50,9 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set(config('app.timezone'));
 
         // Tipos estables para ingresos/gastos y repartos por actividad (no se fuerza en el resto).
-        \Illuminate\Database\Eloquent\Relations\Relation::morphMap([
-            'workshop' => \App\Models\Workshop::class,
-            'event' => \App\Models\Event::class,
+        Relation::morphMap([
+            'workshop' => Workshop::class,
+            'event' => Event::class,
         ]);
 
         if (config('app.env') === 'production' || request()->secure()) {

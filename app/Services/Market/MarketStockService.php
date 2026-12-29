@@ -8,6 +8,7 @@ use App\Models\ConsignmentItem;
 use App\Models\MarketProduct;
 use App\Models\MarketStockMovement;
 use App\Models\User;
+use App\Models\Workshop;
 use App\Services\Community\OrganizationDirectory;
 use App\Services\Notifier;
 use Illuminate\Support\Facades\DB;
@@ -60,7 +61,7 @@ final class MarketStockService
     /**
      * Consumo del espacio durante un taller (bebida, chipá, etc.). Sólo stock propio del espacio.
      */
-    public function consumoTaller(MarketProduct $product, float $quantity, ?User $by, \App\Models\Workshop $taller, ?string $note = null): MarketStockMovement
+    public function consumoTaller(MarketProduct $product, float $quantity, ?User $by, Workshop $taller, ?string $note = null): MarketStockMovement
     {
         if ($product->entrepreneur_id !== null) {
             throw ValidationException::withMessages(['market_product_id' => 'Solo se descuenta stock del espacio, no de emprendedores.']);

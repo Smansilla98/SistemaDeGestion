@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Exceptions\StockInsuficienteException;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
@@ -68,7 +69,7 @@ class StockServiceTest extends TestCase
     {
         $stock = $this->crearStock(quantity: 5, minimum: 1);
 
-        $this->expectException(\App\Exceptions\StockInsuficienteException::class);
+        $this->expectException(StockInsuficienteException::class);
         $this->expectExceptionMessage('Stock insuficiente. Disponible: 5, a descontar: 10');
 
         $this->stockService->reduceStock($stock, 10);

@@ -5,13 +5,15 @@ namespace App\Livewire\Mobile;
 use App\Models\Product;
 use App\Models\Table;
 use App\Services\OrderService;
+use App\Services\SpecialMenuService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 /**
- * @property-read \Illuminate\Support\Collection<int, \App\Models\Table> $mesas
- * @property-read \Illuminate\Support\Collection<int, \App\Models\Product> $productos
+ * @property-read Collection<int, Table> $mesas
+ * @property-read Collection<int, Product> $productos
  */
 class TomaPedido extends Component
 {
@@ -68,7 +70,7 @@ class TomaPedido extends Component
                     ->map(fn ($v) => ['id' => (int) $v->id, 'name' => $v->name, 'price' => (float) $v->price])
                     ->all();
                 // Con variantes no hay precio hasta que se elige una.
-                $this->precioActual = $this->variantes === [] ? (float) app(\App\Services\SpecialMenuService::class)->priceFor($product, (int) Auth::user()->restaurant_id) : null;
+                $this->precioActual = $this->variantes === [] ? (float) app(SpecialMenuService::class)->priceFor($product, (int) Auth::user()->restaurant_id) : null;
                 $this->stockDisponible = $product->has_stock
                     ? $product->getCurrentStock(Auth::user()->restaurant_id)
                     : null;
@@ -115,7 +117,7 @@ class TomaPedido extends Component
             return;
         }
 
-        $precio = (float) ($variant['price'] ?? app(\App\Services\SpecialMenuService::class)->priceFor($product, (int) Auth::user()->restaurant_id));
+        $precio = (float) ($variant['price'] ?? app(SpecialMenuService::class)->priceFor($product, (int) Auth::user()->restaurant_id));
         $variantId = $variant['id'] ?? null;
         $existing = null;
         foreach ($this->items as $i => $item) {
@@ -229,8 +231,8 @@ class TomaPedido extends Component
 
         $restaurantId = (int) Auth::user()->restaurant_id;
 
-        return app(\App\Services\SpecialMenuService::class)->applyPrices(
-            app(\App\Services\SpecialMenuService::class)->restrict($query, $restaurantId)->limit(60)->get(), $restaurantId);
+        return app(SpecialMenuService::class)->applyPrices(
+            app(SpecialMenuService::class)->restrict($query, $restaurantId)->limit(60)->get(), $restaurantId);
     }
 
     public function render()

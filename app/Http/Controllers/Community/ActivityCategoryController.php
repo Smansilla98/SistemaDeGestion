@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Community;
 use App\Http\Controllers\Concerns\OrganizationContext;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityCategory;
+use App\Models\AgendaNotice;
+use App\Models\Event;
+use App\Models\Workshop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,9 +27,9 @@ class ActivityCategoryController extends Controller
 
         return view('agenda.categories', [
             'categories' => ActivityCategory::query()->where('restaurant_id', $this->org())->orderBy('name')->get()
-                ->map(fn ($c) => ['c' => $c, 'uses' => \App\Models\Workshop::query()->where('activity_category_id', $c->id)->count()
-                    + \App\Models\Event::query()->where('activity_category_id', $c->id)->count()
-                    + \App\Models\AgendaNotice::query()->where('activity_category_id', $c->id)->count()]),
+                ->map(fn ($c) => ['c' => $c, 'uses' => Workshop::query()->where('activity_category_id', $c->id)->count()
+                    + Event::query()->where('activity_category_id', $c->id)->count()
+                    + AgendaNotice::query()->where('activity_category_id', $c->id)->count()]),
         ]);
     }
 

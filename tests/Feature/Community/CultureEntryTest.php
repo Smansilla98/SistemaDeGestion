@@ -4,10 +4,11 @@ use App\Models\Event;
 use App\Models\Workshop;
 use App\Services\Community\MembershipService;
 use App\Support\DemoCommunityData;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 it('la entrada «Centro cultural» habilita sólo los módulos de gestión y deja ejemplos para crear actividades', function () {
     config(['app.demo_entry' => true]);

@@ -6,7 +6,11 @@ use App\Models\Contact;
 use App\Models\FormSource;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
+use App\Services\Community\AgendaService;
+use App\Services\Community\MembershipService;
 use App\Services\Forms\FormImportService;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -121,8 +125,8 @@ it('suma actividades a la agenda desde un CSV y la agenda se filtra por tipo y c
     $w->sessions()->create(['date' => today()->addDay(), 'start_time' => '18:00', 'end_time' => '19:00', 'status' => 'PROGRAMADA']);
 
     $this->get(route('agenda.index'))->assertSee('Feria verde')->assertSee('Guitarra');
-    $titles = fn (array $f) => app(\App\Services\Community\AgendaService::class)
-        ->between($this->admin, $this->org->id, \Carbon\CarbonImmutable::today(), \Carbon\CarbonImmutable::today()->addDays(6), $f)
+    $titles = fn (array $f) => app(AgendaService::class)
+        ->between($this->admin, $this->org->id, CarbonImmutable::today(), CarbonImmutable::today()->addDays(6), $f)
         ->flatten(1)->pluck('title')->all();
     expect($titles(['category_id' => $musica->id]))->toBe(['Guitarra'])
         ->and($titles(['types' => ['Aviso']]))->toBe(['Feria verde'])
@@ -136,7 +140,7 @@ it('las categorías se administran y sólo gestión ve los formularios', functio
     $this->get(route('agenda.categories.index'))->assertOk()->assertSee('Música');
 
     $profe = orgUser(communityOrg(), 'MOZO', ['username' => 'profe9']);
-    app(\App\Services\Community\MembershipService::class)->add($this->org->id, 'profe9', 'PROFESOR', $this->admin);
+    app(MembershipService::class)->add($this->org->id, 'profe9', 'PROFESOR', $this->admin);
     $this->actingAs($profe)->post(route('branch.store'), ['restaurant_id' => $this->org->id]);
     $this->get(route('forms.index'))->assertForbidden();
     $this->get(route('agenda.categories.index'))->assertForbidden();

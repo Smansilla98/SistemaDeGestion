@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Stock;
 use App\Models\User;
 use App\Services\StockService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,7 +20,7 @@ class ConteoStockService
     /**
      * Productos con stock controlado y su cantidad actual.
      *
-     * @return \Illuminate\Support\Collection<int, array{id:int, name:string, category:?string, actual:int}>
+     * @return Collection<int, array{id:int, name:string, category:?string, actual:int}>
      */
     public function filas(int $restaurantId)
     {

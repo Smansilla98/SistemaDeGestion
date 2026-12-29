@@ -10,8 +10,9 @@ use App\Models\Table;
 use App\Models\User;
 use App\Services\OrderService;
 use App\Services\RecipeService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);

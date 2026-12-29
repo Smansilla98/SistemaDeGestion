@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToRestaurant;
+use App\Services\SpecialMenuService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,7 +22,7 @@ class SpecialMenu extends Model
 
     protected static function booted(): void
     {
-        $forget = fn () => app(\App\Services\SpecialMenuService::class)->forget();
+        $forget = fn () => app(SpecialMenuService::class)->forget();
         static::saved($forget);
         static::deleted($forget);
     }

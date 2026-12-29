@@ -5,10 +5,12 @@ use App\Models\Workshop;
 use App\Models\WorkshopAttendance;
 use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopSession;
+use App\Services\ModuleLicenseService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->org = communityOrg();
@@ -54,6 +56,6 @@ it('un alumno ve la agenda pero no gestiona talleres', function () {
 });
 
 it('sin el módulo de talleres la API no responde', function () {
-    app(\App\Services\ModuleLicenseService::class)->save($this->org, ['workshops' => false]);
+    app(ModuleLicenseService::class)->save($this->org, ['workshops' => false]);
     $this->withHeaders(tokenFor('profe_api'))->getJson('/api/agenda')->assertForbidden();
 });

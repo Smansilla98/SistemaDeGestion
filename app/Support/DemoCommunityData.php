@@ -22,6 +22,7 @@ use App\Services\Finance\ActivityFinanceService;
 use App\Services\Forms\FormImportService;
 use App\Services\Market\ConsignmentService;
 use App\Services\Market\MarketStockService;
+use App\Services\Market\OrderCycleService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -93,7 +94,7 @@ final class DemoCommunityData
 
             $cycle = OrderCycle::query()->create(['restaurant_id' => $org, 'name' => 'Nodo — pedidos de la quincena (ejemplo)',
                 'opens_at' => now()->subDay(), 'closes_at' => now()->addDays(4), 'delivery_on' => today()->addDays(5), 'status' => 'ABIERTO']);
-            app(\App\Services\Market\OrderCycleService::class)->saveOffer($cycle, [$bolson->id => ['max' => 20], $miel->id => []]);
+            app(OrderCycleService::class)->saveOffer($cycle, [$bolson->id => ['max' => 20], $miel->id => []]);
 
             AgendaNotice::query()->create(['restaurant_id' => $org, 'kind' => 'FECHA_ESPECIAL', 'title' => 'Menú especial por fecha patria (ejemplo)',
                 'date' => today()->addDays(3), 'created_by' => $user->id]);

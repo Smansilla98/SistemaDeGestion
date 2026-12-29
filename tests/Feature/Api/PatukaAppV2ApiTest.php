@@ -15,6 +15,7 @@ use App\Models\Table;
 use App\Models\TableSession;
 use App\Models\User;
 use App\Models\Workshop;
+use App\Services\CashRegisterService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -87,7 +88,7 @@ it('el mozo cobra una mesa desde la app (tables.pay) y el vuelto queda fuera de 
 
     expect((float) Payment::sole()->amount)->toBe(1500.0)
         ->and((float) Payment::sole()->tendered_amount)->toBe(2000.0)
-        ->and(app(\App\Services\CashRegisterService::class)->calculateExpectedAmount($sesion->fresh()))->toBe(2500.0);
+        ->and(app(CashRegisterService::class)->calculateExpectedAmount($sesion->fresh()))->toBe(2500.0);
 });
 
 it('rechaza Mercado Pago: Patuka sólo acepta los medios configurables de la web', function () {

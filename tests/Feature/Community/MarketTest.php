@@ -7,14 +7,16 @@ use App\Models\MarketProduct;
 use App\Models\MarketStockMovement;
 use App\Models\OrderCycle;
 use App\Models\User;
+use App\Services\Community\MembershipService;
 use App\Services\Market\ConsignmentService;
 use App\Services\Market\MarketStockService;
 use App\Services\Market\OrderCycleService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -22,7 +24,7 @@ beforeEach(function () {
     $this->admin = orgUser($this->org);
     $this->actingAs($this->admin);
     $this->ownerUser = orgUser(communityOrg(), 'MOZO', ['username' => 'huerta']);
-    app(\App\Services\Community\MembershipService::class)->add($this->org->id, 'huerta', User::ROLE_EMPRENDEDOR, $this->admin);
+    app(MembershipService::class)->add($this->org->id, 'huerta', User::ROLE_EMPRENDEDOR, $this->admin);
     $this->ent = Entrepreneur::query()->create(['restaurant_id' => $this->org->id, 'business_name' => 'La Huerta', 'user_id' => $this->ownerUser->id, 'payment_alias' => 'huerta.mp']);
     $this->miel = MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'entrepreneur_id' => $this->ent->id, 'name' => 'Miel', 'unit' => 'frasco', 'price_cents' => 500000, 'min_stock' => 2]);
 });

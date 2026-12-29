@@ -1,12 +1,17 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\Restaurant;
+use App\Models\Sector;
+use App\Models\Stock;
 use App\Models\Table;
 use App\Models\User;
 use App\Services\BranchService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -52,7 +57,7 @@ it('web: al elegir sucursal el admin opera sobre los datos de esa sucursal', fun
     foreach ([[$this->main, '901'], [$this->branch, '902']] as [$restaurant, $number]) {
         Table::factory()->create([
             'restaurant_id' => $restaurant->id,
-            'sector_id' => \App\Models\Sector::factory()->create(['restaurant_id' => $restaurant->id])->id,
+            'sector_id' => Sector::factory()->create(['restaurant_id' => $restaurant->id])->id,
             'number' => $number,
         ]);
     }
@@ -150,22 +155,22 @@ it('api: un usuario de un solo local no tiene que elegir', function () {
 });
 
 it('crea una sucursal copiando la carta sin copiar el stock', function () {
-    $category = \App\Models\Category::factory()->create(['restaurant_id' => $this->main->id]);
-    $pizza = \App\Models\Product::factory()->withStock()->create([
+    $category = Category::factory()->create(['restaurant_id' => $this->main->id]);
+    $pizza = Product::factory()->withStock()->create([
         'restaurant_id' => $this->main->id,
         'category_id' => $category->id,
         'name' => 'Pizza',
     ]);
     $pizza->modifiers()->create(['name' => 'Napolitana', 'kind' => 'VARIANT', 'price' => 20000, 'price_modifier' => 0]);
-    \App\Models\Stock::create(['restaurant_id' => $this->main->id, 'product_id' => $pizza->id, 'quantity' => 30]);
+    Stock::create(['restaurant_id' => $this->main->id, 'product_id' => $pizza->id, 'quantity' => 30]);
 
     $this->actingAs($this->admin);
     $new = app(BranchService::class)->createBranch($this->main, ['name' => 'Sucursal Sur'], copyCatalog: true);
 
-    $copy = \App\Models\Product::withoutGlobalScopes()->where('restaurant_id', $new->id)->where('name', 'Pizza')->first();
+    $copy = Product::withoutGlobalScopes()->where('restaurant_id', $new->id)->where('name', 'Pizza')->first();
 
     expect($new->parent_id)->toBe($this->main->id)
         ->and($copy)->not->toBeNull()
         ->and($copy->modifiers()->where('kind', 'VARIANT')->count())->toBe(1)
-        ->and(\App\Models\Stock::where('restaurant_id', $new->id)->count())->toBe(0);
+        ->and(Stock::where('restaurant_id', $new->id)->count())->toBe(0);
 });

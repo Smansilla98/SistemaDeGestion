@@ -4,8 +4,10 @@ use App\Http\Middleware\ResolveActiveRestaurant;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Support\UserManual;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create(['is_active' => true]);
@@ -56,7 +58,7 @@ it('todas las secciones que usa cada rol existen y sus pantallas también', func
         foreach ($meta['sections'] as $key) {
             expect($sections)->toHaveKey($key);
             if (isset($sections[$key]['route'])) {
-                expect(\Illuminate\Support\Facades\Route::has($sections[$key]['route']))->toBeTrue("Ruta {$sections[$key]['route']} ({$role})");
+                expect(Route::has($sections[$key]['route']))->toBeTrue("Ruta {$sections[$key]['route']} ({$role})");
             }
         }
     }

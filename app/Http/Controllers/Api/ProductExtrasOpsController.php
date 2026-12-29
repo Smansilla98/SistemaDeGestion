@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Core\ApiResponse;
+use App\Models\OrderItemModifier;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Services\ProductoDuplicador;
@@ -138,7 +139,7 @@ final class ProductExtrasOpsController extends ApiController
             return ApiResponse::error('Variante no encontrada', 404, 'NOT_FOUND');
         }
 
-        if (\App\Models\OrderItemModifier::where('product_modifier_id', $variante->id)->exists()) {
+        if (OrderItemModifier::where('product_modifier_id', $variante->id)->exists()) {
             $variante->update(['is_active' => false]);
 
             return ApiResponse::success(null, 200, 'La variante ya tiene ventas: quedó desactivada y no se ofrece más.');

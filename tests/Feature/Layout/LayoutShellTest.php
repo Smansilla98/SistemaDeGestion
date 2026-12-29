@@ -1,10 +1,13 @@
 <?php
 
+use App\Support\Branding;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -16,7 +19,7 @@ beforeEach(function () {
 function avisoSinLeer(object $usuario): void
 {
     DB::table('notifications')->insert([
-        'id' => (string) Illuminate\Support\Str::uuid(),
+        'id' => (string) Str::uuid(),
         'type' => 'App\\Notifications\\Prueba',
         'notifiable_type' => $usuario::class,
         'notifiable_id' => $usuario->id,
@@ -107,5 +110,5 @@ it('la tipografía es Lato fija y la paleta de marca se aplica sobre Bootstrap',
     $this->actingAs($this->admin)->get(route('configuration.index'))->assertOk()
         ->assertDontSee('name="primary_font"', false)
         ->assertSee('La tipografía del sistema es Lato');
-    expect(\App\Support\Branding::fonts())->toBe(['primary' => 'Lato', 'secondary' => 'Lato']);
+    expect(Branding::fonts())->toBe(['primary' => 'Lato', 'secondary' => 'Lato']);
 });

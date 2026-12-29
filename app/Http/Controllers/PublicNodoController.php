@@ -8,6 +8,7 @@ use App\Models\CycleOrder;
 use App\Models\OrderCycle;
 use App\Models\Restaurant;
 use App\Services\Community\ContactService;
+use App\Services\Finance\ActivityFinanceService;
 use App\Services\Market\OrderCycleService;
 use App\Support\PublicSite;
 use Illuminate\Http\RedirectResponse;
@@ -73,7 +74,7 @@ class PublicNodoController extends Controller
 
         return redirect()->route('public.nodo', $model->id)->with('ordered', sprintf(
             '¡Gracias, %s! Recibimos tu pedido por %s. Lo retirás el %s.',
-            $contact->name, \App\Services\Finance\ActivityFinanceService::money((int) $order->total_cents),
+            $contact->name, ActivityFinanceService::money((int) $order->total_cents),
             $model->delivery_on->locale('es')->isoFormat('dddd D [de] MMMM'),
         ));
     }

@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Core\InternalEvents;
 use App\Core\JwtTokenService;
+use App\Core\Rbac\RbacChecker;
 use App\DTO\Auth\AuthTokenPayloadDto;
 use App\DTO\Auth\LoginCredentialsDto;
 use App\DTO\Auth\RegisterUserDto;
@@ -226,8 +227,8 @@ final class JwtAuthService
             'branches' => BranchAccess::toPublicArray($branches),
             'requires_branch_selection' => $branches->count() > 1 && ! $branchSelected,
             'is_active' => (bool) $user->is_active,
-            'permissions' => \App\Core\Rbac\RbacChecker::permissionsForRole($user->role),
-            'modules' => app(\App\Services\ModuleLicenseService::class)->mapFor($user->restaurant_id),
+            'permissions' => RbacChecker::permissionsForRole($user->role),
+            'modules' => app(ModuleLicenseService::class)->mapFor($user->restaurant_id),
         ];
     }
 }

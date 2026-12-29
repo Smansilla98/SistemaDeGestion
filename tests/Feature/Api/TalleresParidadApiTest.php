@@ -6,10 +6,11 @@ use App\Models\WorkshopEnrollment;
 use App\Models\WorkshopEvaluation;
 use App\Models\WorkshopSchedule;
 use App\Models\WorkshopSession;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->org = communityOrg();

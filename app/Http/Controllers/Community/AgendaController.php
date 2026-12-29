@@ -8,6 +8,8 @@ use App\Models\ActivityCategory;
 use App\Models\AgendaNotice;
 use App\Services\Community\AgendaService;
 use App\Services\Community\OrganizationDirectory;
+use App\Services\Events\EventStockAlerts;
+use App\Services\ModuleLicenseService;
 use App\Services\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +51,7 @@ class AgendaController extends Controller
             // La agenda reemplaza al calendario de eventos: clic en un día crea un evento y se ven las faltas de stock.
             'canCreateEvent' => $this->can('events.create') && $this->moduleOn('events'),
             'stockAlerts' => $view === 'mes' && $this->can('events.view') && $this->moduleOn('events')
-                ? app(\App\Services\Events\EventStockAlerts::class)->between($this->org(), max($from, CarbonImmutable::today()), $to->addMonth())
+                ? app(EventStockAlerts::class)->between($this->org(), max($from, CarbonImmutable::today()), $to->addMonth())
                 : [],
             'notices' => $this->can('agenda.create') ? AgendaNotice::query()->where('restaurant_id', $this->org())
                 ->whereDate('date', '>=', today()->subDays(30))->orderBy('date')->get() : collect(),
@@ -58,7 +60,7 @@ class AgendaController extends Controller
 
     private function moduleOn(string $key): bool
     {
-        return app(\App\Services\ModuleLicenseService::class)->enabledForUser($this->user(), $key);
+        return app(ModuleLicenseService::class)->enabledForUser($this->user(), $key);
     }
 
     public function storeNotice(Request $request, OrganizationDirectory $directory, Notifier $notifier): RedirectResponse

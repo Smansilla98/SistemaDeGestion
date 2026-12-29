@@ -63,7 +63,7 @@ return new class extends Migration
 
                 try {
                     DB::statement("ALTER TABLE `audit_logs` MODIFY `{$column}` {$type} NULL");
-                } catch (\Throwable $e) {
+                } catch (Throwable $e) {
                     // No bloquear el deploy por esto.
                 }
             }
@@ -82,7 +82,7 @@ return new class extends Migration
                 Schema::table('audit_logs', function (Blueprint $table) {
                     $table->index(['auditable_type', 'auditable_id', 'created_at'], 'audit_logs_auditable_created');
                 });
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 // Ya existe.
             }
         }
@@ -102,7 +102,7 @@ return new class extends Migration
 
         try {
             DB::statement("UPDATE `audit_logs` SET `{$target}` = `{$source}` WHERE `{$target}` IS NULL AND `{$source}` IS NOT NULL");
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // Datos raros / tipos incompatibles: no frenar el deploy.
         }
     }

@@ -5,11 +5,13 @@ use App\Models\Event;
 use App\Models\Tarea;
 use App\Models\TareaEvento;
 use App\Models\TareaPlantilla;
+use App\Services\Tareas\TareasService;
 use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -45,9 +47,9 @@ it('una tarea fija se genera sólo en sus días', function () {
 
     $viernes = Carbon::parse('2026-12-04');  // viernes
     $lunes = Carbon::parse('2026-11-30');    // lunes
-    app(\App\Services\Tareas\TareasService::class)->generarDelDia($this->org->id, $viernes);
-    app(\App\Services\Tareas\TareasService::class)->generarDelDia($this->org->id, $lunes);
-    app(\App\Services\Tareas\TareasService::class)->generarDelDia($this->org->id, $viernes); // no duplica
+    app(TareasService::class)->generarDelDia($this->org->id, $viernes);
+    app(TareasService::class)->generarDelDia($this->org->id, $lunes);
+    app(TareasService::class)->generarDelDia($this->org->id, $viernes); // no duplica
 
     expect(Tarea::query()->where('titulo', 'Revisar parlantes')->count())->toBe(1)
         ->and(Tarea::query()->where('titulo', 'Revisar parlantes')->value('fecha')->toDateString())->toBe('2026-12-04');

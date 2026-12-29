@@ -10,6 +10,7 @@ use App\Models\MarketProduct;
 use App\Models\OrderCycle;
 use App\Models\User;
 use App\Services\Community\OrganizationDirectory;
+use App\Services\Finance\ActivityFinanceService;
 use App\Services\Notifier;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ final class OrderCycleService
     public function notifyNewPublicOrder(OrderCycle $cycle, CycleOrder $order, string $name): void
     {
         $this->notifier->sendMany($this->directory->managers((int) $cycle->restaurant_id), 'pedidos', "Pedido nuevo en el nodo: {$name}",
-            "Ciclo «{$cycle->name}» · ".\App\Services\Finance\ActivityFinanceService::money((int) $order->total_cents).' · desde la web',
+            "Ciclo «{$cycle->name}» · ".ActivityFinanceService::money((int) $order->total_cents).' · desde la web',
             route('market.cycles.show', $cycle), "public-cycle-order:{$order->id}", (int) $cycle->restaurant_id);
     }
 

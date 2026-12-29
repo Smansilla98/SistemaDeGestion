@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Product;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\OrderItemModifier;
 use App\Models\Product;
 use App\Models\ProductModifier;
 use App\Models\Sector;
+use App\Models\Supplier;
 use App\Services\ProductPricingService;
 use App\Services\RecipeService;
 use App\Traits\Auditable;
@@ -133,7 +135,7 @@ class ProductController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $suppliers = \App\Models\Supplier::where('restaurant_id', $restaurantId)
+        $suppliers = Supplier::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -199,7 +201,7 @@ class ProductController extends Controller
             ->orderBy('display_order')
             ->get();
 
-        $suppliers = \App\Models\Supplier::where('restaurant_id', $restaurantId)
+        $suppliers = Supplier::where('restaurant_id', $restaurantId)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
@@ -319,7 +321,7 @@ class ProductController extends Controller
         Gate::authorize('update', $product);
         abort_unless((int) $modifier->product_id === (int) $product->id, 404);
 
-        if (\App\Models\OrderItemModifier::where('product_modifier_id', $modifier->id)->exists()) {
+        if (OrderItemModifier::where('product_modifier_id', $modifier->id)->exists()) {
             $modifier->update(['is_active' => false]);
 
             return back()->with('success', 'La variante ya tiene ventas: quedó desactivada y no se ofrece más.');

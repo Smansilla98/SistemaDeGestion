@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\PrintService;
+use App\Support\MensajeError;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
@@ -93,7 +94,7 @@ class OrderPrintController extends Controller
 
                 return redirect()->back()->with('success', 'Ticket enviado a impresora');
             } catch (\Exception $e) {
-                return redirect()->back()->with('error', 'Error al imprimir: '.\App\Support\MensajeError::seguro($e));
+                return redirect()->back()->with('error', 'Error al imprimir: '.MensajeError::seguro($e));
             }
         }
 

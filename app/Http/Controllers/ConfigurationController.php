@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Restaurant;
 use App\Services\DatabaseResetService;
+use App\Support\Branding;
+use App\Support\MensajeError;
+use App\Support\PublicSite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -25,10 +28,10 @@ class ConfigurationController extends Controller
         // Obtener configuraciones visuales
         $settings = $restaurant->settings ?? [];
         $logo = $settings['logo'] ?? null;
-        $colors = \App\Support\Branding::palette(is_array($settings) ? $settings : null);
-        $fonts = \App\Support\Branding::fonts();
+        $colors = Branding::palette(is_array($settings) ? $settings : null);
+        $fonts = Branding::fonts();
 
-        $public = \App\Support\PublicSite::info($restaurant);
+        $public = PublicSite::info($restaurant);
 
         return view('configuration.index', compact('restaurant', 'logo', 'colors', 'fonts', 'public'));
     }
@@ -42,7 +45,7 @@ class ConfigurationController extends Controller
 
         $validated = $request->validate([
             'about' => 'nullable|string|max:400',
-            ...\App\Support\PublicSite::contactRules(),
+            ...PublicSite::contactRules(),
         ], [], ['about' => 'presentación', 'hours' => 'horarios']);
 
         $settings = $restaurant->settings ?? [];
@@ -130,7 +133,7 @@ class ConfigurationController extends Controller
             return redirect()->route('configuration.index')
                 ->with('success', 'Base de datos reseteada exitosamente. Todos los datos han sido eliminados excepto los usuarios.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Error al resetear la base de datos: '.\App\Support\MensajeError::seguro($e));
+            return back()->with('error', 'Error al resetear la base de datos: '.MensajeError::seguro($e));
         }
     }
 }

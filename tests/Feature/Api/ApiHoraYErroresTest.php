@@ -6,9 +6,10 @@ use App\Models\Restaurant;
 use App\Models\User;
 use App\Support\MensajeError;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 /*
  * Altas por la API (repositorios PDO): la fecha usa la hora de la app, igual que la web.
@@ -38,7 +39,7 @@ it('el producto creado por la API guarda la hora de la aplicación', function ()
 });
 
 it('no muestra el detalle de un error de base de datos, pero sí el de una regla de negocio', function () {
-    $sql = new QueryException('mysql', 'insert into products ...', [], new \PDOException('SQLSTATE[23000]: tabla products'));
+    $sql = new QueryException('mysql', 'insert into products ...', [], new PDOException('SQLSTATE[23000]: tabla products'));
 
     expect(MensajeError::seguro($sql))->toBe(MensajeError::GENERICO)
         ->and(MensajeError::seguro(new InvalidArgumentException('Stock insuficiente')))->toBe('Stock insuficiente');

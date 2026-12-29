@@ -1,13 +1,16 @@
 <?php
 
+use App\Models\Contact;
 use App\Models\FormSource;
 use App\Models\FormSourceRow;
+use App\Models\Restaurant;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/../Community/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -38,7 +41,7 @@ function formulariosCsv(array $rows): string
     return implode("\n", $lines);
 }
 
-function formulariosSource(\App\Models\Restaurant $org, array $attrs = []): FormSource
+function formulariosSource(Restaurant $org, array $attrs = []): FormSource
 {
     return FormSource::query()->create($attrs + [
         'restaurant_id' => $org->id, 'name' => 'Contactos 2027', 'target' => 'CONTACTOS',
@@ -93,7 +96,7 @@ it('sincroniza una fuente, no repite respuestas y expone las filas por estado', 
 
     // Segunda sincronización con las mismas respuestas: no se repiten.
     $this->withHeaders($h)->postJson("/api/forms/{$source->id}/sync")->assertOk()->assertJsonPath('data.imported', 0);
-    expect(\App\Models\Contact::query()->where('restaurant_id', $this->org->id)->count())->toBe(2)
+    expect(Contact::query()->where('restaurant_id', $this->org->id)->count())->toBe(2)
         ->and(FormSourceRow::query()->where('form_source_id', $source->id)->where('status', 'IMPORTADA')->count())->toBe(2);
 
     $this->withHeaders($h)->getJson("/api/forms/{$source->id}")

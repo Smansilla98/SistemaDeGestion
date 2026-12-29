@@ -2,12 +2,15 @@
 
 use App\Models\ActivityEntry;
 use App\Models\Contact;
+use App\Models\Product;
+use App\Models\StockMovement;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -74,8 +77,8 @@ it('la ficha del taller muestra el botón de eliminar sólo a quien tiene permis
 });
 
 it('no elimina un taller que tiene consumos de stock registrados', function () {
-    $producto = \App\Models\Product::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Té', 'price' => 100, 'is_active' => true]);
-    \App\Models\StockMovement::query()->create([
+    $producto = Product::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Té', 'price' => 100, 'is_active' => true]);
+    StockMovement::query()->create([
         'restaurant_id' => $this->org->id, 'product_id' => $producto->id, 'user_id' => $this->admin->id,
         'type' => 'SALIDA', 'quantity' => -2, 'previous_stock' => 10, 'new_stock' => 8,
         'reason' => 'Consumo en taller', 'reference' => 'taller:'.$this->workshop->id,

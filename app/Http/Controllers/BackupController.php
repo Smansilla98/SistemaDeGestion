@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\DatabaseBackupService;
+use App\Support\MensajeError;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,7 +18,7 @@ class BackupController extends Controller
         try {
             $r = $backups->create();
         } catch (Throwable $e) {
-            return back()->with('error', 'No se pudo hacer el backup: '.\App\Support\MensajeError::seguro($e));
+            return back()->with('error', 'No se pudo hacer el backup: '.MensajeError::seguro($e));
         }
 
         return back()->with('success', sprintf('Backup listo: %d tablas, %.1f MB.', $r['tables'], $r['bytes'] / 1048576));

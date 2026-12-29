@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AgendaNotice;
 use App\Models\Event;
+use App\Models\OrderCycle;
 use App\Models\Restaurant;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
@@ -13,6 +14,7 @@ use App\Services\Community\ContactService;
 use App\Services\Community\WorkshopService;
 use App\Support\PublicPage;
 use App\Support\PublicSite;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -104,7 +106,7 @@ class PublicSiteController extends Controller
     /** Ciclos del nodo que hoy toman pedidos y tienen oferta cargada. @return Collection<int, \App\Models\OrderCycle> */
     private function openCycles(Restaurant $org): Collection
     {
-        return \App\Models\OrderCycle::withoutGlobalScopes()->where('restaurant_id', $org->id)->where('status', 'ABIERTO')
+        return OrderCycle::withoutGlobalScopes()->where('restaurant_id', $org->id)->where('status', 'ABIERTO')
             ->where('opens_at', '<=', now())->where('closes_at', '>=', now())->whereHas('offer')
             ->orderBy('closes_at')->get();
     }
@@ -123,7 +125,7 @@ class PublicSiteController extends Controller
     /**
      * Próximos shows, eventos, ferias y fechas especiales (90 días).
      *
-     * @return Collection<int, array{date: \Carbon\Carbon, time: ?string, title: string, description: ?string, kind: string, category: ?string, color: ?string}>
+     * @return Collection<int, array{date: Carbon, time: ?string, title: string, description: ?string, kind: string, category: ?string, color: ?string}>
      */
     private function upcoming(Restaurant $org): Collection
     {

@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -14,7 +15,7 @@ class ProductsExport implements FromQuery, WithHeadings, WithMapping
         protected ?string $type = 'PRODUCT'
     ) {}
 
-    /** @return \Illuminate\Database\Eloquent\Builder<\App\Models\Product> */
+    /** @return Builder<Product> */
     public function query()
     {
         return Product::where('restaurant_id', $this->restaurantId)

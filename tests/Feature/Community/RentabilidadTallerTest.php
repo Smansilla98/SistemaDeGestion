@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\DistributionRule;
+use App\Models\Entrepreneur;
 use App\Models\FixedExpense;
 use App\Models\MarketProduct;
 use App\Models\MarketStockMovement;
@@ -8,10 +9,11 @@ use App\Models\Workshop;
 use App\Models\WorkshopSchedule;
 use App\Services\Finance\RentabilidadTallerService;
 use App\Services\Market\MarketStockService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -103,7 +105,7 @@ it('el consumo en un taller descuenta del stock del espacio y queda asociado al 
 });
 
 it('no descuenta stock de un emprendedor desde un taller', function () {
-    $ent = \App\Models\Entrepreneur::query()->create(['restaurant_id' => $this->org->id, 'business_name' => 'La Huerta']);
+    $ent = Entrepreneur::query()->create(['restaurant_id' => $this->org->id, 'business_name' => 'La Huerta']);
     $ajeno = MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'entrepreneur_id' => $ent->id, 'name' => 'Miel', 'unit' => 'frasco', 'price_cents' => 500000, 'is_active' => true]);
     app(MarketStockService::class)->move($ajeno, 'INGRESO', 5, $this->admin);
     $taller = Workshop::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Cerámica', 'status' => 'ABIERTO', 'fee_cents' => 0]);

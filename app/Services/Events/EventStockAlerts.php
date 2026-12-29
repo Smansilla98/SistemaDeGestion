@@ -3,6 +3,7 @@
 namespace App\Services\Events;
 
 use App\Models\Event;
+use App\Models\Product;
 use App\Models\Stock;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -15,7 +16,7 @@ class EventStockAlerts
 {
     /**
      * @param  iterable<Event>  $events  con `products` cargados
-     * @return list<array{event: Event, product: \App\Models\Product, current_stock: float, expected_quantity: float, shortage: float}>
+     * @return list<array{event: Event, product: Product, current_stock: float, expected_quantity: float, shortage: float}>
      */
     public function forEvents(int $restaurantId, iterable $events): array
     {
@@ -34,7 +35,7 @@ class EventStockAlerts
         return $alerts;
     }
 
-    /** @return list<array{event: Event, product: \App\Models\Product, current_stock: float, expected_quantity: float, shortage: float}> */
+    /** @return list<array{event: Event, product: Product, current_stock: float, expected_quantity: float, shortage: float}> */
     public function between(int $restaurantId, CarbonInterface $from, CarbonInterface $to): array
     {
         /** @var Collection<int, Event> $events */

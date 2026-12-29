@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Table;
+use App\Models\User;
+use App\Models\Workshop;
+use App\Models\WorkshopEnrollment;
+use App\Services\Community\AgendaService;
 use App\Services\DashboardStatsService;
+use App\Services\ModuleLicenseService;
+use App\Services\PermissionService;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -139,55 +148,55 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         $orgId = $user?->restaurant_id;
-        $licenses = app(\App\Services\ModuleLicenseService::class);
-        $perm = app(\App\Services\PermissionService::class);
+        $licenses = app(ModuleLicenseService::class);
+        $perm = app(PermissionService::class);
         if ($orgId === null || ! $licenses->enabledForUser($user, 'workshops') || ! $perm->allowed($user, 'workshops.view')) {
             return null;
         }
 
-        $workshops = \App\Models\Workshop::query()->where('restaurant_id', $orgId)->whereIn('status', ['ABIERTO', 'EN_CURSO']);
-        if ($user->role === \App\Models\User::ROLE_PROFESOR) {
+        $workshops = Workshop::query()->where('restaurant_id', $orgId)->whereIn('status', ['ABIERTO', 'EN_CURSO']);
+        if ($user->role === User::ROLE_PROFESOR) {
             $workshops->whereHas('teacher', fn ($t) => $t->where('user_id', $user->id));
         }
         $ids = $workshops->pluck('id');
-        $enrollments = \App\Models\WorkshopEnrollment::query()->whereIn('workshop_id', $ids);
+        $enrollments = WorkshopEnrollment::query()->whereIn('workshop_id', $ids);
 
         $canEvents = $licenses->enabledForUser($user, 'events') && $perm->allowed($user, 'events.view');
 
         return [
             'workshops' => $ids->count(),
-            'enrolled' => (clone $enrollments)->where('status', \App\Models\WorkshopEnrollment::ACTIVA)->count(),
-            'waitlist' => (clone $enrollments)->where('status', \App\Models\WorkshopEnrollment::EN_ESPERA)->count(),
-            'upcoming_events' => $canEvents ? \App\Models\Event::query()->where('restaurant_id', $orgId)
-                ->whereBetween('date', [today()->addDay(), today()->addDays(14)])->where('status', '!=', \App\Models\Event::STATUS_CANCELADO)->count() : 0,
+            'enrolled' => (clone $enrollments)->where('status', WorkshopEnrollment::ACTIVA)->count(),
+            'waitlist' => (clone $enrollments)->where('status', WorkshopEnrollment::EN_ESPERA)->count(),
+            'upcoming_events' => $canEvents ? Event::query()->where('restaurant_id', $orgId)
+                ->whereBetween('date', [today()->addDay(), today()->addDays(14)])->where('status', '!=', Event::STATUS_CANCELADO)->count() : 0,
         ];
     }
 
     /**
      * Agenda de los próximos 7 días (clases, eventos, etapas, actividades, entregas y avisos): lo primero del inicio.
      *
-     * @return \Illuminate\Support\Collection<array-key, mixed>|null fecha (Y-m-d) => items
+     * @return Collection<array-key, mixed>|null fecha (Y-m-d) => items
      */
-    private function agendaWeek(): ?\Illuminate\Support\Collection
+    private function agendaWeek(): ?Collection
     {
         $user = auth()->user();
         $orgId = $user?->restaurant_id;
-        if ($orgId === null || ! app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'workshops')
-            || ! app(\App\Services\PermissionService::class)->allowed($user, 'agenda.view')) {
+        if ($orgId === null || ! app(ModuleLicenseService::class)->enabledForUser($user, 'workshops')
+            || ! app(PermissionService::class)->allowed($user, 'agenda.view')) {
             return null;
         }
 
-        $from = \Carbon\CarbonImmutable::today();
+        $from = CarbonImmutable::today();
 
-        return app(\App\Services\Community\AgendaService::class)->between($user, (int) $orgId, $from, $from->addDays(6)->endOfDay());
+        return app(AgendaService::class)->between($user, (int) $orgId, $from, $from->addDays(6)->endOfDay());
     }
 
     /** La barra (mesas, pedidos, caja) se muestra sólo si el módulo está activo y la persona lo usa. */
     private function showsBar(): bool
     {
         $user = auth()->user();
-        $licenses = app(\App\Services\ModuleLicenseService::class);
-        $perm = app(\App\Services\PermissionService::class);
+        $licenses = app(ModuleLicenseService::class);
+        $perm = app(PermissionService::class);
 
         return ($licenses->enabledForUser($user, 'tables') && $perm->allowed($user, 'tables.view'))
             || ($licenses->enabledForUser($user, 'orders') && $perm->allowed($user, 'orders.view'));
@@ -197,22 +206,22 @@ class DashboardController extends Controller
      * Últimas inscripciones a talleres (quién, qué taller, cuándo) para el inicio de un centro cultural.
      * El profe ve sólo las de sus talleres.
      */
-    private function recentEnrollments(): \Illuminate\Support\Collection
+    private function recentEnrollments(): Collection
     {
         $user = auth()->user();
         $orgId = $user?->restaurant_id;
         if ($orgId === null
-            || ! app(\App\Services\ModuleLicenseService::class)->enabledForUser($user, 'workshops')
-            || ! app(\App\Services\PermissionService::class)->allowed($user, 'workshops.view')) {
+            || ! app(ModuleLicenseService::class)->enabledForUser($user, 'workshops')
+            || ! app(PermissionService::class)->allowed($user, 'workshops.view')) {
             return collect();
         }
 
-        return \App\Models\WorkshopEnrollment::query()
+        return WorkshopEnrollment::query()
             ->with(['contact', 'workshop'])
-            ->whereIn('status', [\App\Models\WorkshopEnrollment::ACTIVA, \App\Models\WorkshopEnrollment::EN_ESPERA])
+            ->whereIn('status', [WorkshopEnrollment::ACTIVA, WorkshopEnrollment::EN_ESPERA])
             ->whereHas('workshop', function ($q) use ($orgId, $user) {
                 $q->where('restaurant_id', $orgId);
-                if ($user->role === \App\Models\User::ROLE_PROFESOR) {
+                if ($user->role === User::ROLE_PROFESOR) {
                     $q->whereHas('teacher', fn ($t) => $t->where('user_id', $user->id));
                 }
             })

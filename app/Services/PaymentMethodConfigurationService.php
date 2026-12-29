@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PaymentMethodConfiguration;
 use App\Models\Restaurant;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 class PaymentMethodConfigurationService
@@ -82,7 +83,7 @@ class PaymentMethodConfigurationService
         return $config;
     }
 
-    public function setQrImage(PaymentMethodConfiguration $config, \Illuminate\Http\UploadedFile $file): PaymentMethodConfiguration
+    public function setQrImage(PaymentMethodConfiguration $config, UploadedFile $file): PaymentMethodConfiguration
     {
         if ($config->qr_image_path) {
             Storage::disk('public')->delete($config->qr_image_path);

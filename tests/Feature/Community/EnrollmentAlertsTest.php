@@ -3,16 +3,18 @@
 use App\Models\Contact;
 use App\Models\DeviceToken;
 use App\Models\FormSource;
+use App\Models\NotificationPreference;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Services\Community\MembershipService;
 use App\Services\Forms\FormImportService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -78,7 +80,7 @@ it('los formularios avisan por persona con la fecha en que se anotó, salvo en l
 });
 
 it('quien desactiva los avisos de inscripciones no los recibe', function () {
-    \App\Models\NotificationPreference::query()->create(['user_id' => $this->otherAdmin->id, 'category' => 'inscripciones', 'in_app' => false]);
+    NotificationPreference::query()->create(['user_id' => $this->otherAdmin->id, 'category' => 'inscripciones', 'in_app' => false]);
     $this->actingAs($this->admin)->post(route('workshops.enroll', $this->workshop), ['new_name' => 'Beto']);
     expect(notificationsTitled($this->otherAdmin, 'Nueva inscripción'))->toBe(0)
         ->and(notificationsTitled($this->profe, 'Nueva inscripción'))->toBe(1);

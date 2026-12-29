@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Payment;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -16,7 +17,7 @@ class SalesExport implements FromQuery, WithHeadings, WithMapping
         protected int $restaurantId
     ) {}
 
-    /** @return \Illuminate\Database\Eloquent\Builder<\App\Models\Payment> */
+    /** @return Builder<Payment> */
     public function query()
     {
         return Payment::where('restaurant_id', $this->restaurantId)

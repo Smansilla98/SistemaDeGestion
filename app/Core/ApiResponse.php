@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Support\MensajeError;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
@@ -83,8 +84,8 @@ final class ApiResponse
      */
     public static function fromException(\Throwable $e, int $status = 422, ?string $code = null): JsonResponse
     {
-        if (\App\Support\MensajeError::interno($e)) {
-            return self::error(\App\Support\MensajeError::seguro($e), 500, $code);
+        if (MensajeError::interno($e)) {
+            return self::error(MensajeError::seguro($e), 500, $code);
         }
 
         return self::error($e->getMessage(), $status, $code);

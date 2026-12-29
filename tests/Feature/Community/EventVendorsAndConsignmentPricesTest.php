@@ -6,10 +6,12 @@ use App\Models\Event;
 use App\Models\EventVendor;
 use App\Models\MarketProduct;
 use App\Services\Market\ConsignmentService;
+use App\Services\Market\MarketStockService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);
@@ -49,7 +51,7 @@ it('consignación con su precio y el mío: marco lo vendido, le debo su precio y
 it('la consignación con porcentaje sigue igual: mismo precio y comisión', function () {
     $miel = MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'entrepreneur_id' => $this->ent->id, 'name' => 'Miel', 'unit' => 'frasco', 'price_cents' => 500000]);
     $c = app(ConsignmentService::class)->receive($this->ent, today()->toDateString(), 30, [['market_product_id' => $miel->id, 'quantity' => 2]], $this->admin);
-    app(\App\Services\Market\MarketStockService::class)->sell($miel, 2, $this->admin);
+    app(MarketStockService::class)->sell($miel, 2, $this->admin);
 
     $b = app(ConsignmentService::class)->balance($c);
     expect($b['gross_cents'])->toBe(1000000)->and($b['commission_cents'])->toBe(300000)->and($b['owed_cents'])->toBe(700000);

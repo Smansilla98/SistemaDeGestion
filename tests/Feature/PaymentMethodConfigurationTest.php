@@ -10,9 +10,10 @@ use App\Models\Table;
 use App\Models\User;
 use App\Services\CashRegisterService;
 use App\Services\PaymentMethodConfigurationService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->restaurant = Restaurant::factory()->create(['is_active' => true]);

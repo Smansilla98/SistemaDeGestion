@@ -1,12 +1,17 @@
 <?php
 
 use App\Models\Contact;
+use App\Models\Entrepreneur;
+use App\Models\Event;
+use App\Models\MarketProduct;
 use App\Models\User;
 use App\Models\Workshop;
+use App\Models\WorkshopSession;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->org = communityOrg();
@@ -51,12 +56,12 @@ it('un emprendedor que se registra queda ligado a su ficha y ve sus productos', 
     $this->post(route('register'), $signup(['username' => 'huerta', 'role' => 'EMPRENDEDOR', 'business_name' => 'Huerta del Sur']))->assertSessionHasNoErrors();
 
     $user = User::query()->where('username', 'huerta')->firstOrFail();
-    $ent = \App\Models\Entrepreneur::query()->where('user_id', $user->id)->firstOrFail();
+    $ent = Entrepreneur::query()->where('user_id', $user->id)->firstOrFail();
     expect($ent->business_name)->toBe('Huerta del Sur')->and($ent->restaurant_id)->toBe($this->org->id)
         ->and($ent->contact_id)->toBe(Contact::query()->where('user_id', $user->id)->value('id'));
 
-    \App\Models\MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'entrepreneur_id' => $ent->id, 'name' => 'Acelga', 'unit' => 'atado', 'price_cents' => 100000]);
-    \App\Models\MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Producto ajeno', 'unit' => 'u', 'price_cents' => 100]);
+    MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'entrepreneur_id' => $ent->id, 'name' => 'Acelga', 'unit' => 'atado', 'price_cents' => 100000]);
+    MarketProduct::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Producto ajeno', 'unit' => 'u', 'price_cents' => 100]);
     $this->actingAs($user)->get(route('market.products.index'))->assertOk()->assertSee('Acelga')->assertDontSee('Producto ajeno');
 });
 
@@ -69,9 +74,9 @@ it('no se puede elegir administrador al registrarse', function () use ($signup) 
 
 it('el inicio muestra primero la agenda y lo cultural; la barra queda plegada al final', function () {
     $workshop = Workshop::query()->create(['restaurant_id' => $this->org->id, 'name' => 'Percusión', 'status' => 'ABIERTO']);
-    \App\Models\WorkshopSession::query()->create(['workshop_id' => $workshop->id, 'date' => now()->addDays(2)->toDateString(),
+    WorkshopSession::query()->create(['workshop_id' => $workshop->id, 'date' => now()->addDays(2)->toDateString(),
         'start_time' => '18:00', 'end_time' => '20:00', 'status' => 'PROGRAMADA']);
-    \App\Models\Event::query()->create(['restaurant_id' => $this->org->id, 'created_by' => $this->admin->id, 'name' => 'Peña del sábado',
+    Event::query()->create(['restaurant_id' => $this->org->id, 'created_by' => $this->admin->id, 'name' => 'Peña del sábado',
         'date' => now()->toDateString(), 'time' => '21:00', 'status' => 'PROGRAMADO']);
 
     $html = $this->actingAs($this->admin)->get(route('dashboard'))->assertOk()

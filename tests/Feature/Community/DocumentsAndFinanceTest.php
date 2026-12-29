@@ -10,13 +10,14 @@ use App\Models\Workshop;
 use App\Services\Community\MembershipService;
 use App\Services\Community\WorkshopService;
 use App\Services\Finance\ActivityFinanceService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 require_once __DIR__.'/helpers.php';
 
-uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     config(['app.demo_entry' => false]);

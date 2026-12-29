@@ -75,7 +75,7 @@ return new class extends Migration
         if (! in_array('table_sessions_paid_at_index', $indexNames) && in_array('paid_at', $columnNames)) {
             try {
                 DB::statement('CREATE INDEX table_sessions_paid_at_index ON table_sessions(paid_at)');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // El índice ya existe o hay otro problema, continuar
             }
         }
@@ -83,7 +83,7 @@ return new class extends Migration
         if (! in_array('table_sessions_cash_register_id_index', $indexNames) && in_array('cash_register_id', $columnNames)) {
             try {
                 DB::statement('CREATE INDEX table_sessions_cash_register_id_index ON table_sessions(cash_register_id)');
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // El índice ya existe o hay otro problema, continuar
             }
         }
@@ -100,7 +100,7 @@ return new class extends Migration
                         DB::statement("ALTER TABLE table_sessions MODIFY COLUMN status ENUM('ABIERTA', 'CERRADA') DEFAULT 'ABIERTA'");
                     }
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 // El enum ya está correcto o hay otro problema, continuar
             }
         }

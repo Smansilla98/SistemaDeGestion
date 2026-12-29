@@ -9,6 +9,8 @@ use App\Models\DistributionRule;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Services\ModuleLicenseService;
+use App\Support\GuideDefaults;
+use App\Support\PublicSite;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -67,7 +69,7 @@ class PatukaSetup extends Command
             foreach (self::CATEGORIES as $name => $color) {
                 ActivityCategory::withoutGlobalScopes()->firstOrCreate(['restaurant_id' => $org->id, 'name' => $name], ['color' => $color]);
             }
-            \App\Support\GuideDefaults::install($org);
+            GuideDefaults::install($org);
 
             DistributionRule::withoutGlobalScopes()->firstOrCreate(['restaurant_id' => $org->id, 'name' => 'Talleres 70/30'], [
                 'base' => 'NETO', 'parties' => [['label' => 'Docente', 'percent' => 70], ['label' => 'Espacio', 'percent' => 30]],
@@ -93,7 +95,7 @@ class PatukaSetup extends Command
             }
         }
 
-        if (! config('app.brand.public_org_id') && $org->id !== \App\Support\PublicSite::organization()?->id) {
+        if (! config('app.brand.public_org_id') && $org->id !== PublicSite::organization()?->id) {
             $this->warn("La web pública muestra otra organización: agregá PUBLIC_ORG_ID={$org->id} al .env.");
         }
         $this->line('Completá dirección, horarios, Instagram y WhatsApp en Configuración → Web pública.');

@@ -6,6 +6,7 @@ use App\Models\FixedExpense;
 use App\Models\Workshop;
 use App\Models\WorkshopEnrollment;
 use App\Services\Community\WorkshopService;
+use App\Services\Stock\StockEspacioService;
 use Carbon\Carbon;
 
 /**
@@ -126,7 +127,7 @@ class RentabilidadTallerService
     /** Productos del espacio y del bar bajo su mínimo (lo que se ve en la alerta de rentabilidad). */
     public function stockEspacioBajoMinimo(int $restaurantId): int
     {
-        return app(\App\Services\Stock\StockEspacioService::class)->bajoMinimo($restaurantId);
+        return app(StockEspacioService::class)->bajoMinimo($restaurantId);
     }
 
     /** @return array<string, mixed> */
