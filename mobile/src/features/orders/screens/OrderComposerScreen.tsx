@@ -85,7 +85,8 @@ export function OrderComposerScreen() {
         const res = await ordersApi.create(payload, createKey.keyFor(payload));
         createKey.reset();
         await refresh();
-        toast.show(sendToKitchen ? 'Pedido enviado a cocina' : res.replayed ? 'El pedido ya estaba guardado' : 'Pedido guardado', 'success');
+        if (sendToKitchen && res.data.status === 'ABIERTO') toast.show('El pedido se guardó, pero no llegó a cocina. Tocá «Enviar a cocina» para reintentar.', 'warning');
+        else toast.show(sendToKitchen ? 'Pedido enviado a cocina' : res.replayed ? 'El pedido ya estaba guardado' : 'Pedido guardado', 'success');
         router.replace({ pathname: '/orders/[id]', params: { id: String(res.data.id) } });
         return;
       }

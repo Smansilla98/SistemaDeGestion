@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { usePermission } from '@/features/access/useCapabilities';
+import { canManageFloor } from '@/features/auth/roles';
+import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { Button, ChipGroup, EmptyState, QueryView, Select, useIsTablet, useTheme } from '@/ui';
 
 import { TABLE_SORTS, type TableSort, type TableStatus } from '../api';
@@ -17,7 +19,8 @@ export function TablesScreen() {
   const router = useRouter();
   const isTablet = useIsTablet();
   const { width } = useWindowDimensions();
-  const canEdit = usePermission('tables.write');
+  const role = useSessionStore((s) => s.user?.role);
+  const canEdit = usePermission('tables.write') && canManageFloor(role);
   const [sectorId, setSectorId] = useState<number | null>(null);
   const [status, setStatus] = useState<TableStatus | null>(null);
   const [sort, setSort] = useState<TableSort>('number');

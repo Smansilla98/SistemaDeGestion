@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { FlatList, RefreshControl, View } from 'react-native';
 
 import { usePermission } from '@/features/access/useCapabilities';
+import { canTakeOrders } from '@/features/auth/roles';
+import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { Button, ChipGroup, EmptyState, QueryView, useIsTablet, useTheme } from '@/ui';
 
 import type { OrderStatus } from '../api';
@@ -25,6 +27,7 @@ export function OrdersScreen() {
   const router = useRouter();
   const isTablet = useIsTablet();
   const canWrite = usePermission('orders.write');
+  const canTake = canTakeOrders(useSessionStore((s) => s.user?.role));
   const [status, setStatus] = useState<OrderStatus | null>(null);
   const orders = useOrders(status);
   const columns = isTablet ? 2 : 1;
@@ -55,7 +58,7 @@ export function OrdersScreen() {
           />
         )}
       </QueryView>
-      {canWrite ? (
+      {canWrite && canTake ? (
         <View style={{ position: 'absolute', right: t.spacing.lg, bottom: t.spacing.lg }}>
           <Button testID="orders-new" label="Nuevo pedido" icon="add" onPress={() => router.push('/orders/new')} />
         </View>

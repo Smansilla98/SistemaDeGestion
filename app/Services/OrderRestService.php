@@ -63,7 +63,7 @@ final class OrderRestService
         }
 
         return [
-            'order' => $order->toArray(),
+            'order' => $order->toArray() + ['paid' => (float) $order->payments()->sum('amount')],
             'items' => $order->items->map->toArray()->values()->all(),
         ];
     }
@@ -90,8 +90,9 @@ final class OrderRestService
             if (! empty($input['send_to_kitchen'])) {
                 try {
                     $order = $this->orderService->sendToKitchen($order);
-                } catch (\Throwable) {
-                    // pedido ya creado; cocina puede reintentarse
+                } catch (\Throwable $e) {
+                    // El pedido ya está creado: vuelve ABIERTO y la app avisa que falta enviarlo.
+                    $this->logger->error('El pedido se creó pero no se pudo enviar a cocina', ['order_id' => $order->id], $e);
                 }
             }
 

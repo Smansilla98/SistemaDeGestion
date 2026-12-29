@@ -1,6 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
+import { canManageFloor } from '@/features/auth/roles';
+import { useSessionStore } from '@/features/auth/store/sessionStore';
 import { isApiError } from '@/services/api/errors';
 import { qk } from '@/services/query/keys';
 import { useApiMutation } from '@/services/query/useApiMutation';
@@ -22,6 +24,7 @@ export function TableEditScreen() {
 function TableForm({ table, defaultSectorId }: { table: Table | null; defaultSectorId: number | null }) {
   const router = useRouter();
   const layout = useTablesLayout(null);
+  const canDelete = canManageFloor(useSessionStore((s) => s.user?.role));
   const [number, setNumber] = useState(table?.number ?? '');
   const [capacity, setCapacity] = useState(table?.capacity || 4);
   const [sectorChoice, setSectorId] = useState<number | null>(table?.sectorId ?? defaultSectorId);
@@ -58,7 +61,7 @@ function TableForm({ table, defaultSectorId }: { table: Table | null; defaultSec
       />
       {table ? <Select label="Estado" value={status} options={TABLE_STATUSES.map((s) => ({ value: s, label: TABLE_STATUS_LABEL[s] }))} onChange={setStatus} /> : null}
       <Button label="Guardar" icon="save-outline" fullWidth loading={save.isPending} disabled={!number.trim() || sectorId == null} onPress={() => save.mutate(undefined)} testID="table-save" />
-      {table ? <Button label="Eliminar mesa" icon="trash-outline" variant="danger" onPress={() => setConfirmDelete(true)} /> : null}
+      {table && canDelete ? <Button label="Eliminar mesa" icon="trash-outline" variant="danger" onPress={() => setConfirmDelete(true)} /> : null}
       <ConfirmDialog
         visible={confirmDelete}
         title="Eliminar mesa"
